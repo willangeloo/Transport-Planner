@@ -258,7 +258,7 @@ const ok=(c,m)=>{ console.log((c?'PASS ':'FAIL ')+m); if(!c) process.exitCode=1;
   // ---------- START WORKFLOW: after the master data window, load a saved plan or start a new week ----------
   { const c5=await demoContext(b,DEMO); const q=await c5.newPage(); const e5=[]; q.on('pageerror',e=>e5.push(e.message)); await q.goto('file://'+APP); ok(await enter(q,'Alex',{keepStart:true}),'Alex is at the start window');
     ok(/Load a saved plan/.test(await q.textContent('#modal')) && /New Plan/.test(await q.textContent('#modal')),'start window: Load a saved plan / New Plan');
-    await q.click('#modal [data-act=sload]'); await q.waitForFunction(()=>/Saved plans/.test(document.getElementById('modal').textContent)); ok(/PLANS/.test(await q.textContent('#modal')) && /Saved plans/.test(await q.textContent('#modal')),'Load a saved plan shows the window of saved plans'); await q.click('#modal [data-act=close]');
+    await q.click('#modal [data-act=sload]'); await q.waitForFunction(()=>/Saved plans/i.test(document.getElementById('modal').textContent)); ok(/PLANS/.test(await q.textContent('#modal')) && /Saved plans/i.test(await q.textContent('#modal')),'Load a saved plan shows the window of saved plans'); await q.click('#modal [data-act=close]');
     await q.evaluate(()=>{ document.getElementById('scrim').classList.remove('on'); });
     await q.close(); await c5.close();
     // v0.12.5: New Plan → the reports window (Go back returns), then the planner opens with no day open; the Home page lets the user pick the day
@@ -282,8 +282,9 @@ const ok=(c,m)=>{ console.log((c?'PASS ':'FAIL ')+m); if(!c) process.exitCode=1;
   { const c8=await demoContext(b,DEMO); const r=await c8.newPage(); const e8=[]; r.on('pageerror',e=>e8.push(e.message)); await r.goto('file://'+APP); ok(await enter(r,'Alex'),'Alex is in (uplifts)'); await r.clock.setFixedTime(new Date('2026-11-11T07:30:00'));   // “today” = Wed 11.11 (only matches today or later are flagged)
     ok(await r.evaluate(()=>document.getElementById('tab-home').classList.contains('on')) && (await r.$$eval('header nav button',x=>x.map(b=>b.dataset.tab))).join()==='home,plan,res,report,print,options','the planner opens on the Home page, the first tab');
     await r.click('#reportsBtn'); await r.waitForSelector('input[name=fb]');
-    ok(!(await r.isDisabled('input[value="REPORTS/week_46/UPLIFTS_Mon_AM.xlsx"]')) && !(await r.isDisabled('input[value="REPORTS/week_46/PROD_Mon.xlsx"]')) && await r.isDisabled('input[value="REPORTS/week_46/POD_Mon.xlsx"]'),'Reports: Uplifts and Products can be imported (POD is still blocked)');
+    ok(!(await r.isDisabled('input[value="REPORTS/week_46/PROD_Mon.xlsx"]')),'Reports: Planning Data — Products can be imported');
     for(const wd of ['Mon','Tue','Wed','Thu','Fri']) for(const k of ['DIPS_Plan','RES','PROD']) await r.check(`input[value="REPORTS/week_46/${k}_${wd}.xlsx"]`);
+    await r.click('#modal [data-act="m:delivery"]'); ok(!(await r.isDisabled('input[value="REPORTS/week_46/UPLIFTS_Mon_AM.xlsx"]')) && await r.isDisabled('input[value="REPORTS/week_46/POD_Mon.xlsx"]'),'Reports: Delivery Control — Uplifts can be imported (POD is still blocked)');
     for(const f of ['Mon_AM','Mon_PM','Tue_AM','Tue_PM','Wed_AM']) await r.check(`input[value="REPORTS/week_46/UPLIFTS_${f}.xlsx"]`);
     await r.click('#fbOk'); await r.waitForSelector('[data-act=add]'); ok(/Uplifts outstanding:[\s\S]*UPLIFTS_Wed_AM\.xlsx › CU_Rep \(Wed 11\.11 07:30\): 6 orders from 6 lines · 1 line without an order number left out/.test((await r.textContent('#modal')).replace(/\s+/g,' ')),'the CU report (CU_Rep layout) is recognised; its time is the moment of the upload (the page clock, Wed 07:30); the totals row is left out');
     await r.click('[data-act=add]'); await r.waitForTimeout(800);
@@ -365,7 +366,7 @@ const ok=(c,m)=>{ console.log((c?'PASS ':'FAIL ')+m); if(!c) process.exitCode=1;
     await r.click('nav [data-tab=report]'); await r.click('#dbRep [data-dbday="D2026-11-11"]'); ok(await r.$$eval('table[data-tbl=uplr] tbody tr',x=>x.length)===5 && /Uplifts planned/.test(await r.textContent('#rBody')),'Change report: Uplifts section lists the uplifts planned for the day (5 on Wed)');
     // the next report (Wed 15:00): the uplifts collected on Wednesday are completed
     await r.clock.setFixedTime(new Date('2026-11-11T15:00:00'));
-    await r.click('#reportsBtn'); await r.waitForSelector('input[name=fb]'); await r.check('input[value="REPORTS/week_46/UPLIFTS_Wed_PM.xlsx"]'); await r.click('#fbOk'); await r.waitForSelector('[data-act=add]'); await r.click('[data-act=add]'); await r.waitForTimeout(600);
+    await r.click('#reportsBtn'); await r.waitForSelector('input[name=fb]'); await r.click('#modal [data-act="m:delivery"]'); await r.check('input[value="REPORTS/week_46/UPLIFTS_Wed_PM.xlsx"]'); await r.click('#fbOk'); await r.waitForSelector('[data-act=add]'); await r.click('[data-act=add]'); await r.waitForTimeout(600);
     const st2=await r.evaluate(()=>{ const it=Object.values(__rpUpl.state().items); return {open:it.filter(u=>!u.closed).length, man:Object.keys(__rpUpl.state().man).length}; });
     ok(st2.open===2 && st2.man===0,'the Wed 15:00 report: Wednesday\'s uplifts are completed, 2 new ones are outstanding; the one put on Thursday was collected too, so its allocation is closed');
     ok(!e8.length,'no script errors (uplifts)'+(e8.length?': '+e8.join(' | '):'')); await c8.close(); }
@@ -373,11 +374,20 @@ const ok=(c,m)=>{ console.log((c?'PASS ':'FAIL ')+m); if(!c) process.exitCode=1;
     { const c10=await demoContext(b,DEMO); const r=await c10.newPage(); const e10=[]; r.on('pageerror',e=>e10.push(e.message)); await r.goto('file://'+APP); ok(await enter(r,'Alex'),'Alex is in (uplift attempts)'); await r.clock.setFixedTime(new Date('2026-11-11T07:30:00'));
       await r.click('#reportsBtn'); await r.waitForSelector('input[name=fb]');
       for(const wd of ['Mon','Tue','Wed','Thu','Fri']) for(const k of ['DIPS_Plan','RES','PROD']) await r.check(`input[value="REPORTS/week_46/${k}_${wd}.xlsx"]`);
-      await r.check('input[value="REPORTS/week_46/UPLIFTS_Wed_AM.xlsx"]'); await r.click('#fbOk'); await r.waitForSelector('[data-act=add]'); await r.click('[data-act=add]'); await r.waitForTimeout(800);
+      await r.click('#modal [data-act="m:delivery"]'); await r.check('input[value="REPORTS/week_46/UPLIFTS_Wed_AM.xlsx"]'); await r.click('#fbOk'); await r.waitForSelector('[data-act=add]'); await r.click('[data-act=add]'); await r.waitForTimeout(800);
       await r.click('nav [data-tab=plan]'); await r.click('.subnav [data-tab=upl]');
-      ok(await r.$('#ucDrop #ucFile') && /Drop the uplifts report here/.test(await r.textContent('#ucDrop')),'Uplift Control: a box to drop the uplifts report');
+      ok(await r.$('#ucDrop #ucFile') && /Drop uplifts report/.test(await r.textContent("#ucDrop")),'Uplift Control: a box to drop the uplifts report');
       ok(!/Dublin|Cork|Road|Street/i.test(await r.textContent('table[data-tbl=upl]')) && await r.evaluate(()=>{ const t=document.querySelector('#tab-upl .rep'); return t.getBoundingClientRect().width>=innerWidth*0.9; }),'the uplift list has no customer address and uses the width of the screen');
-      await r.click('[data-ucv=days]'); await r.click('#dbUpl [data-dbwk="2026-11-09"]'); await r.click('#dbUpl [data-dbday="D2026-11-11"]'); await r.click('[data-uc=confall]');
+      await r.click('[data-ucv=days]'); await r.click('#dbUpl [data-dbwk="2026-11-09"]'); await r.click('#dbUpl [data-dbday="D2026-11-11"]');
+      // v0.12.7: cancel an automatic allocation (kept in the historic), restore it; the drop box is a small square
+      { ok(await r.evaluate(()=>{ const b=document.getElementById('ucDrop').getBoundingClientRect(); return b.width<=100 && Math.abs(b.width-b.height)<2; }),'the drop box is a small square');
+        const no=await r.$eval('table[data-tbl=upld] [data-ucx] >> nth=0',e=>e.dataset.ucx).catch(()=>null) || await r.evaluate(()=>document.querySelector('table[data-tbl=upld] [data-ucx]').dataset.ucx);
+        await r.click(`table[data-tbl=upld] [data-ucx="${no}"]`); await r.waitForTimeout(200);
+        ok(/cancelled/.test(await r.textContent(`table[data-tbl=upld] tbody tr:has([data-no="${no}"])`)) && await r.$$eval('table[data-tbl=upld] [data-ucc]',x=>x.length)===5,'Planned days: Cancel puts the automatic allocation aside (5 left to confirm)');
+        await r.click(`table[data-tbl=upld] [data-uact=hist][data-no="${no}"]`); ok(/Auto allocation cancelled/.test(await r.textContent('#modal')),'the cancellation is kept in the historic'); await r.click('#modal [data-act=close]');
+        await r.click('[data-uc=confall]'); ok(Object.keys(await r.evaluate(()=>__rpUpl.plan())).length===5,'“Confirm all” does not confirm the cancelled one (5 planned)');
+        await r.click(`table[data-tbl=upld] [data-ucr="${no}"]`); await r.waitForTimeout(200); await r.click(`table[data-tbl=upld] [data-ucc="${no}"]`); await r.waitForTimeout(200);
+        ok(Object.keys(await r.evaluate(()=>__rpUpl.plan())).length===6,'Restore brings the match back to confirm; confirmed → 6 planned'); }
       ok(await r.$$eval('table[data-tbl=upld] [data-uact=hist]',x=>x.length)===6 && (await r.$$eval('table[data-tbl=upld] thead th',x=>x.map(e=>e.textContent.trim()).filter(Boolean))).join('|')==='Uplift|Customer|Route · delivery|Status|Attempt','Planned days: a historic (i) button on every line and an Attempt column');
       ok(await r.$$eval('table[data-tbl=upld] tbody tr .flag.ad',x=>x.every(e=>e.textContent.trim()==='Auto')),'Planned days: the Auto tag shows no user name');
       await r.click('[data-ucdf=auto]'); ok(await r.$$eval('table[data-tbl=upld] > tbody > tr',x=>x.length)===6,'a box on Planned days filters the list (confirmed · auto: 6)'); await r.click('[data-ucdf=man]'); ok(await r.$$eval('table[data-tbl=upld] > tbody > tr',x=>x.length)===0,'… (manual: none)'); await r.click('[data-ucdf=man]');
@@ -408,7 +418,7 @@ const ok=(c,m)=>{ console.log((c?'PASS ':'FAIL ')+m); if(!c) process.exitCode=1;
       await r.click('nav [data-tab=print]'); await r.click('#dbPrint [data-dbday="D2026-11-13"]'); await r.click('[data-jpmode=uplift]');
       ok(/2nd attempt/.test(await r.textContent('#jpUpList')),'Printing › Uplift: the uplift on its second attempt is marked “2nd attempt”');
       // an uplift that is no longer in the next report is completed: it stays on its day, status completed
-      await r.clock.setFixedTime(new Date('2026-11-12T15:00:00')); await r.click('#reportsBtn'); await r.waitForSelector('input[name=fb]'); await r.check('input[value="REPORTS/week_46/UPLIFTS_Wed_PM.xlsx"]'); await r.click('#fbOk'); await r.waitForSelector('[data-act=add]'); await r.click('[data-act=add]'); await r.waitForTimeout(700);
+      await r.clock.setFixedTime(new Date('2026-11-12T15:00:00')); await r.click('#reportsBtn'); await r.waitForSelector('input[name=fb]'); await r.click('#modal [data-act="m:delivery"]'); await r.check('input[value="REPORTS/week_46/UPLIFTS_Wed_PM.xlsx"]'); await r.click('#fbOk'); await r.waitForSelector('[data-act=add]'); await r.click('[data-act=add]'); await r.waitForTimeout(700);
       await r.click('nav [data-tab=plan]'); await r.click('.subnav [data-tab=upl]'); await r.click('[data-ucv=days]'); await r.click('#dbUpl [data-dbday="D2026-11-13"]');
       ok(/completed/.test(await r.textContent('table[data-tbl=upld]')) && /Uplift/.test(await r.textContent('table[data-tbl=upld]')),'Planned days: a completed uplift stays on its day, only its status changes (completed)');
       ok(!e10.length,'no script errors (uplift attempts)'+(e10.length?': '+e10.join(' | '):'')); await c10.close(); }
@@ -420,7 +430,7 @@ const ok=(c,m)=>{ console.log((c?'PASS ':'FAIL ')+m); if(!c) process.exitCode=1;
     const mf=path.join(D3,'MASTER_DATA','MASTER_DEL_DETAILS.xlsx'); const wb=XLSX.readFile(mf); const n=wb.SheetNames[0]; const rows=XLSX.utils.sheet_to_json(wb.Sheets[n],{header:1});
     const pcY=rows.find(x=>String(x[0])===y)[2]; rows.find(x=>String(x[0])===String(u[2]))[2]=pcY; wb.Sheets[n]=XLSX.utils.aoa_to_sheet(rows); XLSX.writeFile(wb,mf);
     const c9=await demoContext(b,D3); const q=await c9.newPage(); const e9=[]; q.on('pageerror',e=>e9.push(e.message)); await q.goto('file://'+APP); ok(await enter(q,'Alex'),'Alex is in (address match)'); await q.clock.setFixedTime(new Date('2026-11-12T16:00:00'));
-    await q.click('#reportsBtn'); await q.waitForSelector('input[name=fb]'); for(const f of ['DIPS_Plan_Fri','RES_Fri','UPLIFTS_Fri_PM']) await q.check(`input[value="REPORTS/week_46/${f}.xlsx"]`);
+    await q.click('#reportsBtn'); await q.waitForSelector('input[name=fb]'); for(const f of ['DIPS_Plan_Fri','RES_Fri']) await q.check(`input[value="REPORTS/week_46/${f}.xlsx"]`); await q.click('#modal [data-act="m:delivery"]'); await q.check('input[value="REPORTS/week_46/UPLIFTS_Fri_PM.xlsx"]');
     await q.click('#fbOk'); await q.waitForSelector('[data-act=add]'); await q.click('[data-act=add]'); await q.waitForTimeout(800);
     const pr=await q.evaluate(()=>__rpUpl.prop()); const x=pr[String(u[0])];
     ok(x && x.how==='addr' && x.date==='2026-11-13','an uplift whose Ship To has no delivery matches the delivery to the same address (same Eircode, Ship To '+y+')');
@@ -437,7 +447,7 @@ const ok=(c,m)=>{ console.log((c?'PASS ':'FAIL ')+m); if(!c) process.exitCode=1;
     ok(tree.join('|')==='11.12 - Thu - Uplifts - Alex - 16.35.xlsx|11.13 - Fri - DIPS Plan - Alex - 16.35.xlsx|11.13 - Fri - Resources - Alex - 16.35.xlsx','files uploaded from this computer are recognised and saved in REPORTS/week_46 as “MM.DD - weekday - type - user - time”: '+tree.join(', '));
     const pv=(await q.textContent('#modal')).replace(/\s+/g,' '); ok(/Fri 13\.11/.test(pv) && /Thu 12\.11 16:35/.test(pv),'… and imported from there: the day and the report time come from the new name');
     await q.click('[data-act=add]'); await q.waitForTimeout(800);
-    await q.click('#reportsBtn'); await q.waitForSelector('input[name=fb]'); ok(/11\.13 - Fri - DIPS Plan - Alex - 16\.35\.xlsx\s*✓ loaded/.test(await q.textContent('#modal')),'the saved file is listed in the Reports window, tagged ✓ loaded'); await q.click('#modal [data-act=close]');
+    await q.click('#reportsBtn'); await q.waitForSelector('input[name=fb]'); ok(/11\.13 - Fri - DIPS Plan - Alex - 16\.35\.xlsx[^✓⚠]{0,120}✓ loaded/.test(await q.textContent('#modal')),'the saved file is listed in the Reports window, tagged ✓ loaded'); await q.click('#modal [data-act=close]');
     await q.click('nav [data-tab=print]'); await q.setInputFiles('#jpFile',path.join(PC,'sheets.pdf')); await q.waitForSelector('#jpExport:not([disabled])',{timeout:60000});
     ok(await q.evaluate(()=>Object.keys(window.__TREE.CHECK_SHEETS.JDE.week_46).includes('11.13 - Fri - Check Sheets - Alex - 16.35.pdf')),'a check-sheet PDF dropped in Printing is saved in CHECK_SHEETS/JDE/week_46 the same way');
     // Planning layout: Show on map under the KPIs, search under the day buttons (same width), the whole left side scrolls

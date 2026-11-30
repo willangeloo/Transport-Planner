@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Route Planner BETA v0.12.6</title>
+<title>Route Planner BETA v0.12.7</title>
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -190,6 +190,10 @@ input[type=search]{border:1px solid var(--line);border-radius:6px;padding:7px 9p
 .wk{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:6px 0;border-bottom:1px solid var(--line);font-size:12px}
 .wk:last-child{border-bottom:0}
 .modal.wide{width:min(680px,100%)}
+.modal.wide.xwide{width:min(1180px,100%)}
+.fbhead{position:sticky;top:0;background:var(--card,#fff);font-size:11px!important;text-transform:uppercase;letter-spacing:.04em;color:var(--muted);font-weight:600!important;cursor:default!important;z-index:1}
+.fbrow .c-mod{width:110px;flex:none}.fbrow .c-tag{width:200px;flex:none}.fbrow .c-up{width:110px;flex:none}.fbrow .c-sz{width:70px;flex:none;text-align:right}
+@media (max-width:900px){ .fbrow .c-tag{width:120px} .fbrow .c-up{display:none} }
 .modal.xwide{width:min(1100px,100%)}
 .uatbl td{padding:4px 6px} .uatbl select{min-width:105px} .uatbl input[data-ua^=name]{width:130px} .uatbl input[data-ua^=path]{min-width:330px}
 .grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
@@ -554,6 +558,7 @@ html[data-theme=dark] .uplbtn.off{background:transparent;color:#cbd5e1}
 .upl-ic{background:none!important;border:0!important}.upl-ic svg{display:block;filter:drop-shadow(0 1px 1px rgba(0,0,0,.45))}
 .legend .tri{width:0!important;height:0!important;border-radius:0!important;background:none!important;border-left:6px solid transparent;border-right:6px solid transparent;border-bottom:11px solid #4b5563}
 .uc-tbl td{vertical-align:top}
+.uc-drop{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;width:78px;height:78px;border:2px dashed #b8c4cf;border-radius:10px;background:var(--soft);cursor:pointer;text-align:center;flex:none}.uc-drop b{font-size:20px;line-height:1}.uc-drop span{font-size:10.5px;line-height:1.15;color:var(--muted)}.uc-drop:hover,.uc-drop:focus,.uc-drop.over{border-color:var(--accent);background:var(--accent-soft);outline:none}
 #tab-upl .rep{max-width:none;padding:18px clamp(12px,2vw,32px)}
 #tab-upl .rep .card{overflow-x:auto}
 #tab-upl .uc-tbl{min-width:900px}
@@ -596,7 +601,7 @@ html[data-theme=dark] .hball.none{background:#0a1016;color:#6b7c8c;border-color:
 </head>
 <body>
 <header>
-  <div class="brandwrap"><div class="brand">Route Planner <span class="tag">BETA v0.12.6</span><span class="co" id="coName" hidden></span></div><div class="lineage" id="lineage"></div></div>
+  <div class="brandwrap"><div class="brand">Route Planner <span class="tag">BETA v0.12.7</span><span class="co" id="coName" hidden></span></div><div class="lineage" id="lineage"></div></div>
   <nav>
     <button data-tab="home" class="on">Home</button>
     <button data-tab="plan">Planning</button>
@@ -2012,7 +2017,7 @@ const DATA = {customers:[], days:[]};   // customers come from MASTER_DEL_DETAIL
 <script>
 (function(){
 'use strict';
-const APP_VERSION='0.12.6';
+const APP_VERSION='0.12.7';
 // Pristine copy of this page (taken before the app touches the page) — used to write snapshot files.
 const PRISTINE = (()=>{ const c=document.documentElement.cloneNode(true); const e=c.querySelector('#embeddedPlan'); if(e) e.remove(); return '<!doctype html>\n'+c.outerHTML; })();
 let EMB=null; try{ const el=document.getElementById('embeddedPlan'); if(el) EMB=JSON.parse(el.textContent); }catch(e){ EMB=null; }
@@ -2046,7 +2051,7 @@ let S = Object.assign(freshState(), load(KEY, EMB?clone0(EMB.state):{}));
 if(!S.look||typeof S.look!=='object') S.look={}; if(!S.look.colors) S.look.colors={}; if(!S.look.names) S.look.names={};
 if(!Array.isArray(S.log)) S.log=[]; if(!Array.isArray(S.added)) S.added=[]; if(!Array.isArray(S.routes)) S.routes=[]; if(!Array.isArray(S.days)) S.days=[];
 // v0.12.0: uplifts (items from the outstanding reports, reports loaded, allocations by hand) and products per order (from the Products report)
-function uplState(){ if(!S.upl||typeof S.upl!=='object'||Array.isArray(S.upl)) S.upl={}; ['items','man','conf'].forEach(k=>{ if(!S.upl[k]||typeof S.upl[k]!=='object'||Array.isArray(S.upl[k])) S.upl[k]={}; }); if(!Array.isArray(S.upl.reports)) S.upl.reports=[]; return S.upl; }
+function uplState(){ if(!S.upl||typeof S.upl!=='object'||Array.isArray(S.upl)) S.upl={}; ['items','man','conf','canc'].forEach(k=>{ if(!S.upl[k]||typeof S.upl[k]!=='object'||Array.isArray(S.upl[k])) S.upl[k]={}; }); if(!Array.isArray(S.upl.reports)) S.upl.reports=[]; return S.upl; }
 uplState();
 if(!S.prod||typeof S.prod!=='object'||Array.isArray(S.prod)) S.prod={}; if(!S.prod.orders||typeof S.prod.orders!=='object'||Array.isArray(S.prod.orders)) S.prod.orders={}; if(!Array.isArray(S.prod.files)) S.prod.files=[];
 function save(){ store(KEY,S); }
@@ -2217,9 +2222,8 @@ function dayView(dayKey){
 const uplList = () => Object.values(uplState().items).sort((a,b)=>String(a.no).localeCompare(String(b.no),'en',{numeric:true}));
 const uplOpenList = () => uplList().filter(u=>!u.closed);
 const fmtAt = at => at ? dayLbl(at.slice(0,10))+' '+at.slice(11,16) : '';
-// the first day the uplift can be planned, from the newest report that lists it: a morning report (before 12:00) = that day's planning
-// onwards (the routes going out next); an afternoon report = the next day
-function uplFrom(u){ const at=u.lastAt||''; let d=at.slice(0,10); if(d && +at.slice(11,13)>=12) d=addDays(d,1); return d||''; }
+// v0.12.7: the day considered is always the day the report was uploaded (morning or afternoon): the first day the uplift can be planned
+function uplFrom(u){ return (u.lastAt||'').slice(0,10); }
 // v0.12.1: an automatic match is only a PROPOSAL until the planner confirms it (Uplift Control › Planned days). Planned = confirmed matches
 // (they follow the customer's delivery on the confirmed day: route changes are followed) + uplifts allocated by hand.
 // uplCalc() → {plan:{no:{date, day, load, manual, by}}, prop:{no:{date, day, load}}}
@@ -2252,23 +2256,31 @@ function uplCalc(){
     const k=addrKey(u.ship); const a=k&&(byAd[date]||{})[k]; if(a&&a.length){ const x=a.find(y=>y.load)||a[0]; return {date, load:x.load||null, how:'addr', ship2:x.ship}; } return null; };
   uplOpenList().forEach(u=>{
     const msAll=dates.map(dt=>matchOn(u,dt)).filter(Boolean).map(m=>Object.assign({no:u.no, day:dayKeyForDate(m.date), manual:false, prop:true},m));
-    const nd=new Set((u.att||[]).map(a=>a.date)); const ms=msAll.filter(m=>m.date>=today && !nd.has(m.date)); matches[u.no]=ms;   // v0.12.6: a day already not done is not offered again   // v0.12.3: only a match today or later is flagged “to confirm”
+    const nd=new Set((u.att||[]).map(a=>a.date)), cn=new Set(S.upl.canc[u.no]||[]); const ms=msAll.filter(m=>m.date>=today && !nd.has(m.date)).map(m=>cn.has(m.date)?Object.assign({},m,{cancelled:true}):m); matches[u.no]=ms;   // v0.12.6: a day already not done is not offered again   // v0.12.3: only a match today or later is flagged “to confirm”
     const man=S.upl.man[u.no];
     if(man){ const k=dayKeyForDate(man.date); out[u.no]={no:u.no, date:man.date, day:k, load:man.load||null, manual:true, by:man.by||''}; return; }
     const cf=S.upl.conf[u.no], cm=cf&&msAll.find(m=>m.date===cf.date);
     if(cm){ out[u.no]=Object.assign({},cm,{prop:false, conf:true, by:cf.by||''}); return; }
     if(!ms.length) return; const from=uplFrom(u);
-    prop[u.no]=ms.find(m=>m.date>=from)||ms[0];   // the first delivery from the report on, else the first one from today
+    const live=ms.filter(m=>!m.cancelled); if(!live.length) return; prop[u.no]=live.find(m=>m.date>=from)||live[0];   // the first delivery from the report on, else the first one from today
   });
   return {plan:out, prop, matches};
 }
 function uplConfirm(nos, on, date){
   if(!guard('edit','confirm uplifts')) return 0; const cc=uplCalc(), pr=cc.prop, pl=cc.plan; let n=0;
   nos.forEach(no=>{ const u=S.upl.items[no]; if(!u||u.closed) return;
-    if(on){ const x=date?(cc.matches[no]||[]).find(m=>m.date===date):pr[no]; if(!x) return; if((u.att||[]).some(a=>a.date===x.date)) return; const old=pl[no]; if(old && old.date!==x.date){ uplMiss(u,old,'moved to another day'); delete S.upl.man[no]; } S.upl.conf[no]={date:x.date, by:FOLDER.user||'', ts:new Date().toISOString()}; uplHist(u,'Allocation confirmed (auto)',{date:x.date, route:x.day&&x.load?uplBayTxt(x):''}); n++; }
+    if(on){ const x=date?(cc.matches[no]||[]).find(m=>m.date===date):pr[no]; if(!x) return; if((u.att||[]).some(a=>a.date===x.date)) return; const old=pl[no]; if(old && old.date!==x.date){ uplMiss(u,old,'moved to another day'); delete S.upl.man[no]; } S.upl.canc[no]=(S.upl.canc[no]||[]).filter(d=>d!==x.date); if(!S.upl.canc[no].length) delete S.upl.canc[no]; S.upl.conf[no]={date:x.date, by:FOLDER.user||'', ts:new Date().toISOString()}; uplHist(u,'Allocation confirmed (auto)',{date:x.date, route:x.day&&x.load?uplBayTxt(x):''}); n++; }
     else { if(!S.upl.conf[no]) return; const x=pl[no]; delete S.upl.conf[no]; uplHist(u,'Confirmation removed',{date:x?x.date:'', route:x&&x.day&&x.load?uplBayTxt(x):''}); n++; } });
   if(n) uplChanged(); return n;
 }
+// v0.12.7: the planner cancels an automatic match instead of confirming it: it is not proposed again for that day, and the cancellation stays in the historic
+function uplCancel(nos, date){
+  if(!guard('edit','cancel uplift allocations')) return 0; const cc=uplCalc(); let n=0;
+  nos.forEach(no=>{ const u=S.upl.items[no]; if(!u||u.closed) return; const x=date?(cc.matches[no]||[]).find(m=>m.date===date&&!m.cancelled):cc.prop[no]; if(!x||cc.plan[no]&&cc.plan[no].date===x.date) return;
+    (S.upl.canc[no]=S.upl.canc[no]||[]).push(x.date); uplHist(u,'Auto allocation cancelled',{date:x.date, route:x.day&&x.load?uplBayTxt(x):uplRouteTxt(x)}); n++; });
+  if(n) uplChanged(); return n; }
+function uplRestore(no, date){ if(!guard('edit','restore uplift allocations')) return; const u=S.upl.items[no]; if(!u||!(S.upl.canc[no]||[]).includes(date)) return;
+  S.upl.canc[no]=S.upl.canc[no].filter(d=>d!==date); if(!S.upl.canc[no].length) delete S.upl.canc[no]; uplHist(u,'Cancellation removed — the match is to confirm again',{date}); uplChanged(); }
 function uplOnDay(dk, plan){ const d=dayMap[dk]; if(!d) return []; const pl=plan||uplPlan(); return Object.values(pl).filter(x=>x.date===d.date && S.upl.items[x.no]).map(x=>Object.assign({u:S.upl.items[x.no]},x)); }
 const uplProducts = u => (u.lines||[]).map(l=>`${l.product||l.desc||'?'}${l.qty!=null?' ×'+l.qty:''}`).join(', ');
 const money = v => v==null||v==='' ? '' : (+v).toLocaleString('en-IE',{minimumFractionDigits:2,maximumFractionDigits:2});
@@ -2359,7 +2371,7 @@ function uplApply(rep){
     const pc=S.upl.man[u.no]||S.upl.conf[u.no]; if(pc && pc.date && pc.date<rep.at.slice(0,10)){ uplMiss(u, bc.plan[u.no]||{date:pc.date, manual:!!S.upl.man[u.no], by:pc.by}, 'still outstanding in the report of '+fmtAt(rep.at)); delete S.upl.man[u.no]; delete S.upl.conf[u.no]; rec.missed=(rec.missed||0)+1; } });
   Object.values(U.items).forEach(u=>{ if(u.closed || seen.has(u.no)) return; const p=before[u.no];
     u.closed={at:rep.at, file:rep.file, date:p?p.date:'', load:p?p.load:'', route:p?uplRouteTxt(p):'', driver:p&&p.day&&p.load?loadInfo(p.day,p.load).driver:'', truck:p&&p.day&&p.load?loadInfo(p.day,p.load).truck:'', manual:!!(p&&p.manual), planned:!!(bc.plan[u.no])};
-    delete U.man[u.no]; delete U.conf[u.no]; snap(u,'Not in the report any more — archived (charged)'); rec.closed++; });
+    delete U.man[u.no]; delete U.conf[u.no]; delete U.canc[u.no]; snap(u,'Not in the report any more — archived (charged)'); rec.closed++; });
   if(rep.control) rec.notes=uplControlApply(rep.control, rep);
   U.reports.push(rec); return rec;
 }
@@ -2510,13 +2522,12 @@ function renderUplCtl(){
   const open=all.filter(u=>!u.closed), done=all.filter(u=>u.closed);
   const reps=U.reports.slice().sort((a,b)=>b.at.localeCompare(a.at)||b.loadedAt.localeCompare(a.loadedAt)); const last=reps.find(r=>!r.old);
   const head=`<div class="rep-head"><div><div class="muted small">Planning › Uplift Control · uplifts outstanding from the newest report, matched with the deliveries; a match is planned once you confirm it</div><h1>Uplift Control</h1></div><div class="spacer"></div>
-    <button class="btn no-viewer" data-uc="load" title="Load an uplifts outstanding report from REPORTS › week_XX">📁 From the company folder</button><button class="btn" data-uc="print" title="Upload the uplift docket PDF and print by route">🖨 Printing › Uplift</button><button class="btn" data-uc="export" title="Summary and Archive sheets, in the layout of the Uplift control workbook">⤓ Export Excel</button></div>
+    <button class="btn no-viewer" data-uc="load" title="Load an uplifts outstanding report from REPORTS › week_XX">📁 From the company folder</button><button class="btn" data-uc="print" title="Upload the uplift docket PDF and print by route">🖨 Printing › Uplift</button><button class="btn" data-uc="export" title="Summary and Archive sheets, in the layout of the Uplift control workbook">⤓ Export Excel</button>${ro?'':`<label class="uc-drop no-viewer" id="ucDrop" tabindex="0" title="Drop the uplifts report here, or click to choose it. Its time and day are the moment you upload it (now: ${esc(fmtAt(uplReportAt()))})"><input type="file" id="ucFile" accept=".xlsx,.xls,.xlsm" multiple hidden><b>⤒</b><span>Drop uplifts report</span></label>`}</div>
     <div class="jp-modes" style="margin-bottom:12px;display:inline-flex"><button data-ucv="sum" class="${UC.view==='sum'?'on':''}">Uplift summary</button><button data-ucv="days" class="${UC.view==='days'?'on':''}">Planned days</button></div>
-    ${ro?'':`<label class="jp-drop no-viewer" id="ucDrop" tabindex="0" style="margin-bottom:12px;padding:14px 12px"><input type="file" id="ucFile" accept=".xlsx,.xls,.xlsm" multiple hidden><strong>Drop the uplifts report here</strong><span>or click to choose the file. The time of the report is the moment you upload it (now: ${esc(fmtAt(uplReportAt()))}).</span></label>`}
     ${last?`<div class="note info" style="margin-bottom:12px">Outstanding as of the report of <b>${esc(fmtAt(last.at))}</b> (${esc(last.file)}). <b>${Object.keys(pr).length}</b> match${Object.keys(pr).length!==1?'es':''} with a delivery to confirm in <b>Planned days</b>.</div>`:'<div class="note warn" style="margin-bottom:12px">No uplifts report loaded yet. Load the newest <b>UPLIFTS</b> / <b>CU_Rep</b> report from REPORTS › week_XX.</div>'}`;
   if(UC.view==='days'){ el.innerHTML=`<div class="rep">${head}${ucDaysHtml(cc,ro)}</div>`; ucWireDrop(); return; }
   const F={open:u=>!u.closed, conf:u=>!u.closed&&!!pr[u.no], none:u=>!u.closed&&!pl[u.no]&&!pr[u.no], auto:u=>!u.closed&&pl[u.no]&&!pl[u.no].manual, hand:u=>!u.closed&&pl[u.no]&&pl[u.no].manual, done:u=>!!u.closed, all:()=>true};
-  const q=UC.q.toLowerCase(); const rows=all.filter(F[UC.f]||F.open).filter(u=>!q||[u.no,u.ship,u.name,u.note,u.po,u.shipment,uplProducts(u),(custMap[u.ship]||{}).bay].some(v=>String(v||'').toLowerCase().includes(q)));
+  const q=UC.q.toLowerCase(); const seenNo=new Set(); const rows=all.filter(u=>!seenNo.has(u.no)&&seenNo.add(u.no)).filter(F[UC.f]||F.open).filter(u=>!q||[u.no,u.ship,u.name,u.note,u.po,u.shipment,uplProducts(u),(custMap[u.ship]||{}).bay].some(v=>String(v||'').toLowerCase().includes(q)));
   const kpi=(f,n,t)=>`<div class="kpi click ${UC.f===f?'on2':''}" data-ucf="${f}"><b>${n}</b><span>${t}</span></div>`; const cnt=f=>all.filter(F[f]).length;
   const tr=u=>{ const x=pl[u.no], p=pr[u.no], cl=u.closed; let route, day;
     if(cl){ route=cl.route?`${esc(cl.route)}${cl.driver?`<div class="muted">${esc(cl.driver)}</div>`:''}`:'<span class="muted">—</span>'; day=`${cl.date?esc(dayLbl(cl.date)):'—'}<div><span class="flag">completed</span></div>`; }
@@ -2553,7 +2564,7 @@ function ucDaysHtml(cc, ro){
   // v0.12.4: an uplift stays on the day it was planned for: when it is completed (charged) or not done the line only changes status
   const all=[];
   uplList().forEach(u=>{
-    if(!u.closed){ const x=pl[u.no]; const y=(x&&x.date===d.date)?x:(!x?(cc.matches[u.no]||[]).find(m=>m.date===d.date):null); if(y) all.push({u,x:y,st:y.prop?'prop':y.manual?'man':'auto'}); }
+    if(!u.closed){ const x=pl[u.no]; const y=(x&&x.date===d.date)?x:(!x?(cc.matches[u.no]||[]).find(m=>m.date===d.date):null); if(y) all.push({u,x:y,st:y.cancelled?'canc':y.prop?'prop':y.manual?'man':'auto'}); }
     else if(u.closed.date===d.date && u.closed.planned!==false) all.push({u, x:{date:d.date, day:dk, load:u.closed.load||null, manual:u.closed.manual}, st:'done'});
     (u.att||[]).forEach((a,i)=>{ if(a.date===d.date) all.push({u, x:{date:d.date, day:dk, load:a.load||null, manual:a.manual, by:a.by}, st:'miss', n:i+1}); }); });
   const order=v.routes.map(r=>String(r.id||'')); all.sort((a,b)=>order.indexOf(String(a.x.load||''))-order.indexOf(String(b.x.load||''))||a.u.name.localeCompare(b.u.name));
@@ -2561,15 +2572,15 @@ function ucDaysHtml(cc, ro){
   const flt=UC.df||'all', rows=flt==='all'?all:all.filter(r=>r.st===flt);
   UC.sel=new Set([...UC.sel].filter(no=>all.some(r=>r.st==='prop'&&r.u.no===no)));
   const tr=({u,x,st,n})=>{ const sh=x.ship2||u.ship; const drop=v.routes.flatMap(r=>r.drops.map(dr=>({r,dr}))).find(o=>o.dr.ship===sh && String(o.dr.load||'')===String(x.load||'')); const li=x.load?loadInfo(dk,x.load):null;
-    const stH=st==='prop'?'<span class="flag dup">to confirm</span>':st==='done'?'<span class="flag">completed</span>'+(x.manual?' <span class="flag mv">Manual</span>':''):st==='miss'?'<span class="flag dup" style="background:#fde8ea;color:#b4232f">not done</span>'+(x.manual?' <span class="flag mv">Manual'+(x.by?' · '+esc(x.by):'')+'</span>':''):ucTag(x);
+    const stH=st==='canc'?'<span class="flag" style="background:#eef1f4;color:#4b5563">cancelled</span>':st==='prop'?'<span class="flag dup">to confirm</span>':st==='done'?'<span class="flag">completed</span>'+(x.manual?' <span class="flag mv">Manual</span>':''):st==='miss'?'<span class="flag dup" style="background:#fde8ea;color:#b4232f">not done</span>'+(x.manual?' <span class="flag mv">Manual'+(x.by?' · '+esc(x.by):'')+'</span>':''):ucTag(x);
     const att=st==='miss'?`<b>${ordinal(n)}</b>`:st==='done'?`<b>${ordinal((u.att||[]).length+1)}</b>`:`<b>${ordinal((u.att||[]).length+1)}</b>`;
-    const act=ro||st==='done'||st==='miss'?'':st==='prop'?`<button class="btn sm pri" data-ucc="${esc(u.no)}">Confirm</button>`:st==='auto'?`<button class="btn sm" data-ucu="${esc(u.no)}">Unconfirm</button>`:`<button class="btn sm" data-uact="alloc" data-no="${esc(u.no)}">Allocate</button>`;
+    const act=ro||st==='done'||st==='miss'?'':st==='canc'?`<button class="btn sm" data-ucr="${esc(u.no)}" title="Put the match back to confirm">Restore</button>`:st==='prop'?`<button class="btn sm pri" data-ucc="${esc(u.no)}">Confirm</button> <button class="btn sm" data-ucx="${esc(u.no)}" title="Cancel this automatic allocation: it is not proposed again for this day (kept in the historic)">Cancel</button>`:st==='auto'?`<button class="btn sm" data-ucu="${esc(u.no)}">Unconfirm</button>`:`<button class="btn sm" data-uact="alloc" data-no="${esc(u.no)}">Allocate</button>`;
     return `<tr class="${st==='miss'?'uc-miss':''}"><td>${st==='prop'&&!ro?`<input type="checkbox" data-ucs="${esc(u.no)}" ${UC.sel.has(u.no)?'checked':''}>`:''}</td><td><span class="upl-no">${esc(u.no)}</span>${ucToggle(u)}</td><td>${ucCust(u)}</td>
       <td><b>${esc(x.load?routeName(dk,x.load):'not on a route')}</b>${li?`<div class="muted">${esc([li.driver,li.helper].filter(Boolean).join(' + ')||'no driver')}${li.truck?' · '+esc(li.truck):''}</div>`:''}${drop?`<div class="muted small">delivery: ${drop.dr.uids.map(x2=>esc(ORD[x2].o)).join(', ')}${x.how==='addr'?` · <b>same address</b>, Ship To ${esc(drop.dr.ship)} ${esc(drop.dr.name)}`:''}</div>`:(x.manual&&st!=='miss'&&st!=='done'?'<div class="muted small">no delivery to this customer on this route (by hand)</div>':'')}</td>
       <td>${stH}</td><td>${att}</td><td>${infoBtn(u.no)}</td><td class="no-print">${act}</td></tr>${ucLines(u,8)}`; };
   const kb=(k,n,t,col)=>`<div class="kpi click ${flt===k?'on2':''}" data-ucdf="${k}"><b${col?` style="color:${col}"`:''}>${n}</b><span>${t}</span></div>`;
   return `<div class="rs-daybar" id="dbUpl">${dayBarHtml('upl')}</div>
-   <div class="kpis">${kb('prop',nP,'to confirm','var(--warn)')}${kb('auto',cnt('auto'),'confirmed · auto')}${kb('man',cnt('man'),'manual')}${kb('done',cnt('done'),'completed')}${kb('miss',cnt('miss'),'not done')}${kb('all',all.length,'uplifts on '+esc(d.label))}</div>
+   <div class="kpis">${kb('prop',nP,'to confirm','var(--warn)')}${kb('auto',cnt('auto'),'confirmed · auto')}${kb('man',cnt('man'),'manual')}${kb('canc',cnt('canc'),'cancelled')}${kb('done',cnt('done'),'completed')}${kb('miss',cnt('miss'),'not done')}${kb('all',all.length,'uplifts on '+esc(d.label))}</div>
    <div class="card"><h2>${esc(d.label)} · deliveries with an uplift <span class="spacer"></span>${ro||!nP?'':`<button class="btn sm" data-uc="confsel" ${UC.sel.size?'':'disabled'}>Confirm selected${UC.sel.size?' ('+UC.sel.size+')':''}</button><button class="btn sm pri" data-uc="confall">Confirm all (${nP})</button>`}</h2>
     <p class="muted small" style="margin:0 16px 8px">The customer has a delivery on this day and an uplift outstanding. Confirm to plan it with that delivery (status <b>Auto</b>): it then shows in Planning, Printing › Uplift and the Change report, and follows the delivery if it is moved on this day. Allocate by hand to put an uplift on any other route. An uplift stays on its day: when it is charged it shows <b>completed</b>, when it is still outstanding after the day it shows <b>not done</b> and the next day planned is the next attempt. The boxes filter the list.</p>
     ${rows.length?`<table class="uc-tbl" data-tbl="upld"><thead><tr><th></th><th>Uplift</th><th>Customer</th><th>Route · delivery</th><th>Status</th><th>Attempt</th><th></th><th class="no-print"></th></tr></thead><tbody>${rows.map(tr).join('')}</tbody></table>`:`<div class="empty small">${all.length?'No uplift with this status on '+esc(d.label)+'.':'No delivery on '+esc(d.label)+' matches an outstanding uplift.'}</div>`}</div>`;
@@ -2598,11 +2609,13 @@ $('tab-upl').addEventListener('click',e=>{
   const s_=e.target.closest('[data-ucs]'); if(s_){ s_.checked?UC.sel.add(s_.dataset.ucs):UC.sel.delete(s_.dataset.ucs); return renderUplCtl(); }
   const c=e.target.closest('[data-ucc]'); if(c){ const d=dayMap[ucDayKey()]; const n=uplConfirm([c.dataset.ucc],true,UC.view==='days'&&d?d.date:null); if(n) toast('Uplift '+c.dataset.ucc+' confirmed'); return; }
   const un=e.target.closest('[data-ucu]'); if(un){ uplConfirm([un.dataset.ucu],false); return; }
+  const cx=e.target.closest('[data-ucx]'); if(cx){ const d=dayMap[ucDayKey()]; const n=uplCancel([cx.dataset.ucx], d?d.date:null); if(n) toast('Uplift '+cx.dataset.ucx+': automatic allocation cancelled (kept in the historic)'); return; }
+  const rs=e.target.closest('[data-ucr]'); if(rs){ const d=dayMap[ucDayKey()]; if(d) uplRestore(rs.dataset.ucr, d.date); return; }
   const b=e.target.closest('[data-uc]'); if(!b) return;
-  if(b.dataset.uc==='load'){ if(!guard('edit','load reports')) return; return openFolderBrowser('data'); }
+  if(b.dataset.uc==='load'){ if(!guard('edit','load reports')) return; return openFolderBrowser('delivery'); }
   if(b.dataset.uc==='export') return uplExportWorkbook();
   if(b.dataset.uc==='print'){ showTab('print'); jpMode('uplift'); return; }
-  if(b.dataset.uc==='confsel'||b.dataset.uc==='confall'){ const cc=uplCalc(), d=dayMap[ucDayKey()]; const nos=b.dataset.uc==='confall'?Object.keys(cc.matches).filter(no=>!cc.plan[no] && d && cc.matches[no].some(m=>m.date===d.date)):[...UC.sel];
+  if(b.dataset.uc==='confsel'||b.dataset.uc==='confall'){ const cc=uplCalc(), d=dayMap[ucDayKey()]; const nos=b.dataset.uc==='confall'?Object.keys(cc.matches).filter(no=>!cc.plan[no] && d && cc.matches[no].some(m=>m.date===d.date&&!m.cancelled)):[...UC.sel];
     const n=uplConfirm(nos,true,d&&d.date); UC.sel.clear(); if(n) toast(`${n} uplift${n>1?'s':''} confirmed on ${d?d.label:''}`); renderUplCtl(); }
 });
 // ---------- Delivery Shortages (v0.11.4): the Power BI report, embedded; it opens with the account signed in to the browser ----------
@@ -3777,9 +3790,11 @@ async function fileHash(f){
   catch(e){ let h=2166136261; const u=new Uint8Array(buf); for(let i=0;i<u.length;i++){ h^=u[i]; h=Math.imul(h,16777619); } return 'f'+(h>>>0).toString(16)+'-'+u.length; }
 }
 // every file the planner has loaded: days (DIPS Plan / RES), customer master, fixed routes
-function loadedFiles(){ const out=[]; UPLOADS.forEach(u=>(u.fileInfo||[]).forEach(fi=>out.push(Object.assign({date:u.date},fi))));
-  if(MASTER) out.push({name:MASTER.file, path:MASTER.path||'', hash:MASTER.hash||'', kind:'cust'}); if(S.fixed) out.push({name:S.fixed.file, path:S.fixed.path||'', hash:S.fixed.hash||'', kind:'fixed'});
-  uplState().reports.forEach(r=>out.push({name:r.file, path:r.path||'', hash:r.hash||'', kind:'upl'})); S.prod.files.forEach(f=>out.push({name:f.name, path:f.path||'', hash:f.hash||'', kind:'prod'})); return out; }
+function loadedFiles(){ const out=[]; UPLOADS.forEach(u=>(u.fileInfo||[]).forEach(fi=>out.push(Object.assign({date:u.date, at:u.at},fi))));
+  if(MASTER) out.push({name:MASTER.file, path:MASTER.path||'', hash:MASTER.hash||'', kind:'cust', at:MASTER.at}); if(S.fixed) out.push({name:S.fixed.file, path:S.fixed.path||'', hash:S.fixed.hash||'', kind:'fixed', at:S.fixed.at});
+  uplState().reports.forEach(r=>out.push({name:r.file, path:r.path||'', hash:r.hash||'', kind:'upl', at:r.loadedAt})); S.prod.files.forEach(f=>out.push({name:f.name, path:f.path||'', hash:f.hash||'', kind:'prod', at:f.at})); return out; }
+// v0.12.7: when the planner loaded (uploaded) this file — for the Reports window
+function fileLoadedAt(f){ const L=loadedFiles(); const m=(f.hash&&L.find(x=>x.hash===f.hash))||L.find(x=>(x.path&&f.path&&x.path===f.path)||((!x.path||!f.path)&&x.name===f.name)); return m&&m.at||''; }
 // loaded = this exact file is in the planner · changed = a file with this name/place was loaded, but its content is different now · new
 function fileStatus(f){ const L=loadedFiles(); if(f.hash && L.some(x=>x.hash===f.hash)) return 'loaded';
   if(L.some(x=>(x.path&&f.path&&x.path===f.path)||((!x.path||!f.path)&&x.name===f.name))) return 'changed'; return 'new'; }
@@ -4731,17 +4746,20 @@ async function openFolderBrowser(mode, opts){
   }catch(e){ manualAlert('Shared folder not available','Could not read the folder: '+esc(e&&e.message||e)); }
 }
 // weeks that have files for the current mode; the week with the newest file first
+// v0.12.7: in order, left to right, from the highest week to the lowest
+const FB_KINDS={master:['cust','fixed'], data:['planning','res','prod'], delivery:['upl','pod'], plan:['plan','snap']};
 function fbWeeks(){
-  const want=FB.mode==='master'?[]:FB.mode==='plan'?['plan','snap']:['planning','res','prod','upl','pod']; const last={};
-  FB.files.forEach(f=>{ if(want.includes(f.kind)&&f.week) last[f.week]=Math.max(last[f.week]||0,f.mod); });
-  return Object.keys(last).map(Number).sort((a,b)=>last[b]-last[a]);
+  const want=FB_KINDS[FB.mode]||[]; const ws=new Set();
+  FB.files.forEach(f=>{ if(want.includes(f.kind)&&f.week) ws.add(f.week); });
+  return [...ws].map(Number).sort((a,b)=>b-a);
 }
 // the Reports window: three main groups on top — Master Data, Planning Data (by week) and Saved Plans (by week)
 const FB_GROUPS={
   master:[['cust','👥 Customer Master'],['fixed','🗓 Fixed Routes']],
-  data:[['planning','📋 DIPS Plan'],['res','🚚 Resources'],['prod','📦 Products'],['upl','↩ Uplifts outstanding'],['pod','✍ POD — not used yet']],
-  plan:[['plan','📄 Saved plans (.json) — to keep working'],['snap','📸 Snapshots (.html) — read-only copies']]};
-const FB_TITLE={master:'Master Data',data:'Planning Data',plan:'Saved Plans'};
+  data:[['planning','📋 DIPS Plan'],['res','🚚 Resources'],['prod','📦 Products']],
+  delivery:[['upl','↩ Uplifts outstanding'],['pod','✍ POD — not used yet']],
+  plan:[['plan','📄 Saved Plans (.json) — to keep working'],['snap','📸 Snapshots (.html) — read-only copies']]};
+const FB_TITLE={master:'Master Data',data:'Planning Data',delivery:'Delivery Control',plan:'Saved Plans'};
 function renderFolderBrowser(){
   if(!FB_GROUPS[FB.mode]) FB.mode='data';
   const mode=FB.mode, plan=mode==='plan', master=mode==='master';
@@ -4751,18 +4769,23 @@ function renderFolderBrowser(){
   const weeks=fbWeeks();
   const inView=f=>!weekly || !FB.week || (FB.week==='other' ? !f.week : f.week===+FB.week);
   const fmtD=ms=>{ const d=new Date(ms); return d.toLocaleDateString('en-IE',{day:'2-digit',month:'2-digit'})+' '+d.toLocaleTimeString('en-IE',{hour:'2-digit',minute:'2-digit'}); };
+  const fmtDT=iso=>{ if(!iso) return '—'; const d=new Date(iso); return isNaN(d)?'—':d.toLocaleDateString('en-IE',{day:'2-digit',month:'2-digit'})+' '+d.toLocaleTimeString('en-IE',{hour:'2-digit',minute:'2-digit'}); };
+  const fmtSz=n=>n>=1048576?(n/1048576).toFixed(1)+' MB':Math.max(1,Math.round(n/1024))+' KB';
+  const colHead='<div class="fbrow fbhead"><span style="width:18px"></span><span class="fn">File name</span><span class="c-mod">Date modified</span><span class="c-tag">Tag</span><span class="c-up">Uploaded</span><span class="c-sz">Size</span></div>';
   const rows=g=>{ const fs=FB.files.filter(f=>f.kind===g && inView(f)); if(!fs.length) return '<div class="muted small" style="padding:4px 8px">None here.</div>';
-    return fs.map(f=>{ const nd=nameDate(f.name,f.week); const ld=nd&&nd.date&&dayKeyForDate(nd.date); const cur=lineage().current===f.name.replace(/\.(json|html?)$/i,'');
+    return colHead+fs.map(f=>{ const nd=nameDate(f.name,f.week); const ld=nd&&nd.date&&dayKeyForDate(nd.date); const cur=lineage().current===f.name.replace(/\.(json|html?)$/i,'');
       const when=!plan&&!master&&nd&&nd.date?`<span class="flag">${esc(dayLbl(nd.date))}</span> `:'';
+      const tracked=['planning','res','cust','fixed','upl','prod'].includes(g), st=tracked?fileStatus(f):'';
+      const tag=(tracked?STATUS_FLAG[st]+(st==='new'&&ld?' <span class="flag mv" title="This day is in the planner from another file">day loaded</span>':''):'')+(cur?' <span class="flag ad">working on</span>':'');
       return `<label class="fbrow ${off(g)?'dis':''}"><input type="${plan?'radio':'checkbox'}" name="fb" value="${esc(f.path)}" ${off(g)?'disabled':''} ${FB.sel.has(f.path)?'checked':''}>
-        <span class="fn">${when}${esc(f.name)} ${['planning','res','cust','fixed','upl','prod'].includes(g)?STATUS_FLAG[fileStatus(f)]+(fileStatus(f)==='new'&&ld?' <span class="flag mv" title="This day is in the planner from another file">day loaded</span>':''):''}${cur?' <span class="flag ad">working on</span>':''} <span class="muted small">${esc(f.dir)}</span></span><span class="muted small">${fmtD(f.mod)}</span><span class="muted small" style="width:60px;text-align:right">${Math.max(1,Math.round(f.size/1024))} KB</span></label>`; }).join(''); };
-  const hasOther=weekly && FB.files.some(f=>(plan?['plan','snap']:['planning','res','prod','upl','pod']).includes(f.kind) && !f.week);
+        <span class="fn" title="${esc(f.path)}">${when}${esc(f.name)} <span class="muted small">${esc(f.dir)}</span></span><span class="c-mod muted small">${fmtD(f.mod)}</span><span class="c-tag">${tag||'<span class="muted small">—</span>'}</span><span class="c-up muted small">${tracked&&st!=='new'?fmtDT(fileLoadedAt(f)):'—'}</span><span class="c-sz muted small">${fmtSz(f.size)}</span></label>`; }).join(''); };
+  const hasOther=weekly && FB.files.some(f=>(FB_KINDS[mode]||[]).includes(f.kind) && !f.week);
   const weekChips = (weeks.length||hasOther) ? `<div class="chips">${weeks.map(w=>`<button class="chip ${String(w)===FB.week?'on':''}" data-act="w:${w}">Week ${w}</button>`).join('')}${hasOther?`<button class="chip ${FB.week==='other'?'on':''}" data-act="w:other">Main folder</button>`:''}<button class="chip ${FB.week===''?'on':''}" data-act="w:">All</button></div>` : '';
-  const desc={master:'Customer master and fixed routes in MASTER_DATA',data:'Reports in REPORTS/week_XX — tick what to import (uplifts: the newest report decides what is outstanding)',plan:'Plans and snapshots in PLANS/week_XX'}[mode];
+  const desc={master:'Customer master and fixed routes in MASTER_DATA',data:'DIPS Plan, Resources and Products in REPORTS/week_XX — tick what to import',delivery:'Uplifts and POD in REPORTS/week_XX — tick what to import (uplifts: the newest report decides what is outstanding)',plan:'Plans and snapshots in PLANS/week_XX'}[mode];
   openModal(`<div class="mh"><h2>📁 ${esc(FOLDER.name)} · Reports</h2><div class="muted small">${desc} · newest first · <b>✓ loaded</b> = this exact file is in the planner, <b>⚠ changed</b> = it was changed in the folder after loading</div></div>
-   <div class="mb"><div class="fbmain">${['master','data','plan'].map(m=>`<button class="fbtab ${mode===m?'on':''}" data-act="m:${m}">${FB_TITLE[m]}</button>`).join('')}</div>
+   <div class="mb"><div class="fbmain">${['master','data','delivery','plan'].map(m=>`<button class="fbtab ${mode===m?'on':''}" data-act="m:${m}">${FB_TITLE[m]}</button>`).join('')}</div>
     ${weekChips}
-    ${groups.map(([g,t])=>`<div><label>${t}</label><div class="mlist fblist" style="max-height:${off(g)?110:220}px">${rows(g)}</div>${off(g)?'<div class="muted small">Not used yet — blocked: it can\'t be uploaded.</div>':''}</div>`).join('')}</div>
+    ${groups.map(([g,t])=>`<div><label>${t}</label><div class="mlist fblist" style="max-height:${off(g)?130:240}px">${rows(g)}</div>${off(g)?'<div class="muted small">Not used yet — blocked: it can\'t be uploaded.</div>':''}</div>`).join('')}</div>
    <div class="mf">${plan?'':master?'<button class="btn" data-act="dmaster" style="margin-right:auto" title="Compare MASTER_DATA with what is loaded and load what is new or changed">Check master data…</button>':'<button class="btn" data-act="days" style="margin-right:auto">Days in the planner…</button>'}${!plan&&!master&&can('edit')?'<label class="btn" title="Upload reports from this computer: they are recognised, saved in REPORTS › week_XX as “MM.DD - weekday - type - user - time” and imported">⤒ Upload from this computer<input type="file" id="fbUp" multiple accept=".xlsx,.xls,.xlsm" hidden></label>':''}<button class="btn" data-act="refresh">↻ Refresh</button><button class="btn" data-act="close">Cancel</button><button class="btn pri" data-act="import" id="fbOk" ${FB.sel.size&&(plan||can('edit'))?'':'disabled'} title="${plan||can('edit')?'':'View only for your role'}">${plan?'Open plan':'Import selected'}</button></div>`,
    {onAct:a=>{
      if(a.startsWith('m:')){ const nm=a.slice(2); if(nm==='plan'||FB.mode==='plan') FB.sel.clear(); FB.mode=nm; const ws=fbWeeks(); FB.week=ws.length?String(ws[0]):''; renderFolderBrowser(); return; }   // ticks in Master Data and Planning Data are kept, so both can be imported together
@@ -4773,7 +4796,7 @@ function renderFolderBrowser(){
      if(a==='import'){ const fs=FB.files.filter(f=>FB.sel.has(f.path)).map(f=>f.file); if(!fs.length) return;
        if(FB.mode==='plan') handlePlanFile(fs[0]); else { UP.files=[]; UP.parsed=null; UP.err=''; renderUpload(); takeFiles(fs); } }
    }});
-  $('modal').classList.add('wide');
+  $('modal').classList.add('wide','xwide');
   { const up=$('fbUp'); if(up) up.addEventListener('change',()=>{ const fs_=Array.from(up.files); up.value=''; if(fs_.length) uploadFromComputer(fs_); }); }
   $('modal').querySelectorAll('input[name=fb]').forEach(i=>i.addEventListener('change',()=>{
     if(plan) FB.sel=new Set([i.value]); else i.checked?FB.sel.add(i.value):FB.sel.delete(i.value);

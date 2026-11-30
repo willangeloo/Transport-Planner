@@ -37,6 +37,9 @@ async function enter(p, name, opts){ const keep=!!(opts&&opts.keepStart);
     else if(await p.isVisible(`#modal [data-act="u:${name}"]`).catch(()=>false)) await p.click(`#modal [data-act="u:${name}"]`).catch(()=>{});
     else if(await p.isVisible('#modal [data-act=go]').catch(()=>false)) await Promise.all([p.waitForEvent('load',{timeout:4000}).catch(()=>null), p.click('#modal [data-act=go]').catch(()=>{})]);
     await p.waitForTimeout(300); }
-  return await done();
+  const okIn=await done();
+  // v0.12.7: the checks were written in the week of 9–13 Nov 2026 — “today” is fixed (after login: fixing it before breaks the start window) so they don't depend on the real date
+  if(okIn && !(opts&&opts.realClock)) await p.clock.setFixedTime(new Date('2026-11-12T09:00:00')).catch(()=>{});
+  return okIn;
 }
 module.exports={libs, readTree, MOCK, demoContext, enter};

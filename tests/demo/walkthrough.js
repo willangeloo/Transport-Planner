@@ -70,6 +70,7 @@ let fails=0, n=0; const ok=(c,m)=>{ console.log((c?'PASS ':'FAIL ')+m); if(!c){ 
   ok(dw.includes('Demo Transport Ltd') && dw.includes('Master data') && dw.includes('Reports') && /MASTER_DEL_DETAILS\.xlsx\s*✓ loaded/.test(dw) && /FIXED_ROUTES_DIPSDATA\.xlsx\s*✓ loaded/.test(dw) && dw.includes('master data in the planner is the version found in the folder'),'New Plan: master data window, both files ✓ loaded (same as the folder)');
   ok(/DIPS_Plan_Mon\.xlsx\s*not loaded/.test(dw) && /0 of 25 loaded/.test(dw) && /UPLIFTS_Mon_AM\.xlsx\s*not loaded/.test(dw),'reports side lists week 46 — DIPS Plan, RES, Products and Uplifts (nothing loaded yet)'); await shot('data-window');
   await enter('Alex');
+  await p.clock.setFixedTime(new Date('2026-11-12T09:00:00'));   // v0.12.7: the checks don't depend on the real date
   ok((await p.textContent('#cBay')).includes('All bays (58)'),'customer master read from MASTER_DATA automatically (58 customers)');
   ok((await p.textContent('#userBtn')).replace(/\s+/g,'')==='👤Alex' && /Master/.test(await p.getAttribute('#userBtn','title')),'the user button shows just the name (role and folder are in its tooltip)');
   ok(!(await p.$('#shareBtn')) && /Save/.test(await p.textContent('#saveBtn')) && /💾/.test(await p.textContent('#saveBtn')) && await p.isVisible('#reportsBtn'),'header: one Save button (with an emoji) and a Reports button');
@@ -84,34 +85,36 @@ let fails=0, n=0; const ok=(c,m)=>{ console.log((c?'PASS ':'FAIL ')+m); if(!c){ 
   // the customer master is updated in the folder: the window flags it (same rule as the reports) and loading asks first
   await p.evaluate(()=>{ const t=window.__TREE.MASTER_DATA['FIXED_ROUTES_DIPSDATA.xlsx']; const wb=XLSX.read(t.b64,{type:'base64'}); const n=wb.SheetNames[0]; const rows=XLSX.utils.sheet_to_json(wb.Sheets[n],{header:1}); rows.push(['FR04','Driver 24','BAY 05A','TRK-24','..T.T..']); wb.Sheets[n]=XLSX.utils.aoa_to_sheet(rows); t.b64=XLSX.write(wb,{type:'base64',bookType:'xlsx'}); t.mod=Date.now(); });
   await p.click('#reportsBtn'); await p.waitForSelector('.fbmain'); await p.click('#modal [data-act="m:master"]'); await p.waitForSelector('#modal [data-act=dmaster]'); const dw2=await modalText();
-  ok(/FIXED_ROUTES_DIPSDATA\.xlsx\s*⚠ changed since loaded/.test(dw2) && /MASTER_DEL_DETAILS\.xlsx\s*✓ loaded/.test(dw2),'Reports › Master Data: a file changed in the folder is tagged “⚠ changed since loaded”'); await shot('data-window-changed');
+  ok(/FIXED_ROUTES_DIPSDATA\.xlsx[^✓⚠]{0,120}⚠ changed since loaded/.test(dw2) && /MASTER_DEL_DETAILS\.xlsx[^✓⚠]{0,120}✓ loaded/.test(dw2),'Reports › Master Data: a file changed in the folder is tagged “⚠ changed since loaded”'); await shot('data-window-changed');
   await p.click('#modal [data-act=dmaster]'); await p.waitForSelector('#modal [data-act=load]'); await p.click('#modal [data-act=load]'); await p.waitForSelector('#modal [data-act=dgo]');
   ok(/FIXED_ROUTES_DIPSDATA\.xlsx\s*✓ loaded/.test(await modalText()),'after loading the new fixed routes the window shows ✓ loaded'); await p.click('#modal [data-act=dgo]');
 
   // the Reports window: Master Data | Planning Data (by week) | Saved Plans (by week)
   { await p.click('#reportsBtn'); await p.waitForSelector('.fbmain'); const labels=async()=>p.$$eval('#modal .mb > div > label',x=>x.map(e=>e.textContent.replace(/\s+/g,' ').trim()));
-    ok((await p.$$eval('.fbmain .fbtab',x=>x.map(e=>e.textContent.trim()))).join('|')==='Master Data|Planning Data|Saved Plans','Reports: three main groups on top (Master Data, Planning Data, Saved Plans)');
-    ok(/Week 46/.test(await p.textContent('#modal .chips')) && (await labels()).join('|')==='📋 DIPS Plan|🚚 Resources|📦 Products|↩ Uplifts outstanding|✍ POD — not used yet' && await p.$$eval('#modal .fbrow.dis input',x=>x.length>0 && x.every(i=>i.disabled && /POD_/.test(i.value))),'Planning Data: grouped by weeks; sections DIPS Plan, Resources, Products, Uplifts, POD — only POD (not used yet) is blocked');
+    ok((await p.$$eval('.fbmain .fbtab',x=>x.map(e=>e.textContent.trim()))).join('|')==='Master Data|Planning Data|Delivery Control|Saved Plans','Reports: four main groups on top (Master Data, Planning Data, Delivery Control, Saved Plans)');
+    ok(/Week 46/.test(await p.textContent('#modal .chips')) && (await labels()).join('|')==='📋 DIPS Plan|🚚 Resources|📦 Products','Planning Data: grouped by weeks; sections DIPS Plan, Resources, Products');
+    ok((await p.$$eval('#modal .fbhead span',x=>x.map(e=>e.textContent.trim()).filter(Boolean))).slice(0,5).join('|')==='File name|Date modified|Tag|Uploaded|Size' && await p.evaluate(()=>document.getElementById('modal').getBoundingClientRect().width>1000),'Reports window: wide, with the columns File name, Date modified, Tag, Uploaded and Size');
+    await p.click('#modal [data-act="m:delivery"]'); ok((await labels()).join('|')==='↩ Uplifts outstanding|✍ POD — not used yet' && await p.$$eval('#modal .fbrow.dis input',x=>x.length>0 && x.every(i=>i.disabled && /POD_/.test(i.value))),'Delivery Control: sections Uplifts and POD — only POD (not used yet) is blocked');
     await p.click('#modal [data-act="m:master"]'); ok((await labels()).join('|')==='👥 Customer Master|🗓 Fixed Routes' && !(await p.$('#modal .chips')),'Master Data: sections Customer Master and Fixed Routes');
-    await p.click('#modal [data-act="m:plan"]'); ok((await labels()).join('|')==='📄 Saved plans (.json) — to keep working|📸 Snapshots (.html) — read-only copies','Saved Plans: sections Saved plans and Snapshots'); await shot('reports'); await p.click('#modal [data-act=close]'); }
+    await p.click('#modal [data-act="m:plan"]'); ok((await labels()).join('|')==='📄 Saved Plans (.json) — to keep working|📸 Snapshots (.html) — read-only copies','Saved Plans: sections Saved Plans and Snapshots'); await shot('reports'); await p.click('#modal [data-act=close]'); }
 
   // 2. LOAD THE WEEK from REPORTS/week_46
   await p.click('nav [data-tab=plan]'); await p.click('#uploadBtn'); await p.waitForSelector('input[name=fb]');
   ok((await modalText()).includes('Week 46'),'Load day opens on week 46'); await shot('load-day');
   for(const wd of ['Mon','Tue','Wed','Thu','Fri']) for(const k of ['DIPS_Plan','RES','PROD']) await p.check(`input[value="REPORTS/week_46/${k}_${wd}.xlsx"]`);
   // the uplifts outstanding: the reports up to Wednesday morning (the newest one decides what is outstanding)
-  for(const f of ['Mon_AM','Mon_PM','Tue_AM','Tue_PM','Wed_AM']) await p.check(`input[value="REPORTS/week_46/UPLIFTS_${f}.xlsx"]`);
+  await p.click('#modal [data-act="m:delivery"]'); for(const f of ['Mon_AM','Mon_PM','Tue_AM','Tue_PM','Wed_AM']) await p.check(`input[value="REPORTS/week_46/UPLIFTS_${f}.xlsx"]`);
   await p.click('#fbOk'); await p.waitForSelector('[data-act=add]'); await shot('load-preview');
   await p.click('[data-act=add]'); await p.waitForTimeout(400);
   await p.click('#uploadBtn'); await p.waitForSelector('input[name=fb]');
-  ok(/DIPS_Plan_Mon\.xlsx\s*✓ loaded/.test(await modalText()) && /PROD_Mon\.xlsx/.test(await modalText()),'loaded reports are tagged “✓ loaded”'); await p.click('#modal [data-act=close]');
+  ok(/DIPS_Plan_Mon\.xlsx[^✓⚠]{0,120}✓ loaded/.test(await modalText()) && /PROD_Mon\.xlsx/.test(await modalText()),'loaded reports are tagged “✓ loaded”'); await p.click('#modal [data-act=close]');
   const days=(await p.textContent('#pDay')).replace(/\s+/g,' ');
   ok(['Mon 09.11','Tue 10.11','Wed 11.11','Thu 12.11','Fri 13.11'].every(d=>days.includes(d)),'all five days loaded: '+days.trim());
   // someone updates Friday's report in the company folder: it is flagged, and replacing the day shows what changes
   await p.evaluate(()=>{ const t=window.__TREE.REPORTS.week_46['DIPS_Plan_Fri.xlsx']; const wb=XLSX.read(t.b64,{type:'base64'}); const n=wb.SheetNames[0];
     const rows=XLSX.utils.sheet_to_json(wb.Sheets[n],{header:1}); rows[1][7]=999; rows.splice(2,1); wb.Sheets[n]=XLSX.utils.aoa_to_sheet(rows); t.b64=XLSX.write(wb,{type:'base64',bookType:'xlsx'}); t.mod=Date.now(); });
   await p.click('#uploadBtn'); await p.waitForSelector('input[name=fb]');
-  ok(/DIPS_Plan_Fri\.xlsx\s*⚠ changed since loaded/.test(await modalText()),'a report changed in the folder after loading is tagged “⚠ changed since loaded”'); await shot('file-changed');
+  ok(/DIPS_Plan_Fri\.xlsx[^✓⚠]{0,120}⚠ changed since loaded/.test(await modalText()),'a report changed in the folder after loading is tagged “⚠ changed since loaded”'); await shot('file-changed');
   await p.check('input[value="REPORTS/week_46/DIPS_Plan_Fri.xlsx"]'); await p.check('input[value="REPORTS/week_46/RES_Fri.xlsx"]'); await p.click('#fbOk'); await p.waitForSelector('[data-act=add]'); await p.click('[data-act=add]');
   await p.waitForSelector('#modal [data-act=go]'); const rep1=await modalText();
   ok(rep1.includes('Replace what is loaded') && rep1.includes('Fri 13.11') && /−1\s*order/.test(rep1) && /1\s*weight change/.test(rep1),'replacing a day first shows the differences (−1 order, 1 weight change)'); await shot('replace-differences');

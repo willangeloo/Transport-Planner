@@ -4,6 +4,18 @@ What changed in each version, grouped as **Features**, **Bug fixes** and **Edits
 
 > Versions before 0.9.1 were built before this repository existed. They contained company data, so they aren't published or documented here.
 
+## v0.12.7 — 2026-11-30
+
+### Features
+- **Reports window:** wider, one line per file with **File name, Date modified, Tag, Uploaded** (when the planner loaded it) and **Size**. Four groups: **Master Data** (Customer Master, Fixed Routes), **Planning Data** (DIPS Plan, Resources, Products), **Delivery Control** (Uplifts, POD) and **Saved Plans** (Saved Plans, Snapshots). The week buttons run from the highest week to the lowest.
+- **Uplift Control › Cancel:** a match found when a report is loaded can be **confirmed or cancelled**. A cancelled allocation is not proposed again for that day, is skipped by *Confirm all*, can be **restored**, and is kept in the historic.
+
+### Edits
+- **The day of an uplift report is always the day it was uploaded** (the old "afternoon report = next day" rule is gone).
+- **Drop box:** now a small square at the top right of Uplift Control.
+- **Summary:** one row per order, always.
+- **Tests:** "today" is fixed after login (12 Nov 2026), so the checks no longer depend on the real date (the *New day* check broke once the real date passed 16 Nov).
+
 ## v0.12.6 — 2026-11-13
 
 ### Bug fixes
