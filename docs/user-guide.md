@@ -82,6 +82,7 @@ The planner is **locked** when it opens. Nothing can be used, viewed or changed 
 - **Delivery Control:** by week; Uplifts and POD. POD is shown but blocked (not used yet), so it can't be uploaded.
 - **Saved Plans:** by week; Saved Plans and Snapshots.
 The **week buttons** run left to right from the highest week to the lowest.
+A **drop area** at the top of the window (not in Saved Plans) takes reports from your computer: drop the files on it, or click it to choose them. They are recognised, saved in `REPORTS › week_XX` and imported, the same as **⤒ Upload from this computer**.
 Each file has its own line with the columns **File name**, **Date modified**, **Tag** (**✓ loaded**, **⚠ changed since loaded** or **not loaded**), **Uploaded** (when the planner loaded it) and **Size**. Ticks are kept when you switch group (not to Saved Plans), so planning and uplift files can be imported together.
 
 **Folders and laptops are managed only from inside the planner**: 👤 → **My folder…** for your own, **Options › Users** (Master only) for everyone's. Changes are saved into `MASTER_DATA/users.json`.

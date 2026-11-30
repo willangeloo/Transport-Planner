@@ -4,6 +4,11 @@ What changed in each version, grouped as **Features**, **Bug fixes** and **Edits
 
 > Versions before 0.9.1 were built before this repository existed. They contained company data, so they aren't published or documented here.
 
+## v0.12.71 — 2026-11-30
+
+### Features
+- **Reports window:** a **drop area** at the top (Master Data, Planning Data and Delivery Control) to drop reports from your computer, or click it to choose them. They are recognised, saved in their folder and imported, like **⤒ Upload from this computer**.
+
 ## v0.12.7 — 2026-11-30
 
 ### Features
