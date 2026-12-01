@@ -4,6 +4,15 @@ What changed in each version, grouped as **Features**, **Bug fixes** and **Edits
 
 > Versions before 0.9.1 were built before this repository existed. They contained company data, so they aren't published or documented here.
 
+## v0.12.8 — 2026-12-01
+
+### Features
+- **Uplift Control › Done checkbox:** a confirmed or manually planned uplift can be ticked as **done** (collected, not credited yet). **Done is not Complete:** the uplift stays outstanding and in the report until the warehouse confirms it; when a report no longer lists it, it is **complete** (archive). A done uplift is not marked *not done* by a later report, and is not printed again in Printing › Uplift. Box filter and **Done** line on Home. Kept in the historic.
+
+### Edits
+- **Matching planning ↔ uplift only by the same Ship To** (address number). The customer's address / Eircode is no longer used (some addresses are not accurate).
+- **Wording:** an uplift gone from the report is **complete** (was "completed").
+
 ## v0.12.71 — 2026-11-30
 
 ### Features
