@@ -4,6 +4,11 @@ What changed in each version, grouped as **Features**, **Bug fixes** and **Edits
 
 > Versions before 0.9.1 were built before this repository existed. They contained company data, so they aren't published or documented here.
 
+## v0.12.84 — 2026-12-02
+
+### Features
+- **Uplift › Planned days:** filter by the report **status** too (drop-down above the table), together with the box filters.
+
 ## v0.12.83 — 2026-12-02
 
 ### Features
