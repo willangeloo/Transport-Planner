@@ -304,11 +304,18 @@ const ok=(c,m)=>{ console.log((c?'PASS ':'FAIL ')+m); if(!c) process.exitCode=1;
       ok(t0===0 && /Ln Ty/.test(lt) && /CU/.test(lt) && await r.$$eval('table[data-tbl=upl] .uc-lines',x=>x.length)===0,'the › button under the order number opens its product lines; pressed again it closes them'); }
     await r.click('[data-ucv=days]'); await r.click('#dbUpl [data-dbwk="2026-11-09"]'); await r.click('#dbUpl [data-dbday="D2026-11-11"]');
     ok(await r.$$eval('table[data-tbl=upld] > tbody > tr',x=>x.length)===6 && /delivery: 5600/.test(await r.textContent('table[data-tbl=upld]')),'Planned days (same day buttons): Wednesday lists the deliveries with an uplift outstanding');
+    { const n=()=>r.$$eval('table[data-tbl=upld] > tbody > tr:not(.uc-lines)',x=>x.length); await r.selectOption('#ucFSt2','560'); const f1=await n(); await r.selectOption('#ucFSt2',''); const f0=await n(); ok(f1===6 && f0===6 && (await r.$$eval('#ucFSt2 option',o=>o.length))>=2,'v0.12.84: Planned days can be filtered by the report status too (Status 560: '+f1+')'); }
     await r.click('table[data-tbl=upld] [data-uctg] >> nth=0'); ok(await r.$$eval('table[data-tbl=upld] .uc-lines',x=>x.length)===1,'… with the same product lines toggle'); await r.click('table[data-tbl=upld] [data-uctg] >> nth=0');
     await r.click('#dbUpl [data-dbday="D2026-11-10"]'); ok(!(await r.$('table[data-tbl=upld] .flag.dup')),'a day before today has nothing “to confirm”'); await r.click('#dbUpl [data-dbday="D2026-11-11"]');
     await r.check('[data-ucs] >> nth=0'); await r.click('[data-uc=confsel]'); ok(Object.keys(await r.evaluate(()=>__rpUpl.plan())).length===1,'“Confirm selected” confirms one');
     await r.click('[data-uc=confall]'); const pl2=await r.evaluate(()=>__rpUpl.plan()); ok(Object.values(pl2).length===6 && Object.values(pl2).every(x=>x.date==='2026-11-11' && !x.manual),'“Confirm all”: every match is planned, status Auto');
     await r.click('[data-ucv=sum]'); ok((await r.$$eval('table[data-tbl=upl] tbody tr',x=>x.filter(t=>/Auto/.test(t.textContent) && !/Auto · /.test(t.textContent)).length))===6,'Day Planned shows the tag “Auto” (without the user name)');
+    { const rowsN=()=>r.$$eval('table[data-tbl=upl] > tbody > tr:not(.uc-lines)',x=>x.length);
+      ok((await r.$$eval('#ucFDay option',o=>o.map(x=>x.value))).includes('2026-11-11') && (await r.$$eval('#ucFSt option',o=>o.map(x=>x.value))).includes('560'),'v0.12.83: the summary has filters by day planned and by status');
+      await r.selectOption('#ucFDay','2026-11-11'); const a1=await rowsN(); await r.selectOption('#ucFDay','none'); const a2=await rowsN(); await r.selectOption('#ucFDay','');
+      await r.selectOption('#ucFSt','560'); const a3=await rowsN(); await r.selectOption('#ucFSt','');
+      ok(a1===6 && a2===0 && a3===6,`filter by day (Wed 11.11: ${a1}, not planned: ${a2}) and by status (560: ${a3})`);
+      await r.selectOption('#ucFDay','2026-11-11'); await r.click('.sclr[data-ucclr]'); ok(await r.inputValue('#ucFDay')==='' && await rowsN()===6,'the ✕ clears the day and status filters too'); }
     await r.click(`table[data-tbl=upl] [data-uact=hist][data-no="${st.open[0]}"]`); const hm=await r.textContent('#modal'); ok(/history/.test(hm) && /First seen in the report/.test(hm) && /Allocation confirmed \(auto\)/.test(hm) && /status 560/.test(hm),'(i) opens the history of the order: report snapshots and the confirmation');
     await r.fill('#uhNote','printed, keys at the bar'); await r.click('#modal [data-act=save]'); await r.waitForTimeout(200);
     ok(/printed, keys at the bar\s*Alex ·/.test(await r.textContent(`table[data-tbl=upl] tbody tr:has([data-no="${st.open[0]}"])`)),'Comments column: the last comment of the history, with who and when');
@@ -394,8 +401,12 @@ const ok=(c,m)=>{ console.log((c?'PASS ':'FAIL ')+m); if(!c) process.exitCode=1;
         ok(Object.keys(await r.evaluate(()=>__rpUpl.state().done)).join()===no2 && await r.$$eval('table[data-tbl=upld] .flag.dn',x=>x.length)===1 && Object.keys(await r.evaluate(()=>__rpUpl.plan())).length===6,'ticking Done marks the uplift as done (it stays planned and outstanding)');
         await r.click('[data-ucdf=dn]'); ok(await r.$$eval('table[data-tbl=upld] > tbody > tr:not(.uc-lines)',x=>x.length)===1,'box filter: done (1)'); await r.click('[data-ucdf=dn]');
         await r.click(`table[data-tbl=upld] [data-uact=hist][data-no="${no2}"]`); ok(/Marked as done — collected, not credited yet/.test(await r.textContent('#modal')),'the done mark is in the historic'); await r.click('#modal [data-act=close]');
+        // ↶ Undo: back to the previous status, and it leaves no line in the historic
+        await r.click(`table[data-tbl=upld] [data-uundo="${no2}"]`); await r.waitForTimeout(250);
+        ok(await r.evaluate(n=>!__rpUpl.state().done[n] && !(__rpUpl.state().items[n].hist||[]).some(h=>/Marked as done|Undo/.test(h.what)),no2),'↶ Undo goes back to the previous status and leaves nothing in the historic');
+        await r.check(`table[data-tbl=upld] [data-udone="${no2}"]`); await r.waitForTimeout(250);
         await r.click('[data-ucv=sum]'); ok(/done/.test(await r.textContent(`#tab-upl table[data-tbl=upl] tbody tr:has([data-no="${no2}"])`)) && await r.$$eval('table[data-tbl=upl] [data-udone]',x=>x.length)===6,'the summary shows the done flag and a Done checkbox on each planned uplift'); await r.click('[data-ucv=days]'); }
-      ok(await r.$$eval('table[data-tbl=upld] [data-uact=hist]',x=>x.length)===6 && (await r.$$eval('table[data-tbl=upld] thead th',x=>x.map(e=>e.textContent.trim()).filter(Boolean))).join('|')==='Uplift|Customer|Route · delivery|Status|Attempt|Done','Planned days: a historic (i) button on every line, an Attempt column and a Done checkbox column');
+      ok(await r.$$eval('table[data-tbl=upld] [data-uact=hist]',x=>x.length)===6 && (await r.$$eval('table[data-tbl=upld] thead th',x=>x.map(e=>e.textContent.trim()).filter(Boolean))).join('|')==='Uplift|Customer|Route · delivery|Status|Report status|Attempt|Done|Not done','Planned days: a historic (i) button on every line, Status and Report status columns, an Attempt column and Done / Not done checkbox columns');
       ok(await r.$$eval('table[data-tbl=upld] tbody tr .flag.ad',x=>x.every(e=>e.textContent.trim()==='Auto')),'Planned days: the Auto tag shows no user name');
       await r.click('[data-ucdf=auto]'); ok(await r.$$eval('table[data-tbl=upld] > tbody > tr',x=>x.length)===6,'a box on Planned days filters the list (confirmed · auto: 6)'); await r.click('[data-ucdf=man]'); ok(await r.$$eval('table[data-tbl=upld] > tbody > tr',x=>x.length)===0,'… (manual: none)'); await r.click('[data-ucdf=man]');
       // v0.12.6: a report of the same afternoon (15:00) still lists the uplifts planned today: they are NOT “not done”, and no day is listed twice
@@ -413,8 +424,21 @@ const ok=(c,m)=>{ console.log((c?'PASS ':'FAIL ')+m); if(!c) process.exitCode=1;
       const n0=await r.evaluate(()=>Object.keys(__rpUpl.state().items).length); ok(/6 already in Uplift Control — updated, not duplicated · 0 new/.test((await r.textContent('#modal')).replace(/\s+/g,' ')),'duplicate check: the orders already in Uplift Control are announced as updated, not duplicated');
       await r.click('[data-act=add]'); await r.waitForTimeout(900); ok(await r.evaluate(()=>Object.keys(__rpUpl.state().items).length)===n0,'loading the same orders again updates them: no uplift is duplicated ('+n0+')');
       await r.click('nav [data-tab=plan]'); await r.click('.subnav [data-tab=upl]');
+      const s1=await r.evaluate(()=>{ const it=Object.values(__rpUpl.state().items).filter(u=>!u.closed); return {open:it.length, att:it.filter(u=>(u.att||[]).length).length, plan:Object.keys(__rpUpl.plan()).length}; });
+      ok(s1.open===6 && s1.att===0 && s1.plan===6,'v0.12.81: uploading a newer report does NOT mark the planned uplifts as not done (still planned: 6)');
+      // the planner marks the uplifts that were not collected: a Not done button (the done one is left)
+      await r.click('[data-ucv=days]'); await r.click('#dbUpl [data-dbday="D2026-11-11"]');
+      { const nos=await r.evaluate(()=>{ const d=__rpUpl.state().done; return Object.keys(__rpUpl.plan()).filter(n=>!d[n]); });
+        for(const n of nos){ await r.check(`table[data-tbl=upld] [data-undone="${n}"]`); await r.waitForTimeout(150); }
+        // v0.12.82: Not done is a checkbox: unticking goes back to the previous status (the plan is back), ticking again marks it
+        const n1=nos[0]; ok(await r.isChecked(`table[data-tbl=upld] [data-undone="${n1}"]`),'Not done is a checkbox: ticked on the line of the day that was not done');
+        await r.uncheck(`table[data-tbl=upld] [data-undone="${n1}"]`); await r.waitForTimeout(200);
+        ok(await r.evaluate(n=>!(__rpUpl.state().items[n].att||[]).length && !!__rpUpl.plan()[n],n1),'unticking Not done goes back to the previous status: the plan is back, no attempt counted');
+        await r.check(`table[data-tbl=upld] [data-undone="${n1}"]`); await r.waitForTimeout(200); }
+      await r.click('[data-ucv=sum]');
       const s2=await r.evaluate(()=>{ const it=Object.values(__rpUpl.state().items).filter(u=>!u.closed); return {open:it.length, att:it.map(u=>(u.att||[]).length), plan:Object.keys(__rpUpl.plan()).length}; });
-      ok(s2.open===6 && s2.att.filter(n=>n===1).length===5 && s2.att.filter(n=>n===0).length===1 && s2.plan===1,'still outstanding after Wednesday: 5 plans are “not done” (1 attempt); the one marked DONE waits for the warehouse (not “not done”, still planned)');
+      ok(s2.open===6 && s2.att.filter(n=>n===1).length===5 && s2.att.filter(n=>n===0).length===1 && s2.plan===1,'the Not done button: 5 plans go to the historic as “not done” (1 attempt); the one marked DONE keeps waiting for the warehouse');
+      ok(await r.$$eval('table[data-tbl=upl] [data-uact=alloc]',x=>x.length)===6,'marking not done does not lock the uplifts: all 6 can still be allocated');
       const no=await r.evaluate(()=>Object.values(__rpUpl.state().items).find(u=>!u.closed&&(u.att||[]).length).no);
       await r.click(`#tab-upl [data-uact=alloc][data-no="${no}"]`); await r.waitForSelector('#uaDay'); await r.selectOption('#uaDay','D2026-11-13'); await r.waitForTimeout(100); await r.selectOption('#uaLoad',{index:0}); await r.click('#modal [data-act=ok]'); await r.waitForTimeout(300);
       ok(/2nd/.test(await r.textContent(`#tab-upl table[data-tbl=upl] tbody tr:has([data-no="${no}"])`)),'allocated again (Fri): the Attempt column says 2nd, with the day that was not done');
@@ -429,6 +453,41 @@ const ok=(c,m)=>{ console.log((c?'PASS ':'FAIL ')+m); if(!c) process.exitCode=1;
       await r.click('nav [data-tab=plan]'); await r.click('.subnav [data-tab=upl]'); await r.click('[data-ucv=days]'); await r.click('#dbUpl [data-dbday="D2026-11-13"]');
       ok(/complete/.test(await r.textContent('table[data-tbl=upld]')) && /Uplift/.test(await r.textContent('table[data-tbl=upld]')),'Planned days: a completed uplift stays on its day, only its status changes (completed)');
       ok(!e10.length,'no script errors (uplift attempts)'+(e10.length?': '+e10.join(' | '):'')); await c10.close(); }
+  // ---------- v0.12.81: SOP tab, responsive heading, clear-filter buttons, saved / unsaved status ----------
+  { const D5=path.join(TMP,'sop'); fs.cpSync(DEMO,D5,{recursive:true}); fs.writeFileSync(path.join(D5,'MASTER_DATA','Transport-SOP.html'),'<!doctype html><html><body><h1 id="sopmark">SOP demo page</h1></body></html>');
+    const c11=await demoContext(b,D5); const r=await c11.newPage(); const e11=[]; r.on('pageerror',e=>e11.push(e.message)); await r.goto('file://'+APP); ok(await enter(r,'Alex'),'Alex is in (v0.12.81)'); await r.clock.setFixedTime(new Date('2026-11-11T07:30:00'));
+    // SOP: a heading tab, same format as Delivery Shortages
+    ok((await r.textContent('#navSOP')).includes('SOP') && await r.evaluate(()=>document.getElementById('navSOP').classList.contains('bitab')),'a heading tab “SOP”, in the same style as Delivery Shortages');
+    await r.click('#navSOP'); await r.waitForSelector('#sopFrame',{timeout:15000}); { const fr=await (await r.$('#sopFrame')).contentFrame(); ok(/SOP demo page/.test(await fr.textContent('body')) && await r.$('#tab-sop .bi-bar'),'the SOP tab shows Transport-SOP.html from the company folder'); }
+    // heading fits every screen size: wraps instead of hiding options
+    for(const w of [1500,1000,600,360]){ await r.setViewportSize({width:w,height:800}); await r.waitForTimeout(250);
+      const bad=await r.evaluate(()=>{ const hd=document.querySelector('header'); const els=[...document.querySelectorAll('header nav button, header .bitab, header .hbtn, header .savest')].filter(e=>getComputedStyle(e).display!=='none'&&!e.hidden); const m=document.querySelector('main').getBoundingClientRect();
+        return {off:els.filter(e=>{ const b=e.getBoundingClientRect(); return b.width===0||b.left<-1||b.right>innerWidth+1; }).map(e=>e.id||e.textContent.trim().slice(0,12)), n:els.length, hscroll:document.documentElement.scrollWidth>innerWidth+1, mainTop:m.top>=hd.getBoundingClientRect().bottom-1}; });
+      ok(!bad.off.length && bad.n>=10 && !bad.hscroll && bad.mainTop,`heading at ${w}px: all ${bad.n} options visible (${bad.off.join(',')||'none cut off'})`); }
+    await r.setViewportSize({width:1360,height:800});
+    // clear-filter buttons
+    await r.click('nav [data-tab=res]'); await r.click('.subnav [data-tab=customers]'); await r.fill('#cSearch','zzz'); await r.click('#cDays [data-d="0"]'); await r.click('.sbox:has(#cSearch) .sclr');
+    ok(await r.inputValue('#cSearch')==='' && await r.$$eval('#cDays .chip.on',x=>x.map(e=>e.dataset.d).join())==='all','Customers: the ✕ beside the search clears the search and every filter of the page');
+    await r.click('nav [data-tab=report]'); await r.fill('#rSearch','zzz'); await r.click('.sbox:has(#rSearch) .sclr'); ok(await r.inputValue('#rSearch')==='','Change report: the ✕ clears the search and filters');
+    await r.click('nav [data-tab=plan]'); await r.fill('#pSearch','zzz'); await r.click('.sbox:has(#pSearch) .sclr'); ok(await r.inputValue('#pSearch')==='','Planning: the ✕ clears the search and filters');
+    // saved / unsaved status beside the Save button
+    ok(await r.evaluate(()=>{ const a=document.getElementById('saveBtn').getBoundingClientRect(), d=document.getElementById('saveSt').getBoundingClientRect(); return d.left>=a.right-1 && Math.abs((d.top+d.height/2)-(a.top+a.height/2))<6; }) && /green|ok/.test(await r.getAttribute('#saveSt','class')),'a small area beside Save: green when there is nothing to save');
+    await r.click('#reportsBtn'); await r.waitForSelector('input[name=fb]'); for(const wd of ['Mon','Tue','Wed','Thu','Fri']) for(const k of ['DIPS_Plan','RES','PROD']) await r.check(`input[value="REPORTS/week_46/${k}_${wd}.xlsx"]`);
+    await r.click('#modal [data-act="m:delivery"]'); await r.check('input[value="REPORTS/week_46/UPLIFTS_Wed_AM.xlsx"]'); await r.click('#fbOk'); await r.waitForSelector('[data-act=add]'); await r.click('[data-act=add]'); await r.waitForTimeout(1200);
+    ok(/bad/.test(await r.getAttribute('#saveSt','class')),'loading days and reports = unsaved work: red icon');
+    await r.click('#openBtn'); await r.waitForSelector('#saveNote'); ok(/Unsaved changes/.test(await r.textContent('#saveNote')),'the window of plans also says there are unsaved changes'); await r.click('#modal [data-act=close]');
+    await r.click('#saveBtn'); await r.click('#modal [data-act=json]'); await r.waitForTimeout(1200); await r.evaluate(()=>{ const m=document.getElementById('scrim'); m.classList.remove('on'); });
+    ok(/ok/.test(await r.getAttribute('#saveSt','class')),'after Save: green icon');
+    await r.click('nav [data-tab=plan]'); await r.click('.subnav [data-tab=upl]'); await r.click('[data-ucv=days]'); await r.click('#dbUpl [data-dbday="D2026-11-11"]'); await r.click('[data-ucc] >> nth=0'); await r.waitForTimeout(500);
+    ok(/bad/.test(await r.getAttribute('#saveSt','class')),'a change after saving: red icon');
+    await r.click('[data-ucu] >> nth=0'); await r.waitForTimeout(500);
+    ok(/ok/.test(await r.getAttribute('#saveSt','class')),'the change is undone: green again (the work matches the saved plan)');
+    // v0.12.82: Done / Not done are saved with the plan: ticking makes the icon red, ↶ Undo goes back (green again)
+    await r.click('[data-ucc] >> nth=0'); await r.waitForTimeout(400); await r.check('[data-udone] >> nth=0'); await r.waitForTimeout(500);
+    ok(/bad/.test(await r.getAttribute('#saveSt','class')),'ticking Done is a change to save: red icon');
+    await r.click('[data-uundo] >> nth=0'); await r.waitForTimeout(500); await r.click('[data-ucu] >> nth=0'); await r.waitForTimeout(500);
+    ok(/ok/.test(await r.getAttribute('#saveSt','class')),'↶ Undo goes back to the previous status: green again');
+    ok(!e11.length,'no script errors (v0.12.81)'+(e11.length?': '+e11.join(' | '):'')); await c11.close(); }
   // ---------- UPLIFT MATCH BY ADDRESS (v0.12.2): same Eircode, another Ship To — any loaded planning day ----------
   { const D3=path.join(TMP,'addr'); fs.cpSync(DEMO,D3,{recursive:true});
     const rd=f=>XLSX.utils.sheet_to_json(XLSX.readFile(path.join(D3,f)).Sheets[XLSX.readFile(path.join(D3,f)).SheetNames[0]],{header:1});
@@ -459,7 +518,7 @@ const ok=(c,m)=>{ console.log((c?'PASS ':'FAIL ')+m); if(!c) process.exitCode=1;
     ok(await q.evaluate(()=>Object.keys(window.__TREE.CHECK_SHEETS.JDE.week_46).includes('11.13 - Fri - Check Sheets - Alex - 16.35.pdf')),'a check-sheet PDF dropped in Printing is saved in CHECK_SHEETS/JDE/week_46 the same way');
     // Planning layout: Show on map under the KPIs, search under the day buttons (same width), the whole left side scrolls
     await q.click('nav [data-tab=plan]'); await q.click('#expAll');
-    ok(await q.evaluate(()=>{ const k=document.querySelector('#tab-plan .kpis').getBoundingClientRect(), m=document.getElementById('pBays').getBoundingClientRect(), s=document.getElementById('pSearch').getBoundingClientRect(), d=document.getElementById('dbPlan').getBoundingClientRect(), l=document.querySelector('#tab-plan .lhead').getBoundingClientRect();
+    ok(await q.evaluate(()=>{ const k=document.querySelector('#tab-plan .kpis').getBoundingClientRect(), m=document.getElementById('pBays').getBoundingClientRect(), s=document.getElementById('pSearch').closest('.sbox').getBoundingClientRect(), d=document.getElementById('dbPlan').getBoundingClientRect(), l=document.querySelector('#tab-plan .lhead').getBoundingClientRect();
       return m.top>=k.bottom && m.left>=k.left-1 && s.top>=d.bottom && Math.abs(s.width-d.width)<4 && l.top>=m.bottom && l.top>=s.bottom; }),'Planning: Show on map is under the KPIs, the search box under the day buttons and as wide, then Routes & orders');
     ok(await q.evaluate(()=>{ const sd=document.querySelector('#tab-plan .side'); return getComputedStyle(document.querySelector('#tab-plan .list')).overflowY==='visible' && sd.scrollHeight>sd.clientHeight; }),'… and the whole left side scrolls as one page');
     ok(!eA.length,'no script errors (upload from this computer)'+(eA.length?': '+eA.join(' | '):'')); await cA.close(); }

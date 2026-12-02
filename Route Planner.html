@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Route Planner BETA v0.12.8</title>
+<title>Route Planner BETA v0.12.84</title>
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -16,11 +16,11 @@
 *{box-sizing:border-box}
 html,body{margin:0;height:100%;font-family:Inter,system-ui,-apple-system,Segoe UI,sans-serif;color:var(--ink);background:var(--bg);font-size:13px}
 button,select,input{font:inherit;color:inherit}
-header{height:54px;display:flex;align-items:center;gap:24px;padding:0 18px;background:#12212e;color:#fff}
+header{min-height:54px;display:flex;flex-wrap:wrap;align-items:center;gap:0 24px;padding:4px 18px;background:#12212e;color:#fff}   /* v0.12.81: wraps onto more lines so every option is always reachable */
 .brand{display:flex;align-items:center;gap:10px;font-weight:700;font-size:15px;white-space:nowrap}
 .brand .tag{font-size:10px;font-weight:600;letter-spacing:.06em;background:#f59e0b;color:#12212e;padding:2px 7px;border-radius:99px}
-nav{display:flex;gap:4px;height:100%;overflow-x:auto;scrollbar-width:none;min-width:0}
-nav button{white-space:nowrap;background:none;border:0;color:#b9c6d2;padding:0 14px;cursor:pointer;font-weight:500;border-bottom:3px solid transparent;height:100%}
+nav{display:flex;flex-wrap:wrap;gap:0 4px;min-width:0}
+nav button{white-space:nowrap;background:none;border:0;color:#b9c6d2;padding:0 14px;cursor:pointer;font-weight:500;border-bottom:3px solid transparent;height:46px}
 nav button.on{color:#fff;border-bottom-color:#2dd4bf}
 nav button .n{display:inline-block;min-width:18px;padding:0 5px;margin-left:6px;border-radius:99px;background:#2dd4bf;color:#12212e;font-size:11px;font-weight:700}
 .spacer{flex:1}
@@ -35,8 +35,8 @@ nav button .n{display:inline-block;min-width:18px;padding:0 5px;margin-left:6px;
 .lineage:hover{color:#fff}
 .hbtn{background:#1f3344;border:1px solid #2c4659;color:#dbe5ee;border-radius:6px;padding:6px 10px;cursor:pointer}
 .hbtn:hover{background:#294257}
-main{height:calc(100% - 54px)}
-body.hassub main{height:calc(100% - 54px - 38px)}
+main{height:calc(100% - var(--hh,54px))}
+body.hassub main{height:calc(100% - var(--hh,54px) - 38px)}
 .subnav{height:38px;display:flex;align-items:flex-end;gap:6px;padding:0 18px;background:#1b3042;border-bottom:1px solid #0e1a24}
 .subnav[hidden]{display:none}
 .subnav-t{align-self:center;color:#7f93a4;font-size:11px;text-transform:uppercase;letter-spacing:.06em;margin-right:8px}
@@ -202,7 +202,12 @@ input[type=search]{border:1px solid var(--line);border-radius:6px;padding:7px 9p
 .flag.ad{background:#e7f5ec;color:var(--ok)}
 .flag.sp{background:#f1e8fb;color:#6b21a8}
 .flag.dup{background:var(--danger-soft);color:var(--danger)}
+.sbox{display:flex;align-items:center;gap:5px;flex:1;min-width:0}.sbox>input{flex:1;min-width:0}
+.sclr{flex:none;width:24px;height:24px;line-height:1;padding:0;border:1px solid var(--line);background:var(--card,#fff);color:var(--muted);border-radius:6px;cursor:pointer;font-size:12px}.sclr:hover{background:var(--hover,#eef1f4);color:var(--ink)}
 .hbtn{white-space:nowrap}
+header .spacer{flex:1 1 0;min-width:0}
+.savest{display:inline-block;width:11px;height:11px;border-radius:50%;flex:none;box-shadow:0 0 0 2px rgba(255,255,255,.3);cursor:help}.savewrap{display:inline-flex;align-items:center;gap:6px}
+.savest.ok{background:#22c55e}.savest.bad{background:#ef4444}
 header{gap:14px}
 @media (max-width:1500px){ header .hbtn:not(#userBtn) span{display:none} header .hbtn{padding:6px 9px} }
 @media (max-width:1500px){ header{gap:8px} nav{gap:1px} .ufold{display:none} nav button{padding:0 6px;font-size:12.5px} nav button.hl::before{margin-right:5px} .brand .co{max-width:6.5vw} .bitab{padding:6px 9px;font-size:12.5px} }
@@ -307,8 +312,9 @@ th.sortable:hover{text-decoration:underline}
 /* the Delivery Shortages tab sits apart, on the right, in its own colour */
 .bitab{white-space:nowrap;border:1px solid #38bdf8;background:#0c4a6e;color:#e0f2fe;font:inherit;font-size:13px;font-weight:600;border-radius:8px;padding:7px 12px;cursor:pointer}
 .bitab:hover{background:#075985}.bitab.on{background:#38bdf8;color:#082f49}
-#tab-shortages{display:none;flex-direction:column;overflow:hidden;background:var(--card)}
-#tab-shortages.on{display:flex}
+#tab-shortages,#tab-sop{display:none;flex-direction:column;overflow:hidden;background:var(--card)}
+#tab-shortages.on,#tab-sop.on{display:flex}
+#sopFrame{flex:1;width:100%;border:0;min-height:480px;background:#fff}
 .bi-bar{display:flex;gap:10px;align-items:center;flex-wrap:wrap;padding:10px 16px;border-bottom:3px solid #38bdf8;background:var(--soft)}
 .bi-bar h1{font-size:17px;margin:0}
 #biFrame{flex:1;width:100%;border:0;min-height:480px;background:#fff}
@@ -603,7 +609,7 @@ html[data-theme=dark] .hball.none{background:#0a1016;color:#6b7c8c;border-color:
 </head>
 <body>
 <header>
-  <div class="brandwrap"><div class="brand">Route Planner <span class="tag">BETA v0.12.8</span><span class="co" id="coName" hidden></span></div><div class="lineage" id="lineage"></div></div>
+  <div class="brandwrap"><div class="brand">Route Planner <span class="tag">BETA v0.12.84</span><span class="co" id="coName" hidden></span></div><div class="lineage" id="lineage"></div></div>
   <nav>
     <button data-tab="home" class="on">Home</button>
     <button data-tab="plan">Planning</button>
@@ -613,9 +619,10 @@ html[data-theme=dark] .hball.none{background:#0a1016;color:#6b7c8c;border-color:
     <button data-tab="options">Options</button>
   </nav>
   <div class="spacer"></div>
+  <button class="bitab" data-tab="sop" id="navSOP" title="Transport SOP — standard operating procedures (Transport-SOP.html in the company folder)">📘 SOP</button>
   <button class="bitab" data-tab="shortages" id="navBI" title="Delivery Shortages report (Power BI)">📊 Delivery Shortages</button>
   <button class="hbtn" id="userBtn" title="User and shared folder">👤</button>
-  <button class="hbtn" id="saveBtn" title="Save the plan: into PLANS/week_XX, save as…, or a snapshot to share">💾 <span>Save</span></button>
+  <span class="savewrap"><button class="hbtn" id="saveBtn" title="Save the plan: into PLANS/week_XX, save as…, or a snapshot to share">💾 <span>Save</span></button><span class="savest ok" id="saveSt" role="img" aria-label="Saved"></span></span>
   <button class="hbtn" id="reportsBtn" title="Reports: master data, planning data and saved plans in the company folder">📁 <span>Reports</span></button>
   <button class="hbtn" id="openBtn" title="Open a plan file (.json) or snapshot (.html) saved by someone">⤒ <span>Open plan</span></button>
   <button class="hbtn" id="resetBtn" title="Reset the whole application: plan, customer master, fixed routes, users file and folder links">↺ <span>Reset</span></button>
@@ -721,6 +728,7 @@ html[data-theme=dark] .hball.none{background:#0a1016;color:#6b7c8c;border-color:
   <section class="tab" id="tab-print"></section>
   <section class="tab" id="tab-options"></section>
   <section class="tab" id="tab-shortages"></section>
+  <section class="tab" id="tab-sop"></section>
 </main>
 
 <div class="scrim" id="scrim"><div class="modal" id="modal"></div></div>
@@ -2019,7 +2027,7 @@ const DATA = {customers:[], days:[]};   // customers come from MASTER_DEL_DETAIL
 <script>
 (function(){
 'use strict';
-const APP_VERSION='0.12.8';
+const APP_VERSION='0.12.84';
 // Pristine copy of this page (taken before the app touches the page) — used to write snapshot files.
 const PRISTINE = (()=>{ const c=document.documentElement.cloneNode(true); const e=c.querySelector('#embeddedPlan'); if(e) e.remove(); return '<!doctype html>\n'+c.outerHTML; })();
 let EMB=null; try{ const el=document.getElementById('embeddedPlan'); if(el) EMB=JSON.parse(el.textContent); }catch(e){ EMB=null; }
@@ -2043,6 +2051,7 @@ const DEF_COLOR = '#1f2937';
 
 // ---------- storage ----------
 // v0.10.1: the tool opens locked; .gated hides everything behind the start window
+const SAVEDKEY='routePlannerBeta.v082.saved'+NS;
 const KEY='routePlannerBeta.v082.state'+NS, UPKEY='routePlannerBeta.v082.days'+NS, PREFKEY='routePlannerBeta.v082.prefs'+NS;
 function load(k,def){ try{ const r=localStorage.getItem(k); if(r){ const p=JSON.parse(r); if(p!=null) return p; } }catch(e){} return def; }
 function store(k,v){ try{ localStorage.setItem(k,JSON.stringify(v)); return true; }catch(e){ return false; } }
@@ -2056,9 +2065,9 @@ if(!Array.isArray(S.log)) S.log=[]; if(!Array.isArray(S.added)) S.added=[]; if(!
 function uplState(){ if(!S.upl||typeof S.upl!=='object'||Array.isArray(S.upl)) S.upl={}; ['items','man','conf','canc','done'].forEach(k=>{ if(!S.upl[k]||typeof S.upl[k]!=='object'||Array.isArray(S.upl[k])) S.upl[k]={}; }); if(!Array.isArray(S.upl.reports)) S.upl.reports=[]; return S.upl; }
 uplState();
 if(!S.prod||typeof S.prod!=='object'||Array.isArray(S.prod)) S.prod={}; if(!S.prod.orders||typeof S.prod.orders!=='object'||Array.isArray(S.prod.orders)) S.prod.orders={}; if(!Array.isArray(S.prod.files)) S.prod.files=[];
-function save(){ store(KEY,S); }
+function save(){ store(KEY,S); schedSaveSt(); }
 let UPLOADS = load(UPKEY, EMB?clone0(EMB.uploads):[]); if(!Array.isArray(UPLOADS)) UPLOADS=[];   // one entry per uploaded day
-function saveUploads(){ return store(UPKEY,UPLOADS); }
+function saveUploads(){ schedSaveSt(); return store(UPKEY,UPLOADS); }
 let PREFS = Object.assign({hideSample:false, name:'', lineage:null, theme:'system'}, EMB?{hideSample:!!(EMB.prefs&&EMB.prefs.hideSample), lineage:{label:'Snapshot', current:EMB.fileName||'', history:EMB.history||[]}}:{}, load(PREFKEY,{}));
 function savePrefs(){ store(PREFKEY,PREFS); }
 // v0.11.0: light or dark theme, per browser (not saved with the plan)
@@ -2235,10 +2244,21 @@ function uplProposals(){ return uplCalc().prop; }
 // as "not done"; the plan in force is attempt att.length+1.
 // v0.12.8: DONE ≠ COMPLETE. Done = the planner ticked a planned uplift as collected, but it is not credited to the customer yet (the warehouse has to confirm it): it stays in the report.
 // Complete = collected AND confirmed by the warehouse: the uplift is gone from the report (the archive).
+// v0.12.82: Done and Not done are checkboxes, kept in the plan. Before each change the previous status is kept, so ↶ Undo goes back to it (it leaves no line in the historic: the line of the change it undoes is taken out too)
+function uplSnap(u, act){ (u.stk=u.stk||[]).push({act, done:S.upl.done[u.no]?JSON.parse(JSON.stringify(S.upl.done[u.no])):null, conf:S.upl.conf[u.no]?JSON.parse(JSON.stringify(S.upl.conf[u.no])):null, man:S.upl.man[u.no]?JSON.parse(JSON.stringify(S.upl.man[u.no])):null, att:JSON.parse(JSON.stringify(u.att||[])), hlen:(u.hist||[]).length}); if(u.stk.length>20) u.stk.shift(); }
+function uplUndo(no){
+  if(!guard('edit','undo uplift status changes')) return; const u=S.upl.items[no]; if(!u||!u.stk||!u.stk.length) return; const z=u.stk.pop();
+  ['done','conf','man'].forEach(k=>{ if(z[k]) S.upl[k][no]=z[k]; else delete S.upl[k][no]; }); u.att=z.att; if(u.hist) u.hist.length=Math.min(u.hist.length,z.hlen);
+  if(!u.stk.length) delete u.stk; uplChanged(); toast(`Uplift ${no}: back to the previous status`); }
+function uplNotDone(no){
+  if(!guard('edit','mark uplifts as not done')) return; const u=S.upl.items[no]; if(!u||u.closed) return; const x=uplCalc().plan[no];
+  if(!x){ toast('Only a planned uplift can be marked as not done'); return; }
+  uplSnap(u,'nd'); uplMiss(u,x,'marked as not done by '+(FOLDER.user||'the planner')); delete S.upl.conf[no]; delete S.upl.man[no];
+  uplChanged(); toast(`Uplift ${no}: not done on ${dayLbl(x.date)} — it can be planned again (next attempt)`); }
 function uplDone(no, on){
   if(!guard('edit','mark uplifts as done')) return; const u=S.upl.items[no]; if(!u||u.closed) return; const x=uplCalc().plan[no];
-  if(on){ if(!x){ toast('Only a planned uplift (confirmed or by hand) can be marked as done'); return uplChanged(); } S.upl.done[no]={date:x.date, by:FOLDER.user||'', ts:new Date().toISOString()}; uplHist(u,'Marked as done — collected, not credited yet (the warehouse must confirm it)',{date:x.date, route:x.day&&x.load?uplBayTxt(x):uplRouteTxt(x)}); }
-  else { if(!S.upl.done[no]) return; delete S.upl.done[no]; uplHist(u,'Done mark removed',{date:x?x.date:''}); }
+  if(on){ if(!x){ toast('Only a planned uplift (confirmed or by hand) can be marked as done'); return uplChanged(); } uplSnap(u,'done'); S.upl.done[no]={date:x.date, by:FOLDER.user||'', ts:new Date().toISOString()}; uplHist(u,'Marked as done — collected, not credited yet (the warehouse must confirm it)',{date:x.date, route:x.day&&x.load?uplBayTxt(x):uplRouteTxt(x)}); }
+  else { if(!S.upl.done[no]) return; uplSnap(u,'done'); delete S.upl.done[no]; uplHist(u,'Done mark removed',{date:x?x.date:''}); }
   uplChanged(); }
 const ordinal = n => n===1?'1st':n===2?'2nd':n===3?'3rd':n+'th';
 const uplAttNo = u => ((u&&u.att)||[]).length+1;
@@ -2372,8 +2392,8 @@ function uplApply(rep){
     Object.assign(u,{ship:x.ship, name:x.name, reason:x.reason||'', raised:x.raised||u.raised||null, lines:x.lines, lastAt:rep.at, lastFile:rep.file, po:x.po||'', shipment:x.shipment||'', status:x.status!=null?x.status:null, value:x.value!=null?x.value:null});
     if(!what && old!==JSON.stringify([u.status,u.value,u.shipment,(u.lines||[]).length])) what='Changed in the report';
     if(what) snap(u,what);
-    // v0.12.4: still outstanding after the day it was planned for = not done: the plan goes to the historic. v0.12.6: only when the report is from a LATER day (a report of the same afternoon still lists what was collected today)
-    const pc=S.upl.man[u.no]||S.upl.conf[u.no]; if(pc && pc.date && pc.date<rep.at.slice(0,10) && !U.done[u.no]){ uplMiss(u, bc.plan[u.no]||{date:pc.date, manual:!!S.upl.man[u.no], by:pc.by}, 'still outstanding in the report of '+fmtAt(rep.at)); delete S.upl.man[u.no]; delete S.upl.conf[u.no]; rec.missed=(rec.missed||0)+1; } });
+    // v0.12.81: a plan is never marked “not done” by a report: the planner marks it with the Not done button
+    });
   Object.values(U.items).forEach(u=>{ if(u.closed || seen.has(u.no)) return; const p=before[u.no];
     u.closed={at:rep.at, file:rep.file, date:p?p.date:'', load:p?p.load:'', route:p?uplRouteTxt(p):'', driver:p&&p.day&&p.load?loadInfo(p.day,p.load).driver:'', truck:p&&p.day&&p.load?loadInfo(p.day,p.load).truck:'', manual:!!(p&&p.manual), planned:!!(bc.plan[u.no]), done:!!U.done[u.no]}; delete U.done[u.no];
     delete U.man[u.no]; delete U.conf[u.no]; delete U.canc[u.no]; snap(u,'Not in the report any more — archived (charged)'); rec.closed++; });
@@ -2506,7 +2526,7 @@ function uplExportWorkbook(){
   XLSX.writeFile(wb,`Uplift_${todayStr()}.xlsx`); toast(`Exported Uplift_${todayStr()}.xlsx (Summary ${sum.length-1} · Archive ${arc.length-1})`);
 }
 // ---------- Uplift Control (v0.12.0): every uplift outstanding and the records of completed ones, with the day and route planned ----------
-const UC={view:'sum', f:'open', df:'all', q:'', day:null, sel:new Set(), open:new Set()};
+const UC={view:'sum', f:'open', df:'all', fd:'', fs:'', q:'', day:null, sel:new Set(), open:new Set()};
 const ucDayKey = () => (UC.day && dayMap[UC.day]) ? UC.day : (dayMap[P.day] ? P.day : (DATA.days[0]?DATA.days[0].key:null));
 function ucCust(u){ const c=custMap[u.ship]; return `<b>${esc(u.name)}</b><div class="muted">${esc(u.ship)}${c&&c.bay?' · '+esc(c.bay):''}</div>`; }   // v0.12.4: no address in the uplift lists
 // v0.12.2: the (i) icon (an italic i in a circle, drawn here — currentColor, so it follows the theme)
@@ -2532,20 +2552,26 @@ function renderUplCtl(){
     ${last?`<div class="note info" style="margin-bottom:12px">Outstanding as of the report of <b>${esc(fmtAt(last.at))}</b> (${esc(last.file)}). <b>${Object.keys(pr).length}</b> match${Object.keys(pr).length!==1?'es':''} with a delivery to confirm in <b>Planned days</b>.</div>`:'<div class="note warn" style="margin-bottom:12px">No uplifts report loaded yet. Load the newest <b>UPLIFTS</b> / <b>CU_Rep</b> report from REPORTS › week_XX.</div>'}`;
   if(UC.view==='days'){ el.innerHTML=`<div class="rep">${head}${ucDaysHtml(cc,ro)}</div>`; ucWireDrop(); return; }
   const F={open:u=>!u.closed, dn:u=>!u.closed&&!!S.upl.done[u.no]&&!!pl[u.no], conf:u=>!u.closed&&!!pr[u.no], none:u=>!u.closed&&!pl[u.no]&&!pr[u.no], auto:u=>!u.closed&&pl[u.no]&&!pl[u.no].manual, hand:u=>!u.closed&&pl[u.no]&&pl[u.no].manual, done:u=>!!u.closed, all:()=>true};
-  const q=UC.q.toLowerCase(); const seenNo=new Set(); const rows=all.filter(u=>!seenNo.has(u.no)&&seenNo.add(u.no)).filter(F[UC.f]||F.open).filter(u=>!q||[u.no,u.ship,u.name,u.note,u.po,u.shipment,uplProducts(u),(custMap[u.ship]||{}).bay].some(v=>String(v||'').toLowerCase().includes(q)));
+  const q=UC.q.toLowerCase(); const seenNo=new Set(); const rows=all.filter(u=>!seenNo.has(u.no)&&seenNo.add(u.no)).filter(F[UC.f]||F.open).filter(u=>{ const x=pl[u.no], dt=u.closed?u.closed.date:(x?x.date:'');   // v0.12.83: filter by the day planned and by the report status
+      return (!UC.fd || (UC.fd==='none'?!dt:dt===UC.fd)) && (!UC.fs || String(u.status==null?'':u.status)===UC.fs); }).filter(u=>!q||[u.no,u.ship,u.name,u.note,u.po,u.shipment,uplProducts(u),(custMap[u.ship]||{}).bay].some(v=>String(v||'').toLowerCase().includes(q)));
+  const dayOpts=[...new Set(all.map(u=>u.closed?u.closed.date:(pl[u.no]?pl[u.no].date:'')).filter(Boolean))].sort(), stOpts=[...new Set(all.map(u=>u.status==null?'':String(u.status)).filter(Boolean))].sort((a,b)=>a-b);
+  const filt=`<select id="ucFDay" class="secf" title="Filter by the day planned"><option value="">All days</option>${dayOpts.map(d=>`<option value="${d}" ${UC.fd===d?'selected':''}>${esc(dayLbl(d))}</option>`).join('')}<option value="none" ${UC.fd==='none'?'selected':''}>No day (not planned)</option></select><select id="ucFSt" class="secf" title="Filter by the status of the report (Next Status)"><option value="">All statuses</option>${stOpts.map(t=>`<option value="${esc(t)}" ${UC.fs===t?'selected':''}>Status ${esc(t)}</option>`).join('')}</select>`;
   const kpi=(f,n,t)=>`<div class="kpi click ${UC.f===f?'on2':''}" data-ucf="${f}"><b>${n}</b><span>${t}</span></div>`; const cnt=f=>all.filter(F[f]).length;
+  const undoBtn=u=>(!ro&&!u.closed&&u.stk&&u.stk.length)?` <button class="btn sm" data-uundo="${esc(u.no)}" title="Go back to the previous status (done / not done)">↶ Undo</button>`:'';
   const tr=u=>{ const x=pl[u.no], p=pr[u.no], cl=u.closed; let route, day;
     if(cl){ route=cl.route?`${esc(cl.route)}${cl.driver?`<div class="muted">${esc(cl.driver)}</div>`:''}`:'<span class="muted">—</span>'; day=`${cl.date?esc(dayLbl(cl.date)):'—'}<div><span class="flag">complete</span></div>`; }
     else if(x){ const li=x.day&&x.load?loadInfo(x.day,x.load):null; route=`<b>${esc(uplRouteTxt(x))}</b>${li?`<div class="muted">${esc([li.driver,li.helper].filter(Boolean).join(' + ')||'no driver')}</div>`:''}`;
-      day=`${x.day?`<button class="btn sm" data-uact="goday" data-no="${esc(u.no)}" data-day="${esc(x.day)}" title="Open this day in Planning">${esc(dayLabel(x.day))}</button>`:esc(uplWhenTxt(x))}<div>${ucTag(x)}${S.upl.done[u.no]?' <span class="flag dn" title="Collected — the warehouse has not credited it yet">done</span>':''}</div><label class="uc-dn" title="Collected by the driver, not credited yet: the warehouse must confirm it (then it leaves the report = complete)"><input type="checkbox" data-udone="${esc(u.no)}" ${S.upl.done[u.no]?'checked':''} ${ro?'disabled':''}> done</label>`; }
-    else { route='<b style="color:var(--danger)">Not Planned</b>'; day='<span class="muted">—</span>'; }   // v0.12.3: the matches to confirm are flagged in Planned days only
+      day=`${x.day?`<button class="btn sm" data-uact="goday" data-no="${esc(u.no)}" data-day="${esc(x.day)}" title="Open this day in Planning">${esc(dayLabel(x.day))}</button>`:esc(uplWhenTxt(x))}<div>${ucTag(x)}${S.upl.done[u.no]?' <span class="flag dn" title="Collected — the warehouse has not credited it yet">done</span>':''}</div><label class="uc-dn" title="The uplift was not collected on this day: it goes to the historic and can be planned again (next attempt)"><input type="checkbox" data-undone="${esc(u.no)}" ${ro?'disabled':''}> not done</label> <label class="uc-dn" title="Collected by the driver, not credited yet: the warehouse must confirm it (then it leaves the report = complete)"><input type="checkbox" data-udone="${esc(u.no)}" ${S.upl.done[u.no]?'checked':''} ${ro?'disabled':''}> done</label>${undoBtn(u)}`; }
+    else { route='<b style="color:var(--danger)">Not Planned</b>'; day='<span class="muted">—</span>'+undoBtn(u); }   // v0.12.3: the matches to confirm are flagged in Planned days only
     const acts=cl||ro?'':`<button class="btn sm" data-uact="alloc" data-no="${esc(u.no)}">Allocate</button>`;
     return `<tr><td><span class="upl-no">${esc(u.no)}</span>${ucToggle(u)}</td><td>${ucCust(u)}</td><td>${u.status!=null?esc(u.status):'—'}</td><td data-s="${u.value==null?'':u.value}" style="text-align:right;white-space:nowrap">${esc(money(u.value))}</td><td>${route}</td><td>${day}</td><td data-s="${u.closed?'':(u.att||[]).length+1}">${ucAttempt(u,x)}</td><td data-s="${esc(u.firstAt||'')}">${esc((fmtAt(u.firstAt)||'').slice(0,9))}</td><td data-s="${esc(u.lastAt||'')}">${esc((fmtAt(u.lastAt)||'').slice(0,9))}</td><td>${ucComment(u)}</td><td>${infoBtn(u.no)}</td><td class="no-print">${acts}</td></tr>${ucLines(u,12)}`; };
   el.innerHTML=`<div class="rep">${head}
     <div class="kpis">${kpi('open',open.length,'outstanding')}${kpi('conf',cnt('conf'),'to confirm')}${kpi('none',cnt('none'),'not planned · no delivery')}${kpi('auto',cnt('auto'),'planned · auto')}${kpi('hand',cnt('hand'),'planned · manual')}${kpi('dn',cnt('dn'),'done · not credited yet')}${kpi('done',done.length,'complete (archive)')}${kpi('all',all.length,'all')}</div>
-    <div class="card"><h2>↩ Uplift summary <span class="muted" style="font-weight:400">(${rows.length})</span><span class="spacer"></span><input type="search" id="ucQ" class="secf" placeholder="Search uplift, customer, ship to, bay…" value="${esc(UC.q)}"></h2>
+    <div class="card"><h2>↩ Uplift summary <span class="muted" style="font-weight:400">(${rows.length})</span><span class="spacer"></span>${filt}<input type="search" id="ucQ" class="secf" placeholder="Search uplift, customer, ship to, bay…" value="${esc(UC.q)}"><button type="button" class="sclr" data-ucclr="1" title="Clear the search and the filters of this page" aria-label="Clear filters">✕</button></h2>
      ${rows.length?`<table class="uc-tbl" data-tbl="upl"><thead><tr><th>Uplift Order</th><th>Customer Name</th><th>Status</th><th style="text-align:right">Value</th><th>Route</th><th>Day Planned</th><th>Attempt</th><th>First seen</th><th>Last seen</th><th>Comments</th><th></th><th class="no-print"></th></tr></thead><tbody>${rows.map(tr).join('')}</tbody></table>`:'<div class="empty small">No uplifts here.</div>'}</div>
     <div class="card"><h2>📥 Reports loaded <span class="muted" style="font-weight:400">(${reps.length})</span></h2>${reps.length?`<table><thead><tr><th>Report time</th><th>File</th><th>Uplifts</th><th>New</th><th>Completed</th><th>Loaded</th></tr></thead><tbody>${reps.map(r=>`<tr><td><b>${esc(fmtAt(r.at))}</b>${r.old?'<div class="muted">older than the newest — record only</div>':''}</td><td class="muted">${esc(r.path||r.file)}</td><td>${r.n}</td><td>${r.old?'—':r.added}</td><td>${r.old?'—':r.closed}</td><td class="muted">${esc(fmtTime(r.loadedAt))}${r.by?' · '+esc(r.by):''}</td></tr>`).join('')}</tbody></table>`:'<div class="empty small">None yet.</div>'}</div></div>`;
+  { const f2=$('ucFSt2'); if(f2) f2.onchange=e=>{ UC.fs=e.target.value; renderUplCtl(); }; }
+  { const fd=$('ucFDay'), fs=$('ucFSt'); if(fd) fd.onchange=e=>{ UC.fd=e.target.value; renderUplCtl(); }; if(fs) fs.onchange=e=>{ UC.fs=e.target.value; renderUplCtl(); }; }
   const qi=$('ucQ'); if(qi) qi.oninput=e=>{ UC.q=e.target.value; const pos=e.target.selectionStart; renderUplCtl(); const n=$('ucQ'); n.focus(); n.setSelectionRange(pos,pos); };
   ucWireDrop();
 }
@@ -2574,22 +2600,26 @@ function ucDaysHtml(cc, ro){
     (u.att||[]).forEach((a,i)=>{ if(a.date===d.date) all.push({u, x:{date:d.date, day:dk, load:a.load||null, manual:a.manual, by:a.by}, st:'miss', n:i+1}); }); });
   const order=v.routes.map(r=>String(r.id||'')); all.sort((a,b)=>order.indexOf(String(a.x.load||''))-order.indexOf(String(b.x.load||''))||a.u.name.localeCompare(b.u.name));
   const cnt=k=>all.filter(r=>r.st===k).length, nP=cnt('prop');
-  const flt=UC.df||'all', rows=flt==='all'?all:flt==='dn'?all.filter(r=>r.dn):all.filter(r=>r.st===flt);
+  const flt=UC.df||'all', rows0=flt==='all'?all:flt==='dn'?all.filter(r=>r.dn):all.filter(r=>r.st===flt), rows=UC.fs?rows0.filter(r=>String(r.u.status==null?'':r.u.status)===UC.fs):rows0;   // v0.12.84: also filtered by the report status
+  const stOpts=[...new Set(all.map(r=>r.u.status==null?'':String(r.u.status)).filter(Boolean))].sort((a,b)=>a-b);
   UC.sel=new Set([...UC.sel].filter(no=>all.some(r=>r.st==='prop'&&r.u.no===no)));
   const tr=({u,x,st,n,dn})=>{ const sh=u.ship; const drop=v.routes.flatMap(r=>r.drops.map(dr=>({r,dr}))).find(o=>o.dr.ship===sh && String(o.dr.load||'')===String(x.load||'')); const li=x.load?loadInfo(dk,x.load):null;
     const stH=st==='canc'?'<span class="flag" style="background:#eef1f4;color:#4b5563">cancelled</span>':st==='prop'?'<span class="flag dup">to confirm</span>':st==='comp'?'<span class="flag">complete</span>'+(x.manual?' <span class="flag mv">Manual</span>':''):st==='miss'?'<span class="flag dup" style="background:#fde8ea;color:#b4232f">not done</span>'+(x.manual?' <span class="flag mv">Manual'+(x.by?' · '+esc(x.by):'')+'</span>':''):ucTag(x);
     const att=st==='miss'?`<b>${ordinal(n)}</b>`:`<b>${ordinal((u.att||[]).length+1)}</b>`;
+    const lastMiss=st==='miss'&&n===(u.att||[]).length&&u.stk&&u.stk.length&&u.stk[u.stk.length-1].act==='nd';
+    const ndc=st==='comp'?'':(st==='auto'||st==='man')?`<input type="checkbox" data-undone="${esc(u.no)}" ${ro?'disabled':''} title="Not collected on this day: it goes to the historic and can be planned again (next attempt)">`:st==='miss'?`<input type="checkbox" data-undone="${esc(u.no)}" checked ${ro||!lastMiss?'disabled':''} title="Not done — untick to go back to the previous status">`:'';
+    const undoB=(!ro&&u.stk&&u.stk.length&&(st==='auto'||st==='man'||lastMiss))?` <button class="btn sm" data-uundo="${esc(u.no)}" title="Go back to the previous status (done / not done)">↶ Undo</button>`:'';
     const dnc=st==='comp'?'<span title="Complete: confirmed by the warehouse">✓</span>':(st==='auto'||st==='man')?`<input type="checkbox" data-udone="${esc(u.no)}" ${dn?'checked':''} ${ro?'disabled':''} title="Collected, not credited yet — the warehouse must confirm it">`:'';
-    const act=ro||st==='comp'||st==='miss'?'':st==='canc'?`<button class="btn sm" data-ucr="${esc(u.no)}" title="Put the match back to confirm">Restore</button>`:st==='prop'?`<button class="btn sm pri" data-ucc="${esc(u.no)}">Confirm</button> <button class="btn sm" data-ucx="${esc(u.no)}" title="Cancel this automatic allocation: it is not proposed again for this day (kept in the historic)">Cancel</button>`:st==='auto'?`<button class="btn sm" data-ucu="${esc(u.no)}">Unconfirm</button>`:`<button class="btn sm" data-uact="alloc" data-no="${esc(u.no)}">Allocate</button>`;
+    const act=ro||st==='comp'||st==='miss'?'':st==='canc'?`<button class="btn sm" data-ucr="${esc(u.no)}" title="Put the match back to confirm">Restore</button>`:st==='prop'?`<button class="btn sm pri" data-ucc="${esc(u.no)}">Confirm</button> <button class="btn sm" data-ucx="${esc(u.no)}" title="Cancel this automatic allocation: it is not proposed again for this day (kept in the historic)">Cancel</button>`:(st==='auto'?`<button class="btn sm" data-ucu="${esc(u.no)}">Unconfirm</button>`:`<button class="btn sm" data-uact="alloc" data-no="${esc(u.no)}">Allocate</button>`)+``;
     return `<tr class="${st==='miss'?'uc-miss':''}"><td>${st==='prop'&&!ro?`<input type="checkbox" data-ucs="${esc(u.no)}" ${UC.sel.has(u.no)?'checked':''}>`:''}</td><td><span class="upl-no">${esc(u.no)}</span>${ucToggle(u)}</td><td>${ucCust(u)}</td>
       <td><b>${esc(x.load?routeName(dk,x.load):'not on a route')}</b>${li?`<div class="muted">${esc([li.driver,li.helper].filter(Boolean).join(' + ')||'no driver')}${li.truck?' · '+esc(li.truck):''}</div>`:''}${drop?`<div class="muted small">delivery: ${drop.dr.uids.map(x2=>esc(ORD[x2].o)).join(', ')}</div>`:(x.manual&&st!=='miss'&&st!=='comp'?'<div class="muted small">no delivery to this customer on this route (by hand)</div>':'')}</td>
-      <td>${stH}${dn?' <span class="flag dn">done</span>':''}</td><td>${att}</td><td style="text-align:center">${dnc}</td><td>${infoBtn(u.no)}</td><td class="no-print">${act}</td></tr>${ucLines(u,9)}`; };
+      <td>${stH}${dn?' <span class="flag dn">done</span>':''}</td><td>${u.status!=null?esc(u.status):'—'}</td><td>${att}</td><td style="text-align:center">${dnc}</td><td style="text-align:center">${ndc}</td><td>${infoBtn(u.no)}</td><td class="no-print">${act}${undoB}</td></tr>${ucLines(u,11)}`; };
   const kb=(k,n,t,col)=>`<div class="kpi click ${flt===k?'on2':''}" data-ucdf="${k}"><b${col?` style="color:${col}"`:''}>${n}</b><span>${t}</span></div>`;
   return `<div class="rs-daybar" id="dbUpl">${dayBarHtml('upl')}</div>
    <div class="kpis">${kb('prop',nP,'to confirm','var(--warn)')}${kb('auto',cnt('auto'),'confirmed · auto')}${kb('man',cnt('man'),'manual')}${kb('canc',cnt('canc'),'cancelled')}${kb('dn',all.filter(r=>r.dn).length,'done · not credited yet')}${kb('comp',cnt('comp'),'complete')}${kb('miss',cnt('miss'),'not done')}${kb('all',all.length,'uplifts on '+esc(d.label))}</div>
-   <div class="card"><h2>${esc(d.label)} · deliveries with an uplift <span class="spacer"></span>${ro||!nP?'':`<button class="btn sm" data-uc="confsel" ${UC.sel.size?'':'disabled'}>Confirm selected${UC.sel.size?' ('+UC.sel.size+')':''}</button><button class="btn sm pri" data-uc="confall">Confirm all (${nP})</button>`}</h2>
+   <div class="card"><h2>${esc(d.label)} · deliveries with an uplift <span class="spacer"></span><select id="ucFSt2" class="secf" title="Filter by the status of the report (Next Status)"><option value="">All statuses</option>${stOpts.map(t=>`<option value="${esc(t)}" ${UC.fs===t?'selected':''}>Status ${esc(t)}</option>`).join('')}</select>${ro||!nP?'':`<button class="btn sm" data-uc="confsel" ${UC.sel.size?'':'disabled'}>Confirm selected${UC.sel.size?' ('+UC.sel.size+')':''}</button><button class="btn sm pri" data-uc="confall">Confirm all (${nP})</button>`}</h2>
     <p class="muted small" style="margin:0 16px 8px">The customer has a delivery on this day and an uplift outstanding. Confirm to plan it with that delivery (status <b>Auto</b>): it then shows in Planning, Printing › Uplift and the Change report, and follows the delivery if it is moved on this day. Allocate by hand to put an uplift on any other route. An uplift stays on its day: when it is charged it shows <b>complete</b>, when it is still outstanding after the day it shows <b>not done</b> and the next day planned is the next attempt. The boxes filter the list.</p>
-    ${rows.length?`<table class="uc-tbl" data-tbl="upld"><thead><tr><th></th><th>Uplift</th><th>Customer</th><th>Route · delivery</th><th>Status</th><th>Attempt</th><th>Done</th><th></th><th class="no-print"></th></tr></thead><tbody>${rows.map(tr).join('')}</tbody></table>`:`<div class="empty small">${all.length?'No uplift with this status on '+esc(d.label)+'.':'No delivery on '+esc(d.label)+' matches an outstanding uplift.'}</div>`}</div>`;
+    ${rows.length?`<table class="uc-tbl" data-tbl="upld"><thead><tr><th></th><th>Uplift</th><th>Customer</th><th>Route · delivery</th><th>Status</th><th title="Next Status of the report">Report status</th><th>Attempt</th><th>Done</th><th>Not done</th><th></th><th class="no-print"></th></tr></thead><tbody>${rows.map(tr).join('')}</tbody></table>`:`<div class="empty small">${all.length?'No uplift with this status on '+esc(d.label)+'.':'No delivery on '+esc(d.label)+' matches an outstanding uplift.'}</div>`}</div>`;
 }
 // the history of one uplift order: the reports it was in (snapshots) and what planners did
 function openUplHist(no){
@@ -2609,7 +2639,10 @@ function openUplHist(no){
 $('tab-upl').addEventListener('click',e=>{
   const v=e.target.closest('[data-ucv]'); if(v){ UC.view=v.dataset.ucv; return renderUplCtl(); }
   const tg=e.target.closest('[data-uctg]'); if(tg){ const no=tg.dataset.uctg; UC.open.has(no)?UC.open.delete(no):UC.open.add(no); return renderUplCtl(); }
+  const ndx=e.target.closest('[data-undone]'); if(ndx){ if(ndx.checked) uplNotDone(ndx.dataset.undone); else uplUndo(ndx.dataset.undone); return; }
+  const udx=e.target.closest('[data-uundo]'); if(udx){ uplUndo(udx.dataset.uundo); return; }
   const dnx=e.target.closest('[data-udone]'); if(dnx){ uplDone(dnx.dataset.udone, dnx.checked); return; }
+  if(e.target.closest('[data-ucclr]')){ UC.q=''; UC.f='open'; UC.df='all'; UC.fd=''; UC.fs=''; return renderUplCtl(); }
   const f=e.target.closest('[data-ucf]'); if(f){ UC.f=f.dataset.ucf; return renderUplCtl(); }
   const df=e.target.closest('[data-ucdf]'); if(df){ UC.df=UC.df===df.dataset.ucdf?'all':df.dataset.ucdf; return renderUplCtl(); }
   const g=e.target.closest('[data-ucgo]'); if(g){ e.preventDefault(); UC.view='days'; if(g.dataset.ucgo) UC.day=g.dataset.ucgo; return renderUplCtl(); }
@@ -2634,6 +2667,25 @@ function renderShortages(){
   if(BI.src===url && $('biFrame')) return;      // keep the loaded report when switching tabs
   BI.src=url;
   el.innerHTML=`<div class="bi-bar"><h1>📊 Delivery Shortages</h1><span class="muted small">Power BI · opens with the account signed in to this browser</span><span class="spacer"></span><a class="btn" href="${esc(url)}" target="_blank" rel="noopener">Open in a new window</a></div><iframe id="biFrame" title="IRLDeliveryShortages" src="${esc(url)}" frameborder="0" allowfullscreen allow="fullscreen" referrerpolicy="no-referrer-when-downgrade"></iframe>`;
+}
+// ---------- SOP (v0.12.81): Transport-SOP.html, kept in the company folder, shown in its own tab like Delivery Shortages ----------
+const SOP={key:'', text:'', path:''};
+async function sopFind(){
+  const h=FOLDER.handle; if(!h || FOLDER.status!=='ok') return null; const dirs=[h];
+  try{ const md=await subDirIf(h,['MASTER_DATA']); if(md) dirs.push(md); const sd=await subDirIf(h,['SOP','DOCS']); if(sd) dirs.push(sd); }catch(e){}
+  for(const d of dirs){ for await (const [n,x] of d.entries()){ if(x.kind==='file' && /^transport[-_ ]?sop.*\.html?$/i.test(n)){ const f=await x.getFile(); return {name:n, path:(d===h?'':d.name+'/')+n, file:f}; } } }
+  return null;
+}
+async function renderSop(force){
+  const el=$('tab-sop'); const bar=extra=>`<div class="bi-bar"><h1>📘 SOP</h1><span class="muted small">Transport-SOP.html · company folder</span><span class="spacer"></span>${extra||''}</div>`;
+  if(!force && SOP.text && $('sopFrame')) return;      // keep the page loaded when switching tabs
+  el.innerHTML=bar()+'<div class="bi-empty"><div class="muted">Reading the company folder…</div></div>';
+  let f=null; try{ f=await sopFind(); }catch(e){ f=null; }
+  if(!f){ SOP.text=''; el.innerHTML=bar('<button class="btn" id="sopReload">↻ Look again</button>')+`<div class="bi-empty"><div class="note warn">The SOP page is not in the company folder yet. Put <b>Transport-SOP.html</b> in the company folder (or in <b>MASTER_DATA</b>) and click <b>Look again</b>.</div></div>`; $('sopReload').onclick=()=>renderSop(true); return; }
+  SOP.text=await f.file.text(); SOP.path=f.path;
+  el.innerHTML=bar('<button class="btn" id="sopReload" title="Read the file again">↻ Reload</button><button class="btn" id="sopOpen">Open in a new window</button>')+'<iframe id="sopFrame" title="Transport SOP" sandbox="allow-scripts allow-popups allow-forms allow-downloads"></iframe>';
+  $('sopFrame').srcdoc=SOP.text; $('sopReload').onclick=()=>renderSop(true);
+  $('sopOpen').onclick=()=>{ const u=URL.createObjectURL(new Blob([SOP.text],{type:'text/html'})); window.open(u,'_blank','noopener'); setTimeout(()=>URL.revokeObjectURL(u),60000); };
 }
 // ---------- the day selector (weeks + week days as buttons) of Planning, Change report and Printing — same layout as Resources ----------
 const DAYBAR={plan:{wk:'',browse:false},rep:{wk:'',browse:false},print:{wk:'',browse:false},upl:{wk:'',browse:false}}, DB_ID={plan:'dbPlan',rep:'dbRep',print:'dbPrint',upl:'dbUpl'};
@@ -2687,6 +2739,7 @@ function showTab(t){
   if(t==='report') renderReport();
   if(t==='options') renderOptions();
   if(t==='shortages') renderShortages();
+  if(t==='sop') renderSop();
   if(t==='home') renderHome();
   if(t==='upl') renderUplCtl();
   if(t==='res'){ RS.day=P.day; RS.browse=false; renderResources(); }
@@ -4165,7 +4218,7 @@ function renderReport(){
       return `<tr><td class="no-print"><input type="checkbox" data-pa="tick" data-k="${esc(p.key)}" ${R.sel.has(p.key)?'checked':''}></td><td><b>${esc(dayLabel(p.day))}</b></td><td><b>${esc(p.name)}</b><div class="muted">${esc(p.ship)}${c&&c.bay?' · '+esc(c.bay):''}</div></td><td class="ords">${p.orders.map(esc).join('<br>')}</td><td>${kg(p.kg)}</td><td>${esc(p.from)}</td><td>${daysTxt(c&&c.days)}</td><td class="no-print"><button class="btn sm" data-pa="one" data-k="${esc(p.key)}">Allocate…</button></td></tr>`;}).join('')}</tbody></table>`;
     else body=`<table data-tbl="${sec.id}"><thead><tr>${TBL[sec.id].head.map((h,i)=>h?`<th class="sortable" data-sort="${sec.id}:${i}">${h}${sortMark(sec.id,i)}</th>`:'<th></th>').join('')}</tr></thead><tbody>${d.rows.map(TBL[sec.id].row).join('')}</tbody></table>`;
     html+=`<div class="card rsec ${col?'collapsed':''}" data-sec="${sec.id}"><h2 data-tog="${sec.id}"><span class="chev2">▾</span>${sec.icon} ${sec.title} <span class="muted" style="font-weight:400">${cnt}</span><span class="spacer"></span>
-      <input type="search" class="secf no-print" data-secf="${sec.id}" placeholder="Filter this section…" value="${esc(fv)}">${extra}<button class="btn sm no-print" data-secx="${sec.id}" title="Export only this section to Excel">⤓ Export</button></h2><div class="secbody">${body}</div></div>`;
+      <input type="search" class="secf no-print" data-secf="${sec.id}" placeholder="Filter this section…" value="${esc(fv)}"><button type="button" class="sclr no-print" data-secclr="${sec.id}" title="Clear this section's filter" aria-label="Clear filter">✕</button>${extra}<button class="btn sm no-print" data-secx="${sec.id}" title="Export only this section to Excel">⤓ Export</button></h2><div class="secbody">${body}</div></div>`;
   });
   const filt=[R.pw?'only <b>P&amp;W</b> orders':'', R.only?`showing only <b>${esc(SECTIONS.find(x=>x.id===R.only).title)}</b>`:'', R.q?`search “<b>${esc(R.q)}</b>”`:''].filter(Boolean);
   $('rBody').innerHTML=(filt.length?`<div class="note info no-print" style="margin-bottom:12px">Filtered: ${filt.join(' · ')} — <a href="#" data-clear="1">show everything</a></div>`:'')
@@ -4196,13 +4249,15 @@ function applySorts(){
     rows.forEach(r=>tb.appendChild(r)); });
 }
 $('rKpis').addEventListener('click',e=>{ if(e.target.closest('[data-pw]')){ R.pw=!R.pw; renderReport(); return; } const k=e.target.closest('[data-kpi]'); if(!k) return; R.only = R.only===k.dataset.kpi ? '' : k.dataset.kpi; if(R.only) R.col.delete(R.only); renderReport(); });
+function clearRepFilters(){ R.only=''; R.pw=false; R.q=''; $('rSearch').value=''; R.f={}; renderReport(); }
 $('rBody').addEventListener('input',e=>{
   const f=e.target.closest('[data-secf]'); if(!f) return;
   const id=f.dataset.secf, pos=f.selectionStart; R.f[id]=f.value; renderReport();
   const nf=$('rBody').querySelector(`[data-secf="${id}"]`); if(nf){ nf.focus(); try{ nf.setSelectionRange(pos,pos); }catch(_){} }
 });
 $('rBody').addEventListener('click',e=>{
-  if(e.target.closest('[data-clear]')){ e.preventDefault(); R.only=''; R.pw=false; R.q=''; $('rSearch').value=''; R.f={}; renderReport(); return; }
+  if(e.target.closest('[data-clear]')){ e.preventDefault(); clearRepFilters(); return; }
+  { const sc=e.target.closest('[data-secclr]'); if(sc){ delete R.f[sc.dataset.secclr]; renderReport(); return; } }
   const b=e.target.closest('[data-undo]'); if(b) return undo(+b.dataset.undo);
   const dkb=e.target.closest('[data-dk]'); if(dkb){ const u=dkb.dataset.dk; const o=ORD[u]; if(!o) return; const c=curOf(u); const same=Object.values(ORD).filter(x=>x.s===o.s && curOf(x.uid).day===c.day && (S.grp[x.uid]||'')===(S.grp[u]||'')).map(x=>x.uid); return openDockEdit(e.shiftKey?same:[u]); }
   const x=e.target.closest('[data-secx]');
@@ -4791,6 +4846,7 @@ function renderFolderBrowser(){
   const desc={master:'Customer master and fixed routes in MASTER_DATA',data:'DIPS Plan, Resources and Products in REPORTS/week_XX — tick what to import',delivery:'Uplifts and POD in REPORTS/week_XX — tick what to import (uplifts: the newest report decides what is outstanding)',plan:'Plans and snapshots in PLANS/week_XX'}[mode];
   openModal(`<div class="mh"><h2>📁 ${esc(FOLDER.name)} · Reports</h2><div class="muted small">${desc} · newest first · <b>✓ loaded</b> = this exact file is in the planner, <b>⚠ changed</b> = it was changed in the folder after loading</div></div>
    <div class="mb"><div class="fbmain">${['master','data','delivery','plan'].map(m=>`<button class="fbtab ${mode===m?'on':''}" data-act="m:${m}">${FB_TITLE[m]}</button>`).join('')}</div>
+    ${plan?saveStatusNote():''}
     ${weekChips}
     ${!plan&&can('edit')?'<label class="jp-drop" id="fbDrop" tabindex="0" style="margin:10px 0;padding:14px 12px"><input type="file" id="fbDropFile" multiple accept=".xlsx,.xls,.xlsm" hidden><strong>⤒ Drop reports here to upload them</strong><span>or click to choose files. They are recognised, saved in their folder (REPORTS › week_XX) and imported.</span></label>':''}
     ${groups.map(([g,t])=>`<div><label>${t}</label><div class="mlist fblist" style="max-height:${off(g)?130:240}px">${rows(g)}</div>${off(g)?'<div class="muted small">Not used yet — blocked: it can\'t be uploaded.</div>':''}</div>`).join('')}</div>
@@ -4904,12 +4960,27 @@ async function saveFile(suggested, build, mime, ext, desc, saveAs){
   }
   download(suggested+ext, build(suggested), mime); return {name:suggested, picked:false};
 }
+// v0.12.81: is the work in the planner the same as the plan that was loaded / last saved? A signature of what a plan holds (not of the order the changes were made in):
+// a change that is undone later gives the same signature again = nothing unsaved.
+let SAVED=load(SAVEDKEY,null);
+function sigHash(str){ let h=2166136261; for(let i=0;i<str.length;i++){ h^=str.charCodeAt(i); h=Math.imul(h,16777619); } return (h>>>0).toString(36)+'-'+str.length; }
+function planSig(){
+  const u=uplState(), items={}; Object.keys(u.items).forEach(k=>{ const v=u.items[k]; items[k]=[v.status,v.value,v.lastAt,v.closed?v.closed.at:'',v.note||'',(v.att||[]).length]; });
+  return sigHash(JSON.stringify([S.cur,S.grp,S.added,S.cust,S.routes,S.days,S.dock,S.look,S.res,S.resLayout,S.fixed&&S.fixed.at,[u.man,u.conf,u.canc,u.done,items],(S.prod.files||[]).map(f=>f.hash||f.name),UPLOADS.map(x=>[x.date,x.at,x.files,(x.orders||[]).length])]));
+}
+const hasWork = () => UPLOADS.length>0 || changeCount()>0;
+function savedDirty(){ if(SAVED && SAVED.sig) return planSig()!==SAVED.sig; return hasWork(); }
+function saveStatusNote(){ const d=savedDirty(), nm=SAVED&&SAVED.name; return `<div class="note ${d?'warn':'info'}" id="saveNote"><span class="savest ${d?'bad':'ok'}" style="margin:0 6px 0 0;vertical-align:-1px"></span>${d?'<b>Unsaved changes</b> in the plan you are working on — save it first (💾 Save) or they are lost when you open another plan.':`<b>Nothing unsaved</b> — your work matches ${nm?'“'+esc(nm)+'”':'the plan loaded'}.`}</div>`; }
+let _sst=0;
+function schedSaveSt(){ clearTimeout(_sst); _sst=setTimeout(updateSaveState,250); }
+function updateSaveState(){ const el=$('saveSt'); if(!el||EMB) return; const d=savedDirty(); el.className='savest '+(d?'bad':'ok');
+  el.title=d?'Changes not saved yet — click 💾 Save':'Saved — your work matches the plan'+(SAVED&&SAVED.name?' “'+SAVED.name+'”':' that is loaded'); el.setAttribute('aria-label',d?'Unsaved changes':'Saved'); }
 async function savePlanFile(saveAs){
   if(!guard('edit','save plans')) return;
   const prev=lineage(); let plan=null;
   const r=await saveFile(defaultFileName(), name=>JSON.stringify(plan=planObject(name)), 'application/json', '.json', 'Route Planner plan', saveAs);
   if(!r){ toast('Save cancelled'); return; }
-  setLineage('Saved', r.name, plan.history);
+  setLineage('Saved', r.name, plan.history); SAVED={sig:planSig(), name:r.name, at:new Date().toISOString()}; store(SAVEDKEY,SAVED); updateSaveState();
   toast(r.folder ? `Saved to 📁 ${r.path}: “${r.name}.json”` : r.picked ? `Saved “${r.name}.json”` : `“${r.name}.json” saved to your Downloads folder — move it to the SharePoint folder`);
 }
 async function saveSnapshot(saveAs){
@@ -4967,6 +5038,7 @@ async function handlePlanFile(f){
      if(plan.customers && Array.isArray(plan.customers.list) && (!MASTER || String(plan.customers.at||'')>String(MASTER.at||''))) store(CUSTKEY,plan.customers);
      const ok = store(KEY,Object.assign(freshState(),plan.state)) && store(UPKEY,plan.uploads||[]) && store(PREFKEY,Object.assign({},PREFS,{hideSample:!!(plan.prefs&&plan.prefs.hideSample), lineage:lin}));
      if(!ok){ toast('Browser storage is full — could not open the plan'); return; }
+     store(SAVEDKEY,{pending:true, name:stripExt(f.name)});   // after the reload the plan that was opened is the saved baseline
      try{ sessionStorage.setItem('rp.msg',`Opened “${stripExt(f.name)}”${plan.savedBy?' saved by '+plan.savedBy:''}`); }catch(e){}
      location.reload();
    }});
@@ -6029,6 +6101,18 @@ if(NOMAP){
 if(!MASTER){ const n=document.createElement('div'); n.className='note warn'; n.id='noMaster'; n.style.margin='8px';
   n.innerHTML='👥 <b>No customer master loaded.</b> Load <i>MASTER_DEL_DETAILS.xlsx</i> (also from <b>Planning → Load day</b>). It is kept in this browser after that. <button class="btn sm" id="noMasterBtn">Load customer master…</button>';
   $('tab-customers').prepend(n); $('noMasterBtn').onclick=()=>$('uploadBtn').onclick(); }
+// v0.12.81: every search box has a small ✕ beside it that clears the search AND every filter of its page
+function addSearchClear(id, fn){ const inp=$(id); if(!inp||inp.parentNode.classList.contains('sbox')) return; const w=document.createElement('span'); w.className='sbox'; inp.parentNode.insertBefore(w,inp); w.appendChild(inp);
+  const b=document.createElement('button'); b.type='button'; b.className='sclr no-print'; b.textContent='✕'; b.title='Clear the search and every filter of this page'; b.setAttribute('aria-label','Clear filters'); b.onclick=fn; w.appendChild(b); }
+function clearCustFilters(){ cState.days.clear(); cState.bay=''; cState.q=''; cState.noLoc=false; cState.area=''; $('cSearch').value=''; $('cBay').value='';
+  $('cDays').querySelectorAll('.chip').forEach(c=>c.classList.toggle('on',c.dataset.d==='all')); $('cArea').querySelectorAll('.chip').forEach(c=>c.classList.toggle('on',c.dataset.a==='')); renderCustomers(true); }
+function clearPlanFilters(){ P.q=''; $('pSearch').value=''; P.hidden.clear(); P.show.clear(); P.sel.clear(); P.upl=true; P.uplPl=true; if(pInit){ renderPlan(); fitRoutes(); } }
+addSearchClear('cSearch',clearCustFilters); addSearchClear('pSearch',clearPlanFilters); addSearchClear('rSearch',clearRepFilters);
+addSearchClear('jpSearch',()=>{ JS.q=''; JS.tf=''; JS.issueFilter='all'; $('jpSearch').value=''; renderPrint(); });
+addSearchClear('jpQuery',()=>{ $('jpQuery').value=''; JS.rpLoad=''; jpRenderReprint(); });
+if(SAVED&&SAVED.pending){ SAVED={sig:planSig(), name:SAVED.name||'', at:new Date().toISOString()}; store(SAVEDKEY,SAVED); }
+updateSaveState();
+{ const hd=document.querySelector('header'); const setH=()=>document.documentElement.style.setProperty('--hh',hd.offsetHeight+'px'); setH(); if(window.ResizeObserver) new ResizeObserver(setH).observe(hd); window.addEventListener('resize',setH); }
 initCMap();
 showTab('home');
 renderLineage();
@@ -6036,7 +6120,7 @@ $('lineage').onclick=showLineage;
 renderUserBtn();
 if(EMB) applyRole(); else gateHome();
 if(EMB){
-  { const nb=$('navBI'); if(nb) nb.hidden=true; }
+  { const nb=$('navBI'); if(nb) nb.hidden=true; const ns=$('navSOP'); if(ns) ns.hidden=true; const sv=$('saveSt'); if(sv) sv.hidden=true; }
   const tag=document.querySelector('.brand .tag'); if(tag){ tag.textContent='SNAPSHOT'; tag.style.background='#2dd4bf'; tag.style.cursor='pointer'; tag.title='About this snapshot'; tag.onclick=snapshotInfo; }
   $('resetBtn').querySelector('span').textContent='Restore snapshot';
   toast(`Snapshot saved by ${EMB.savedBy||'(no name)'} on ${fmtTime(EMB.savedAt)}`);

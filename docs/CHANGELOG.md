@@ -4,6 +4,35 @@ What changed in each version, grouped as **Features**, **Bug fixes** and **Edits
 
 > Versions before 0.9.1 were built before this repository existed. They contained company data, so they aren't published or documented here.
 
+## v0.12.84 — 2026-12-02
+
+### Features
+- **Uplift › Planned days:** filter by the report **status** too (drop-down above the table), together with the box filters.
+
+## v0.12.83 — 2026-12-02
+
+### Features
+- **Uplift summary:** filters by **day planned** and by **status** (the report's Next Status), beside the search box; the ✕ clears them.
+- **Planned days:** new **Report status** column (the report's Next Status).
+
+## v0.12.82 — 2026-12-02
+
+### Features
+- **Uplift Control:** **Not done** is a checkbox like **Done** (Planned days: columns Done / Not done; summary: both under Day Planned). The state is saved with the plan.
+- **↶ Undo** button: reverts the uplift to its previous status (done / not done); nothing is added to the historic (the line of the undone change is removed).
+
+## v0.12.81 — 2026-12-02
+
+### Features
+- **📘 SOP tab** beside Delivery Shortages (same style): shows `Transport-SOP.html` from the company folder (or `MASTER_DATA`), with Reload and Open in a new window.
+- **Saved / unsaved icon** beside 💾 Save: red = changes not saved, green = nothing to save. A change that is undone later is green again (the work is compared with the plan that was loaded or last saved). The window of saved plans shows the status too.
+- **✕ Clear filters** beside every search box: clears the search and every filter of that page (customers, planning, change report and its sections, uplift summary, printing, reprint).
+- **Uplift › Not done button** (Planned days and summary): the planner marks a plan as not done; it can be planned again right away.
+
+### Edits
+- **Responsive heading:** it wraps onto more lines instead of hiding options, on any screen size.
+- **A newer uplift report no longer marks planned uplifts as "not done"** by itself (an uplift still in the report may be waiting for the warehouse). Only the Not done button does.
+
 ## v0.12.8 — 2026-12-01
 
 ### Features
