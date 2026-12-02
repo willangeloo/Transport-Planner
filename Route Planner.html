@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Route Planner BETA v0.12.81</title>
+<title>Route Planner BETA v0.12.82</title>
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -609,7 +609,7 @@ html[data-theme=dark] .hball.none{background:#0a1016;color:#6b7c8c;border-color:
 </head>
 <body>
 <header>
-  <div class="brandwrap"><div class="brand">Route Planner <span class="tag">BETA v0.12.81</span><span class="co" id="coName" hidden></span></div><div class="lineage" id="lineage"></div></div>
+  <div class="brandwrap"><div class="brand">Route Planner <span class="tag">BETA v0.12.82</span><span class="co" id="coName" hidden></span></div><div class="lineage" id="lineage"></div></div>
   <nav>
     <button data-tab="home" class="on">Home</button>
     <button data-tab="plan">Planning</button>
@@ -2027,7 +2027,7 @@ const DATA = {customers:[], days:[]};   // customers come from MASTER_DEL_DETAIL
 <script>
 (function(){
 'use strict';
-const APP_VERSION='0.12.81';
+const APP_VERSION='0.12.82';
 // Pristine copy of this page (taken before the app touches the page) — used to write snapshot files.
 const PRISTINE = (()=>{ const c=document.documentElement.cloneNode(true); const e=c.querySelector('#embeddedPlan'); if(e) e.remove(); return '<!doctype html>\n'+c.outerHTML; })();
 let EMB=null; try{ const el=document.getElementById('embeddedPlan'); if(el) EMB=JSON.parse(el.textContent); }catch(e){ EMB=null; }
@@ -2244,15 +2244,21 @@ function uplProposals(){ return uplCalc().prop; }
 // as "not done"; the plan in force is attempt att.length+1.
 // v0.12.8: DONE ≠ COMPLETE. Done = the planner ticked a planned uplift as collected, but it is not credited to the customer yet (the warehouse has to confirm it): it stays in the report.
 // Complete = collected AND confirmed by the warehouse: the uplift is gone from the report (the archive).
+// v0.12.82: Done and Not done are checkboxes, kept in the plan. Before each change the previous status is kept, so ↶ Undo goes back to it (it leaves no line in the historic: the line of the change it undoes is taken out too)
+function uplSnap(u, act){ (u.stk=u.stk||[]).push({act, done:S.upl.done[u.no]?JSON.parse(JSON.stringify(S.upl.done[u.no])):null, conf:S.upl.conf[u.no]?JSON.parse(JSON.stringify(S.upl.conf[u.no])):null, man:S.upl.man[u.no]?JSON.parse(JSON.stringify(S.upl.man[u.no])):null, att:JSON.parse(JSON.stringify(u.att||[])), hlen:(u.hist||[]).length}); if(u.stk.length>20) u.stk.shift(); }
+function uplUndo(no){
+  if(!guard('edit','undo uplift status changes')) return; const u=S.upl.items[no]; if(!u||!u.stk||!u.stk.length) return; const z=u.stk.pop();
+  ['done','conf','man'].forEach(k=>{ if(z[k]) S.upl[k][no]=z[k]; else delete S.upl[k][no]; }); u.att=z.att; if(u.hist) u.hist.length=Math.min(u.hist.length,z.hlen);
+  if(!u.stk.length) delete u.stk; uplChanged(); toast(`Uplift ${no}: back to the previous status`); }
 function uplNotDone(no){
   if(!guard('edit','mark uplifts as not done')) return; const u=S.upl.items[no]; if(!u||u.closed) return; const x=uplCalc().plan[no];
   if(!x){ toast('Only a planned uplift can be marked as not done'); return; }
-  uplMiss(u,x,'marked as not done by '+(FOLDER.user||'the planner')); delete S.upl.conf[no]; delete S.upl.man[no];
+  uplSnap(u,'nd'); uplMiss(u,x,'marked as not done by '+(FOLDER.user||'the planner')); delete S.upl.conf[no]; delete S.upl.man[no];
   uplChanged(); toast(`Uplift ${no}: not done on ${dayLbl(x.date)} — it can be planned again (next attempt)`); }
 function uplDone(no, on){
   if(!guard('edit','mark uplifts as done')) return; const u=S.upl.items[no]; if(!u||u.closed) return; const x=uplCalc().plan[no];
-  if(on){ if(!x){ toast('Only a planned uplift (confirmed or by hand) can be marked as done'); return uplChanged(); } S.upl.done[no]={date:x.date, by:FOLDER.user||'', ts:new Date().toISOString()}; uplHist(u,'Marked as done — collected, not credited yet (the warehouse must confirm it)',{date:x.date, route:x.day&&x.load?uplBayTxt(x):uplRouteTxt(x)}); }
-  else { if(!S.upl.done[no]) return; delete S.upl.done[no]; uplHist(u,'Done mark removed',{date:x?x.date:''}); }
+  if(on){ if(!x){ toast('Only a planned uplift (confirmed or by hand) can be marked as done'); return uplChanged(); } uplSnap(u,'done'); S.upl.done[no]={date:x.date, by:FOLDER.user||'', ts:new Date().toISOString()}; uplHist(u,'Marked as done — collected, not credited yet (the warehouse must confirm it)',{date:x.date, route:x.day&&x.load?uplBayTxt(x):uplRouteTxt(x)}); }
+  else { if(!S.upl.done[no]) return; uplSnap(u,'done'); delete S.upl.done[no]; uplHist(u,'Done mark removed',{date:x?x.date:''}); }
   uplChanged(); }
 const ordinal = n => n===1?'1st':n===2?'2nd':n===3?'3rd':n+'th';
 const uplAttNo = u => ((u&&u.att)||[]).length+1;
@@ -2548,11 +2554,12 @@ function renderUplCtl(){
   const F={open:u=>!u.closed, dn:u=>!u.closed&&!!S.upl.done[u.no]&&!!pl[u.no], conf:u=>!u.closed&&!!pr[u.no], none:u=>!u.closed&&!pl[u.no]&&!pr[u.no], auto:u=>!u.closed&&pl[u.no]&&!pl[u.no].manual, hand:u=>!u.closed&&pl[u.no]&&pl[u.no].manual, done:u=>!!u.closed, all:()=>true};
   const q=UC.q.toLowerCase(); const seenNo=new Set(); const rows=all.filter(u=>!seenNo.has(u.no)&&seenNo.add(u.no)).filter(F[UC.f]||F.open).filter(u=>!q||[u.no,u.ship,u.name,u.note,u.po,u.shipment,uplProducts(u),(custMap[u.ship]||{}).bay].some(v=>String(v||'').toLowerCase().includes(q)));
   const kpi=(f,n,t)=>`<div class="kpi click ${UC.f===f?'on2':''}" data-ucf="${f}"><b>${n}</b><span>${t}</span></div>`; const cnt=f=>all.filter(F[f]).length;
+  const undoBtn=u=>(!ro&&!u.closed&&u.stk&&u.stk.length)?` <button class="btn sm" data-uundo="${esc(u.no)}" title="Go back to the previous status (done / not done)">↶ Undo</button>`:'';
   const tr=u=>{ const x=pl[u.no], p=pr[u.no], cl=u.closed; let route, day;
     if(cl){ route=cl.route?`${esc(cl.route)}${cl.driver?`<div class="muted">${esc(cl.driver)}</div>`:''}`:'<span class="muted">—</span>'; day=`${cl.date?esc(dayLbl(cl.date)):'—'}<div><span class="flag">complete</span></div>`; }
     else if(x){ const li=x.day&&x.load?loadInfo(x.day,x.load):null; route=`<b>${esc(uplRouteTxt(x))}</b>${li?`<div class="muted">${esc([li.driver,li.helper].filter(Boolean).join(' + ')||'no driver')}</div>`:''}`;
-      day=`${x.day?`<button class="btn sm" data-uact="goday" data-no="${esc(u.no)}" data-day="${esc(x.day)}" title="Open this day in Planning">${esc(dayLabel(x.day))}</button>`:esc(uplWhenTxt(x))}<div>${ucTag(x)}${S.upl.done[u.no]?' <span class="flag dn" title="Collected — the warehouse has not credited it yet">done</span>':''}</div><button class="btn sm" data-undone="${esc(u.no)}" ${ro?'disabled':''} title="The uplift was not collected on this day: it goes to the historic and can be planned again (next attempt)">Not done</button> <label class="uc-dn" title="Collected by the driver, not credited yet: the warehouse must confirm it (then it leaves the report = complete)"><input type="checkbox" data-udone="${esc(u.no)}" ${S.upl.done[u.no]?'checked':''} ${ro?'disabled':''}> done</label>`; }
-    else { route='<b style="color:var(--danger)">Not Planned</b>'; day='<span class="muted">—</span>'; }   // v0.12.3: the matches to confirm are flagged in Planned days only
+      day=`${x.day?`<button class="btn sm" data-uact="goday" data-no="${esc(u.no)}" data-day="${esc(x.day)}" title="Open this day in Planning">${esc(dayLabel(x.day))}</button>`:esc(uplWhenTxt(x))}<div>${ucTag(x)}${S.upl.done[u.no]?' <span class="flag dn" title="Collected — the warehouse has not credited it yet">done</span>':''}</div><label class="uc-dn" title="The uplift was not collected on this day: it goes to the historic and can be planned again (next attempt)"><input type="checkbox" data-undone="${esc(u.no)}" ${ro?'disabled':''}> not done</label> <label class="uc-dn" title="Collected by the driver, not credited yet: the warehouse must confirm it (then it leaves the report = complete)"><input type="checkbox" data-udone="${esc(u.no)}" ${S.upl.done[u.no]?'checked':''} ${ro?'disabled':''}> done</label>${undoBtn(u)}`; }
+    else { route='<b style="color:var(--danger)">Not Planned</b>'; day='<span class="muted">—</span>'+undoBtn(u); }   // v0.12.3: the matches to confirm are flagged in Planned days only
     const acts=cl||ro?'':`<button class="btn sm" data-uact="alloc" data-no="${esc(u.no)}">Allocate</button>`;
     return `<tr><td><span class="upl-no">${esc(u.no)}</span>${ucToggle(u)}</td><td>${ucCust(u)}</td><td>${u.status!=null?esc(u.status):'—'}</td><td data-s="${u.value==null?'':u.value}" style="text-align:right;white-space:nowrap">${esc(money(u.value))}</td><td>${route}</td><td>${day}</td><td data-s="${u.closed?'':(u.att||[]).length+1}">${ucAttempt(u,x)}</td><td data-s="${esc(u.firstAt||'')}">${esc((fmtAt(u.firstAt)||'').slice(0,9))}</td><td data-s="${esc(u.lastAt||'')}">${esc((fmtAt(u.lastAt)||'').slice(0,9))}</td><td>${ucComment(u)}</td><td>${infoBtn(u.no)}</td><td class="no-print">${acts}</td></tr>${ucLines(u,12)}`; };
   el.innerHTML=`<div class="rep">${head}
@@ -2593,17 +2600,20 @@ function ucDaysHtml(cc, ro){
   const tr=({u,x,st,n,dn})=>{ const sh=u.ship; const drop=v.routes.flatMap(r=>r.drops.map(dr=>({r,dr}))).find(o=>o.dr.ship===sh && String(o.dr.load||'')===String(x.load||'')); const li=x.load?loadInfo(dk,x.load):null;
     const stH=st==='canc'?'<span class="flag" style="background:#eef1f4;color:#4b5563">cancelled</span>':st==='prop'?'<span class="flag dup">to confirm</span>':st==='comp'?'<span class="flag">complete</span>'+(x.manual?' <span class="flag mv">Manual</span>':''):st==='miss'?'<span class="flag dup" style="background:#fde8ea;color:#b4232f">not done</span>'+(x.manual?' <span class="flag mv">Manual'+(x.by?' · '+esc(x.by):'')+'</span>':''):ucTag(x);
     const att=st==='miss'?`<b>${ordinal(n)}</b>`:`<b>${ordinal((u.att||[]).length+1)}</b>`;
+    const lastMiss=st==='miss'&&n===(u.att||[]).length&&u.stk&&u.stk.length&&u.stk[u.stk.length-1].act==='nd';
+    const ndc=st==='comp'?'':(st==='auto'||st==='man')?`<input type="checkbox" data-undone="${esc(u.no)}" ${ro?'disabled':''} title="Not collected on this day: it goes to the historic and can be planned again (next attempt)">`:st==='miss'?`<input type="checkbox" data-undone="${esc(u.no)}" checked ${ro||!lastMiss?'disabled':''} title="Not done — untick to go back to the previous status">`:'';
+    const undoB=(!ro&&u.stk&&u.stk.length&&(st==='auto'||st==='man'||lastMiss))?` <button class="btn sm" data-uundo="${esc(u.no)}" title="Go back to the previous status (done / not done)">↶ Undo</button>`:'';
     const dnc=st==='comp'?'<span title="Complete: confirmed by the warehouse">✓</span>':(st==='auto'||st==='man')?`<input type="checkbox" data-udone="${esc(u.no)}" ${dn?'checked':''} ${ro?'disabled':''} title="Collected, not credited yet — the warehouse must confirm it">`:'';
-    const act=ro||st==='comp'||st==='miss'?'':st==='canc'?`<button class="btn sm" data-ucr="${esc(u.no)}" title="Put the match back to confirm">Restore</button>`:st==='prop'?`<button class="btn sm pri" data-ucc="${esc(u.no)}">Confirm</button> <button class="btn sm" data-ucx="${esc(u.no)}" title="Cancel this automatic allocation: it is not proposed again for this day (kept in the historic)">Cancel</button>`:(st==='auto'?`<button class="btn sm" data-ucu="${esc(u.no)}">Unconfirm</button>`:`<button class="btn sm" data-uact="alloc" data-no="${esc(u.no)}">Allocate</button>`)+` <button class="btn sm" data-undone="${esc(u.no)}" title="The uplift was not collected on this day: it goes to the historic and can be planned again (next attempt)">Not done</button>`;
+    const act=ro||st==='comp'||st==='miss'?'':st==='canc'?`<button class="btn sm" data-ucr="${esc(u.no)}" title="Put the match back to confirm">Restore</button>`:st==='prop'?`<button class="btn sm pri" data-ucc="${esc(u.no)}">Confirm</button> <button class="btn sm" data-ucx="${esc(u.no)}" title="Cancel this automatic allocation: it is not proposed again for this day (kept in the historic)">Cancel</button>`:(st==='auto'?`<button class="btn sm" data-ucu="${esc(u.no)}">Unconfirm</button>`:`<button class="btn sm" data-uact="alloc" data-no="${esc(u.no)}">Allocate</button>`)+``;
     return `<tr class="${st==='miss'?'uc-miss':''}"><td>${st==='prop'&&!ro?`<input type="checkbox" data-ucs="${esc(u.no)}" ${UC.sel.has(u.no)?'checked':''}>`:''}</td><td><span class="upl-no">${esc(u.no)}</span>${ucToggle(u)}</td><td>${ucCust(u)}</td>
       <td><b>${esc(x.load?routeName(dk,x.load):'not on a route')}</b>${li?`<div class="muted">${esc([li.driver,li.helper].filter(Boolean).join(' + ')||'no driver')}${li.truck?' · '+esc(li.truck):''}</div>`:''}${drop?`<div class="muted small">delivery: ${drop.dr.uids.map(x2=>esc(ORD[x2].o)).join(', ')}</div>`:(x.manual&&st!=='miss'&&st!=='comp'?'<div class="muted small">no delivery to this customer on this route (by hand)</div>':'')}</td>
-      <td>${stH}${dn?' <span class="flag dn">done</span>':''}</td><td>${att}</td><td style="text-align:center">${dnc}</td><td>${infoBtn(u.no)}</td><td class="no-print">${act}</td></tr>${ucLines(u,9)}`; };
+      <td>${stH}${dn?' <span class="flag dn">done</span>':''}</td><td>${att}</td><td style="text-align:center">${dnc}</td><td style="text-align:center">${ndc}</td><td>${infoBtn(u.no)}</td><td class="no-print">${act}${undoB}</td></tr>${ucLines(u,10)}`; };
   const kb=(k,n,t,col)=>`<div class="kpi click ${flt===k?'on2':''}" data-ucdf="${k}"><b${col?` style="color:${col}"`:''}>${n}</b><span>${t}</span></div>`;
   return `<div class="rs-daybar" id="dbUpl">${dayBarHtml('upl')}</div>
    <div class="kpis">${kb('prop',nP,'to confirm','var(--warn)')}${kb('auto',cnt('auto'),'confirmed · auto')}${kb('man',cnt('man'),'manual')}${kb('canc',cnt('canc'),'cancelled')}${kb('dn',all.filter(r=>r.dn).length,'done · not credited yet')}${kb('comp',cnt('comp'),'complete')}${kb('miss',cnt('miss'),'not done')}${kb('all',all.length,'uplifts on '+esc(d.label))}</div>
    <div class="card"><h2>${esc(d.label)} · deliveries with an uplift <span class="spacer"></span>${ro||!nP?'':`<button class="btn sm" data-uc="confsel" ${UC.sel.size?'':'disabled'}>Confirm selected${UC.sel.size?' ('+UC.sel.size+')':''}</button><button class="btn sm pri" data-uc="confall">Confirm all (${nP})</button>`}</h2>
     <p class="muted small" style="margin:0 16px 8px">The customer has a delivery on this day and an uplift outstanding. Confirm to plan it with that delivery (status <b>Auto</b>): it then shows in Planning, Printing › Uplift and the Change report, and follows the delivery if it is moved on this day. Allocate by hand to put an uplift on any other route. An uplift stays on its day: when it is charged it shows <b>complete</b>, when it is still outstanding after the day it shows <b>not done</b> and the next day planned is the next attempt. The boxes filter the list.</p>
-    ${rows.length?`<table class="uc-tbl" data-tbl="upld"><thead><tr><th></th><th>Uplift</th><th>Customer</th><th>Route · delivery</th><th>Status</th><th>Attempt</th><th>Done</th><th></th><th class="no-print"></th></tr></thead><tbody>${rows.map(tr).join('')}</tbody></table>`:`<div class="empty small">${all.length?'No uplift with this status on '+esc(d.label)+'.':'No delivery on '+esc(d.label)+' matches an outstanding uplift.'}</div>`}</div>`;
+    ${rows.length?`<table class="uc-tbl" data-tbl="upld"><thead><tr><th></th><th>Uplift</th><th>Customer</th><th>Route · delivery</th><th>Status</th><th>Attempt</th><th>Done</th><th>Not done</th><th></th><th class="no-print"></th></tr></thead><tbody>${rows.map(tr).join('')}</tbody></table>`:`<div class="empty small">${all.length?'No uplift with this status on '+esc(d.label)+'.':'No delivery on '+esc(d.label)+' matches an outstanding uplift.'}</div>`}</div>`;
 }
 // the history of one uplift order: the reports it was in (snapshots) and what planners did
 function openUplHist(no){
@@ -2623,7 +2633,8 @@ function openUplHist(no){
 $('tab-upl').addEventListener('click',e=>{
   const v=e.target.closest('[data-ucv]'); if(v){ UC.view=v.dataset.ucv; return renderUplCtl(); }
   const tg=e.target.closest('[data-uctg]'); if(tg){ const no=tg.dataset.uctg; UC.open.has(no)?UC.open.delete(no):UC.open.add(no); return renderUplCtl(); }
-  const ndx=e.target.closest('[data-undone]'); if(ndx){ uplNotDone(ndx.dataset.undone); return; }
+  const ndx=e.target.closest('[data-undone]'); if(ndx){ if(ndx.checked) uplNotDone(ndx.dataset.undone); else uplUndo(ndx.dataset.undone); return; }
+  const udx=e.target.closest('[data-uundo]'); if(udx){ uplUndo(udx.dataset.uundo); return; }
   const dnx=e.target.closest('[data-udone]'); if(dnx){ uplDone(dnx.dataset.udone, dnx.checked); return; }
   if(e.target.closest('[data-ucclr]')){ UC.q=''; UC.f='open'; UC.df='all'; return renderUplCtl(); }
   const f=e.target.closest('[data-ucf]'); if(f){ UC.f=f.dataset.ucf; return renderUplCtl(); }

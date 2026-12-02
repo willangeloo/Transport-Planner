@@ -4,6 +4,12 @@ What changed in each version, grouped as **Features**, **Bug fixes** and **Edits
 
 > Versions before 0.9.1 were built before this repository existed. They contained company data, so they aren't published or documented here.
 
+## v0.12.82 — 2026-12-02
+
+### Features
+- **Uplift Control:** **Not done** is a checkbox like **Done** (Planned days: columns Done / Not done; summary: both under Day Planned). The state is saved with the plan.
+- **↶ Undo** button: reverts the uplift to its previous status (done / not done); nothing is added to the historic (the line of the undone change is removed).
+
 ## v0.12.81 — 2026-12-02
 
 ### Features

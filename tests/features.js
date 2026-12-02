@@ -394,8 +394,12 @@ const ok=(c,m)=>{ console.log((c?'PASS ':'FAIL ')+m); if(!c) process.exitCode=1;
         ok(Object.keys(await r.evaluate(()=>__rpUpl.state().done)).join()===no2 && await r.$$eval('table[data-tbl=upld] .flag.dn',x=>x.length)===1 && Object.keys(await r.evaluate(()=>__rpUpl.plan())).length===6,'ticking Done marks the uplift as done (it stays planned and outstanding)');
         await r.click('[data-ucdf=dn]'); ok(await r.$$eval('table[data-tbl=upld] > tbody > tr:not(.uc-lines)',x=>x.length)===1,'box filter: done (1)'); await r.click('[data-ucdf=dn]');
         await r.click(`table[data-tbl=upld] [data-uact=hist][data-no="${no2}"]`); ok(/Marked as done — collected, not credited yet/.test(await r.textContent('#modal')),'the done mark is in the historic'); await r.click('#modal [data-act=close]');
+        // ↶ Undo: back to the previous status, and it leaves no line in the historic
+        await r.click(`table[data-tbl=upld] [data-uundo="${no2}"]`); await r.waitForTimeout(250);
+        ok(await r.evaluate(n=>!__rpUpl.state().done[n] && !(__rpUpl.state().items[n].hist||[]).some(h=>/Marked as done|Undo/.test(h.what)),no2),'↶ Undo goes back to the previous status and leaves nothing in the historic');
+        await r.check(`table[data-tbl=upld] [data-udone="${no2}"]`); await r.waitForTimeout(250);
         await r.click('[data-ucv=sum]'); ok(/done/.test(await r.textContent(`#tab-upl table[data-tbl=upl] tbody tr:has([data-no="${no2}"])`)) && await r.$$eval('table[data-tbl=upl] [data-udone]',x=>x.length)===6,'the summary shows the done flag and a Done checkbox on each planned uplift'); await r.click('[data-ucv=days]'); }
-      ok(await r.$$eval('table[data-tbl=upld] [data-uact=hist]',x=>x.length)===6 && (await r.$$eval('table[data-tbl=upld] thead th',x=>x.map(e=>e.textContent.trim()).filter(Boolean))).join('|')==='Uplift|Customer|Route · delivery|Status|Attempt|Done','Planned days: a historic (i) button on every line, an Attempt column and a Done checkbox column');
+      ok(await r.$$eval('table[data-tbl=upld] [data-uact=hist]',x=>x.length)===6 && (await r.$$eval('table[data-tbl=upld] thead th',x=>x.map(e=>e.textContent.trim()).filter(Boolean))).join('|')==='Uplift|Customer|Route · delivery|Status|Attempt|Done|Not done','Planned days: a historic (i) button on every line, an Attempt column and Done / Not done checkbox columns');
       ok(await r.$$eval('table[data-tbl=upld] tbody tr .flag.ad',x=>x.every(e=>e.textContent.trim()==='Auto')),'Planned days: the Auto tag shows no user name');
       await r.click('[data-ucdf=auto]'); ok(await r.$$eval('table[data-tbl=upld] > tbody > tr',x=>x.length)===6,'a box on Planned days filters the list (confirmed · auto: 6)'); await r.click('[data-ucdf=man]'); ok(await r.$$eval('table[data-tbl=upld] > tbody > tr',x=>x.length)===0,'… (manual: none)'); await r.click('[data-ucdf=man]');
       // v0.12.6: a report of the same afternoon (15:00) still lists the uplifts planned today: they are NOT “not done”, and no day is listed twice
@@ -418,7 +422,12 @@ const ok=(c,m)=>{ console.log((c?'PASS ':'FAIL ')+m); if(!c) process.exitCode=1;
       // the planner marks the uplifts that were not collected: a Not done button (the done one is left)
       await r.click('[data-ucv=days]'); await r.click('#dbUpl [data-dbday="D2026-11-11"]');
       { const nos=await r.evaluate(()=>{ const d=__rpUpl.state().done; return Object.keys(__rpUpl.plan()).filter(n=>!d[n]); });
-        for(const n of nos){ await r.click(`table[data-tbl=upld] [data-undone="${n}"]`); await r.waitForTimeout(150); } }
+        for(const n of nos){ await r.check(`table[data-tbl=upld] [data-undone="${n}"]`); await r.waitForTimeout(150); }
+        // v0.12.82: Not done is a checkbox: unticking goes back to the previous status (the plan is back), ticking again marks it
+        const n1=nos[0]; ok(await r.isChecked(`table[data-tbl=upld] [data-undone="${n1}"]`),'Not done is a checkbox: ticked on the line of the day that was not done');
+        await r.uncheck(`table[data-tbl=upld] [data-undone="${n1}"]`); await r.waitForTimeout(200);
+        ok(await r.evaluate(n=>!(__rpUpl.state().items[n].att||[]).length && !!__rpUpl.plan()[n],n1),'unticking Not done goes back to the previous status: the plan is back, no attempt counted');
+        await r.check(`table[data-tbl=upld] [data-undone="${n1}"]`); await r.waitForTimeout(200); }
       await r.click('[data-ucv=sum]');
       const s2=await r.evaluate(()=>{ const it=Object.values(__rpUpl.state().items).filter(u=>!u.closed); return {open:it.length, att:it.map(u=>(u.att||[]).length), plan:Object.keys(__rpUpl.plan()).length}; });
       ok(s2.open===6 && s2.att.filter(n=>n===1).length===5 && s2.att.filter(n=>n===0).length===1 && s2.plan===1,'the Not done button: 5 plans go to the historic as “not done” (1 attempt); the one marked DONE keeps waiting for the warehouse');
@@ -466,6 +475,11 @@ const ok=(c,m)=>{ console.log((c?'PASS ':'FAIL ')+m); if(!c) process.exitCode=1;
     ok(/bad/.test(await r.getAttribute('#saveSt','class')),'a change after saving: red icon');
     await r.click('[data-ucu] >> nth=0'); await r.waitForTimeout(500);
     ok(/ok/.test(await r.getAttribute('#saveSt','class')),'the change is undone: green again (the work matches the saved plan)');
+    // v0.12.82: Done / Not done are saved with the plan: ticking makes the icon red, ↶ Undo goes back (green again)
+    await r.click('[data-ucc] >> nth=0'); await r.waitForTimeout(400); await r.check('[data-udone] >> nth=0'); await r.waitForTimeout(500);
+    ok(/bad/.test(await r.getAttribute('#saveSt','class')),'ticking Done is a change to save: red icon');
+    await r.click('[data-uundo] >> nth=0'); await r.waitForTimeout(500); await r.click('[data-ucu] >> nth=0'); await r.waitForTimeout(500);
+    ok(/ok/.test(await r.getAttribute('#saveSt','class')),'↶ Undo goes back to the previous status: green again');
     ok(!e11.length,'no script errors (v0.12.81)'+(e11.length?': '+e11.join(' | '):'')); await c11.close(); }
   // ---------- UPLIFT MATCH BY ADDRESS (v0.12.2): same Eircode, another Ship To — any loaded planning day ----------
   { const D3=path.join(TMP,'addr'); fs.cpSync(DEMO,D3,{recursive:true});
