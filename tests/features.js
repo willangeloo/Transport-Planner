@@ -488,6 +488,36 @@ const ok=(c,m)=>{ console.log((c?'PASS ':'FAIL ')+m); if(!c) process.exitCode=1;
     await r.click('[data-uundo] >> nth=0'); await r.waitForTimeout(500); await r.click('[data-ucu] >> nth=0'); await r.waitForTimeout(500);
     ok(/ok/.test(await r.getAttribute('#saveSt','class')),'↶ Undo goes back to the previous status: green again');
     ok(!e11.length,'no script errors (v0.12.81)'+(e11.length?': '+e11.join(' | '):'')); await c11.close(); }
+  // ---------- v0.12.9: the DEV group and the TESTS repository ----------
+  { const D6=path.join(TMP,'dev'); fs.cpSync(DEMO,D6,{recursive:true}); const uf=path.join(D6,'MASTER_DATA','users.json'); const uj=JSON.parse(fs.readFileSync(uf,'utf8'));
+    uj.users.push({name:'Dana',role:'DEV',path:uj.users[0].path}); fs.writeFileSync(uf,JSON.stringify(uj,null,2));
+    const PC2=path.join(TMP,'pc2'); fs.mkdirSync(PC2,{recursive:true}); fs.copyFileSync(path.join(D6,'REPORTS','week_46','RES_Fri.xlsx'),path.join(PC2,'res_a.xlsx')); fs.copyFileSync(path.join(D6,'REPORTS','week_46','RES_Thu.xlsx'),path.join(PC2,'res_b.xlsx'));
+    const c12=await demoContext(b,D6); const r=await c12.newPage(); const e12=[]; r.on('pageerror',e=>e12.push(e.message)); await r.goto('file://'+APP); ok(await enter(r,'Dana'),'Dana (Dev group) is in');
+    ok(/Dev/.test(await r.textContent('#userBtn')) || await r.evaluate(()=>document.body.dataset.role==='DEV'),'the role of Dana is DEV');
+    await r.click('#reportsBtn'); await r.waitForSelector('input[name=fb], .fbmain'); ok(await r.$('[data-act="repo:test"]') && await r.$('[data-act="repo:main"]'),'Dev: the Reports window has a repository switch (Main | TESTS)'); await r.click('#modal [data-act=close]');
+    // saving a plan: a window asks where
+    await r.click('#saveBtn'); await r.click('#modal [data-act=json]'); await r.waitForSelector('#repoTest'); ok(await r.$('#repoMain'),'Dev: saving a plan pops up a window asking for the main or the test repository');
+    await r.click('#repoTest'); await r.waitForTimeout(1200);
+    ok(await r.evaluate(()=>{ const t=window.__TREE.TESTS&&window.__TREE.TESTS.PLANS; return !!t && Object.values(t).some(w=>Object.keys(w).some(f=>/\.json$/.test(f))) && !window.__TREE.PLANS; }),'… the plan is saved in TESTS/PLANS/week_XX (not in the main PLANS)');
+    await r.evaluate(()=>document.getElementById('scrim').classList.remove('on'));
+    // uploading: asks again, once per action
+    await r.click('#reportsBtn'); await r.waitForSelector('#fbDropFile',{state:'attached'}); await r.setInputFiles('#fbDropFile',[path.join(PC2,'res_a.xlsx')]); await r.waitForSelector('#repoMain'); await r.click('#repoMain'); await r.waitForSelector('[data-act=add]',{timeout:30000});
+    ok(await r.evaluate(()=>Object.keys(window.__TREE.REPORTS.week_46).some(f=>/ - Dana - /.test(f))),'Dev: an upload chosen for the main repository is saved in REPORTS/week_XX');
+    await r.click('#modal [data-act=close]'); await r.click('#reportsBtn'); await r.waitForSelector('#fbDropFile',{state:'attached'}); await r.setInputFiles('#fbDropFile',[path.join(PC2,'res_b.xlsx')]); await r.waitForSelector('#repoTest'); await r.click('#repoTest'); await r.waitForSelector('[data-act=add]',{timeout:30000});
+    ok(await r.evaluate(()=>{ const t=window.__TREE.TESTS&&window.__TREE.TESTS.REPORTS; return !!t && Object.keys(t.week_46||{}).some(f=>/ - Dana - /.test(f)); }),'Dev: an upload chosen for TESTS is saved in TESTS/REPORTS/week_XX');
+    await r.click('#modal [data-act=close]'); await r.click('#reportsBtn'); await r.waitForSelector('[data-act="repo:test"]'); await r.click('[data-act="repo:test"]'); await r.waitForSelector('input[name=fb]');
+    ok(/TESTS/.test(await r.textContent('#modal h2')) && /Dana/.test(await r.textContent('#modal')) && !/DIPS_Plan_Mon/.test(await r.textContent('#modal')),'Dev: the Reports window lists the TESTS repository on its own'); await r.click('#modal [data-act=close]');
+    ok(!e12.length,'no script errors (Dev)'+(e12.length?': '+e12.join(' | '):'')); await c12.close();
+    // a Master: no repository choice, no TESTS; assigns a user to the Dev group, can't change a Dev user
+    const c13=await demoContext(b,D6); const m=await c13.newPage(); await m.goto('file://'+APP); ok(await enter(m,'Alex'),'Alex (Master) is in');
+    await m.click('#reportsBtn'); await m.waitForSelector('.fbmain'); ok(!(await m.$('[data-act="repo:test"]')),'Master: no TESTS repository in the Reports window');
+    await m.click('#modal [data-act=close]'); await m.click('#saveBtn'); await m.click('#modal [data-act=json]'); await m.waitForTimeout(1200); ok(!(await m.$('#repoTest')) && await m.evaluate(()=>!!window.__TREE.PLANS && !window.__TREE.TESTS),'Master: saving goes straight to the main PLANS (no window, nothing in TESTS)'); await m.evaluate(()=>document.getElementById('scrim').classList.remove('on'));
+    await m.click('nav [data-tab=options]'); await m.click('[data-opt=users]'); await m.waitForSelector('[data-ua^="role:"]');
+    const ix=await m.evaluate(()=>{ const f=n=>[...document.querySelectorAll('[data-ua^="name:"]')].findIndex(i=>i.value===n); return {casey:f('Casey'), dana:f('Dana')}; });
+    ok((await m.$$eval(`[data-ua="role:${ix.casey}"] option`,o=>o.map(x=>x.textContent))).includes('Dev') && await m.isDisabled(`[data-ua="role:${ix.dana}"]`),'Master: can assign the Dev group; the role of a Dev user is locked');
+    await m.selectOption(`[data-ua="role:${ix.casey}"]`,'DEV'); await m.click('#modal [data-act=save]'); await m.waitForTimeout(800);
+    ok(await m.evaluate(()=>/"name": "Casey",\s*"role": "DEV"/.test(window.__TREE.MASTER_DATA['users.json'].text)),'Master: Casey is now in the Dev group (saved in users.json)');
+    await c13.close(); }
   // ---------- UPLIFT MATCH BY ADDRESS (v0.12.2): same Eircode, another Ship To — any loaded planning day ----------
   { const D3=path.join(TMP,'addr'); fs.cpSync(DEMO,D3,{recursive:true});
     const rd=f=>XLSX.utils.sheet_to_json(XLSX.readFile(path.join(D3,f)).Sheets[XLSX.readFile(path.join(D3,f)).SheetNames[0]],{header:1});
