@@ -68,7 +68,7 @@ const ok=(c,m)=>{ console.log((c?'PASS ':'FAIL ')+m); if(!c) process.exitCode=1;
   const days=await p.textContent('#pDay'); ok(days.includes('Tue 03.11') && days.includes('Wed 04.11'),'both days in the planner: '+days.replace(/\s+/g,' ').trim());
   ok((await p.textContent('#cBay')).includes('All bays (2)'),'customer master loaded from MASTER_DATA');
   await p.evaluate(()=>document.getElementById('uploadBtn').click()); await p.waitForSelector('input[name=fb]');
-  ok(/DIPS_Plan_Tue\.xlsx\s*✓ loaded/.test(await p.textContent('#modal')) && /DIPS_Plan_Thu\.xlsx/.test(await p.textContent('#modal'))===false,'loaded files are tagged “✓ loaded”');
+  ok(/DIPS_Plan_Tue\.xlsx[^✓⚠]{0,120}✓ loaded/.test(await p.textContent('#modal')) && /DIPS_Plan_Thu\.xlsx/.test(await p.textContent('#modal'))===false,'loaded files are tagged “✓ loaded”');
   await p.click('#modal [data-act=close]');
   // week 44
   await p.evaluate(()=>document.getElementById('uploadBtn').click()); await p.waitForSelector('[data-act="w:44"]'); await p.click('[data-act="w:44"]');

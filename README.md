@@ -23,6 +23,7 @@ Open `Route Planner.html` in Chrome or Edge.
 | [docs/users-config.md](docs/users-config.md) | The users file (`users.json`) and roles |
 | [docs/CHANGELOG.md](docs/CHANGELOG.md) | What changed in each version |
 | [docs/backend-blueprint.md](docs/backend-blueprint.md) | How to build the production version with a backend |
+| [docs/presentation.html](docs/presentation.html) | Slides for the managers' team: what is built (v0.12.6) and where the app can go next |
 
 ## No data in this repository
 
@@ -72,7 +73,7 @@ Branch names, the PR flow and versioning are described in [CONTRIBUTING.md](CONT
 
 ## Versions
 
-There is one file name, `Route Planner.html`. The current version is **v0.12.3** (BETA). What changed in each version is in [docs/CHANGELOG.md](docs/CHANGELOG.md). The version shown in the app header comes from `APP_VERSION` in the file. Releases are tagged on `main` after merging (see [CONTRIBUTING.md](CONTRIBUTING.md)).
+There is one file name, `Route Planner.html`. The current version is **v0.12.8** (BETA). What changed in each version is in [docs/CHANGELOG.md](docs/CHANGELOG.md). The version shown in the app header comes from `APP_VERSION` in the file. Releases are tagged on `main` after merging (see [CONTRIBUTING.md](CONTRIBUTING.md)).
 
 ## Customer master columns
 

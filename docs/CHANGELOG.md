@@ -4,6 +4,63 @@ What changed in each version, grouped as **Features**, **Bug fixes** and **Edits
 
 > Versions before 0.9.1 were built before this repository existed. They contained company data, so they aren't published or documented here.
 
+## v0.12.8 — 2026-12-01
+
+### Features
+- **Uplift Control › Done checkbox:** a confirmed or manually planned uplift can be ticked as **done** (collected, not credited yet). **Done is not Complete:** the uplift stays outstanding and in the report until the warehouse confirms it; when a report no longer lists it, it is **complete** (archive). A done uplift is not marked *not done* by a later report, and is not printed again in Printing › Uplift. Box filter and **Done** line on Home. Kept in the historic.
+
+### Edits
+- **Matching planning ↔ uplift only by the same Ship To** (address number). The customer's address / Eircode is no longer used (some addresses are not accurate).
+- **Wording:** an uplift gone from the report is **complete** (was "completed").
+
+## v0.12.71 — 2026-11-30
+
+### Features
+- **Reports window:** a **drop area** at the top (Master Data, Planning Data and Delivery Control) to drop reports from your computer, or click it to choose them. They are recognised, saved in their folder and imported, like **⤒ Upload from this computer**.
+
+## v0.12.7 — 2026-11-30
+
+### Features
+- **Reports window:** wider, one line per file with **File name, Date modified, Tag, Uploaded** (when the planner loaded it) and **Size**. Four groups: **Master Data** (Customer Master, Fixed Routes), **Planning Data** (DIPS Plan, Resources, Products), **Delivery Control** (Uplifts, POD) and **Saved Plans** (Saved Plans, Snapshots). The week buttons run from the highest week to the lowest.
+- **Uplift Control › Cancel:** a match found when a report is loaded can be **confirmed or cancelled**. A cancelled allocation is not proposed again for that day, is skipped by *Confirm all*, can be **restored**, and is kept in the historic.
+
+### Edits
+- **The day of an uplift report is always the day it was uploaded** (the old "afternoon report = next day" rule is gone).
+- **Drop box:** now a small square at the top right of Uplift Control.
+- **Summary:** one row per order, always.
+- **Tests:** "today" is fixed after login (12 Nov 2026), so the checks no longer depend on the real date (the *New day* check broke once the real date passed 16 Nov).
+
+## v0.12.6 — 2026-11-13
+
+### Bug fixes
+- **Uplifts planned for a day were listed twice** (Planned days; seen in a snapshot: 29 uplifts, 58 lines on Friday). A report loaded on Friday afternoon marked Friday's plan as *not done*; the planner then confirmed Friday again, so the day held a 1st and a 2nd attempt. Now:
+  - an uplift is only *not done* when the report is from a **later day** than the one it was planned for (a report of the same afternoon still lists what is being collected today);
+  - the **1st and 2nd attempt can never be on the same day**: a day that was *not done* is not offered again (no match to confirm, Allocate refuses it);
+  - plans saved with the old mistake are **repaired** when opened: the wrong *not done* mark is removed and the history says so (both lines stay in the history).
+
+## v0.12.5 — 2026-11-13
+
+### Features
+- **Home:** the days are one above the other, each as wide as the page. New summary boxes: under **Orders** — Deferred out, Deferred in, Reallocated and P&W; **Km** and **Pallets** in light grey (fed from Resources, not changed by the planner); **Uplifts** — Planned and Complete.
+- **Uplift Control:** duplicate check. An order already in Uplift Control is updated, not duplicated; the import preview and the log say how many were updated / new and warn about lines repeated exactly in the file.
+
+### Edits
+- **Start workflow:** after choosing the user the first window is **What are you planning?** (it was after the reports window). It has a **← Go back** button (to the choice of user). **New week** is now **New Plan**: it opens the master data & reports window (with **← Go back**) and then the planner opens on Home with **no planning day open**; the user picks the day. (The old week-creating window is gone.)
+
+## v0.12.4 — 2026-11-13
+
+### Features
+- **Uplift Control › drop box:** a box on top of the page to drop (or click to choose) the uplifts report. The file is saved in `REPORTS/week_XX` and imported.
+- **Attempts:** an uplift that was planned but not carried out is flagged **not done** in its history (and on that day in Planned days) when it is still in a newer report after its day, or when the planner allocates / confirms it on another day. The next plan is the **2nd** attempt, then 3rd… New **Attempt** column (after Day Planned) in the summary and Planned days, in the Change report, and **2nd attempt** tags in Printing › Uplift (list and cover).
+- **Planned days keep their uplifts:** an uplift does not leave the day it was planned for: when it is charged the line shows **completed**, when it was not done it shows **not done** — only the status changes. The boxes on top (to confirm, confirmed · auto, manual, completed, not done, all) filter the list.
+- **Historic (i) button** on every Planned days line.
+
+### Edits
+- **Time of a report = the time of the upload** (not the file name, not the file's own date). Reports loaded together are still read in the order their names suggest (`_AM` before `_PM`).
+- **Day Planned tag:** **Auto** no longer shows the user name (Manual still does).
+- **No customer address** in the uplift lists.
+- **Wider lists:** Uplift Control uses the full width of the screen and scrolls sideways only when it must. The folder button is now **📁 From the company folder**.
+
 ## v0.12.3 — 2026-11-12
 
 ### Features
