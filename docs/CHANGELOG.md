@@ -4,6 +4,12 @@ What changed in each version, grouped as **Features**, **Bug fixes** and **Edits
 
 > Versions before 0.9.1 were built before this repository existed. They contained company data, so they aren't published or documented here.
 
+## v0.12.83 — 2026-12-02
+
+### Features
+- **Uplift summary:** filters by **day planned** and by **status** (the report's Next Status), beside the search box; the ✕ clears them.
+- **Planned days:** new **Report status** column (the report's Next Status).
+
 ## v0.12.82 — 2026-12-02
 
 ### Features
