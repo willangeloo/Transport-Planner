@@ -2156,7 +2156,7 @@ function indexDays(){
     const ci={}; bases.forEach((b,i)=>ci[b]=PALETTE[i%PALETTE.length]);
     d.loads.forEach(l=>routeColor[d.key+'|'+l.id]=S.look.colors[bayBase(l.bay)]||ci[bayBase(l.bay)]);
   });
-  S.added.forEach(a=>{ if(dayMap[a.day]) ORD[a.uid]={uid:a.uid,o:a.o,s:a.s,n:a.n,a:a.a||'',w:a.w||0,r:'',day0:a.day,load0:fixLoad(a.day,a.load)||a.load,added:true,dk:a.dk||'OFF'}; });
+  S.added.forEach(a=>{ if(dayMap[a.day]) ORD[a.uid]={uid:a.uid,o:a.o,s:a.s,n:a.n,a:a.a||'',w:a.w||0,r:'',day0:a.day,load0:fixLoad(a.day,a.load)||a.load,added:true,jde:!!a.jde,dk:a.dk||'OFF'}; });
 }
 // fixed routes (FIXED_ROUTES_DIPSDATA): bays that run on each weekday
 function fixedBaysFor(dow){ return S.fixed&&S.fixed.bays ? S.fixed.bays.filter(b=>b.days.includes(dow) && !DG_RE.test(b.bay)).map(b=>b.bay) : []; }
@@ -2506,11 +2506,11 @@ function parseProducts(f){
   for(const n of f.wb.SheetNames){ const rows=sheetRows(f.wb.Sheets[n]); const h=prodHeader(rows); if(!h) continue;
     const col=(...ks)=>{ for(const k of ks) if(h.idx[k]!=null) return h.idx[k]; return null; };
     const cO=h.idx['ORDER NUMBER'], cQ=h.idx['QUANTITY'], cU=col('UNIT','UOM'), cT=col('TYPE','CATEGORY','PRODUCT TYPE'), cI=col('2ND ITEM NUMBER','PRODUCT','ITEM NUMBER','ITEM','2ND ITEM NO'), cD=col('DESCRIPTION 1','DESCRIPTION'), cSh=col('SHIPMENT NUMBER','SHIPMENT','SHIPMENT NO'), cST=col('SHIP TO','ADDRESS NUMBER SHIP TO'), cSN=col('SHIP TO NAME','CUSTOMER NAME','NAME');
-    const orders={}, lines={}, items={}, meta={}, types={}; let nl=0;
+    const orders={}, lines={}, items={}, meta={}, types={}; let nl=0; const fd=(()=>{ try{ const x=nameDate(f.name,f.week); return x&&x.date||''; }catch(e){ return ''; } })();
     rows.slice(h.row+1).forEach(r=>{ const o=toId(r[cO]), q=toNum(r[cQ]); if(!o||q==null) return; let u=String(r[cU]==null?'':r[cU]).trim().toUpperCase(); if(!PROD_UNITS.includes(u)) u='other';
       const t=orders[o]||(orders[o]={}); t[u]=(t[u]||0)+q; nl++;
       const code=cleanStr(cI!=null?r[cI]:'')||''; if(code){ (lines[o]=lines[o]||[]).push([code,q,u==='other'?String(r[cU]==null?'':r[cU]).trim():u]); const d=cD!=null?cleanStr(r[cD]):''; if(d) items[code]=d; if(cT!=null&&r[cT]) types[code]=cleanStr(r[cT]); }
-      if(!meta[o]){ meta[o]={}; } if(cSh!=null&&r[cSh]!=null&&r[cSh]!=='') meta[o].sh=toId(r[cSh])||String(r[cSh]); if(cST!=null&&r[cST]!=null) meta[o].ship=toId(r[cST])||''; if(cSN!=null&&r[cSN]!=null) meta[o].name=cleanStr(r[cSN])||''; });
+      if(!meta[o]){ meta[o]={}; if(fd) meta[o].d=fd; } if(cSh!=null&&r[cSh]!=null&&r[cSh]!=='') meta[o].sh=toId(r[cSh])||String(r[cSh]); if(cST!=null&&r[cST]!=null) meta[o].ship=toId(r[cST])||''; if(cSN!=null&&r[cSN]!=null) meta[o].name=cleanStr(r[cSN])||''; });
     return {file:f.name, path:f.path||'', hash:f.hash||'', orders, lines:nl, plines:lines, items, types, meta};
   }
   return null;
@@ -3018,15 +3018,41 @@ function renderPlan(){
   $('pK3').textContent = dayMap[P.day] ? kg(all.reduce((s,d)=>s+d.kg,0)) : '–';
 }
 function incomingDeferred(){ const u=view.routes.find(r=>r.deferred); return u?u.drops:[]; }
+// ---------- JDE orders (v0.13.0): orders of the Products report of the day that are not in the DIPS plan (normally shipment 10xxxxxx) ----------
+// Same idea as the unassigned orders, but listed as “JDE orders”: the user confirms the docket (Check sheet / P&W) and the bay, or ignores the order. No shipment at all is flagged too.
+function jdeCandidates(dk){
+  const d=dayMap[dk]; if(!d) return []; const have=new Set(Object.values(ORD).map(o=>String(o.o))), ign=(S.prod.ign=S.prod.ign||{}), loads=new Set(d.loads.map(l=>String(l.id)));
+  return Object.keys(S.prod.meta).filter(o=>S.prod.meta[o].d===d.date && !have.has(o) && !ign[o]).map(o=>{ const m=S.prod.meta[o]; return {o, sh:m.sh||'', ship:m.ship||'', name:m.name||'', lines:(S.prod.lines[o]||[]).length, tot:S.prod.orders[o]||{}, bay:m.sh&&loads.has(String(m.sh))?String(m.sh):''}; }).sort((a,b)=>String(a.o).localeCompare(String(b.o)));
+}
+function addJdeOrder(o,s_,name,lid,dk){
+  const ts=new Date().toISOString(), uid='A'+(S.seq++), c=custMap[s_]; const nm=name||(c&&c.name)||s_;
+  const a={uid,o,s:s_,n:nm,a:(c&&c.addr)||'',w:0,note:'JDE order (Products report)',day:P.day,load:lid,ts,dk,jde:true};
+  S.added.push(a); ORD[uid]={uid,o,s:s_,n:nm,a:a.a,w:0,r:'',day0:P.day,load0:lid,added:true,jde:true,dk}; const ti=loadInfo(P.day,lid);
+  logPush({id:S.seq++, ts, type:'add', day:P.day, ship:s_, name:nm, uids:[uid], orders:[o], kg:0, dk, to:{bay:routeName(P.day,lid), load:ti.id, driver:ti.driver}, reason:'JDE order added', note:'JDE order (Products report)', prev:{}, next:snapshot([uid])});
+}
+function openJde(){
+  const dk=P.day; const c0=jdeCandidates(dk); if(!c0.length) return toast('No JDE orders for this day');
+  const draw=()=>{ const cs=jdeCandidates(dk);
+    openModal(`<div class="mh"><h2>JDE orders · ${esc(dayLabel(dk))}</h2><div class="muted small">Orders of the Products report that are not in the DIPS plan (normally shipment 10xxxxxx). Confirm the <b>docket</b> and the <b>bay</b> to add each one to the plan, or ignore it. An order with no shipment is flagged: you decide.</div></div>
+     <div class="mb">${cs.length?`<table class="ptbl"><thead><tr><th>Order</th><th>Shipment</th><th>Ship To</th><th>Name</th><th>Products</th><th>Docket</th><th>Bay</th><th></th></tr></thead><tbody>${cs.map(x=>`<tr data-jo="${esc(x.o)}"><td><span class="upl-no">${esc(x.o)}</span></td><td>${x.sh?esc(x.sh):'<span class="flag dup">no shipment</span>'}</td><td><input type="text" data-jf="ship" value="${esc(x.ship)}" style="width:92px" placeholder="Ship To"></td><td><input type="text" data-jf="name" value="${esc(x.name||(custMap[x.ship]||{}).name||'')}" style="width:150px"></td><td class="muted small">${x.lines?x.lines+' line'+(x.lines!==1?'s':''):''}${Object.keys(x.tot).map(k=>' · '+k+' '+x.tot[k]).join('')}</td>
+       <td><select data-jf="dock"><option value="">— choose —</option><option value="OFF">Check Sheet</option><option value="PW">P&amp;W</option></select></td><td><select data-jf="bay"><option value="">— choose —</option>${routeOptions(dk)}</select></td><td style="white-space:nowrap"><button class="btn sm pri" data-jadd="${esc(x.o)}">Add</button> <button class="btn sm" data-jign="${esc(x.o)}">Ignore</button></td></tr>`).join('')}</tbody></table>`:'<div class="note info">All done: no JDE orders left for this day.</div>'}</div>
+     <div class="mf"><button class="btn pri" data-act="close">Close</button></div>`,{});
+    $('modal').classList.add('wide'); cs.forEach(x=>{ const row=$('modal').querySelector(`tr[data-jo="${CSS.escape(x.o)}"]`); if(row&&x.bay){ const sb=row.querySelector('[data-jf=bay]'); if([...sb.options].some(o=>o.value===x.bay)) sb.value=x.bay; } });
+    $('modal').querySelectorAll('[data-jadd]').forEach(b=>b.onclick=()=>{ const row=b.closest('tr'), g=k=>row.querySelector(`[data-jf=${k}]`).value.trim(); if(!guard('edit','add orders')) return;
+      if(!g('ship')||!g('bay')||!g('dock')){ toast('Choose the Ship To, the docket and the bay first'); return; } addJdeOrder(b.dataset.jadd,g('ship'),g('name'),g('bay'),g('dock')); save(); renderPlan(); toast(`JDE order ${b.dataset.jadd} added to ${routeName(dk,g('bay'))} · ${DOCK[g('dock')]} docket`); draw(); });
+    $('modal').querySelectorAll('[data-jign]').forEach(b=>b.onclick=()=>{ if(!guard('edit','ignore orders')) return; (S.prod.ign=S.prod.ign||{})[b.dataset.jign]=1; save(); renderPlan(); draw(); }); };
+  draw();
+}
 function renderBanner(){
   const inc = incomingDeferred();
   // v0.13.0: different bays with the same driver: suggest merging them
   const byDr={}; view.routes.filter(r=>!r.deferred && r.load && r.load.driver && r.drops.length).forEach(r=>{ const k=String(r.load.driver).trim().toLowerCase(); (byDr[k]=byDr[k]||[]).push(r); });
   const same=Object.values(byDr).filter(a=>a.length>1).map(a=>`<div class="banner" style="background:var(--warn-soft,#fff7e0)"><b>⚠ Same driver on ${a.length} bays: ${esc(a[0].load.driver)}</b> ${a.map(r=>esc(r.name)).join(' + ')} — consider merging the bays. <button class="btn sm" data-mergebays="${a.map(r=>esc(String(r.id))).join('|')}">Move ${esc(a.slice(1).map(r=>r.name).join(', '))} to ${esc(a[0].name)}…</button></div>`).join('');
-  if(!inc.length){ $('pBanner').innerHTML=same; return; }
+  const jde=jdeCandidates(P.day); const jdeB=jde.length?`<div class="banner" style="background:#eef2ff"><b>⚠ ${jde.length} JDE order${jde.length>1?'s':''} in the Products report, not in the plan</b>${jde.some(x=>!x.sh)?' · some have no shipment':''} <button class="btn sm pri" data-jde="1">Review JDE orders…</button></div>`:'';
+  if(!inc.length){ $('pBanner').innerHTML=same+jdeB; return; }
   const from=[...new Set(inc.flatMap(d=>d.uids.map(u=>dayLabel(ORD[u].day0))))].join(', ');
   const ords=inc.reduce((s,d)=>s+d.uids.length,0);
-  $('pBanner').innerHTML = same+`<div class="banner"><b>⚠ ${inc.length} deferred drop${inc.length>1?'s':''} rescheduled to this day</b>${ords} order${ords>1?'s':''} · ${kg(inc.reduce((s,d)=>s+d.kg,0))} kg from ${esc(from)}. They are not on a bay yet — allocate them when you're ready.<br><button class="btn sm warn" data-act="showdef">Show on map</button> <button class="btn sm" data-act="allocdef">Allocate to bay…</button></div>`;
+  $('pBanner').innerHTML = same+jdeB+`<div class="banner"><b>⚠ ${inc.length} deferred drop${inc.length>1?'s':''} rescheduled to this day</b>${ords} order${ords>1?'s':''} · ${kg(inc.reduce((s,d)=>s+d.kg,0))} kg from ${esc(from)}. They are not on a bay yet — allocate them when you're ready.<br><button class="btn sm warn" data-act="showdef">Show on map</button> <button class="btn sm" data-act="allocdef">Allocate to bay…</button></div>`;
 }
 function renderBayChips(){
   $('pBays').innerHTML = view.routes.map(r=>`<button class="chip ${mapVisible(r)?'':'off'}" data-r="${r.id}"><span class="sw" style="background:${r.color}"></span>${esc(r.deferred?'Unassigned':r.name)}</button>`).join('');
@@ -3063,7 +3089,7 @@ function isEmo(uid){ const o=ORD[uid]; if(!o||o.added) return false; const c=cur
 function dropFlags(d){
   const c=custMap[d.ship];
   return (d.refBay?`<span class="flag dup" title="This order was deferred to ${esc(d.refBay)}, but there is no such bay on this day (no RESOURCES for it). Not assigned.">⚠ not assigned · wanted ${esc(d.refBay)}</span>`:'')+(d.moved?'<span class="flag mv">moved</span>':'')+(d.deferredIn?'<span class="flag df">deferred in</span>':'')+(d.added?'<span class="flag ad">inserted</span>':'')
-    +(d.uids.some(isEmo)?'<span class="flag emo" title="EMO: this order is not for a normal delivery day of the customer. Move it to the correct delivery day to take the flag off.">EMO</span>':'')+(d.grp?'<span class="flag sp">split</span>':'')+(d.dup?'<span class="flag dup" title="This order number is also in the planning file for this day">also in file</span>':'')
+    +(d.uids.some(u=>ORD[u]&&ORD[u].jde)?'<span class="flag" style="background:#e0e7ff;color:#3730a3" title="A JDE order: it was in the Products report but not in the DIPS report">JDE order</span>':'')+(d.uids.some(isEmo)?'<span class="flag emo" title="EMO: this order is not for a normal delivery day of the customer. Move it to the correct delivery day to take the flag off.">EMO</span>':'')+(d.grp?'<span class="flag sp">split</span>':'')+(d.dup?'<span class="flag dup" title="This order number is also in the planning file for this day">also in file</span>':'')
     +(!c||c.lat==null?'<span class="flag nl">no location</span>':'')+dockSummary(d.uids);
 }
 function routeMatch(r,q){ const l=r.load; return !!(q && l && [l.bay,l.id,l.driver,l.helper,l.truck].some(x=>x&&String(x).toLowerCase().includes(q))); }
@@ -3236,6 +3262,7 @@ function fitRoutes(){
 }
 $('fitBtn').onclick=fitRoutes;
 $('pBanner').addEventListener('click',e=>{
+  if(e.target.closest('[data-jde]')){ openJde(); return; }
   { const mb=e.target.closest('[data-mergebays]'); if(mb){ const ids=mb.dataset.mergebays.split('|'); const keys=view.routes.filter(r=>ids.slice(1).includes(String(r.id))).flatMap(r=>r.drops.map(d=>d.key)); if(keys.length){ P.sel=new Set(keys); renderRoutes(); renderPlanMap(); renderSelBar(); openMove(keys); } return; } }
   const inc=incomingDeferred();
   if(e.target.closest('[data-act="showdef"]')){
