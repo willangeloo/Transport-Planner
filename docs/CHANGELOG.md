@@ -4,6 +4,14 @@ What changed in each version, grouped as **Features**, **Bug fixes** and **Edits
 
 > Versions before 0.9.1 were built before this repository existed. They contained company data, so they aren't published or documented here.
 
+## v0.12.91 — 2026-12-03
+
+### Features
+- **The repository is refreshed every 5 minutes** (tab open and visible). If a plan **more recent** than the one being worked on is there, the circle beside Save turns **red**; while refreshing, a small window at the bottom right says so. A light check (file dates of the latest PLANS weeks only, nothing is read).
+
+### Edits
+- **Colours of the circle beside Save:** **green** = last plan, no changes · **yellow** = last plan, changes to save (was red) · **red** = a more recent plan exists.
+
 ## v0.12.9 — 2026-12-02
 
 ### Features
