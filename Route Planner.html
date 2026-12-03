@@ -670,7 +670,7 @@ html[data-theme=dark] .hball.none{background:#0a1016;color:#6b7c8c;border-color:
         <div>
           <h3>Planning day</h3>
           <div class="rs-daybar" id="dbPlan"></div>
-          <div class="row"><select id="pDay" class="sr-only" tabindex="-1" aria-hidden="true"></select><button class="btn" id="uploadBtn" title="Load planning + RESOURCES files for one or more days" style="white-space:nowrap">⤒ Load day</button><button class="btn" id="newDayBtn" title="Create a planning day with its fixed bays, before any files arrive" style="white-space:nowrap">＋ Day</button></div>
+          <div class="row"><select id="pDay" class="sr-only" tabindex="-1" aria-hidden="true"></select><button class="btn" id="uploadBtn" title="Load planning + RESOURCES files for one or more days" style="white-space:nowrap">⤒ Load day</button><button class="btn" id="manifestBtn" title="The loading summary of every bay for the drivers (print or Excel)" style="white-space:nowrap">🧾 Manifest</button><button class="btn" id="newDayBtn" title="Create a planning day with its fixed bays, before any files arrive" style="white-space:nowrap">＋ Day</button></div>
           <div class="muted small" id="pSrc" style="margin-top:6px"></div>
           <div class="psearch"><input type="search" id="pSearch" placeholder="Search order, Ship To, name, bay, driver, helper or truck…" autocomplete="off"><div id="pSearchN"></div></div>
         </div>
@@ -2427,17 +2427,17 @@ function prodHeader(rows){ return findHeader(rows,['ORDER NUMBER','QUANTITY','UN
 function parseProducts(f){
   for(const n of f.wb.SheetNames){ const rows=sheetRows(f.wb.Sheets[n]); const h=prodHeader(rows); if(!h) continue;
     const col=(...ks)=>{ for(const k of ks) if(h.idx[k]!=null) return h.idx[k]; return null; };
-    const cO=h.idx['ORDER NUMBER'], cQ=h.idx['QUANTITY'], cU=col('UNIT','UOM'), cI=col('2ND ITEM NUMBER','PRODUCT','ITEM NUMBER','ITEM','2ND ITEM NO'), cD=col('DESCRIPTION 1','DESCRIPTION'), cSh=col('SHIPMENT NUMBER','SHIPMENT','SHIPMENT NO'), cST=col('SHIP TO','ADDRESS NUMBER SHIP TO'), cSN=col('SHIP TO NAME','CUSTOMER NAME','NAME');
-    const orders={}, lines={}, items={}, meta={}; let nl=0;
+    const cO=h.idx['ORDER NUMBER'], cQ=h.idx['QUANTITY'], cU=col('UNIT','UOM'), cT=col('TYPE','CATEGORY','PRODUCT TYPE'), cI=col('2ND ITEM NUMBER','PRODUCT','ITEM NUMBER','ITEM','2ND ITEM NO'), cD=col('DESCRIPTION 1','DESCRIPTION'), cSh=col('SHIPMENT NUMBER','SHIPMENT','SHIPMENT NO'), cST=col('SHIP TO','ADDRESS NUMBER SHIP TO'), cSN=col('SHIP TO NAME','CUSTOMER NAME','NAME');
+    const orders={}, lines={}, items={}, meta={}, types={}; let nl=0;
     rows.slice(h.row+1).forEach(r=>{ const o=toId(r[cO]), q=toNum(r[cQ]); if(!o||q==null) return; let u=String(r[cU]==null?'':r[cU]).trim().toUpperCase(); if(!PROD_UNITS.includes(u)) u='other';
       const t=orders[o]||(orders[o]={}); t[u]=(t[u]||0)+q; nl++;
-      const code=cleanStr(cI!=null?r[cI]:'')||''; if(code){ (lines[o]=lines[o]||[]).push([code,q,u==='other'?String(r[cU]==null?'':r[cU]).trim():u]); const d=cD!=null?cleanStr(r[cD]):''; if(d) items[code]=d; }
+      const code=cleanStr(cI!=null?r[cI]:'')||''; if(code){ (lines[o]=lines[o]||[]).push([code,q,u==='other'?String(r[cU]==null?'':r[cU]).trim():u]); const d=cD!=null?cleanStr(r[cD]):''; if(d) items[code]=d; if(cT!=null&&r[cT]) types[code]=cleanStr(r[cT]); }
       if(!meta[o]){ meta[o]={}; } if(cSh!=null&&r[cSh]!=null&&r[cSh]!=='') meta[o].sh=toId(r[cSh])||String(r[cSh]); if(cST!=null&&r[cST]!=null) meta[o].ship=toId(r[cST])||''; if(cSN!=null&&r[cSN]!=null) meta[o].name=cleanStr(r[cSN])||''; });
-    return {file:f.name, path:f.path||'', hash:f.hash||'', orders, lines:nl, plines:lines, items, meta};
+    return {file:f.name, path:f.path||'', hash:f.hash||'', orders, lines:nl, plines:lines, items, types, meta};
   }
   return null;
 }
-function prodApply(p, at){ Object.assign(S.prod.orders, p.orders); Object.assign(S.prod.lines, p.plines||{}); Object.assign(S.prod.items, p.items||{}); Object.assign(S.prod.meta, p.meta||{}); S.prod.files=S.prod.files.filter(x=>!(x.name===p.file && (x.path||'')===(p.path||''))).concat([{name:p.file, path:p.path, hash:p.hash, at, n:Object.keys(p.orders).length}]); }
+function prodApply(p, at){ Object.assign(S.prod.orders, p.orders); Object.assign(S.prod.lines, p.plines||{}); Object.assign(S.prod.items, p.items||{}); S.prod.types=Object.assign(S.prod.types||{}, p.types||{}); Object.assign(S.prod.meta, p.meta||{}); S.prod.files=S.prod.files.filter(x=>!(x.name===p.file && (x.path||'')===(p.path||''))).concat([{name:p.file, path:p.path, hash:p.hash, at, n:Object.keys(p.orders).length}]); }
 
 // ---------- customization (v0.10, MASTER only): bay colours and route names for one day ----------
 // the colour a bay really shows: the planner's choice, else the master-file colour, else the colour it has on the loaded days
@@ -3415,7 +3415,7 @@ function openInsert(){
     <div><label>Ship To / Address Number *</label><input type="text" id="iShip" list="custList" autocomplete="off" placeholder="number or start typing a name"></div></div>
     <div id="iCust"></div>
     <div><label>Bay *</label><select id="iBay"><option value="">Choose a bay…</option>${routeOptions(P.day)}</select></div>
-    <div class="grid2"><div><label>Customer name</label><input type="text" id="iName" placeholder="from master file"></div><div><label>Weight (kg)</label><input type="text" id="iW" inputmode="decimal" placeholder="0"></div></div>
+    <div class="grid2"><div><label>Customer name <span class="muted small">(required if not in the master file)</span></label><input type="text" id="iName" placeholder="from master file"></div><div><label>Weight (kg)</label><input type="text" id="iW" inputmode="decimal" placeholder="0"></div></div>
     <div><label>Address</label><input type="text" id="iAddr" placeholder="from master file"></div>
     <div><label>Note</label><input type="text" id="iNote" placeholder="e.g. late order from sales"></div>
     ${dockChooser('iDock','Docket')}
@@ -3432,7 +3432,7 @@ function openInsert(){
       if(here.length) errs.push(`<div class="note warn">Order ${esc(o)} is already planned on this day (${esc(routeName(P.day,curOf(here[0].uid).load))}).</div>`);
       else if(same.length) errs.push(`<div class="note warn">Order ${esc(o)} already exists on ${esc(dayLabel(curOf(same[0].uid).day))}. Check it isn't a duplicate.</div>`); }
     $('iErr').innerHTML=errs.join('');
-    $('iOk').disabled = !o || !s || !b || !$('iDock').dataset.v || errs.some(e=>e.includes('already planned on this day'));
+    $('iOk').disabled = !o || !s || !b || !$('iDock').dataset.v || (!c && !$('iName').value.trim()) || errs.some(e=>e.includes('already planned on this day'));
   };
   wireDock('iDock',chk);
   $('iShip').addEventListener('input',()=>{ chk(); const c=custMap[$('iShip').value.trim()];
@@ -3480,8 +3480,8 @@ function openNewRoute(){
   const f=(id,lbl,req,ph,extra)=>`<div><label>${lbl}${req?' *':''}</label><input type="text" id="${id}" autocomplete="off" ${ph?`placeholder="${ph}"`:''} ${extra||''}></div>`;
   openModal(`<div class="mh"><h2>New route</h2><div class="muted small">${esc(dayLabel(P.day))} · fields marked * are required</div></div>
    <div class="mb">
-    <div class="grid2">${f('nBay','Bay',1,'e.g. BAY 07','list="nBayList"')}${f('nLoad','Loading number',1,'e.g. 67410090','inputmode="numeric"')}</div><datalist id="nBayList">${bays.map(b=>`<option value="${esc(b)}">`).join('')}</datalist>
-    <div class="grid2">${f('nDriver','Driver',1)}${f('nHelper','Helper',1)}</div>
+    <div class="grid2">${f('nBay','Name (bay)',1,'e.g. BAY 07','list="nBayList"')}${f('nLoad','Loading number',0,'optional — made up if empty','inputmode="numeric"')}</div><datalist id="nBayList">${bays.map(b=>`<option value="${esc(b)}">`).join('')}</datalist>
+    <div class="grid2">${f('nDriver','Driver',1)}${f('nHelper','Helper',0,'optional')}</div>
     <div class="grid2">${f('nTruck','Truck',1,'e.g. 192D19044')}${f('nPal','Number of pallets',0,'optional','inputmode="decimal"')}</div>
     <div class="grid2">${f('nKm','DIPS total km',0,'optional','inputmode="decimal"')}${f('nArea','General area',0,'optional')}</div>
     ${f('nNote','Note',0,'e.g. extra van for the Navan run')}
@@ -3494,7 +3494,7 @@ function openNewRoute(){
     const bay=v('nBay')?normBay(v('nBay')):''; if(bay && d.loads.some(l=>l.bay===bay)) errs.push(`<div class="note info">${esc(bay)} already has a route on this day — both will be shown with their loading number.</div>`);
     ['nPal','nKm'].forEach(x=>{ if(v(x) && !isFinite(Number(v(x).replace(',','.')))) errs.push(`<div class="note warn">${x==='nPal'?'Pallets':'Km'} must be a number.</div>`); });
     $('nErr').innerHTML=errs.join('<div style="height:6px"></div>');
-    $('nOk').disabled = ['nBay','nLoad','nDriver','nHelper','nTruck'].some(x=>!v(x)) || errs.some(e=>e.includes('warn'));
+    $('nOk').disabled = ['nBay','nDriver','nTruck'].some(x=>!v(x)) || errs.some(e=>e.includes('warn'));
   };
   $('modal').querySelectorAll('input').forEach(i=>i.addEventListener('input',chk));
   setTimeout(()=>$('nBay').focus(),30);
@@ -3502,7 +3502,7 @@ function openNewRoute(){
 function applyNewRoute(){
   const v=id=>$(id).value.trim(); const num=x=>v(x)?Math.round(Number(v(x).replace(',','.'))*100)/100:null;
   const d=dayMap[P.day], ts=new Date().toISOString();
-  const r={id:toId(v('nLoad')), date:d.date, bay:normBay(v('nBay')), driver:v('nDriver'), helper:v('nHelper'), truck:v('nTruck').toUpperCase(), pallets:num('nPal'), km:num('nKm'), mins:null, area:v('nArea')||null, note:v('nNote'), ts};
+  const r={id:toId(v('nLoad'))||('NR'+(S.seq++)), date:d.date, bay:normBay(v('nBay')), driver:v('nDriver'), helper:v('nHelper'), truck:v('nTruck').toUpperCase(), pallets:num('nPal'), km:num('nKm'), mins:null, area:v('nArea')||null, note:v('nNote'), ts};
   S.routes.push(r);
   if(S.res[d.date]){ const t=S.res[d.date]; t.rows.push({rid:++t.seq, id:r.id, bay:r.bay, driver:r.driver, helper:r.helper, truck:r.truck, pallets:r.pallets, km:r.km, mins:'', area:r.area||'', note:r.note||'', x:{}}); }
   logPush({id:S.seq++, ts, type:'route', day:P.day, date:d.date, load:r.id, bay:r.bay, driver:r.driver, helper:r.helper, truck:r.truck, pallets:r.pallets, km:r.km, area:r.area, note:r.note, ship:'', name:''});
@@ -4208,6 +4208,47 @@ function exportRow(e){
     'Reason':e.reason||'', 'Note':e.note||(e.file?'From '+e.file:''), 'Logged':fmtTime(e.ts), 'By':e.by||''};
 }
 function pendExportRow(p){ const c=custMap[p.ship]; return {'Due on':dayLabel(p.day),'Ship To':p.ship,'Customer':p.name,'Orders':p.orders.join(', '),'Kg':Math.round(p.kg*100)/100,'Deferred from':p.from,'Usual days':daysTxt(c&&c.days)}; }
+// ---------- Manifest (v0.13.0): the loading summary of each bay, printed before the dockets are read. It needs no PDF: it is made from the plan and the Products report ----------
+const prodType = (code,desc) => { const t=S.prod.types&&S.prod.types[code]; if(t) return String(t).toUpperCase().slice(0,3)==='WIN'?'WIN':String(t).toUpperCase().slice(0,3)==='SPR'?'SPR':String(t).toUpperCase(); const x=(code+' '+(desc||'')).toUpperCase(); return /\bWINE\b|\bWIN\b|\bSAUV|\bMERLOT|\bCHARDONNAY|\bPROSECCO|\bRIOJA/.test(x)?'WIN':/\bSPR\b|\bVODKA|\bWHISK|\bGIN\b|\bRUM\b|\bBRANDY|\bTEQUILA|\bLIQUEUR|\bSPIRIT/.test(x)?'SPR':''; };
+function manifestData(dk){
+  const d=dayMap[dk], v=dayView(dk), routes=[];
+  v.routes.filter(r=>!r.deferred&&r.drops.length).forEach(r=>{ const li=r.load||{}, orders=[], lines=[];
+    r.drops.slice().sort((a,b)=>String(a.name).localeCompare(String(b.name))).forEach(dr=>dr.uids.forEach(u=>{ const o=ORD[u], c=custMap[o.s]||{}, pr=S.prod.orders[String(o.o)]||{};
+      orders.push({no:o.o, ship:o.s, name:o.n, kg:o.w||0, pc:c.pc||'', addr:o.a||c.addr||'', CS:pr.CS||0, EA:pr.EA||0, KEG:pr.KEG||0});
+      (S.prod.lines[String(o.o)]||[]).forEach(l=>lines.push({no:o.o, ship:o.s, name:o.n, code:l[0], desc:S.prod.items[l[0]]||'', qty:l[1], uom:l[2], type:prodType(l[0],S.prod.items[l[0]])})); }));
+    const sum=k=>orders.reduce((t,o)=>t+(o[k]||0),0);
+    routes.push({name:r.name, load:li.id||r.id, driver:li.driver||'', helper:li.helper||'', truck:li.truck||'', orders, lines, tot:{orders:orders.length, drops:r.drops.length, kg:sum('kg'), CS:sum('CS'), EA:sum('EA'), KEG:sum('KEG')}}); });
+  return {date:d.date, label:d.label, routes};
+}
+function manifestHtml(m){
+  const e=esc, n=x=>(Math.round((+x||0)*100)/100).toLocaleString('en-IE');
+  const page=r=>{ const byShip=[]; r.lines.forEach(l=>{ let g=byShip.find(x=>x.ship===l.ship); if(!g){ g={ship:l.ship,orders:[]}; byShip.push(g); } let o=g.orders.find(x=>x.no===l.no); if(!o){ o={no:l.no,lines:[]}; g.orders.push(o); } o.lines.push(l); });
+    return `<section class="mf-page"><h1>Manifest · ${e(m.label)}</h1>
+     <table class="mf-h"><tr><th>Date</th><td>${e(m.label)}</td><th>Load number</th><td>${e(r.load)}</td><th>Bay</th><td><b>${e(r.name)}</b></td></tr><tr><th>Driver</th><td>${e(r.driver)}</td><th>Helper</th><td>${e(r.helper)}</td><th>Vehicle</th><td>${e(r.truck)}</td></tr></table>
+     <table class="mf-h"><tr><th>Orders</th><td>${r.tot.orders}</td><th>Drops</th><td>${r.tot.drops}</td><th>Weight</th><td>${n(r.tot.kg)} kg</td><th>CS</th><td>${n(r.tot.CS)}</td><th>EA</th><td>${n(r.tot.EA)}</td><th>KEG</th><td>${n(r.tot.KEG)}</td></tr></table>
+     <table class="mf-t"><thead><tr><th>Order No</th><th>Ship To</th><th>Customer name</th><th>Weight</th><th>Eircode</th><th>Address</th><th>CS</th><th>EA</th><th>KEG</th></tr></thead><tbody>${r.orders.map(o=>`<tr><td>${e(o.no)}</td><td>${e(o.ship)}</td><td>${e(o.name)}</td><td>${n(o.kg)}</td><td>${e(o.pc)}</td><td>${e(o.addr)}</td><td>${o.CS||''}</td><td>${o.EA||''}</td><td>${o.KEG||''}</td></tr>`).join('')}</tbody></table>
+     ${r.lines.length?`<h2>Products · ${e(r.name)}</h2><table class="mf-t"><thead><tr><th>Order No</th><th>Customer No</th><th>Customer name</th><th>Item numb</th><th>Item description</th><th>QTD</th><th>CS</th><th>EA</th><th>KEG</th><th>Type</th></tr></thead><tbody>${byShip.map((g,gi)=>(gi?'<tr class="gap"><td colspan="10"></td></tr>':'')+g.orders.map((o,oi)=>o.lines.map(l=>`<tr class="${oi%2?'alt':''} ${l.type==='WIN'?'win':l.type==='SPR'?'spr':''}"><td>${e(l.no)}</td><td>${e(l.ship)}</td><td>${e(l.name)}</td><td>${e(l.code)}</td><td>${e(l.desc)}</td><td>${e(l.qty)}</td><td>${l.uom==='CS'?e(l.qty):''}</td><td>${l.uom==='EA'?e(l.qty):''}</td><td>${l.uom==='KEG'?e(l.qty):''}</td><td>${e(l.type)}</td></tr>`).join('')).join('')).join('')}</tbody></table>`:'<p class="muted">No product lines loaded for this bay.</p>'}</section>`; };
+  return `<!doctype html><html><head><meta charset="utf-8"><title>Manifest ${e(m.label)}</title><style>body{font:12px Arial,sans-serif;margin:16px;color:#111}h1{font-size:18px;margin:0 0 8px}h2{font-size:14px;margin:14px 0 6px}table{border-collapse:collapse;width:100%;margin-bottom:8px}th,td{border:1px solid #999;padding:3px 6px;text-align:left}th{background:#eee}.mf-h th{width:1%;white-space:nowrap}.mf-page{page-break-after:always}tr.alt td{background:#ececec}tr.win td{background:#e9d5ff}tr.spr td{background:#bae6fd}tr.gap td{border:0;height:14px;background:#fff!important}@page{size:A4 landscape;margin:10mm}</style></head><body>${m.routes.map(page).join('')||'<p>No routes with orders on this day.</p>'}</body></html>`;
+}
+function openManifest(){
+  if(!dayMap[P.day]) return toast('Load a planning day first'); const m=manifestData(P.day), nl=m.routes.reduce((t,r)=>t+r.lines.length,0);
+  openModal(`<div class="mh"><h2>🧾 Manifest · ${esc(m.label)}</h2><div class="muted small">The loading summary of each bay, for the drivers to load the vehicles. Printed before the dockets are read; the dockets don't wait for it.</div></div>
+   <div class="mb"><div class="note info"><b>${m.routes.length}</b> bay${m.routes.length!==1?'s':''} · <b>${m.routes.reduce((t,r)=>t+r.tot.orders,0)}</b> orders · ${nl?`<b>${nl}</b> product lines`:'<b>no product lines</b> (load the Products report of the day to list them)'}</div>
+    <div class="muted small">Per bay: Front Page (date, load number, bay, driver, helper, vehicle, totals, orders) and the Products list (same customer kept together, alternating shading by order, a space between customers; <b>WIN</b> purple, <b>SPR</b> light blue).</div></div>
+   <div class="mf"><button class="btn" data-act="close">Close</button><button class="btn" data-act="xls">⤓ Excel (2 sheets)</button><button class="btn pri" data-act="print">🖨 Print</button></div>`,
+   {onAct:a=>{ if(a==='print'){ const w=window.open('','_blank'); if(!w) return toast('Allow pop-ups to print the manifest'); w.document.open(); w.document.write(manifestHtml(m)); w.document.close(); setTimeout(()=>{ try{ w.focus(); w.print(); }catch(e){} },300); }
+     if(a==='xls') manifestXlsx(m); }});
+}
+function manifestXlsx(m){
+  if(typeof XLSX==='undefined') return toast('Excel export needs an internet connection');
+  const front=[], prod=[['Route','Order No','Customer No','Customer Name','Item Numb','Item Description','QTD','CS','EA','KEG','TYPE']];
+  m.routes.forEach(r=>{ front.push(['Date',m.label,'Load Number',r.load,'Bay',r.name,'Driver',r.driver,'Helper',r.helper,'Vehicle',r.truck]); front.push(['Total','Orders',r.tot.orders,'Drops',r.tot.drops,'Weight',r.tot.kg,'CS',r.tot.CS,'EA',r.tot.EA,'KEG',r.tot.KEG]);
+    front.push(['Order No','Ship To','Customer Name','Weight','EirCode','Address','CS','EA','KEG']); r.orders.forEach(o=>front.push([o.no,o.ship,o.name,o.kg,o.pc,o.addr,o.CS,o.EA,o.KEG])); front.push([]);
+    let last=null; r.lines.forEach(l=>{ if(last!==null&&last!==l.ship) prod.push([]); last=l.ship; prod.push([r.name,l.no,l.ship,l.name,l.code,l.desc,l.qty,l.uom==='CS'?l.qty:'',l.uom==='EA'?l.qty:'',l.uom==='KEG'?l.qty:'',l.type]); }); });
+  const wb=XLSX.utils.book_new(); XLSX.utils.book_append_sheet(wb,XLSX.utils.aoa_to_sheet(front),'Front Page'); XLSX.utils.book_append_sheet(wb,XLSX.utils.aoa_to_sheet(prod),'Products');
+  const fn='Manifest_'+m.date+'.xlsx'; XLSX.writeFile(wb,fn); toast('Exported '+fn);
+}
+$('manifestBtn').onclick=openManifest;
 function writeXlsx(rows, fname, cols){
   if(!rows.length) return toast('Nothing to export');
   if(typeof XLSX==='undefined'){ toast('Excel export needs an internet connection'); return; }

@@ -550,7 +550,18 @@ const ok=(c,m)=>{ console.log((c?'PASS ':'FAIL ')+m); if(!c) process.exitCode=1;
     // EMO
     ok(await r.$$eval('.flag.emo',x=>x.length)>=1,'EMO: an order on a day that is not a normal delivery day of the customer is flagged');
     await r.click('nav [data-tab=home]'); ok(/EMO\s*[1-9]/.test(await r.textContent('[data-hday="D2026-11-11"]')),'Home: the EMO count of the day is under Orders');
+    // new route: only name, driver and truck are mandatory
+    await r.click('nav [data-tab=plan]'); await r.click('#newRouteBtn'); await r.waitForSelector('#nBay'); ok(await r.isDisabled('#nOk'),'New route: nothing filled = can\'t add');
+    await r.fill('#nBay','BAY 99'); await r.fill('#nDriver','Driver 99'); await r.fill('#nTruck','TRK-99'); ok(!(await r.isDisabled('#nOk')),'New route: only the name, driver and truck are mandatory (loading number and helper are optional)'); await r.click('#modal [data-act=close]');
+    // manifest
+    await r.click('#manifestBtn'); await r.waitForSelector('#modal [data-act=print]'); ok(/7 bays/.test(await r.textContent('#modal .note')) && /product lines/.test(await r.textContent('#modal .note')),'Manifest: the bays of the day and their product lines');
+    await r.evaluate(()=>{ window.open=()=>({document:{open(){},write(h){ window.__mf=h; },close(){}},focus(){},print(){}}); }); await r.click('#modal [data-act=print]'); await r.waitForTimeout(500);
+    { const h=await r.evaluate(()=>window.__mf||''); ok(/Manifest · Wed 11\.11/.test(h) && /<th>Load number<\/th>/.test(h) && /<th>Item numb<\/th>/.test(h) && /<tr class="alt/.test(h) && /class="gap"/.test(h),'Manifest print: front page per bay (load number, driver, helper, vehicle, totals, orders) and the products, same customer together, alternating shading, a space between customers'); }
+    { const dl=r.waitForEvent('download'); await r.click('#modal [data-act=xls]'); const d=await dl; const fp=path.join(TMP,'manifest.xlsx'); await d.saveAs(fp); const wbm=XLSX.readFile(fp);
+      ok(d.suggestedFilename()==='Manifest_2026-11-11.xlsx' && wbm.SheetNames.join('|')==='Front Page|Products' && XLSX.utils.sheet_to_json(wbm.Sheets['Products'],{header:1}).length>10,'Manifest Excel: two sheets, Front Page and Products'); }
+    await r.click('#modal [data-act=close]');
     // processes status
+    await r.click('nav [data-tab=home]');
     ok(/Processes\s*0\/14/.test(await r.textContent('[data-hday="D2026-11-11"]')),'Home: each day shows its processes status (0/14)');
     await r.click('[data-hday="D2026-11-11"] [data-hproc]'); await r.waitForSelector('[data-pk="routes"]'); ok(await r.$$eval('#modal [data-pk]',x=>x.length)>14,'the checklist: 14 daily processes and the processes of every route');
     await r.check('#modal [data-pk="routes"]'); await r.waitForTimeout(300); await r.check('#modal [data-pk="uplift"]'); await r.waitForTimeout(300);
