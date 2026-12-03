@@ -569,6 +569,7 @@ html[data-theme=dark] .uplbtn.off{background:transparent;color:#cbd5e1}
 .flag.dn{background:#dcfce7;color:#166534}html[data-theme=dark] .flag.dn{background:#14361f;color:#86efac}
 .proc-row{display:flex!important;gap:8px;align-items:center;font-weight:400!important;padding:5px 8px;border-bottom:1px solid var(--line);margin:0!important;cursor:pointer}.proc-row span:nth-child(2){flex:1}
 .hball dl>div.proc{cursor:pointer}.hball dl>div.procok dd{color:#15803d}
+.pod-st{font:inherit;font-size:12px;padding:3px 6px;border:1px solid var(--line);border-radius:6px;background:var(--card,#fff)}.pod-st.chk{color:#b4232f;border-color:#f3b4ae;background:#fde8ea;font-weight:700}
 .prodbox{padding:4px 16px 8px 44px;background:var(--soft);border-bottom:1px solid var(--line)}.prodbox table{margin:2px 0 8px;font-size:11.5px;width:100%;border-collapse:collapse}.prodbox th,.prodbox td{padding:2px 8px;border-bottom:1px solid var(--line);text-align:left}
 .uc-dn{display:inline-flex;align-items:center;gap:4px;font-size:11.5px;color:var(--muted);margin-top:3px;cursor:pointer}
 .uc-drop{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;width:78px;height:78px;border:2px dashed #b8c4cf;border-radius:10px;background:var(--soft);cursor:pointer;text-align:center;flex:none}.uc-drop b{font-size:20px;line-height:1}.uc-drop span{font-size:10.5px;line-height:1.15;color:var(--muted)}.uc-drop:hover,.uc-drop:focus,.uc-drop.over{border-color:var(--accent);background:var(--accent-soft);outline:none}
@@ -734,6 +735,7 @@ html[data-theme=dark] .hball.none{background:#0a1016;color:#6b7c8c;border-color:
   <section class="tab" id="tab-options"></section>
   <section class="tab" id="tab-shortages"></section>
   <section class="tab" id="tab-sop"></section>
+  <section class="tab" id="tab-pod"></section>
 </main>
 
 <div class="scrim" id="scrim"><div class="modal" id="modal"></div></div>
@@ -2062,13 +2064,15 @@ const KEY='routePlannerBeta.v082.state'+NS, UPKEY='routePlannerBeta.v082.days'+N
 function load(k,def){ try{ const r=localStorage.getItem(k); if(r){ const p=JSON.parse(r); if(p!=null) return p; } }catch(e){} return def; }
 function store(k,v){ try{ localStorage.setItem(k,JSON.stringify(v)); return true; }catch(e){ return false; } }
 function clone0(o){ return o==null?o:JSON.parse(JSON.stringify(o)); }
-const freshState = () => ({proc:{}, cur:{}, log:[], seq:1, grp:{}, added:[], cust:{}, routes:[], days:[], fixed:null, dock:{}, look:{colors:{}, names:{}}, res:{}, resLayout:{cols:[], hide:['area']}});
+const freshState = () => ({pod:{}, proc:{}, cur:{}, log:[], seq:1, grp:{}, added:[], cust:{}, routes:[], days:[], fixed:null, dock:{}, look:{colors:{}, names:{}}, res:{}, resLayout:{cols:[], hide:['area']}});
 let S = Object.assign(freshState(), load(KEY, EMB?clone0(EMB.state):{}));
 ['cur','grp','cust','dock'].forEach(k=>{ if(!S[k]||typeof S[k]!=='object'||Array.isArray(S[k])) S[k]={}; });
 if(!S.look||typeof S.look!=='object') S.look={}; if(!S.look.colors) S.look.colors={}; if(!S.look.names) S.look.names={};
 if(!Array.isArray(S.log)) S.log=[]; if(!Array.isArray(S.added)) S.added=[]; if(!Array.isArray(S.routes)) S.routes=[]; if(!Array.isArray(S.days)) S.days=[];
 // v0.12.0: uplifts (items from the outstanding reports, reports loaded, allocations by hand) and products per order (from the Products report)
 if(!S.proc||typeof S.proc!=='object'||Array.isArray(S.proc)) S.proc={};
+function podState(){ if(!S.pod||typeof S.pod!=='object'||Array.isArray(S.pod)) S.pod={}; if(!S.pod.items||typeof S.pod.items!=='object'||Array.isArray(S.pod.items)) S.pod.items={}; if(!Array.isArray(S.pod.reports)) S.pod.reports=[]; if(!Array.isArray(S.pod.opts)) S.pod.opts=[]; return S.pod; }
+podState();
 function uplState(){ if(!S.upl||typeof S.upl!=='object'||Array.isArray(S.upl)) S.upl={}; ['items','man','conf','canc','done'].forEach(k=>{ if(!S.upl[k]||typeof S.upl[k]!=='object'||Array.isArray(S.upl[k])) S.upl[k]={}; }); if(!Array.isArray(S.upl.reports)) S.upl.reports=[]; return S.upl; }
 uplState();
 if(!S.prod||typeof S.prod!=='object'||Array.isArray(S.prod)) S.prod={}; if(!S.prod.orders||typeof S.prod.orders!=='object'||Array.isArray(S.prod.orders)) S.prod.orders={}; if(!Array.isArray(S.prod.files)) S.prod.files=[]; ['lines','items','meta'].forEach(k=>{ if(!S.prod[k]||typeof S.prod[k]!=='object'||Array.isArray(S.prod[k])) S.prod[k]={}; });   // v0.13.0: the product lines of each order (code, quantity, unit), the descriptions and the shipment / customer of the order
@@ -2421,6 +2425,80 @@ function uplControlApply(ctl, rep){
       closed:{at:iso(a.archived||a.last), file:'Archive of '+rep.file, date:a.resched||'', load:'', route:a.bay||'', driver:'', truck:'', manual:false}}; });
   return n;
 }
+// ---------- POD outstanding (v0.13.0): the deliveries of the depot with a schedule for previous days that are still not charged ----------
+// Same list rule as the uplifts (the newest report decides; an order that is not in it any more is complete or cancelled) — no matching with the planning, no done / not done.
+const POD_OPTS=['CHECK','Microlise ok','Deferred day','Cancel','P&W','JDE stuck'];
+const isPodName = n => /(^|[^a-z])pod([^a-z]|$)/i.test(String(n).replace(/\.[a-z]+$/i,''));
+function isPodFile(f,wb){ if(!isPodName(f.name)) return false; try{ return wb.SheetNames.some(n=>findHeader(sheetRows(wb.Sheets[n]),['ORDER NUMBER'])); }catch(e){ return false; } }
+function parsePod(f){
+  for(const n of f.wb.SheetNames){ const rows=sheetRows(f.wb.Sheets[n]); const h=findHeader(rows,['ORDER NUMBER']); if(!h) continue; const col=(...ks)=>{ for(const k of ks) if(h.idx[k]!=null) return h.idx[k]; return null; };
+    const c={no:col('ORDER NUMBER'), ship:col('SHIP TO','ADDRESS NUMBER SHIP TO','CUSTOMER NUMBER'), name:col('CUSTOMER NAME','SHIP TO NAME','NAME'), st:col('NEXT STATUS','STATUS','LAST STATUS'), amt:col('EXTENDED AMOUNT','ORDER VALUE','VALUE','AMOUNT'), dt:col('DELIVERY DATE','SCHEDULED PICK','DATE PROMISED SHIPMENT','DATE')};
+    const items={}, order=[]; let lines=0;
+    rows.slice(h.row+1).forEach(r=>{ const no=toId(r[c.no]); if(!no) return; lines++; let it=items[no]; if(!it){ const ship=c.ship!=null?(toId(r[c.ship])||''):''; it=items[no]={no, ship, name:(c.name!=null?cleanStr(r[c.name]):'')||((custMap[ship]||{}).name)||ship, status:c.st!=null&&r[c.st]!=null?String(r[c.st]).trim():'', value:0, date:c.dt!=null?parseDateCell(r[c.dt]):null}; order.push(no); }
+      const a=c.amt!=null?toNum(r[c.amt]):null; if(a!=null) it.value=Math.round((it.value+a)*100)/100; });
+    return {file:f.name, path:f.path||'', hash:f.hash||'', at:uplReportAt(), nameAt:uplNameAt(f.name,f.week,f.mod), items:order.map(o=>items[o]), lines};
+  }
+  return null;
+}
+function podHist(u, what, extra){ (u.hist=u.hist||[]).push(Object.assign({ts:new Date().toISOString(), by:FOLDER.user||'', what}, extra||{})); if(u.hist.length>300) u.hist.splice(0,u.hist.length-300); }
+function podApply(rep){
+  const P=podState(); const latest=P.reports.filter(r=>!r.old).reduce((m,r)=>r.at>m?r.at:m,'');
+  const rec={file:rep.file, path:rep.path, hash:rep.hash, at:rep.at, loadedAt:new Date().toISOString(), by:FOLDER.user||'', n:rep.items.length, added:0, updated:0, closed:0, reopened:0, old:false};
+  P.reports=P.reports.filter(r=>!(r.file===rep.file && r.hash===rep.hash));
+  if(latest && rep.at<latest){ rec.old=true; P.reports.push(rec); return rec; }
+  const seen=new Set();
+  rep.items.forEach(x=>{ seen.add(x.no); let u=P.items[x.no];
+    if(!u){ u=P.items[x.no]={no:x.no, firstAt:rep.at, hist:[], us:'CHECK'}; rec.added++; podHist(u,'First seen in the report',{file:rep.file}); }
+    else if(u.closed){ u.closed=null; rec.reopened++; podHist(u,'Back in the report — restored from the archive',{file:rep.file}); }
+    else rec.updated++;
+    const old=JSON.stringify([u.status,u.value]); Object.assign(u,{ship:x.ship, name:x.name, status:x.status, value:x.value, date:x.date, lastAt:rep.at, lastFile:rep.file}); if(!u.us) u.us='CHECK';
+    if(old!==JSON.stringify([u.status,u.value]) && u.hist.length>1) podHist(u,'Changed in the report',{status:x.status, value:x.value}); });
+  Object.values(P.items).forEach(u=>{ if(u.closed||seen.has(u.no)) return; u.closed={at:rep.at, file:rep.file}; podHist(u,'Not in the report any more — complete or cancelled',{file:rep.file}); rec.closed++; });
+  P.reports.push(rec); return rec;
+}
+// every planning change of an order is also kept in its POD historic (always matched by order number)
+function podPlanNote(e){ const P=S.pod; if(!P||!P.items||!e||!e.uids) return; if(!['move','defer','allocate','add','dock'].includes(e.type)) return;
+  e.uids.forEach(u=>{ const o=ORD[u]&&String(ORD[u].o), it=o&&P.items[o]; if(!it) return; const to=e.to||{}; podHist(it,`Planning: ${e.type}${to.bay?' → '+to.bay:''}${e.toDay?' → '+e.toDay:''}${e.reason?' ('+e.reason+')':''}`,{day:e.day||''}); }); }
+const podList = () => Object.values(podState().items).sort((a,b)=>String(a.no).localeCompare(String(b.no),'en',{numeric:true}));
+const PD={f:'', q:'', arch:false};
+const podOpts = () => POD_OPTS.concat(podState().opts);
+function podStatusTxt(u){ return (u.us||'CHECK')+(u.us==='Deferred day'&&u.dd?' · '+dayLbl(u.dd):''); }
+function renderPod(){
+  const el=$('tab-pod'); const P=podState(), all=podList(), open=all.filter(u=>!u.closed), ro=!can('edit'); const last=P.reports.filter(r=>!r.old).sort((a,b)=>b.at.localeCompare(a.at))[0];
+  const q=PD.q.toLowerCase(); const rows=(PD.arch?all.filter(u=>u.closed):open).filter(u=>!PD.f||(u.us||'CHECK')===PD.f).filter(u=>!q||[u.no,u.ship,u.name,u.note,u.status,u.us].some(v=>String(v||'').toLowerCase().includes(q)));
+  const cnt=k=>open.filter(u=>(u.us||'CHECK')===k).length;
+  const sel=u=>`<select class="pod-st ${(u.us||'CHECK')==='CHECK'?'chk':''}" data-pods="${esc(u.no)}" ${ro||u.closed?'disabled':''}>${podOpts().map(o=>`<option ${(u.us||'CHECK')===o?'selected':''}>${esc(o)}</option>`).join('')}<option value="__add">＋ Add option…</option></select>${u.us==='Deferred day'&&u.dd?`<div class="muted small">${esc(dayLbl(u.dd))}</div>`:''}`;
+  el.innerHTML=`<div class="rep"><div class="rep-head"><div><div class="muted small">Planning › POD · the deliveries of the depot not charged yet, from the newest POD report</div><h1>POD outstanding</h1></div><div class="spacer"></div>
+     <button class="btn no-viewer" data-pod="load" title="Load a POD report from REPORTS › week_XX">📁 From the company folder</button></div>
+    ${last?`<div class="note info" style="margin-bottom:12px">Outstanding as of the report of <b>${esc(fmtAt(last.at))}</b> (${esc(last.file)}): <b>${open.length}</b> order${open.length!==1?'s':''}. An order that is not in the newest report any more is complete or cancelled (archive).</div>`:'<div class="note warn" style="margin-bottom:12px">No POD report loaded yet. Load the newest <b>POD</b> report from REPORTS › week_XX (Reports › Delivery Control).</div>'}
+    <div class="kpis">${[['','all',open.length]].concat(podOpts().map(o=>[o,o,cnt(o)])).map(([f,t,n])=>`<div class="kpi click ${PD.f===f&&!PD.arch?'on2':''}" data-podf="${esc(f)}"><b>${n}</b><span>${f===''?'outstanding':esc(t)}</span></div>`).join('')}<div class="kpi click ${PD.arch?'on2':''}" data-podarch="1"><b>${all.filter(u=>u.closed).length}</b><span>complete / cancelled</span></div></div>
+    <div class="card"><h2>✍ ${PD.arch?'Archive':'Outstanding'} <span class="muted" style="font-weight:400">(${rows.length})</span><span class="spacer"></span><input type="search" id="podQ" class="secf" placeholder="Search order, customer, status, comment…" value="${esc(PD.q)}"><button type="button" class="sclr" data-podclr="1" title="Clear the search and the filters of this page" aria-label="Clear filters">✕</button></h2>
+     ${rows.length?`<table class="uc-tbl" data-tbl="pod"><thead><tr><th>Order Number</th><th>Customer Name</th><th>Status (JDE)</th><th style="text-align:right">Value</th><th>Comments</th><th>Status</th><th></th></tr></thead><tbody>${rows.map(u=>`<tr><td><span class="upl-no">${esc(u.no)}</span></td><td><b>${esc(u.name)}</b><div class="muted">${esc(u.ship)}</div></td><td>${esc(u.status||'—')}</td><td style="text-align:right;white-space:nowrap">${esc(money(u.value))}</td><td>${u.note?`<div class="uc-cm" title="${esc(u.note)}">${esc(u.note)}</div>`:'<span class="muted">—</span>'}</td><td>${sel(u)}</td><td><button class="ibtn" data-podh="${esc(u.no)}" title="History of order ${esc(u.no)}" aria-label="History of ${esc(u.no)}">${INFO_SVG}</button></td></tr>`).join('')}</tbody></table>`:'<div class="empty small">No orders here.</div>'}</div></div>`;
+  const qi=$('podQ'); if(qi) qi.oninput=e=>{ PD.q=e.target.value; const pos=e.target.selectionStart; renderPod(); const n=$('podQ'); n.focus(); n.setSelectionRange(pos,pos); };
+}
+function podSetStatus(no, val, extra){ if(!guard('edit','change POD status')) return; const u=S.pod.items[no]; if(!u) return; const was=podStatusTxt(u); u.us=val; if(val==='Deferred day') u.dd=extra||u.dd||''; else delete u.dd;
+  podHist(u,'Status: '+podStatusTxt(u),{note:'was '+was}); save(); renderPod(); }
+function openPodHist(no){
+  const u=S.pod.items[no]; if(!u) return; const ro=!can('edit'), ev=(u.hist||[]).slice().sort((a,b)=>String(b.ts).localeCompare(String(a.ts)));
+  openModal(`<div class="mh"><h2 style="display:flex;align-items:center;gap:8px">${INFO_SVG} POD order <span class="upl-no" style="font-size:16px">${esc(no)}</span> · history</h2><div class="muted small">${esc(u.name)} · Ship To ${esc(u.ship)} · JDE status ${esc(u.status||'—')} · value ${esc(money(u.value)||'—')}</div></div>
+   <div class="mb"><div class="note info">Now: <b>${esc(u.closed?'complete or cancelled — not in the report of '+fmtAt(u.closed.at):podStatusTxt(u))}</b> · first seen ${esc(fmtAt(u.firstAt))} · last seen ${esc(fmtAt(u.lastAt))}</div>
+    <div><label>Comments</label><div class="muted small" style="margin-bottom:4px">Last comment: ${esc(u.note||'—')}</div>${ro?'':'<input type="text" id="phNote" placeholder="Add a comment: called the customer, Microlise checked…">'}</div>
+    <div><label>History (${ev.length})</label>${ev.length?`<table class="ptbl"><thead><tr><th>When</th><th>What</th><th>Details</th><th>By</th></tr></thead><tbody>${ev.map(h=>`<tr><td style="white-space:nowrap">${esc(fmtAt(String(h.ts).slice(0,16)))}</td><td><b>${esc(h.what)}</b></td><td class="muted small">${esc([h.note&&(/^was /.test(h.note)?h.note:'note: '+h.note),h.file,h.status&&'status '+h.status,h.value!=null&&'value '+money(h.value)].filter(Boolean).join(' · '))}</td><td class="muted small">${esc(h.by||'')}</td></tr>`).join('')}</tbody></table>`:'<div class="muted small">Nothing recorded yet.</div>'}</div></div>
+   <div class="mf">${ro?'':'<button class="btn" data-act="save">Add comment</button>'}<button class="btn pri" data-act="close">Close</button></div>`,
+   {onAct:a=>{ if(a!=='save') return; if(!guard('edit','write comments')) return; const v=$('phNote').value.trim(); if(!v) return; u.note=v; podHist(u,'Comment',{note:v}); save(); toast('Comment added'); closeModal(); if(curTab==='pod') renderPod(); }});
+  $('modal').classList.add('wide');
+}
+$('tab-pod').addEventListener('click',e=>{
+  if(e.target.closest('[data-podclr]')){ PD.q=''; PD.f=''; PD.arch=false; return renderPod(); }
+  const f=e.target.closest('[data-podf]'); if(f){ PD.arch=false; PD.f=PD.f===f.dataset.podf?'':f.dataset.podf; return renderPod(); }
+  if(e.target.closest('[data-podarch]')){ PD.arch=!PD.arch; return renderPod(); }
+  const h=e.target.closest('[data-podh]'); if(h) return openPodHist(h.dataset.podh);
+  if(e.target.closest('[data-pod=load]')){ if(!guard('edit','load reports')) return; return openFolderBrowser('delivery'); }
+});
+$('tab-pod').addEventListener('change',e=>{ const sl=e.target.closest('[data-pods]'); if(!sl) return; const no=sl.dataset.pods, v=sl.value;
+  if(v==='__add'){ openModal(`<div class="mh"><h2>New status option</h2><div class="muted small">It is added to the list for everybody (kept in the plan).</div></div><div class="mb"><input type="text" id="poNew" placeholder="e.g. Waiting for customer"></div><div class="mf"><button class="btn" data-act="close">Cancel</button><button class="btn pri" data-act="ok">Add and use</button></div>`,{onAct:a=>{ if(a!=='ok') return; const t=$('poNew').value.trim(); if(!t) return; if(!podOpts().includes(t)) podState().opts.push(t); closeModal(); podSetStatus(no,t); }}); renderPod(); return; }
+  if(v==='Deferred day'){ const u=S.pod.items[no]; openModal(`<div class="mh"><h2>Deferred to which day?</h2><div class="muted small">Order ${esc(no)}</div></div><div class="mb"><input type="date" id="poDay" value="${esc(u.dd||todayStr())}"></div><div class="mf"><button class="btn" data-act="close">Cancel</button><button class="btn pri" data-act="ok">OK</button></div>`,{onAct:a=>{ if(a!=='ok') return; const d=$('poDay').value; if(!d) return; closeModal(); podSetStatus(no,'Deferred day',d); }}); renderPod(); return; }
+  podSetStatus(no,v); });
 // ---------- products (v0.12.0): quantities per order and unit, from the Products report (PROD_<wd>) ----------
 const PROD_UNITS=['CS','EA','KEG'];
 function prodHeader(rows){ return findHeader(rows,['ORDER NUMBER','QUANTITY','UNIT']) || findHeader(rows,['ORDER NUMBER','QUANTITY','UOM']); }
@@ -2459,7 +2537,7 @@ function renderOptions(){
     <div style="margin-top:14px"><label>Delivery Shortages report (Power BI)</label><div class="muted small" style="margin:2px 0 6px">Paste the report link, or the whole embed code (&lt;iframe …&gt;). Only powerbi.com is accepted. It is saved in users.json for everyone.</div>
      <div class="row"><input type="text" id="optBi" value="${esc(UCFG.bi||'')}" placeholder="https://app.powerbi.com/reportEmbed?reportId=…" style="flex:1"><button class="btn" data-opt="bi">Save link</button></div></div>`:'';
   const loaded=S.log.filter(e=>e.type==='load').slice().sort((a,b)=>b.id-a.id);
-  const files=`<div class="muted small" style="margin:8px 0 10px">Every file loaded into the planner (information only — these are not planning changes).</div>`+(loaded.length?`<table data-tbl="load"><thead><tr><th>Day</th><th>What</th><th>File</th><th>Details</th><th>Logged</th></tr></thead><tbody>${loaded.map(e=>`<tr><td>${e.day?esc(dayLabel(e.day)):'—'}</td><td><b>${esc({day:'Planning day',res:'RESOURCES',master:'Customer master',fixed:'Fixed routes',upl:'Uplifts outstanding',prod:'Products'}[e.kind]||e.kind)}</b>${e.replaced?'<div class="muted">replaced the loaded version</div>':''}</td><td class="muted">${(e.files||[]).map(esc).join('<br>')}</td><td>${esc(e.summary||'')}</td><td class="muted">${fmtTime(e.ts)}${e.by?`<div><span class="flag dk-off byflag">👤 ${esc(e.by)}</span></div>`:''}</td></tr>`).join('')}</tbody></table>`:'<div class="muted small">No files loaded yet.</div>');
+  const files=`<div class="muted small" style="margin:8px 0 10px">Every file loaded into the planner (information only — these are not planning changes).</div>`+(loaded.length?`<table data-tbl="load"><thead><tr><th>Day</th><th>What</th><th>File</th><th>Details</th><th>Logged</th></tr></thead><tbody>${loaded.map(e=>`<tr><td>${e.day?esc(dayLabel(e.day)):'—'}</td><td><b>${esc({day:'Planning day',res:'RESOURCES',master:'Customer master',fixed:'Fixed routes',upl:'Uplifts outstanding',prod:'Products',pod:'POD outstanding'}[e.kind]||e.kind)}</b>${e.replaced?'<div class="muted">replaced the loaded version</div>':''}</td><td class="muted">${(e.files||[]).map(esc).join('<br>')}</td><td>${esc(e.summary||'')}</td><td class="muted">${fmtTime(e.ts)}${e.by?`<div><span class="flag dk-off byflag">👤 ${esc(e.by)}</span></div>`:''}</td></tr>`).join('')}</tbody></table>`:'<div class="muted small">No files loaded yet.</div>');
   el.innerHTML=`<div class="rep"><div class="rep-head"><div><div class="muted small">Look, users and files of the planner</div><h1>Options</h1></div></div>
    ${sec('customize','🎨','Customize',customize)}${users?sec('users','👥','Users',users):''}${sec('files','📥',`Files loaded <span class="muted" style="font-weight:400">(${loaded.length})</span>`,files)}
    ${/* RULE: Theme is always the LAST section of Options; any section added later goes above it */''}${sec('theme','🌓','Theme',theme)}</div>`;
@@ -2754,7 +2832,7 @@ document.addEventListener('click',e=>{
 });
 // ---------- tabs ----------
 // sub headings (v0.12.1): Planning › Planning | Uplift Control · Resources › Resources sheet | Customers
-let curTab='plan'; const SUBTAB={customers:'res', upl:'plan'}; const SUBNAV={plan:['Planning',[['plan','Planning'],['upl','Uplift Control']]], res:['Resources',[['res','Resources sheet'],['customers','Customers']]]};
+let curTab='plan'; const SUBTAB={customers:'res', upl:'plan', pod:'plan'}; const SUBNAV={plan:['Planning',[['plan','Planning'],['upl','Uplift Control'],['pod','POD']]], res:['Resources',[['res','Resources sheet'],['customers','Customers']]]};
 document.querySelectorAll('nav button, .bitab').forEach(b=>b.addEventListener('click',()=>showTab(b.dataset.tab)));
 $('subnav').addEventListener('click',e=>{ const b=e.target.closest('button[data-tab]'); if(b) showTab(b.dataset.tab); });
 function showTab(t){
@@ -2772,6 +2850,7 @@ function showTab(t){
   if(t==='sop') renderSop();
   if(t==='home') renderHome();
   if(t==='upl') renderUplCtl();
+  if(t==='pod') renderPod();
   if(t==='res'){ RS.day=P.day; RS.browse=false; renderResources(); }
   if(t==='print'){ JS.day=P.day; renderPrint(); }
 }
@@ -3011,12 +3090,12 @@ function renderRoutes(){
       const addr=d.addr||(c&&c.addr)||'';
       const more = d.grp ? `<button class="btn sm" data-act="merge" title="Put these orders back on one line">Merge</button>` : (d.uids.length>1 ? `<button class="btn sm" data-act="split" title="Split this customer's orders into two lines">Split</button>` : '');
       return `<div class="drop ${P.sel.has(d.key)?'sel':''}" data-k="${esc(d.key)}"><input type="checkbox" ${P.sel.has(d.key)?'checked':''} data-act="tick">
-        <div class="nm"><div title="${esc(d.name)}">${prodTg(d)}${esc(d.name)}${dropFlags(d)}</div><div class="muted small" title="${esc(addr)}">${esc(d.ship)}${addr?' · '+esc(addr):''}</div></div>
+        <div class="nm"><div title="${esc(d.name)}">${esc(d.name)}${dropFlags(d)}</div><div class="muted small" title="${esc(addr)}">${esc(d.ship)}${addr?' · '+esc(addr):''}</div></div>
         <div class="c-ord">${by3(d.uids,u=>esc(ORD[u].o))}</div>
         <div class="c-upl">${du.length?uplNoHtml(du.map(x=>x.no)):''}</div>
         <div class="c-kg">${kg(d.kg)}</div>
         <div class="c-tw">${c&&c.tw?esc(c.tw):'<span class="muted">—</span>'}</div>
-        <div class="acts"><button class="btn sm" data-act="locate" title="Show on map">⌖</button>${more}<button class="btn sm" data-act="move">Move</button><button class="btn sm" data-act="defer">Defer</button></div></div>${prodBox(d)}`;
+        <div class="acts">${prodTg(d)}<button class="btn sm" data-act="locate" title="Show on map">⌖</button>${more}<button class="btn sm" data-act="move">Move</button><button class="btn sm" data-act="defer">Defer</button></div></div>${prodBox(d)}`;
     }).join('') + rUpl.filter(x=>!r.drops.some(d=>d.ship===x.u.ship)).filter(x=>!q || routeMatch(r,q) || [x.u.name,x.u.ship,x.no].some(v=>String(v).toLowerCase().includes(q))).map(x=>{ const u=x.u, c=custMap[u.ship];
       return `<div class="drop uplonly" data-un="${esc(u.no)}"><span></span><div class="nm"><div title="${esc(u.name)}">${esc(u.name)}<span class="flag upl" title="No delivery for this customer on this route: the uplift was put here by hand">uplift only</span>${x.manual?'<span class="flag mv">by hand</span>':''}</div><div class="muted small">${esc(u.ship)} · ${esc(uplProducts(u))}</div></div>
         <div class="c-ord"><span class="muted">—</span></div><div class="c-upl">${uplNoHtml([u.no])}</div><div class="c-kg"></div><div class="c-tw">${c&&c.tw?esc(c.tw):'<span class="muted">—</span>'}</div>
@@ -3308,7 +3387,7 @@ function openDefer(keys){
 }
 
 // v0.10.6: every change in the log records the user who made it
-function logPush(...es){ es.forEach(e=>{ if(!e.by) e.by=(typeof FOLDER!=='undefined'&&FOLDER.user)||''; S.log.push(e); }); return S.log.length; }
+function logPush(...es){ es.forEach(e=>{ if(!e.by) e.by=(typeof FOLDER!=='undefined'&&FOLDER.user)||''; S.log.push(e); try{ podPlanNote(e); }catch(x){} }); return S.log.length; }
 // ---------- docket type (v0.10): every order is printed on a P&W (Pink & White) docket or a Check Sheet ----------
 // Orders from the planning file are Check Sheet; inserted orders choose one; it can be changed in the change report.
 const DOCK={PW:'P&W', OFF:'Check Sheet'};
@@ -3904,7 +3983,7 @@ async function fileHash(f){
 // every file the planner has loaded: days (DIPS Plan / RES), customer master, fixed routes
 function loadedFiles(){ const out=[]; UPLOADS.forEach(u=>(u.fileInfo||[]).forEach(fi=>out.push(Object.assign({date:u.date, at:u.at},fi))));
   if(MASTER) out.push({name:MASTER.file, path:MASTER.path||'', hash:MASTER.hash||'', kind:'cust', at:MASTER.at}); if(S.fixed) out.push({name:S.fixed.file, path:S.fixed.path||'', hash:S.fixed.hash||'', kind:'fixed', at:S.fixed.at});
-  uplState().reports.forEach(r=>out.push({name:r.file, path:r.path||'', hash:r.hash||'', kind:'upl', at:r.loadedAt})); S.prod.files.forEach(f=>out.push({name:f.name, path:f.path||'', hash:f.hash||'', kind:'prod', at:f.at})); return out; }
+  uplState().reports.forEach(r=>out.push({name:r.file, path:r.path||'', hash:r.hash||'', kind:'upl', at:r.loadedAt})); S.prod.files.forEach(f=>out.push({name:f.name, path:f.path||'', hash:f.hash||'', kind:'prod', at:f.at})); podState().reports.forEach(r=>out.push({name:r.file, path:r.path||'', hash:r.hash||'', kind:'pod', at:r.loadedAt})); return out; }
 // v0.12.7: when the planner loaded (uploaded) this file — for the Reports window
 function fileLoadedAt(f){ const L=loadedFiles(); const m=(f.hash&&L.find(x=>x.hash===f.hash))||L.find(x=>(x.path&&f.path&&x.path===f.path)||((!x.path||!f.path)&&x.name===f.name)); return m&&m.at||''; }
 // loaded = this exact file is in the planner · changed = a file with this name/place was loaded, but its content is different now · new
@@ -3954,7 +4033,7 @@ function renderUpload(){
   const noLib = typeof XLSX==='undefined';
   let body = noLib ? `<div class="note warn">The Excel reader needs an internet connection to load. Connect and reopen the file to use uploads.</div>` :
    (UP.files.length||UP.busy ? '' : `<div class="note info">Reports are loaded from the company folder only: <b>REPORTS › week_XX</b> (DIPS Plan and RES) and <b>MASTER_DATA</b> (customer master, fixed routes). Click <b>📁 Choose files</b>.</div>`);
-  if(UP.files.length) body+=`<div class="fchips">${UP.files.map(f=>`<span class="fchip ${f.kind}">${f.kind==='plan'?'📋 Planning':f.kind==='fixed'?'🗓 Fixed routes':f.kind==='cust'?'👥 Customer master':f.kind==='upl'?'↩ Uplifts':f.kind==='prod'?'📦 Products':'🚚 Resources'} · ${esc(f.path||f.name)}</span>`).join('')}</div>`;
+  if(UP.files.length) body+=`<div class="fchips">${UP.files.map(f=>`<span class="fchip ${f.kind}">${f.kind==='plan'?'📋 Planning':f.kind==='fixed'?'🗓 Fixed routes':f.kind==='cust'?'👥 Customer master':f.kind==='upl'?'↩ Uplifts':f.kind==='prod'?'📦 Products':f.kind==='pod'?'✍ POD':'🚚 Resources'} · ${esc(f.path||f.name)}</span>`).join('')}</div>`;
   if(UP.err) body+=`<div class="note warn">${esc(UP.err)}</div>`;
   if(UP.busy) body+=`<div class="note info">Reading files…</div>`;
   let ok='';
@@ -3980,8 +4059,9 @@ function renderUpload(){
     if(p.upl&&p.upl.length){ const latest=uplState().reports.filter(r=>!r.old).reduce((m,r)=>r.at>m?r.at:m,'');
       body+=`<div class="note info">↩ <b>Uplifts outstanding:</b> ${p.upl.map(r=>`${esc(r.file)}${r.sheet&&r.cu?' › '+esc(r.sheet):''} <span class="muted">(${esc(fmtAt(r.at))})</span>: <b>${r.items.length}</b> order${r.items.length!==1?'s':''} from ${r.lines} line${r.lines!==1?'s':''}${r.skipped?` <span class="muted">· ${r.skipped} line${r.skipped>1?'s':''} without an order number left out (totals row)</span>`:''}${(()=>{ const ex=r.items.filter(x=>S.upl.items[x.no]).length; return ` <span class="muted">· ${ex} already in Uplift Control — updated, not duplicated · ${r.items.length-ex} new</span>`; })()}${r.repeated?` <span class="warn">· ⚠ ${r.repeated} line${r.repeated>1?'s':''} repeated exactly in the file — check it</span>`:''}${r.control?` · <b>notes of ${r.control.summary.length} uplifts and ${r.control.archive.length} archived</b> from the Summary / Archive sheets`:''}${latest&&r.at<latest?' <span class="muted">· older than the report already loaded, kept as a record only</span>':''}`).join('<br>')}<div class="muted small" style="margin-top:4px">One uplift per order: the first line's details, the lowest Next Status, the Extended Amount added up. The newest report says what is outstanding; an order it doesn't list any more is completed (archived with its notes). Uplifts are planned with the customer's delivery on the next day, or by hand in Uplift Control.</div></div>`; }
     if(p.prod&&p.prod.length) body+=`<div class="note info">📦 <b>Products:</b> ${p.prod.map(r=>`${esc(r.file)}: ${Object.keys(r.orders).length} orders, ${r.lines} lines`).join(' · ')} — the CS / EA / KEG totals on the Home page.</div>`;
-    const nAct=p.days.length+(p.resDays?p.resDays.length:0)+(p.fixed?1:0)+(p.cust?1:0)+(p.upl?p.upl.length:0)+(p.prod?p.prod.length:0);
-    const lbl=[p.days.length?`Add ${p.days.length} day${p.days.length>1?'s':''}`:'', p.resDays&&p.resDays.length?'Apply RESOURCES':'', p.upl&&p.upl.length?'Load uplifts':'', p.prod&&p.prod.length?'Load products':'', p.fixed?'Apply fixed routes':'', p.cust?'Load customer master':''].filter(Boolean).join(' + ');
+    if(p.pod&&p.pod.length) body+=`<div class="note info">✍ <b>POD outstanding:</b> ${p.pod.map(r=>`${esc(r.file)} <span class="muted">(${esc(fmtAt(r.at))})</span>: <b>${r.items.length}</b> order${r.items.length!==1?'s':''} · ${r.items.filter(x=>S.pod.items[x.no]).length} already in the list — updated, not duplicated`).join('<br>')}</div>`;
+    const nAct=p.days.length+(p.resDays?p.resDays.length:0)+(p.fixed?1:0)+(p.cust?1:0)+(p.upl?p.upl.length:0)+(p.pod?p.pod.length:0)+(p.prod?p.prod.length:0);
+    const lbl=[p.days.length?`Add ${p.days.length} day${p.days.length>1?'s':''}`:'', p.resDays&&p.resDays.length?'Apply RESOURCES':'', p.upl&&p.upl.length?'Load uplifts':'', p.pod&&p.pod.length?'Load POD':'', p.prod&&p.prod.length?'Load products':'', p.fixed?'Apply fixed routes':'', p.cust?'Load customer master':''].filter(Boolean).join(' + ');
     if(nAct) ok=`<button class="btn pri" data-act="add">${lbl}</button>`;
     if(p.issues.length) body+=`<div><label>Data checks (${p.issues.length})</label><div class="note ${p.issues.some(i=>i.lvl==='err')?'warn':'info'}"><ul class="issues">${p.issues.map(i=>`<li>${i.lvl==='err'?'⛔':i.lvl==='warn'?'⚠':'ℹ'} ${esc(i.t)}</li>`).join('')}</ul></div></div>`;
     else if(p.days.length) body+=`<div class="note info">✓ All loads matched to resources and all customers found in the master file.</div>`;
@@ -4014,7 +4094,7 @@ async function takeFiles(files){
   try{
     for(const f of files){
       if(!/\.xls[xm]?$/i.test(f.name)){ errs.push(`“${f.name}” is not an Excel file.`); continue; }
-      const wb=await readWorkbook(f); const kind=classifyWorkbook(wb);
+      const wb=await readWorkbook(f); let kind=classifyWorkbook(wb); if(isPodFile(f,wb)) kind='pod';
       if(!kind){ errs.push(`“${f.name}” doesn't look like a planning, RESOURCES, uplifts, products, fixed-routes or customer master file — ignored.`); continue; }
       const key=f.rpPath||f.name, hash=f.rpHash||await fileHash(f); UP.files=UP.files.filter(x=>x.key!==key); UP.files.push({key, name:f.name, path:f.rpPath||'', week:f.rpPath?weekOfPath(f.rpPath):null, kind, wb, hash, mod:f.lastModified});
     }
@@ -4025,6 +4105,7 @@ async function takeFiles(files){
     UP.parsed.fixed=null; UP.parsed.cust=cust; UP.parsed.cmap=cmap;
     if(fx.length){ UP.parsed.fixed=parseFixed(fx[fx.length-1]); if(!UP.parsed.fixed) errs.push(`“${fx[fx.length-1].name}”: no “Trip Tag” / “Day” rows found.`); }
     UP.parsed.upl=UP.files.filter(f=>f.kind==='upl').map(f=>{ const r=parseUplifts(f); if(!r) errs.push(`“${f.name}”: no uplift rows found.`); return r; }).filter(Boolean).sort((a,b)=>a.at.localeCompare(b.at)||(a.nameAt||'').localeCompare(b.nameAt||''));
+    UP.parsed.pod=UP.files.filter(f=>f.kind==='pod').map(f=>{ const r=parsePod(f); if(!r) errs.push(`“${f.name}”: no POD rows found.`); return r; }).filter(Boolean).sort((a,b)=>a.at.localeCompare(b.at)||(a.nameAt||'').localeCompare(b.nameAt||''));
     UP.parsed.prod=UP.files.filter(f=>f.kind==='prod').map(f=>{ const r=parseProducts(f); if(!r) errs.push(`“${f.name}”: no product rows found.`); return r; }).filter(Boolean);
   }catch(e){ errs.push('Could not read the file: '+(e&&e.message||e)); }
   UP.err=errs.join(' '); UP.busy=false; renderUpload();
@@ -4062,7 +4143,7 @@ function uploadAct(a){
   if(p.cust) logLoad({kind:'master', day:'', files:[p.cust.file], replaced:!!MASTER, summary:MASTER?custDiff(MASTER.list,p.cust.list).txt:`${p.cust.list.length} customers`});
   if(p.fixed) logLoad({kind:'fixed', day:'', files:[p.fixed.file], replaced:!!S.fixed, summary:S.fixed?fixedDiff(S.fixed,p.fixed).txt:`${p.fixed.bays.length} bays`});
   p.days.forEach(d=>{ d.fileInfo=d.files.map(fi); });
-  if(!p.days.length && !(p.resDays&&p.resDays.length) && !p.fixed && !p.cust && !(p.upl&&p.upl.length) && !(p.prod&&p.prod.length)) return;
+  if(!p.days.length && !(p.resDays&&p.resDays.length) && !p.fixed && !p.cust && !(p.upl&&p.upl.length) && !(p.pod&&p.pod.length) && !(p.prod&&p.prod.length)) return;
   if(p.cust && !store(CUSTKEY,{file:p.cust.file, at, list:p.cust.list, hash:fi(p.cust.file).hash, path:fi(p.cust.file).path})){ toast('Browser storage is full — could not keep the customer master'); return; }
   if(p.fixed){ const f=fi(p.fixed.file); S.fixed=Object.assign({at, hash:f.hash, path:f.path},p.fixed); store(FIXKEY,S.fixed); }
   p.days.forEach(d=>{ const ex=dayKeyForDate(d.date); if(ex) clearChanges(originChanges(ex));
@@ -4090,6 +4171,7 @@ function uploadAct(a){
   // v0.12.0: uplifts outstanding (oldest report first, so the newest one decides) and products — after the days, so uplifts plan on them
   indexDays(); normalizeState();
   const uplRecs=(p.upl||[]).map(r=>{ const rec=uplApply(r); logLoad({kind:'upl', day:'', files:[r.file], replaced:false, summary:rec.old?`${rec.n} uplifts · older than the newest report, record only`:`${rec.n} outstanding · ${rec.added} new · ${rec.updated+rec.reopened} updated (not duplicated) · ${rec.closed} completed`+(rec.repeated?` · ${rec.repeated} repeated line${rec.repeated>1?'s':''} in the file`:'')}); return rec; });
+  (p.pod||[]).forEach(r=>{ const rec=podApply(r); logLoad({kind:'pod', day:'', files:[r.file], replaced:false, summary:rec.old?`${rec.n} orders · older than the newest report, record only`:`${rec.n} outstanding · ${rec.added} new · ${rec.updated+rec.reopened} updated (not duplicated) · ${rec.closed} complete or cancelled`}); });
   (p.prod||[]).forEach(r=>{ prodApply(r,at); logLoad({kind:'prod', day:'', files:[r.file], replaced:false, summary:`${Object.keys(r.orders).length} orders, ${r.lines} lines`}); });
   const before=Object.values(S.cur).filter(c=>isPending(c.day)).length;
   afterDataChange();
@@ -4290,7 +4372,7 @@ function renderReport(){
     res:{head:['Day','Bay','Loading no.','What changed','File','Logged'],
       row:e=>`<tr>${dayTd(e.day)}<td><b>${esc(e.bay)}</b></td><td class="ords">${esc(e.load||'')}</td><td class="chg">${e.created?'<b>Day created from RESOURCES</b> (no orders yet)':e.added?'<b>New route</b>':e.changes.map(c=>`<div><b>${esc(c.f)}:</b> <s>${esc(c.from)}</s> → ${esc(c.to)}</div>`).join('')}</td><td class="muted">${esc(e.file||'')}</td>${tsTd(e)}</tr>`},
     load:{head:['Day','What','File','Details','Logged'],
-      row:e=>`<tr>${dayTd(e.day)}<td><b>${esc({day:'Planning day',res:'RESOURCES',master:'Customer master',fixed:'Fixed routes',upl:'Uplifts outstanding',prod:'Products'}[e.kind]||e.kind)}</b>${e.replaced?'<div class="muted">replaced the loaded version</div>':''}</td><td class="muted">${(e.files||[]).map(esc).join('<br>')}</td><td>${esc(e.summary||'')}</td>${tsTd(e)}</tr>`},
+      row:e=>`<tr>${dayTd(e.day)}<td><b>${esc({day:'Planning day',res:'RESOURCES',master:'Customer master',fixed:'Fixed routes',upl:'Uplifts outstanding',prod:'Products',pod:'POD outstanding'}[e.kind]||e.kind)}</b>${e.replaced?'<div class="muted">replaced the loaded version</div>':''}</td><td class="muted">${(e.files||[]).map(esc).join('<br>')}</td><td>${esc(e.summary||'')}</td>${tsTd(e)}</tr>`},
     dock:{head:['Day','Customer','Orders','Kg','Docket now','Reason','Logged',''],
       row:e=>`<tr>${dayTd(e.day)}${cust(e)}${ords(e)}${kgTd(e.kg)}<td><b>${esc(DOCK[e.to.dk]||e.to.dk)}</b>${e.from&&e.from.dk?`<div class="muted">was ${esc(DOCK[e.from.dk]||e.from.dk)}</div>`:''}</td>${why(e)}${tsTd(e)}<td>${undoBtn(e)}</td></tr>`},
     cust:{head:['Customer','Changes','Note','Logged',''],
@@ -4870,7 +4952,7 @@ async function uploadFromComputer(fileList){
   for(const f of Array.from(fileList)){
     if(!/\.xls[xm]?$/i.test(f.name)){ errs.push(`“${f.name}” is not an Excel file`); continue; }
     let wb; try{ wb=await readWorkbook(f); }catch(e){ errs.push(`“${f.name}” could not be read`); continue; }
-    const kind=classifyWorkbook(wb); if(!kind){ errs.push(`“${f.name}” is not a recognised report`); continue; }
+    let kind=classifyWorkbook(wb); if(isPodFile(f,wb)) kind='pod'; if(!kind){ errs.push(`“${f.name}” is not a recognised report`); continue; }
     if(kind==='cust'||kind==='fixed'){ out.push(f); continue; }      // master data keeps its own names in MASTER_DATA
     const r=await keepUpload(f, kind==='plan'?'planning':kind, reportDay(kind,f,wb));
     if(r){ const nf=new File([f], r.name, {lastModified:Date.now(), type:f.type}); try{ nf.rpPath=r.path; nf.rpHash=await fileHash(nf); }catch(e){} out.push(nf); saved.push(r.path); } else out.push(f);
@@ -4937,14 +5019,14 @@ function fbWeeks(){
 const FB_GROUPS={
   master:[['cust','👥 Customer Master'],['fixed','🗓 Fixed Routes']],
   data:[['planning','📋 DIPS Plan'],['res','🚚 Resources'],['prod','📦 Products']],
-  delivery:[['upl','↩ Uplifts outstanding'],['pod','✍ POD — not used yet']],
+  delivery:[['upl','↩ Uplifts outstanding'],['pod','✍ POD outstanding']],
   plan:[['plan','📄 Saved Plans (.json) — to keep working'],['snap','📸 Snapshots (.html) — read-only copies']]};
 const FB_TITLE={master:'Master Data',data:'Planning Data',delivery:'Delivery Control',plan:'Saved Plans'};
 function renderFolderBrowser(){
   if(!FB_GROUPS[FB.mode]) FB.mode='data';
   const mode=FB.mode, plan=mode==='plan', master=mode==='master';
   const groups=FB_GROUPS[mode];
-  const off=g=>g==='pod';                                         // not used yet: listed, but blocked
+  const off=g=>false;                                         // not used yet: listed, but blocked
   const weekly=!master;
   const weeks=fbWeeks();
   const inView=f=>!weekly || !FB.week || (FB.week==='other' ? !f.week : f.week===+FB.week);
@@ -5086,7 +5168,7 @@ let SAVED=load(SAVEDKEY,null);
 function sigHash(str){ let h=2166136261; for(let i=0;i<str.length;i++){ h^=str.charCodeAt(i); h=Math.imul(h,16777619); } return (h>>>0).toString(36)+'-'+str.length; }
 function planSig(){
   const u=uplState(), items={}; Object.keys(u.items).forEach(k=>{ const v=u.items[k]; items[k]=[v.status,v.value,v.lastAt,v.closed?v.closed.at:'',v.note||'',(v.att||[]).length]; });
-  return sigHash(JSON.stringify([S.cur,S.grp,S.added,S.cust,S.routes,S.days,S.dock,S.look,S.res,S.resLayout,S.proc,S.fixed&&S.fixed.at,[u.man,u.conf,u.canc,u.done,items],(S.prod.files||[]).map(f=>f.hash||f.name),UPLOADS.map(x=>[x.date,x.at,x.files,(x.orders||[]).length])]));
+  return sigHash(JSON.stringify([S.cur,S.grp,S.added,S.cust,S.routes,S.days,S.dock,S.look,S.res,S.resLayout,S.proc,Object.values(podState().items).map(v=>[v.no,v.us||'',v.dd||'',v.note||'',v.closed?1:0]),S.fixed&&S.fixed.at,[u.man,u.conf,u.canc,u.done,items],(S.prod.files||[]).map(f=>f.hash||f.name),UPLOADS.map(x=>[x.date,x.at,x.files,(x.orders||[]).length])]));
 }
 const hasWork = () => UPLOADS.length>0 || changeCount()>0;
 function savedDirty(){ if(SAVED && SAVED.sig) return planSig()!==SAVED.sig; return hasWork(); }
