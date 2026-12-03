@@ -5903,7 +5903,7 @@ async function jpAddFiles(fileList){
     try{
       let h=''; try{ h=await fileHash(f); }catch(e){} const iso=await jdeDetectDate(f);
       if(h && JS.org.sources.some(x=>x.hash===h)){ skipped.push(`“${f.name}” is already imported`); continue; }
-      const same=iso && JS.org.sources.find(x=>x.date===iso); if(same){ skipped.push(`a PDF for ${dayLbl(iso)} is already imported (“${same.name}”) — remove it first to import another one for that day`); continue; }
+      // v0.13.0: more than one PDF for the same day is fine (only the same file twice is refused)
       if(!f.rpPath){ const r=await keepUpload(f,'jde',iso||''); if(r) toast('Saved in the company folder: '+r.path); }
       const bytes=new Uint8Array(await f.arrayBuffer()); const src=await JS.org.addFile({name:f.name,bytes},(d,t)=>jpProgress(prog,d/t,'Reading '+f.name+': page '+d+' of '+t)); src.hash=h; src.path=f.rpPath||''; src.date=iso||''; added.push(iso);
     }catch(e){ toast('Could not read “'+f.name+'”: '+(e&&e.message||e)); } }
@@ -6046,7 +6046,7 @@ function uplDocketOf(no){
 function uplDiffs(pg,u){ const d=[]; const norm=s=>String(s||'').replace(/\s+/g,'').toUpperCase();
   if(pg.load && u.shipment && pg.load!==String(u.shipment)) d.push(`Load No ${pg.load} ≠ shipment ${u.shipment} in the report`);
   if(pg.cust && u.ship && pg.cust!==String(u.ship)) d.push(`Customer Number ${pg.cust} ≠ Ship To ${u.ship}`);
-  if(pg.po && u.po && norm(pg.po)!==norm(u.po)) d.push(`PO ${pg.po} ≠ ${u.po}`);
+  // v0.13.0: the Customer PO of the report and of the PDF are not matched
   const codes=new Set((u.lines||[]).map(l=>norm(l.product)).filter(Boolean)); const extra=pg.products.filter(p=>codes.size && !codes.has(norm(p.code)));
   if(extra.length) d.push('Products not in the report: '+extra.map(p=>p.code).join(', '));
   return d; }
@@ -6077,6 +6077,16 @@ async function uplPdf(dk, groups){
   const fit=(s,font,size,w)=>{ s=safe(s); if(font.widthOfTextAtSize(s,size)<=w) return s; while(s.length>1 && font.widthOfTextAtSize(s+'...',size)>w) s=s.slice(0,-1); return s+'...'; };
   const txt=(p,s,x,y,o)=>p.drawText(fit(s,o&&o.bold?b:f,(o&&o.size)||10,(o&&o.w)||W-M-x),{x,y,size:(o&&o.size)||10,font:o&&o.bold?b:f,color:(o&&o.color)||INK});
   const stamp=new Date(), manifest=[], srcDocs=new Map(); const foot=(p,label)=>{ p.drawLine({start:{x:M,y:34},end:{x:W-M,y:34},thickness:.5,color:LINE}); txt(p,'Route Planner v'+APP_VERSION+'  -  uplifts of '+dayLabel(dk)+'  -  '+label,M,22,{size:7.5,color:MUT}); txt(p,'Printed '+stamp.toLocaleString('en-IE'),W-M-150,22,{size:7.5,color:MUT,w:150}); };
+  // v0.13.0: a summary page first — every uplift printed, to control the collection (tick the box when collected)
+  { const all=groups.flatMap(g=>g.items.map(it=>({g,it}))); let p=doc.addPage([W,H]); let y=H-M-6; let pg=1;
+    const head=()=>{ txt(p,'UPLIFTS - SUMMARY',M,y,{bold:true,size:11,color:RED}); txt(p,dayLabel(dk),W-M-160,y,{size:11,color:MUT,w:160}); y-=30; txt(p,all.length+' uplift'+(all.length!==1?'s':'')+' on '+groups.length+' route'+(groups.length!==1?'s':''),M,y,{bold:true,size:18}); y-=22;
+      const cols=[['',16],['Route',92],['Uplift',64],['Customer',150],['Ship To',54],['Products',118],['Att.',21]]; p.drawRectangle({x:M,y:y-5,width:W-2*M,height:18,color:SOFT}); let x=M+4; cols.forEach(([t,w])=>{ txt(p,t,x,y,{bold:true,size:8.5,color:MUT,w:w-4}); x+=w; }); y-=20; return cols; };
+    let cols=head();
+    all.forEach(({g,it},i)=>{ if(y<60){ foot(p,'summary (page '+pg+')'); p=doc.addPage([W,H]); y=H-M-6; pg++; cols=head(); }
+      const vals=['',g.name,it.no,it.u.name,it.u.ship,uplProducts(it.u),uplAttNo(it.u)>1?String(uplAttNo(it.u)):'']; let x=M+4;
+      p.drawRectangle({x:x,y:y-1,width:8,height:8,borderColor:MUT,borderWidth:.8}); cols.forEach(([t,w],ci)=>{ if(ci) txt(p,vals[ci],x,y,{size:8.5,bold:ci===2,color:ci===2?RED:INK,w:w-5}); x+=w; });
+      y-=5; p.drawLine({start:{x:M,y},end:{x:W-M,y},thickness:.4,color:LINE}); y-=12; });
+    foot(p,'summary'); manifest.push({route:'All uplifts',type:'summary'}); }
   for(const g of groups){
     // cover of the route
     let p=doc.addPage([W,H]); let y=H-M-6;
@@ -6121,8 +6131,8 @@ async function jpUplOrganise(){
     res.doc=await pdfjsLib.getDocument({data:res.bytes.slice(),isEvalSupported:false}).promise; JU.result=res;
     $('jpUpOut').hidden=false; $('jpUpTitle').textContent='Uplifts · '+dayLabel(dk);
     const n=groups.reduce((s,x)=>s+x.items.length,0);
-    const nj=res.manifest.filter(m=>m.jde).length; $('jpUpInfo').textContent=res.pages+' pages: '+groups.length+' cover'+(groups.length>1?'s':'')+' and '+n+' docket'+(n>1?'s':'')+(nj?' ('+nj+' JDE page'+(nj>1?'s':'')+')':'')+'.'+(res.savedAs?' Saved: '+res.savedAs:(res.saveErr?' Not saved to the folder: '+res.saveErr:''));
-    jpPageGrid($('jpUpPages'), res.manifest.map((m,i)=>({doc:res.doc,index:i,key:'upl:'+JU.sig+':'+res.name+':'+i,caption:(m.type==='cover'?'Cover · ':'Uplift '+m.no+(m.jde?' (JDE)':'')+' · ')+m.route})), 'Uplifts · '+dayLabel(dk));
+    const nj=res.manifest.filter(m=>m.jde).length; $('jpUpInfo').textContent=res.pages+' pages: a summary, '+groups.length+' cover'+(groups.length>1?'s':'')+' and '+n+' docket'+(n>1?'s':'')+(nj?' ('+nj+' JDE page'+(nj>1?'s':'')+')':'')+'.'+(res.savedAs?' Saved: '+res.savedAs:(res.saveErr?' Not saved to the folder: '+res.saveErr:''));
+    jpPageGrid($('jpUpPages'), res.manifest.map((m,i)=>({doc:res.doc,index:i,key:'upl:'+JU.sig+':'+res.name+':'+i,caption:(m.type==='summary'?'Summary · ':m.type==='cover'?'Cover · ':'Uplift '+m.no+(m.jde?' (JDE)':'')+' · ')+m.route})), 'Uplifts · '+dayLabel(dk));
     $('jpUpOut').scrollIntoView({behavior:'smooth',block:'start'});
   }catch(e){ toast('Could not make the uplift PDF: '+(e&&e.message||e)); }
   finally{ prog.hidden=true; btn.disabled=false; }

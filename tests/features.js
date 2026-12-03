@@ -217,10 +217,10 @@ const ok=(c,m)=>{ console.log((c?'PASS ':'FAIL ')+m); if(!c) process.exitCode=1;
       ok(/Another day/.test(await p.textContent('#jpFiles')),'the PDF of the other day is marked “Another day — not used for the selected day”');
       await p.selectOption('#jpDay','D2026-11-09'); await p.waitForTimeout(500);
       ok(!/5688001/.test(await p.textContent('#jpRoutes')) && /Orders\s*\d+/.test((await p.textContent('#jpTiles')).replace(/\s+/g,' ')),'Monday: the Tuesday PDF is left out');
-      // duplicates are blocked: the same file, or a second PDF of the same day
+      // the same file twice is refused; a second PDF of the same day is fine
       await p.setInputFiles('#jpFile',od); await p.waitForTimeout(1500); ok(await fl()===2 && /already imported/.test(await p.textContent('#toast')),'the same PDF cannot be imported twice');
       const od2=path.join(TMP,'tue_again.pdf'); fs.writeFileSync(od2, await checkSheetPdf([{load:String(tue[0][0]),order:'5688002',name:'SECOND TUESDAY BAR',date:'10/11/2026',orderDate:'09/11/2026'}],{}));
-      await p.setInputFiles('#jpFile',od2); await p.waitForTimeout(1500); ok(await fl()===2 && /PDF for Tue 10\.11 is already imported/.test(await p.textContent('#toast')),'a second PDF of the same day is blocked'); }
+      await p.setInputFiles('#jpFile',od2); await p.waitForTimeout(1500); ok(await fl()===3 && !/already imported/.test(await p.textContent('#toast')),'v0.13.0: a second PDF of the same day is accepted'); }
     // Reprint: the loadings, grouped by the day they were loaded
     { await p.click('[data-jpmode=reprint]'); const days=await p.$$eval('#jpRpLoads .jp-lday',x=>x.map(e=>e.textContent.trim()));
       ok(days.join('|')==='Mon 09.11|Tue 10.11','Reprint lists the loadings grouped by day: '+days.join(', '));
@@ -360,7 +360,7 @@ const ok=(c,m)=>{ console.log((c?'PASS ':'FAIL ')+m); if(!c) process.exitCode=1;
     const ut=(await r.textContent('#jpUpFiles')).replace(/\s+/g,' ');
     ok(await r.$$eval('#jpUpFiles tbody tr',x=>x.length)===7 && /7799901.*✗ not in the uplifts report/.test(ut) && /⚠ Load No 10599999 ≠ shipment/.test(ut) && /7700108.*planned Thu 12\.11/.test(ut) && (ut.match(/✓ Wed 11\.11 · BAY/g)||[]).length===5,'each docket is matched with the report: where to collect (route of the day), a docket not in the report and a Load No that differs are flagged');
     ok(/\(5 from the JDE PDF\)/.test(await r.textContent('#jpUpHint')),'the uplifts planned for the day use their JDE docket pages ('+(await r.textContent('#jpUpHint'))+')');
-    await r.click('#jpUpGo'); await r.waitForSelector('#jpUpOut:not([hidden])',{timeout:60000}); ok(/10 pages: 5 covers and 5 dockets \(5 JDE pages\)/.test(await r.textContent('#jpUpInfo')),'Printing › Uplift: a cover per route, then the original JDE docket of each uplift (10 pages)');
+    await r.click('#jpUpGo'); await r.waitForSelector('#jpUpOut:not([hidden])',{timeout:60000}); ok(/11 pages: a summary, 5 covers and 5 dockets \(5 JDE pages\)/.test(await r.textContent('#jpUpInfo')),'Printing › Uplift: a cover per route, then the original JDE docket of each uplift (10 pages)');
     { const vis=()=>r.evaluate(()=>document.getElementById('jpUplift').getBoundingClientRect().height>0); await r.click('[data-jpmode=organise]'); const v1=await vis(); await r.click('[data-jpmode=reprint]'); const v2=await vis(); await r.click('[data-jpmode=uplift]');
       ok(!v1 && !v2 && await vis(),'the Uplift section is shown only on the Uplift screen (not under Delivery or Reprint a Docket)'); }
     { await r.click('[data-jpmode=reprint]'); await r.fill('#jpQuery','7700110'); await r.waitForTimeout(800); ok(/UPLIFT/.test(await r.textContent('#jpRpList')) && /Uplift docket 7700110/.test(await r.textContent('#jpRpTitle')) && await r.$$eval('#jpRpPages canvas, #jpRpPages img, #jpRpPages .jp-page',x=>x.length)>0,'Reprint a Docket: typing an uplift order number finds its uplift docket and previews it');
