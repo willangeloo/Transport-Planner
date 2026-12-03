@@ -527,6 +527,36 @@ const ok=(c,m)=>{ console.log((c?'PASS ':'FAIL ')+m); if(!c) process.exitCode=1;
     await m.selectOption(`[data-ua="role:${ix.casey}"]`,'DEV'); await m.click('#modal [data-act=save]'); await m.waitForTimeout(800);
     ok(await m.evaluate(()=>/"name": "Casey",\s*"role": "DEV"/.test(window.__TREE.MASTER_DATA['users.json'].text)),'Master: Casey is now in the Dev group (saved in users.json)');
     await c13.close(); }
+  // ---------- v0.13.0: Transport HUB — application review (rename, toolbar, Google Maps, same driver, products, EMO, processes) ----------
+  { const D7=path.join(TMP,'review'); fs.cpSync(DEMO,D7,{recursive:true});
+    { const f=path.join(D7,'REPORTS','week_46','RES_Wed.xlsx'); const wb=XLSX.readFile(f); const n=wb.SheetNames[0]; const rows=XLSX.utils.sheet_to_json(wb.Sheets[n],{header:1}); rows[2][2]=rows[1][2]; wb.Sheets[n]=XLSX.utils.aoa_to_sheet(rows); XLSX.writeFile(wb,f); }   // BAY 01 and BAY 02 with the same driver
+    { const f=path.join(D7,'MASTER_DATA','MASTER_DEL_DETAILS.xlsx'); const wb=XLSX.readFile(f); const n=wb.SheetNames[0]; const rows=XLSX.utils.sheet_to_json(wb.Sheets[n],{header:1}); const r3=rows.find(x=>String(x[0])==='91000003'); r3[7]='Y'; r3[9]=''; wb.Sheets[n]=XLSX.utils.aoa_to_sheet(rows); XLSX.writeFile(wb,f); }   // customer 91000003: Wednesday is not a delivery day
+    const c14=await demoContext(b,D7); const r=await c14.newPage(); const e14=[]; r.on('pageerror',e=>e14.push(e.message)); await r.goto('file://'+APP); ok(await enter(r,'Alex'),'Alex is in (review)'); await r.clock.setFixedTime(new Date('2026-11-11T07:30:00'));
+    ok(/Transport HUB/.test(await r.title()) && /Transport HUB/.test(await r.textContent('.brand')),'the application is called Transport HUB');
+    await r.click('#reportsBtn'); await r.waitForSelector('input[name=fb]'); for(const wd of ['Mon','Tue','Wed','Thu','Fri']) for(const k of ['DIPS_Plan','RES','PROD']) await r.check(`input[value="REPORTS/week_46/${k}_${wd}.xlsx"]`);
+    await r.click('#fbOk'); await r.waitForSelector('[data-act=add]'); await r.click('[data-act=add]'); await r.waitForTimeout(1500);
+    await r.click('nav [data-tab=plan]'); await r.click('#dbPlan [data-dbday="D2026-11-11"]'); await r.click('#expAll');
+    ok((await r.$$eval('.lhead button',x=>x.map(b=>b.textContent.trim()))).join('|')==='+ New route|+ New order|Expand all|Collapse all|Move|Defer|Split|Merge','Planning: the main buttons are on the Routes & orders line (+ New route, + New order, Expand all, Collapse all, Move, Defer, Split, Merge)');
+    ok(await r.isDisabled('#hMove'),'… Move / Defer / Split / Merge wait for a selection'); await r.click('.drop [data-act=tick] >> nth=0'); ok(!(await r.isDisabled('#hMove')) && !(await r.isDisabled('#hDefer')) && /1 drop selected/.test(await r.textContent('#hSel')),'… ticking a drop enables them');
+    await r.click('#hMove'); await r.waitForSelector('#mTo'); ok(true,'the Move button on the line opens the move window'); await r.click('#modal [data-act=close]'); await r.click('#selClear');
+    // products of each order
+    await r.click('.drop [data-act=prodtg] >> nth=0'); await r.waitForSelector('.prodbox table');
+    ok((await r.$$eval('.prodbox th',x=>x.map(e=>e.textContent.trim()))).slice(0,4).join('|')==='2nd item number|Description|Quantity|UOM' && await r.$$eval('.prodbox tbody tr',x=>x.length)>0,'Planning: › under the customer opens the products of its orders (2nd item number, description, quantity, UOM)');
+    await r.click('.drop [data-act=prodtg] >> nth=0'); ok(await r.$$eval('.prodbox',x=>x.length)===0,'… and ▾ closes them');
+    // Google Maps
+    await r.click('.drop [data-act=locate] >> nth=0'); await r.waitForSelector('.leaflet-popup .pop'); ok(await r.$$eval('.leaflet-popup .pop a[href*="google.com/maps"]',x=>x.length)===1,'the map popup has a Google Maps button for that exact location');
+    // same driver on two bays
+    ok(/Same driver on 2 bays/.test(await r.textContent('#pBanner')),'two bays with the same driver: a warning suggests merging them'); await r.click('#pBanner [data-mergebays]'); await r.waitForSelector('#mTo'); ok(true,'… the button opens Move with every drop of the second bay'); await r.click('#modal [data-act=close]'); await r.click('#selClear');
+    // EMO
+    ok(await r.$$eval('.flag.emo',x=>x.length)>=1,'EMO: an order on a day that is not a normal delivery day of the customer is flagged');
+    await r.click('nav [data-tab=home]'); ok(/EMO\s*[1-9]/.test(await r.textContent('[data-hday="D2026-11-11"]')),'Home: the EMO count of the day is under Orders');
+    // processes status
+    ok(/Processes\s*0\/14/.test(await r.textContent('[data-hday="D2026-11-11"]')),'Home: each day shows its processes status (0/14)');
+    await r.click('[data-hday="D2026-11-11"] [data-hproc]'); await r.waitForSelector('[data-pk="routes"]'); ok(await r.$$eval('#modal [data-pk]',x=>x.length)>14,'the checklist: 14 daily processes and the processes of every route');
+    await r.check('#modal [data-pk="routes"]'); await r.waitForTimeout(300); await r.check('#modal [data-pk="uplift"]'); await r.waitForTimeout(300);
+    ok(/Alex/.test(await r.textContent('#modal')) && await r.evaluate(()=>/2/.test(Object.keys(JSON.parse(localStorage.getItem('routePlannerBeta.v082.state')).proc['2026-11-11']).length+'')),'ticking keeps who and when, saved with the plan'); await r.click('#modal [data-act=close]');
+    ok(/Processes\s*2\/14/.test(await r.textContent('[data-hday="D2026-11-11"]')),'Home: 2/14');
+    ok(!e14.length,'no script errors (review)'+(e14.length?': '+e14.join(' | '):'')); await c14.close(); }
   // ---------- UPLIFT MATCH BY ADDRESS (v0.12.2): same Eircode, another Ship To — any loaded planning day ----------
   { const D3=path.join(TMP,'addr'); fs.cpSync(DEMO,D3,{recursive:true});
     const rd=f=>XLSX.utils.sheet_to_json(XLSX.readFile(path.join(D3,f)).Sheets[XLSX.readFile(path.join(D3,f)).SheetNames[0]],{header:1});
