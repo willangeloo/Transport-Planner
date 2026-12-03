@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Route Planner BETA v0.12.9</title>
+<title>Route Planner BETA v0.12.91</title>
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -207,7 +207,8 @@ input[type=search]{border:1px solid var(--line);border-radius:6px;padding:7px 9p
 .hbtn{white-space:nowrap}
 header .spacer{flex:1 1 0;min-width:0}
 .savest{display:inline-block;width:11px;height:11px;border-radius:50%;flex:none;box-shadow:0 0 0 2px rgba(255,255,255,.3);cursor:help}.savewrap{display:inline-flex;align-items:center;gap:6px}
-.savest.ok{background:#22c55e}.savest.bad{background:#ef4444}
+.savest.ok{background:#22c55e}.savest.warn{background:#eab308}.savest.bad{background:#ef4444}
+.repobusy{position:fixed;right:14px;bottom:14px;z-index:60;background:#12212e;color:#e8eff5;font-size:12px;padding:8px 12px;border-radius:8px;box-shadow:0 4px 14px rgba(0,0,0,.3);display:flex;gap:8px;align-items:center}.repobusy[hidden]{display:none}.repobusy i{display:inline-block;animation:rpspin 1s linear infinite;font-style:normal}@keyframes rpspin{to{transform:rotate(360deg)}}
 header{gap:14px}
 @media (max-width:1500px){ header .hbtn:not(#userBtn) span{display:none} header .hbtn{padding:6px 9px} }
 @media (max-width:1500px){ header{gap:8px} nav{gap:1px} .ufold{display:none} nav button{padding:0 6px;font-size:12.5px} nav button.hl::before{margin-right:5px} .brand .co{max-width:6.5vw} .bitab{padding:6px 9px;font-size:12.5px} }
@@ -609,7 +610,7 @@ html[data-theme=dark] .hball.none{background:#0a1016;color:#6b7c8c;border-color:
 </head>
 <body>
 <header>
-  <div class="brandwrap"><div class="brand">Route Planner <span class="tag">BETA v0.12.9</span><span class="co" id="coName" hidden></span></div><div class="lineage" id="lineage"></div></div>
+  <div class="brandwrap"><div class="brand">Route Planner <span class="tag">BETA v0.12.91</span><span class="co" id="coName" hidden></span></div><div class="lineage" id="lineage"></div></div>
   <nav>
     <button data-tab="home" class="on">Home</button>
     <button data-tab="plan">Planning</button>
@@ -733,6 +734,7 @@ html[data-theme=dark] .hball.none{background:#0a1016;color:#6b7c8c;border-color:
 
 <div class="scrim" id="scrim"><div class="modal" id="modal"></div></div>
 <div class="toast" id="toast"></div>
+<div id="repoBusy" class="repobusy" role="status" hidden><i>🔄</i> Refreshing the repository…</div>
 
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
@@ -2027,7 +2029,7 @@ const DATA = {customers:[], days:[]};   // customers come from MASTER_DEL_DETAIL
 <script>
 (function(){
 'use strict';
-const APP_VERSION='0.12.9';
+const APP_VERSION='0.12.91';
 // Pristine copy of this page (taken before the app touches the page) — used to write snapshot files.
 const PRISTINE = (()=>{ const c=document.documentElement.cloneNode(true); const e=c.querySelector('#embeddedPlan'); if(e) e.remove(); return '<!doctype html>\n'+c.outerHTML; })();
 let EMB=null; try{ const el=document.getElementById('embeddedPlan'); if(el) EMB=JSON.parse(el.textContent); }catch(e){ EMB=null; }
@@ -4997,18 +4999,43 @@ function planSig(){
 }
 const hasWork = () => UPLOADS.length>0 || changeCount()>0;
 function savedDirty(){ if(SAVED && SAVED.sig) return planSig()!==SAVED.sig; return hasWork(); }
-function saveStatusNote(){ const d=savedDirty(), nm=SAVED&&SAVED.name; return `<div class="note ${d?'warn':'info'}" id="saveNote"><span class="savest ${d?'bad':'ok'}" style="margin:0 6px 0 0;vertical-align:-1px"></span>${d?'<b>Unsaved changes</b> in the plan you are working on — save it first (💾 Save) or they are lost when you open another plan.':`<b>Nothing unsaved</b> — your work matches ${nm?'“'+esc(nm)+'”':'the plan loaded'}.`}</div>`; }
+// v0.12.91: green = the last plan and nothing to save · yellow = the last plan, changes to save · red = another plan, more recent than the one being worked on, is in the repository
+const REPO_EVERY=5*60*1000, RW={newer:null, last:0, busy:false, said:'', timer:0};
+const saveState = () => RW.newer ? 'bad' : savedDirty() ? 'warn' : 'ok';
+function saveStatusNote(){ const st=saveState(), nm=SAVED&&SAVED.name, n=RW.newer;
+  const txt = st==='bad' ? `<b>A more recent plan is in the repository:</b> “${esc(n.name)}” (${esc(fmtTime(new Date(n.mod).toISOString()))}) — the plan you are working on (${nm?'“'+esc(nm)+'”':'no name'}) is out of date. Open the newer one, or save yours knowing it is newer than yours.`
+    : st==='warn' ? '<b>Changes not saved</b> in the plan you are working on — save it first (💾 Save) or they are lost when you open another plan.'
+    : `<b>Last plan, nothing to save</b> — your work matches ${nm?'“'+esc(nm)+'”':'the plan loaded'}.`;
+  return `<div class="note ${st==='ok'?'info':'warn'}" id="saveNote"><span class="savest ${st}" style="margin:0 6px 0 0;vertical-align:-1px"></span>${txt}</div>`; }
 let _sst=0;
 function schedSaveSt(){ clearTimeout(_sst); _sst=setTimeout(updateSaveState,250); }
-function updateSaveState(){ const el=$('saveSt'); if(!el||EMB) return; const d=savedDirty(); el.className='savest '+(d?'bad':'ok');
-  el.title=d?'Changes not saved yet — click 💾 Save':'Saved — your work matches the plan'+(SAVED&&SAVED.name?' “'+SAVED.name+'”':' that is loaded'); el.setAttribute('aria-label',d?'Unsaved changes':'Saved'); }
+function updateSaveState(){ const el=$('saveSt'); if(!el||EMB) return; const st=saveState(); el.className='savest '+st; const nm=SAVED&&SAVED.name;
+  el.title = st==='bad' ? `A more recent plan is in the repository: “${RW.newer.name}” — yours is out of date` : st==='warn' ? 'Last plan, but changes are not saved yet — click 💾 Save' : 'Last plan, nothing to save'+(nm?' — “'+nm+'”':'');
+  el.setAttribute('aria-label', st==='bad'?'A more recent plan exists':st==='warn'?'Unsaved changes':'Saved'); }
+// every 5 minutes the repository is looked at again (a light check: one list of the PLANS folders, file dates only — nothing is read or opened)
+async function repoPlans(){
+  const h=await repoDir(SAVED&&SAVED.repo==='test'&&can('dev')?'test':'main',false); if(!h) return []; const pl=await subDirIf(h,['PLANS']); if(!pl) return [];
+  const dirs=[], out=[]; for await (const [n,x] of pl.entries()){ if(x.kind==='directory'){ const m=n.match(/(\d{1,2})/); dirs.push({x,w:m?+m[1]:0}); } else if(/\.json$/i.test(n)){ const f=await x.getFile(); out.push({name:n.replace(/\.json$/i,''), mod:f.lastModified}); } }
+  dirs.sort((a,b)=>b.w-a.w);
+  for(const d of dirs.slice(0,3)){ for await (const [n,x] of d.x.entries()){ if(x.kind==='file' && /\.json$/i.test(n)){ const f=await x.getFile(); out.push({name:n.replace(/\.json$/i,''), mod:f.lastModified}); } } await new Promise(r=>setTimeout(r,0)); }   // lets the page breathe between folders
+  return out;
+}
+async function checkRepo(){
+  if(EMB || GATE || RW.busy || FOLDER.status!=='ok' || !FOLDER.handle) return; RW.busy=true; RW.last=Date.now(); const box=$('repoBusy'), t0=Date.now(); if(box) box.hidden=false;
+  try{ if(await folderCheck(FOLDER.handle,false)==='ok'){
+      const base=SAVED&&SAVED.mod; if(base){ const ps=await repoPlans(); RW.newer=ps.filter(p=>p.mod>base+1000 && p.name!==SAVED.name).sort((a,b)=>b.mod-a.mod)[0]||null; } else RW.newer=null; } }catch(e){}
+  setTimeout(()=>{ if(box) box.hidden=true; }, Math.max(0,1000-(Date.now()-t0))); RW.busy=false; updateSaveState();
+  if(RW.newer && RW.said!==RW.newer.name){ RW.said=RW.newer.name; toast('A more recent plan is in the repository: “'+RW.newer.name+'” — the dot beside Save is red'); }
+}
+function startRepoWatch(){ if(RW.timer||EMB) return; RW.timer=setInterval(()=>{ if(!document.hidden) checkRepo(); },REPO_EVERY);
+  document.addEventListener('visibilitychange',()=>{ if(!document.hidden && Date.now()-RW.last>REPO_EVERY) checkRepo(); }); }
 async function savePlanFile(saveAs){
   if(!guard('edit','save plans')) return;
   if(!saveAs){ const rp=await chooseRepo('save the plan',true); if(!rp) return toast('Save cancelled'); }
   const prev=lineage(); let plan=null;
   const r=await saveFile(defaultFileName(), name=>JSON.stringify(plan=planObject(name)), 'application/json', '.json', 'Route Planner plan', saveAs);
   if(!r){ toast('Save cancelled'); return; }
-  setLineage('Saved', r.name, plan.history); SAVED={sig:planSig(), name:r.name, at:new Date().toISOString()}; store(SAVEDKEY,SAVED); updateSaveState();
+  setLineage('Saved', r.name, plan.history); SAVED={sig:planSig(), name:r.name, at:new Date().toISOString(), mod:Date.now(), repo:/^TESTS\//.test(r.path||'')?'test':'main'}; RW.newer=null; store(SAVEDKEY,SAVED); updateSaveState();
   toast(r.folder ? `Saved to 📁 ${r.path}: “${r.name}.json”` : r.picked ? `Saved “${r.name}.json”` : `“${r.name}.json” saved to your Downloads folder — move it to the SharePoint folder`);
 }
 async function saveSnapshot(saveAs){
@@ -5067,7 +5094,7 @@ async function handlePlanFile(f){
      if(plan.customers && Array.isArray(plan.customers.list) && (!MASTER || String(plan.customers.at||'')>String(MASTER.at||''))) store(CUSTKEY,plan.customers);
      const ok = store(KEY,Object.assign(freshState(),plan.state)) && store(UPKEY,plan.uploads||[]) && store(PREFKEY,Object.assign({},PREFS,{hideSample:!!(plan.prefs&&plan.prefs.hideSample), lineage:lin}));
      if(!ok){ toast('Browser storage is full — could not open the plan'); return; }
-     store(SAVEDKEY,{pending:true, name:stripExt(f.name)});   // after the reload the plan that was opened is the saved baseline
+     store(SAVEDKEY,{pending:true, name:stripExt(f.name), mod:f.lastModified, repo:FB.repo==='test'?'test':'main'});   // after the reload the plan that was opened is the saved baseline
      try{ sessionStorage.setItem('rp.msg',`Opened “${stripExt(f.name)}”${plan.savedBy?' saved by '+plan.savedBy:''}`); }catch(e){}
      location.reload();
    }});
@@ -6117,6 +6144,7 @@ function jpWire(){
 // for the browser tests
 window.__rpMaps={cMap:()=>cMap, pMap:()=>pMap, pCount:()=>Object.keys(pMarkers).length, pPoints:()=>Object.values(pMarkers).map(m=>m.getLatLng())};
 window.__rpPrint={state:JS, replan:jpReplan, loadPdfLibs, selPages:jpSelPages, upl:JU};
+window.__rpRepo={check:()=>checkRepo(), every:REPO_EVERY, state:()=>({newer:RW.newer, busy:RW.busy})};
 window.__rpUpl={plan:()=>uplPlan(), prop:()=>uplProposals(), state:()=>S.upl, markers:()=>Object.keys(uMarkers), prod:()=>S.prod};
 
 // ---------- boot ----------
@@ -6139,7 +6167,8 @@ function clearPlanFilters(){ P.q=''; $('pSearch').value=''; P.hidden.clear(); P.
 addSearchClear('cSearch',clearCustFilters); addSearchClear('pSearch',clearPlanFilters); addSearchClear('rSearch',clearRepFilters);
 addSearchClear('jpSearch',()=>{ JS.q=''; JS.tf=''; JS.issueFilter='all'; $('jpSearch').value=''; renderPrint(); });
 addSearchClear('jpQuery',()=>{ $('jpQuery').value=''; JS.rpLoad=''; jpRenderReprint(); });
-if(SAVED&&SAVED.pending){ SAVED={sig:planSig(), name:SAVED.name||'', at:new Date().toISOString()}; store(SAVEDKEY,SAVED); }
+if(SAVED&&SAVED.pending){ SAVED={sig:planSig(), name:SAVED.name||'', at:new Date().toISOString(), mod:SAVED.mod, repo:SAVED.repo}; store(SAVEDKEY,SAVED); }
+startRepoWatch();
 updateSaveState();
 { const hd=document.querySelector('header'); const setH=()=>document.documentElement.style.setProperty('--hh',hd.offsetHeight+'px'); setH(); if(window.ResizeObserver) new ResizeObserver(setH).observe(hd); window.addEventListener('resize',setH); }
 initCMap();

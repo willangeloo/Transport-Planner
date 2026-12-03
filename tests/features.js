@@ -474,19 +474,28 @@ const ok=(c,m)=>{ console.log((c?'PASS ':'FAIL ')+m); if(!c) process.exitCode=1;
     ok(await r.evaluate(()=>{ const a=document.getElementById('saveBtn').getBoundingClientRect(), d=document.getElementById('saveSt').getBoundingClientRect(); return d.left>=a.right-1 && Math.abs((d.top+d.height/2)-(a.top+a.height/2))<6; }) && /green|ok/.test(await r.getAttribute('#saveSt','class')),'a small area beside Save: green when there is nothing to save');
     await r.click('#reportsBtn'); await r.waitForSelector('input[name=fb]'); for(const wd of ['Mon','Tue','Wed','Thu','Fri']) for(const k of ['DIPS_Plan','RES','PROD']) await r.check(`input[value="REPORTS/week_46/${k}_${wd}.xlsx"]`);
     await r.click('#modal [data-act="m:delivery"]'); await r.check('input[value="REPORTS/week_46/UPLIFTS_Wed_AM.xlsx"]'); await r.click('#fbOk'); await r.waitForSelector('[data-act=add]'); await r.click('[data-act=add]'); await r.waitForTimeout(1200);
-    ok(/bad/.test(await r.getAttribute('#saveSt','class')),'loading days and reports = unsaved work: red icon');
-    await r.click('#openBtn'); await r.waitForSelector('#saveNote'); ok(/Unsaved changes/.test(await r.textContent('#saveNote')),'the window of plans also says there are unsaved changes'); await r.click('#modal [data-act=close]');
+    ok(/warn/.test(await r.getAttribute('#saveSt','class')),'loading days and reports = unsaved work: yellow icon');
+    await r.click('#openBtn'); await r.waitForSelector('#saveNote'); ok(/Changes not saved/.test(await r.textContent('#saveNote')),'the window of plans also says there are unsaved changes'); await r.click('#modal [data-act=close]');
     await r.click('#saveBtn'); await r.click('#modal [data-act=json]'); await r.waitForTimeout(1200); await r.evaluate(()=>{ const m=document.getElementById('scrim'); m.classList.remove('on'); });
     ok(/ok/.test(await r.getAttribute('#saveSt','class')),'after Save: green icon');
     await r.click('nav [data-tab=plan]'); await r.click('.subnav [data-tab=upl]'); await r.click('[data-ucv=days]'); await r.click('#dbUpl [data-dbday="D2026-11-11"]'); await r.click('[data-ucc] >> nth=0'); await r.waitForTimeout(500);
-    ok(/bad/.test(await r.getAttribute('#saveSt','class')),'a change after saving: red icon');
+    ok(/warn/.test(await r.getAttribute('#saveSt','class')),'a change after saving: yellow icon');
     await r.click('[data-ucu] >> nth=0'); await r.waitForTimeout(500);
     ok(/ok/.test(await r.getAttribute('#saveSt','class')),'the change is undone: green again (the work matches the saved plan)');
     // v0.12.82: Done / Not done are saved with the plan: ticking makes the icon red, ↶ Undo goes back (green again)
     await r.click('[data-ucc] >> nth=0'); await r.waitForTimeout(400); await r.check('[data-udone] >> nth=0'); await r.waitForTimeout(500);
-    ok(/bad/.test(await r.getAttribute('#saveSt','class')),'ticking Done is a change to save: red icon');
+    ok(/warn/.test(await r.getAttribute('#saveSt','class')),'ticking Done is a change to save: yellow icon');
     await r.click('[data-uundo] >> nth=0'); await r.waitForTimeout(500); await r.click('[data-ucu] >> nth=0'); await r.waitForTimeout(500);
     ok(/ok/.test(await r.getAttribute('#saveSt','class')),'↶ Undo goes back to the previous status: green again');
+    // v0.12.91: every 5 minutes the repository is looked at again; a more recent plan = red
+    ok(await r.evaluate(()=>__rpRepo.every)===300000,'the repository is refreshed every 5 minutes');
+    ok(/ok/.test(await r.getAttribute('#saveSt','class')),'green = last plan and no changes');
+    await r.click('[data-ucc] >> nth=0'); await r.waitForTimeout(500); ok(/warn/.test(await r.getAttribute('#saveSt','class')),'yellow = last plan and changes to be saved'); await r.click('[data-ucu] >> nth=0'); await r.waitForTimeout(500);
+    await r.evaluate(()=>{ window.__TREE.PLANS=window.__TREE.PLANS||{}; const w=window.__TREE.PLANS.week_46=window.__TREE.PLANS.week_46||{}; w['v0.12.91_2026-11-11_09.00_Sam.json']={text:'{}',mod:Date.now()+600000}; });
+    const chk=r.evaluate(()=>__rpRepo.check()); await r.waitForSelector('#repoBusy:not([hidden])',{timeout:3000});
+    ok(await r.evaluate(()=>{ const b=document.getElementById('repoBusy').getBoundingClientRect(); return b.right>innerWidth-40 && b.bottom>innerHeight-40 && /Refreshing/.test(document.getElementById('repoBusy').textContent); }),'while looking at the repository: a small window at the bottom right says it is refreshing');
+    await chk; await r.waitForTimeout(1300); ok(/bad/.test(await r.getAttribute('#saveSt','class')) && await r.isHidden('#repoBusy'),'a plan more recent than the one being worked on: red (and the refresh window goes away)');
+    await r.click('#openBtn'); await r.waitForSelector('#saveNote'); ok(/more recent plan/.test(await r.textContent('#saveNote')),'the window of plans says which plan is more recent'); await r.click('#modal [data-act=close]');
     ok(!e11.length,'no script errors (v0.12.81)'+(e11.length?': '+e11.join(' | '):'')); await c11.close(); }
   // ---------- v0.12.9: the DEV group and the TESTS repository ----------
   { const D6=path.join(TMP,'dev'); fs.cpSync(DEMO,D6,{recursive:true}); const uf=path.join(D6,'MASTER_DATA','users.json'); const uj=JSON.parse(fs.readFileSync(uf,'utf8'));
