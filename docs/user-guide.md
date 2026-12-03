@@ -342,20 +342,24 @@ The **Options** tab has these sections. **Theme is always the last one**: any se
 
 ## 17. Roles: who can do what
 
-| | Master | Manager | User | Viewer |
-|---|:-:|:-:|:-:|:-:|
-| View plans, maps and report; print and export | ✅ | ✅ | ✅ | ✅ |
-| Load days, move, defer, split, insert, routes, days, customers, dockets, save | ✅ | ✅ | ✅ | — |
-| Undo, remove days or fixed routes, reset | ✅ | ✅ | — | — |
-| Manage users (Options › Users) | ✅ | — | — | — |
-| Set the folder path of… | anyone | themselves, Users and Viewers | themselves | themselves |
-| Unregister someone's laptop | anyone else | Users and Viewers | — | — |
-| Add or remove users | ✅ | — | — | — |
-| Edit Resources | ✅ | ✅ | ✅ | — |
-| Printing | ✅ | ✅ | ✅ | ✅ |
-| Options: theme | ✅ | ✅ | ✅ | ✅ |
-| Options: bay colours | ✅ | — | — | — |
-| Options: Files loaded | ✅ | ✅ | ✅ | ✅ |
+| | Dev | Master | Manager | User | Viewer |
+|---|:-:|:-:|:-:|:-:|:-:|
+| View plans, maps and report; print and export | ✅ | ✅ | ✅ | ✅ | ✅ |
+| Load days, move, defer, split, insert, routes, days, customers, dockets, save | ✅ | ✅ | ✅ | ✅ | — |
+| Undo, remove days or fixed routes, reset | ✅ | ✅ | ✅ | — | — |
+| Manage users (Options › Users) | ✅ | ✅ | — | — | — |
+| Set the folder path of… | anyone | anyone | themselves, Users and Viewers | themselves | themselves |
+| Unregister someone's laptop | anyone else | anyone else | Users and Viewers | — | — |
+| Add or remove users | ✅ | ✅ | — | — | — |
+| Edit Resources | ✅ | ✅ | ✅ | ✅ | — |
+| Printing | ✅ | ✅ | ✅ | ✅ | ✅ |
+| Options: theme | ✅ | ✅ | ✅ | ✅ | ✅ |
+| Options: bay colours | ✅ | ✅ | — | — | — |
+| Options: Files loaded | ✅ | ✅ | ✅ | ✅ | ✅ |
+
+**Dev** is a group above Master: everything a Master can do, plus the **TESTS repository** (below). A **Master assigns** a user to the Dev group (Options › Users › Manage users › Role = Dev); once a user is Dev, only a Dev user can change or remove them.
+
+**The TESTS repository.** `TESTS/` in the company folder holds a second copy of the layout (`TESTS/REPORTS/week_XX`, `TESTS/PLANS/week_XX`, `TESTS/CHECK_SHEETS/…`), for trying things without touching the real files. **Only the Dev group** can see it, save or upload there. Whenever a Dev user **saves a plan or a snapshot, uploads reports or files, or saves an organised PDF**, a window asks: **Main repository** or **TESTS repository** (one window per action; a batch of files asks once). In **📁 Reports** a Dev user also has a **Repository: Main | TESTS** switch to browse and import from either. Everybody else always uses the main repository and never sees TESTS.
 
 A **Viewer** sees the planner like a snapshot, with no editing buttons. Roles are guardrails for this prototype, not security; see [backend-blueprint.md](backend-blueprint.md).
 

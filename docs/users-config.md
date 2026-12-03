@@ -25,7 +25,7 @@ Nobody can use the planner without choosing a name from this file and passing th
 |---|---|---|
 | `company` | no | The company name: shown top left next to the version, on the start windows and in Manage users (a Master can change it there). If left out, it is taken from the file's name (`users_Acme.json` → Acme) |
 | `users[].name` | yes | Shown on the start window, in saved file names and in "saved by". Must be unique |
-| `users[].role` | yes | `MASTER`, `MANAGER`, `USER` or `VIEWER`. At least one user must be `MASTER` |
+| `users[].role` | yes | `DEV`, `MASTER`, `MANAGER`, `USER` or `VIEWER`. At least one user must be `MASTER` (or `DEV`). `DEV` is above `MASTER` and alone can use the `TESTS` repository; a Master can assign it in the app |
 | `users[].path` | for access | The `Route_planning` folder as it appears on that person's laptop. A user with no path can't get in until a Master or Manager sets it |
 | `users[].device` | written by the app | The laptop registered to that person (a random id plus the date). Added the first time they get in on their laptop. Remove it with **Unregister** in Manage users |
 | `deliveryShortagesUrl` | no | The Power BI report shown in the **Delivery Shortages** tab (a `https://app.powerbi.com/…` link). A Master sets it in the app (**Options › Users**); only powerbi.com is accepted |
@@ -39,6 +39,7 @@ In JSON every `\` in a Windows path is written twice (`\\`). The demo file is [`
 
 | Role | Can do |
 |---|---|
+| **DEV** | Everything a Master can do, plus the **TESTS** repository (`TESTS/` in the company folder): save and upload there. A Master assigns users to this group; only a Dev user can change a Dev user |
 | **MASTER** | Everything: add and remove users, change any role, set **anyone's** folder, unregister anyone's laptop, Customize, undo, reset |
 | **MANAGER** | Everything except user control and bay colours. Can set **their own** folder |
 | **USER** | Create and edit (load days, move, defer, split, insert, routes, days, customers, dockets, save), but not remove anything. Can set **their own** folder |

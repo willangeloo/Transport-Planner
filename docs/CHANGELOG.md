@@ -4,6 +4,12 @@ What changed in each version, grouped as **Features**, **Bug fixes** and **Edits
 
 > Versions before 0.9.1 were built before this repository existed. They contained company data, so they aren't published or documented here.
 
+## v0.12.9 — 2026-12-02
+
+### Features
+- **New user group DEV**, above Master (everything a Master can do). A **Master assigns** users to it in Manage users; only a Dev user can change or remove a Dev user.
+- **TESTS repository** (`TESTS/` in the company folder, same layout as the main one). **Only the Dev group** can browse, save or upload there. Every time a Dev user saves a plan or snapshot, uploads files or saves an organised PDF, a window asks: **Main repository** or **TESTS repository**. In 📁 Reports a Dev user has a **Main | TESTS** switch.
+
 ## v0.12.84 — 2026-12-02
 
 ### Features

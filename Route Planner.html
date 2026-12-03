@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Route Planner BETA v0.12.84</title>
+<title>Route Planner BETA v0.12.9</title>
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -609,7 +609,7 @@ html[data-theme=dark] .hball.none{background:#0a1016;color:#6b7c8c;border-color:
 </head>
 <body>
 <header>
-  <div class="brandwrap"><div class="brand">Route Planner <span class="tag">BETA v0.12.84</span><span class="co" id="coName" hidden></span></div><div class="lineage" id="lineage"></div></div>
+  <div class="brandwrap"><div class="brand">Route Planner <span class="tag">BETA v0.12.9</span><span class="co" id="coName" hidden></span></div><div class="lineage" id="lineage"></div></div>
   <nav>
     <button data-tab="home" class="on">Home</button>
     <button data-tab="plan">Planning</button>
@@ -2027,7 +2027,7 @@ const DATA = {customers:[], days:[]};   // customers come from MASTER_DEL_DETAIL
 <script>
 (function(){
 'use strict';
-const APP_VERSION='0.12.84';
+const APP_VERSION='0.12.9';
 // Pristine copy of this page (taken before the app touches the page) — used to write snapshot files.
 const PRISTINE = (()=>{ const c=document.documentElement.cloneNode(true); const e=c.querySelector('#embeddedPlan'); if(e) e.remove(); return '<!doctype html>\n'+c.outerHTML; })();
 let EMB=null; try{ const el=document.getElementById('embeddedPlan'); if(el) EMB=JSON.parse(el.textContent); }catch(e){ EMB=null; }
@@ -4363,9 +4363,9 @@ $('dkGo').onclick=dkLookup; $('dkFind').addEventListener('keydown',e=>{ if(e.key
 // a person. Nobody can change a user, a path or a registration without having passed these checks.
 // Roles are guardrails for the prototype, not security: see docs/backend-blueprint.md.
 const UCFGKEY='routePlannerBeta.usersConfig', UFILEKEY='routePlannerBeta.usersFile';
-const ROLES={MASTER:{edit:1,del:1,users:1,custom:1}, MANAGER:{edit:1,del:1}, USER:{edit:1}, VIEWER:{}, NONE:{}};
-const ROLE_TXT={MASTER:'Master',MANAGER:'Manager',USER:'User',VIEWER:'Viewer',NONE:'No user'};
-const RANK={MASTER:4,MANAGER:3,USER:2,VIEWER:1};
+const ROLES={DEV:{edit:1,del:1,users:1,custom:1,dev:1}, MASTER:{edit:1,del:1,users:1,custom:1}, MANAGER:{edit:1,del:1}, USER:{edit:1}, VIEWER:{}, NONE:{}};
+const ROLE_TXT={DEV:'Dev',MASTER:'Master',MANAGER:'Manager',USER:'User',VIEWER:'Viewer',NONE:'No user'};
+const RANK={DEV:5,MASTER:4,MANAGER:3,USER:2,VIEWER:1};
 let UCFG=null;                 // read fresh from MASTER_DATA every time the app opens
 let GATE=!EMB;                 // true = locked (no user has passed the folder check yet)
 const FOLDER={user:'', handle:null, status:'none', name:''};
@@ -4380,7 +4380,7 @@ function guard(a, what){ if(can(a)) return true; toast(role()==='NONE'?'Choose y
 function applyRole(){ document.body.dataset.role=role(); if(curTab==='res') renderResources(); if(curTab==='options') renderOptions(); renderUserBtn(); if(pInit) renderPlan(); if(curTab==='report') renderReport(); }
 // who may set whose folder path: everyone their own; Managers also Users and Viewers; Masters everyone
 function canSetPath(target){ const me=cfgUser(FOLDER.user); const t=cfgUser(target); if(!me||!t) return false; if(me.name===t.name) return true;
-  if(me.role==='MASTER') return true; if(me.role==='MANAGER') return RANK[t.role]<RANK.MANAGER; return false; }
+  if(RANK[me.role]>=RANK.MASTER) return true; if(me.role==='MANAGER') return RANK[t.role]<RANK.MANAGER; return false; }
 // lock / unlock the whole tool: header and page are inert, the gate window can't be closed
 function setGate(on){ GATE=on; ['header','main'].forEach(sel=>{ const el=document.querySelector(sel); if(!el) return; if(on) el.setAttribute('inert',''); else el.removeAttribute('inert'); });
   document.body.classList.toggle('gated',on); applyRole(); }
@@ -4390,9 +4390,9 @@ function gateModal(html){ openModal(html,arguments[1]||{}); modalOpts.lock=true;
 function checkUsersCfg(j){
   if(!j || !Array.isArray(j.users) || !j.users.length) return 'The file has no "users" list.';
   const seen=new Set();
-  for(const u of j.users){ if(!u||!String(u.name||'').trim()) return 'Every user needs a "name".'; const r=String(u.role||'').toUpperCase(); if(!RANK[r]) return `“${u.name}” has an unknown role “${u.role}” (use MASTER, MANAGER, USER or VIEWER).`;
+  for(const u of j.users){ if(!u||!String(u.name||'').trim()) return 'Every user needs a "name".'; const r=String(u.role||'').toUpperCase(); if(!RANK[r]) return `“${u.name}” has an unknown role “${u.role}” (use DEV, MASTER, MANAGER, USER or VIEWER).`;
     if(seen.has(u.name.trim().toLowerCase())) return `“${u.name}” is listed twice.`; seen.add(u.name.trim().toLowerCase()); }
-  if(!j.users.some(u=>String(u.role).toUpperCase()==='MASTER')) return 'At least one user must be MASTER.';
+  if(!j.users.some(u=>['MASTER','DEV'].includes(String(u.role).toUpperCase()))) return 'At least one user must be MASTER (or DEV).';
   return null;
 }
 // the Power BI report of the Delivery Shortages tab: a link (or the pasted <iframe …> code) kept in users.json, only powerbi.com is accepted
@@ -4508,7 +4508,7 @@ async function readUsersFile(f, msg){
 function gatePicker(msg){
   setGate(true); FOLDER.user=''; try{ sessionStorage.removeItem('rp.user'); sessionStorage.removeItem('rp.auth'); }catch(e){} renderUserBtn();
   const own=ownerOfThisComputer();
-  const byRole=['MASTER','MANAGER','USER','VIEWER'].map(r=>({r, us:UCFG.users.filter(u=>u.role===r)})).filter(x=>x.us.length);
+  const byRole=['DEV','MASTER','MANAGER','USER','VIEWER'].map(r=>({r, us:UCFG.users.filter(u=>u.role===r)})).filter(x=>x.us.length);
   gateModal(`<div class="mh">${companyName()?`<div class="coh">${esc(companyName())}</div>`:''}<h2>Who is planning?</h2><div class="muted small">📁 ${esc(FOLDER.name)} › MASTER_DATA › ${esc(UCFG.file)}</div></div>
    <div class="mb">${msg?`<div class="note warn">${msg}</div>`:''}${own?`<div class="note info">💻 This computer is registered to <b>${esc(own.name)}</b>, so only ${esc(own.name)} can be chosen here — staff can't use another person's computer. A Master can unregister it in <b>Manage users</b>.</div>`:''}
     ${byRole.map(g=>`<div><label>${ROLE_TXT[g.r]}</label><div class="chips" style="gap:8px">${g.us.map(u=>{ const off=!!own && u!==own; return `<button class="chip" ${off?`disabled title="This computer is registered to ${esc(own.name)}"`:`data-act="u:${esc(u.name)}"`} style="padding:8px 14px;font-size:13px;${off?'opacity:.45;cursor:not-allowed':''}">👤 ${esc(u.name)}${u===own?' <span class="rolechip">this computer</span>':''}</button>`; }).join('')}</div></div>`).join('')}</div>
@@ -4596,11 +4596,11 @@ function openPathEdit(target){
 // Master / Manager: the users list, saved straight into MASTER_DATA
 function openUsersAdmin(){
   if(!guard('users','manage users') || !sessionOk(FOLDER.user)) return;
-  const me=role(), master=me==='MASTER'; const draft=clone(UCFG.users); let draftCo=companyName();
-  const draw=()=>{ const rows=draft.map((u,i)=>{ const lockRole=!master && (u.role==='MASTER'||u.role==='MANAGER'&&u.name!==FOLDER.user);
-      const pathOk=master || u.name===FOLDER.user || RANK[u.role]<RANK.MANAGER;
+  const me=role(), master=RANK[me]>=RANK.MASTER; const draft=clone(UCFG.users); let draftCo=companyName();
+  const draw=()=>{ const rows=draft.map((u,i)=>{ const lockRole=(!master && (u.role==='MASTER'||u.role==='MANAGER'&&u.name!==FOLDER.user)) || (u.role==='DEV'&&me!=='DEV');   // v0.12.9: a Master assigns users to Dev, only Dev changes a Dev user
+      const pathOk=(u.role!=='DEV'||me==='DEV') && (master || u.name===FOLDER.user || RANK[u.role]<RANK.MANAGER);
       const opts=Object.keys(RANK).filter(r=>master||RANK[r]<RANK.MANAGER||r===u.role).map(r=>`<option value="${r}" ${u.role===r?'selected':''}>${ROLE_TXT[r]}</option>`).join('');
-      const pcOk=u.name!==FOLDER.user && (master || RANK[u.role]<RANK.MANAGER);
+      const pcOk=u.name!==FOLDER.user && (u.role!=='DEV'||me==='DEV') && (master || RANK[u.role]<RANK.MANAGER);
       const pc=u.device?`<span class="flag ad" title="Registered ${esc(fmtTime(u.device.since))}">💻 registered${u.device.id===DEVICE?' (this one)':''}</span>`:'<span class="flag" style="background:#eef1f4;color:#4b5563">not yet</span>';
       return `<tr><td>${master?`<input type="text" data-ua="name:${i}" value="${esc(u.name)}">`:`<b>${esc(u.name)}</b>`}</td><td><select data-ua="role:${i}" ${lockRole?'disabled':''}>${opts}</select></td><td><input type="text" data-ua="path:${i}" value="${esc(u.path||'')}" placeholder="C:\\Users\\…\\Route_planning" ${pathOk?'':'disabled'}></td><td style="white-space:nowrap">${pc} ${pcOk&&u.device?`<button class="btn sm" data-act="pc:${i}" title="Lets ${esc(u.name)} register a new computer">Unregister</button>`:''}</td><td>${master&&u.name!==FOLDER.user?`<button class="btn sm" data-act="rm:${i}">Remove</button>`:''}</td></tr>`; }).join('');
     openModal(`<div class="mh"><h2>Users${companyName()?' · '+esc(companyName()):''}</h2><div class="muted small">${master?'Master: add, edit and remove users, and set anyone\'s folder.':'Manager: roles and folders of Users and Viewers, and your own folder.'} Saved into MASTER_DATA › ${esc(UCFG.file)} for everyone.</div></div>
@@ -4613,6 +4613,7 @@ function openUsersAdmin(){
        if(a.startsWith('pc:')){ draft[+a.slice(3)].device=null; return draw(); }
        if(a==='save'){ if(master&&$('uaCo')) draftCo=$('uaCo').value.trim(); const j={company:master?draftCo:companyName(), shareComputers:UCFG.shareComputers, users:draft.filter(u=>u.name.trim())}; const err=checkUsersCfg(j); if(err){ $('uaErr').innerHTML=`<div class="note warn">${esc(err)}</div>`; return; }
          if(!j.users.some(u=>u.name===FOLDER.user)){ $('uaErr').innerHTML='<div class="note warn">You can\'t remove yourself.</div>'; return; }
+         if(me!=='DEV' && UCFG.users.some(o=>o.role==='DEV' && !j.users.some(u=>u.name===o.name && u.role==='DEV' && (u.path||'')===(o.path||'') && JSON.stringify(u.device||null)===JSON.stringify(o.device||null)))){ $('uaErr').innerHTML='<div class="note warn">Only a Dev user can change or remove a Dev user.</div>'; return; }
          // only what this role may change is taken from the draft
          const me0=cfgUser(FOLDER.user); const okTarget=u=>{ const o=UCFG.users.find(x=>x.name===u.name); return master || !o || RANK[o.role]<RANK.MANAGER || o.name===me0.name; };
          if(!master && draft.some((u,i)=>{ const o=UCFG.users[i]; return o && !okTarget(o) && (o.role!==u.role || o.path!==u.path || JSON.stringify(o.device)!==JSON.stringify(u.device)); })){ $('uaErr').innerHTML='<div class="note warn">You can only change Users and Viewers.</div>'; return; }
@@ -4720,6 +4721,27 @@ function openStartWindow(){
   $('modal').classList.add('wide');
 }
 
+// ---------- v0.12.9: the TESTS repository (./TESTS/ in the company folder, same layout as the main one). Only the Dev group can browse, save or upload there. ----------
+// Whenever a Dev user saves or uploads, a window asks where: the main repository or TESTS. Everybody else always uses the main one.
+const TESTS_DIR='TESTS';
+const WR={repo:'main', t:0};
+async function repoDir(which, create){
+  if(which!=='test') return FOLDER.handle;
+  if(!can('dev')) throw new Error('Only the Dev group can use the TESTS repository');
+  return create ? subDir(FOLDER.handle,TESTS_DIR,['tests']) : subDirIf(FOLDER.handle,[TESTS_DIR,'tests']);
+}
+const repoPre = which => which==='test' ? TESTS_DIR+'/' : '';
+// resolves 'main' | 'test' | null (window closed = cancelled); one window per action (a batch of files asks once, within 20 s)
+function chooseRepo(what, fresh){
+  if(!can('dev')){ WR.repo='main'; return Promise.resolve('main'); }
+  if(!fresh && Date.now()-WR.t<20000) return Promise.resolve(WR.repo);
+  return new Promise(res=>{ let done=false; const fin=v=>{ if(done) return; done=true; if(v){ WR.repo=v; WR.t=Date.now(); } res(v); };
+    openModal(`<div class="mh"><h2>Where to ${esc(what)}?</h2><div class="muted small">You are in the <b>Dev</b> group: choose the repository for this ${esc(what)}.</div></div>
+     <div class="mb"><div class="grid2"><div class="card2"><b>📁 Main repository</b><div class="muted small">The company folder everybody uses: <b>${esc(FOLDER.name)}</b> › REPORTS, PLANS, CHECK_SHEETS…</div><button class="btn pri" id="repoMain" data-act="main">Main repository</button></div>
+      <div class="card2"><b>🧪 Test repository</b><div class="muted small"><b>${esc(FOLDER.name)} › ${TESTS_DIR}</b> — same layout, only visible to the Dev group. It is created on first use.</div><button class="btn" id="repoTest" data-act="test">TESTS repository</button></div></div></div>
+     <div class="mf"><button class="btn" data-act="close">Cancel</button></div>`,
+     {onAct:a=>{ if(a==='main'||a==='test'){ fin(a); closeModal(); } }, onClose:()=>fin(null)}); });
+}
 // ---------- v0.12.3: a file uploaded from this computer is also saved in its place in the company folder ----------
 //   reports → REPORTS/week_XX · check sheets → CHECK_SHEETS/JDE/week_XX · uplift dockets → CHECK_SHEETS/UPLIFTS/week_XX
 //   name "MM.DD - Wed - DIPS Plan - Alex - 16.35.xlsx": MM.DD and weekday = the day of the report, then its type, who uploaded it and when
@@ -4729,8 +4751,9 @@ function keepName(type, date){ const d=date||todayStr(), n=new Date(), z=x=>Stri
 async function keepUpload(file, type, date){
   if(!file || file.rpPath || file.__kept || EMB || !KEEP_TYPE[type] || !can('edit') || FOLDER.status!=='ok' || !FOLDER.handle) return null;
   try{ file.__kept=true; }catch(e){}
+  const rp=await chooseRepo('save “'+file.name+'”'); if(!rp){ toast('Not saved in a repository (cancelled)'); return null; }
   try{ const d=date||todayStr(), w=String(isoWeek(d)).padStart(2,'0'), wk='week_'+w; const ext=((file.name.match(/\.[a-z0-9]+$/i)||['.xlsx'])[0]).toLowerCase();
-    const segs = type==='jde'?['CHECK_SHEETS','JDE',wk] : type==='updock'?['CHECK_SHEETS','UPLIFTS',wk] : ['REPORTS',wk]; let dir=FOLDER.handle, names=[];
+    const segs = type==='jde'?['CHECK_SHEETS','JDE',wk] : type==='updock'?['CHECK_SHEETS','UPLIFTS',wk] : ['REPORTS',wk]; let dir=await repoDir(rp,true), names=[]; if(rp==='test') names.push(dir.name);
     for(const sg of segs){ dir=await subDir(dir, sg, sg===wk?['week '+w,'week'+w,'week_'+(+w)]:[]); names.push(dir.name); }
     const nm=await saveToFolder(dir, keepName(type,d), ext, file, file.type||'application/octet-stream'); const path=names.join('/')+'/'+nm+ext;
     try{ file.rpPath=path; }catch(e){} return {path, name:nm+ext};
@@ -4749,6 +4772,7 @@ function reportDay(kind, f, wb){
 // Reports window › ⤒ Upload from this computer: recognise each file, save it in REPORTS/week_XX with its name, then import as usual
 async function uploadFromComputer(fileList){
   if(!guard('edit','upload reports')) return; if(typeof XLSX==='undefined') return toast('The Excel library needs an internet connection');
+  if(!(await chooseRepo('upload these files',true))) return;   // v0.12.9: Dev users choose the repository first
   const out=[], saved=[], errs=[];
   for(const f of Array.from(fileList)){
     if(!/\.xls[xm]?$/i.test(f.name)){ errs.push(`“${f.name}” is not an Excel file`); continue; }
@@ -4778,7 +4802,7 @@ function fileKind(n, top){
   }
   return null;
 }
-const FB={mode:'data', files:[], sel:new Set(), week:''};
+const FB={mode:'data', files:[], sel:new Set(), week:'', repo:'main'};
 const TOP_DIRS=/^(master_data|reports?|plans)$/i;
 // the files in MASTER_DATA, REPORTS/week_XX and PLANS/week_XX (nothing else in the folder is listed)
 async function scanFolder(dir, prefix, depth, out, top, skip){
@@ -4801,7 +4825,8 @@ async function openFolderBrowser(mode, opts){
   try{
     const st=await folderCheck(FOLDER.handle,true);
     if(st!=='ok'){ FOLDER.status=st==='prompt'?'prompt':'missing'; renderUserBtn(); manualAlert('Shared folder not available',`“${esc(FOLDER.name)}” can't be read on this computer.`); return; }
-    FB.files=(await scanFolder(FOLDER.handle,'',0,[],'')).sort((a,b)=>b.mod-a.mod);
+    if(!can('dev')) FB.repo='main';
+    { const rd=await repoDir(FB.repo,false); FB.files=rd?(await scanFolder(rd,repoPre(FB.repo),0,[],'')).sort((a,b)=>b.mod-a.mod):[]; FB.noTests=FB.repo==='test'&&!rd; }
     const weeks=fbWeeks(); if(!weeks.includes(+FB.week)) FB.week=weeks.length?String(weeks[0]):'';
     if(opts&&opts.week&&weeks.includes(+opts.week)) FB.week=String(opts.week);
     renderFolderBrowser();
@@ -4844,8 +4869,9 @@ function renderFolderBrowser(){
   const hasOther=weekly && FB.files.some(f=>(FB_KINDS[mode]||[]).includes(f.kind) && !f.week);
   const weekChips = (weeks.length||hasOther) ? `<div class="chips">${weeks.map(w=>`<button class="chip ${String(w)===FB.week?'on':''}" data-act="w:${w}">Week ${w}</button>`).join('')}${hasOther?`<button class="chip ${FB.week==='other'?'on':''}" data-act="w:other">Main folder</button>`:''}<button class="chip ${FB.week===''?'on':''}" data-act="w:">All</button></div>` : '';
   const desc={master:'Customer master and fixed routes in MASTER_DATA',data:'DIPS Plan, Resources and Products in REPORTS/week_XX — tick what to import',delivery:'Uplifts and POD in REPORTS/week_XX — tick what to import (uplifts: the newest report decides what is outstanding)',plan:'Plans and snapshots in PLANS/week_XX'}[mode];
-  openModal(`<div class="mh"><h2>📁 ${esc(FOLDER.name)} · Reports</h2><div class="muted small">${desc} · newest first · <b>✓ loaded</b> = this exact file is in the planner, <b>⚠ changed</b> = it was changed in the folder after loading</div></div>
+  openModal(`<div class="mh"><h2>📁 ${esc(FOLDER.name)}${FB.repo==='test'?' › TESTS':''} · Reports</h2><div class="muted small">${desc} · newest first · <b>✓ loaded</b> = this exact file is in the planner, <b>⚠ changed</b> = it was changed in the folder after loading</div></div>
    <div class="mb"><div class="fbmain">${['master','data','delivery','plan'].map(m=>`<button class="fbtab ${mode===m?'on':''}" data-act="m:${m}">${FB_TITLE[m]}</button>`).join('')}</div>
+    ${can('dev')?`<div class="chips" style="margin-bottom:10px"><span class="muted small" style="align-self:center">Repository (Dev):</span><button class="chip ${FB.repo==='main'?'on':''}" data-act="repo:main">📁 Main</button><button class="chip ${FB.repo==='test'?'on':''}" data-act="repo:test">🧪 TESTS</button>${FB.noTests?'<span class="muted small" style="align-self:center">TESTS does not exist yet — it is created on the first save or upload.</span>':''}</div>`:''}
     ${plan?saveStatusNote():''}
     ${weekChips}
     ${!plan&&can('edit')?'<label class="jp-drop" id="fbDrop" tabindex="0" style="margin:10px 0;padding:14px 12px"><input type="file" id="fbDropFile" multiple accept=".xlsx,.xls,.xlsm" hidden><strong>⤒ Drop reports here to upload them</strong><span>or click to choose files. They are recognised, saved in their folder (REPORTS › week_XX) and imported.</span></label>':''}
@@ -4853,6 +4879,7 @@ function renderFolderBrowser(){
    <div class="mf">${plan?'':master?'<button class="btn" data-act="dmaster" style="margin-right:auto" title="Compare MASTER_DATA with what is loaded and load what is new or changed">Check master data…</button>':'<button class="btn" data-act="days" style="margin-right:auto">Days in the planner…</button>'}${!plan&&!master&&can('edit')?'<label class="btn" title="Upload reports from this computer: they are recognised, saved in REPORTS › week_XX as “MM.DD - weekday - type - user - time” and imported">⤒ Upload from this computer<input type="file" id="fbUp" multiple accept=".xlsx,.xls,.xlsm" hidden></label>':''}<button class="btn" data-act="refresh">↻ Refresh</button><button class="btn" data-act="close">Cancel</button><button class="btn pri" data-act="import" id="fbOk" ${FB.sel.size&&(plan||can('edit'))?'':'disabled'} title="${plan||can('edit')?'':'View only for your role'}">${plan?'Open plan':'Import selected'}</button></div>`,
    {onAct:a=>{
      if(a.startsWith('m:')){ const nm=a.slice(2); if(nm==='plan'||FB.mode==='plan') FB.sel.clear(); FB.mode=nm; const ws=fbWeeks(); FB.week=ws.length?String(ws[0]):''; renderFolderBrowser(); return; }   // ticks in Master Data and Planning Data are kept, so both can be imported together
+     if(a.startsWith('repo:')){ FB.repo=a.slice(5)==='test'?'test':'main'; FB.sel.clear(); return openFolderBrowser(FB.mode); }
      if(a.startsWith('w:')){ FB.week=a.slice(2); FB.sel.clear(); renderFolderBrowser(); return; }
      if(a==='refresh') return openFolderBrowser(FB.mode);
      if(a==='dmaster'){ try{ sessionStorage.removeItem('rp.skip.cust'); sessionStorage.removeItem('rp.skip.fixed'); }catch(e){} closeModal(); return autoRef(true,false); }
@@ -4878,8 +4905,8 @@ async function subDir(dir, name, alts){
 // where plans are saved: PLANS/week_XX, XX = ISO week of the day being planned (today if none)
 async function planDir(){
   const d=(P.day&&dayMap[P.day]&&dayMap[P.day].date)||todayStr(); const w=String(isoWeek(d)).padStart(2,'0');
-  const plans=await subDir(FOLDER.handle,'PLANS'); const wk=await subDir(plans,'week_'+w,['week '+w,'week'+w,'week_'+(+w)]);
-  return {dir:wk, path:`${plans.name}/${wk.name}`};
+  const root=await repoDir(WR.repo,true); const plans=await subDir(root,'PLANS'); const wk=await subDir(plans,'week_'+w,['week '+w,'week'+w,'week_'+(+w)]);
+  return {dir:wk, path:`${repoPre(WR.repo)}${plans.name}/${wk.name}`};
 }
 // save into a folder (never overwrites: adds (2), (3)… if the name exists)
 async function saveToFolder(dir, base, ext, content, mime){
@@ -4977,6 +5004,7 @@ function updateSaveState(){ const el=$('saveSt'); if(!el||EMB) return; const d=s
   el.title=d?'Changes not saved yet — click 💾 Save':'Saved — your work matches the plan'+(SAVED&&SAVED.name?' “'+SAVED.name+'”':' that is loaded'); el.setAttribute('aria-label',d?'Unsaved changes':'Saved'); }
 async function savePlanFile(saveAs){
   if(!guard('edit','save plans')) return;
+  if(!saveAs){ const rp=await chooseRepo('save the plan',true); if(!rp) return toast('Save cancelled'); }
   const prev=lineage(); let plan=null;
   const r=await saveFile(defaultFileName(), name=>JSON.stringify(plan=planObject(name)), 'application/json', '.json', 'Route Planner plan', saveAs);
   if(!r){ toast('Save cancelled'); return; }
@@ -4985,6 +5013,7 @@ async function savePlanFile(saveAs){
 }
 async function saveSnapshot(saveAs){
   if(!guard('edit','save snapshots')) return;
+  if(!saveAs){ const rp=await chooseRepo('save the snapshot',true); if(!rp) return toast('Save cancelled'); }
   let plan=null;
   const r=await saveFile(defaultFileName(), name=>{
     plan=planObject(name);
@@ -5791,7 +5820,7 @@ async function jpOrganise(){
     all.forEach(c=>checks.appendChild(jh('li',{class:c.ok?'':'fail'}, c.name, c.detail?jh('span',{class:'d',text:c.detail}):null)));
     res.ok=all.every(c=>c.ok); res.id=++jpSeq;
     const g=res.generatedAt, z=n=>String(n).padStart(2,'0'); res.name=safeName(`${g.getFullYear()}-${z(g.getMonth()+1)}-${z(g.getDate())}_${z(g.getHours())}.${z(g.getMinutes())}${FOLDER.user?'_'+FOLDER.user:''}`)+'.pdf';
-    if(FOLDER.status==='ok' && FOLDER.handle && can('edit')){ try{ const cs=await subDir(FOLDER.handle,'CHECK_SHEETS'), od=await subDir(cs,'Organised'); const nm=await saveToFolder(od,res.name.replace(/\.pdf$/i,''),'.pdf',res.bytes,'application/pdf'); res.savedAs='CHECK_SHEETS/Organised/'+nm+'.pdf'; res.name=nm+'.pdf'; }catch(e){ res.saveErr=String(e&&e.message||e); } }
+    if(FOLDER.status==='ok' && FOLDER.handle && can('edit')){ try{ const rp=await chooseRepo('save the organised PDF',true); if(rp){ const cs=await subDir(await repoDir(rp,true),'CHECK_SHEETS'), od=await subDir(cs,'Organised'); const nm=await saveToFolder(od,res.name.replace(/\.pdf$/i,''),'.pdf',res.bytes,'application/pdf'); res.savedAs=repoPre(rp)+'CHECK_SHEETS/Organised/'+nm+'.pdf'; res.name=nm+'.pdf'; } else res.saveErr='cancelled'; }catch(e){ res.saveErr=String(e&&e.message||e); } }
     res.doc=await pdfjsLib.getDocument({data:res.bytes.slice(),isEvalSupported:false}).promise;
     res.routes=[]; res.manifest.forEach((m,i)=>{ let r=res.routes[res.routes.length-1]; if(!r||r.name!==m.route){ r={name:m.route,pages:[]}; res.routes.push(r); } r.pages.push(i); });
     res.routes.forEach(r=>{ const pr=JS.plan.routes.find(x=>x.name===r.name); r.kind=pr?pr.kind:'special'; r.orders=pr?pr.orders.length:0; });
@@ -5969,7 +5998,7 @@ async function jpUplOrganise(){
   try{ jpProgress(prog,.1,'Loading the PDF tools…'); await loadPdfLibs(); jpProgress(prog,.4,'Making the uplift dockets…');
     const res=await uplPdf(dk,groups); res.generatedAt=new Date(); const g=res.generatedAt, z=n=>String(n).padStart(2,'0');
     res.name=safeName(`${g.getFullYear()}-${z(g.getMonth()+1)}-${z(g.getDate())}_${z(g.getHours())}.${z(g.getMinutes())}${FOLDER.user?'_'+FOLDER.user:''}_UPLIFTS`)+'.pdf';
-    if(FOLDER.status==='ok' && FOLDER.handle && can('edit')){ try{ const cs=await subDir(FOLDER.handle,'CHECK_SHEETS'), od=await subDir(cs,'Organised'); const nm=await saveToFolder(od,res.name.replace(/\.pdf$/i,''),'.pdf',res.bytes,'application/pdf'); res.savedAs='CHECK_SHEETS/Organised/'+nm+'.pdf'; res.name=nm+'.pdf'; }catch(e){ res.saveErr=String(e&&e.message||e); } }
+    if(FOLDER.status==='ok' && FOLDER.handle && can('edit')){ try{ const rp=await chooseRepo('save the organised PDF',true); if(rp){ const cs=await subDir(await repoDir(rp,true),'CHECK_SHEETS'), od=await subDir(cs,'Organised'); const nm=await saveToFolder(od,res.name.replace(/\.pdf$/i,''),'.pdf',res.bytes,'application/pdf'); res.savedAs=repoPre(rp)+'CHECK_SHEETS/Organised/'+nm+'.pdf'; res.name=nm+'.pdf'; } else res.saveErr='cancelled'; }catch(e){ res.saveErr=String(e&&e.message||e); } }
     jpProgress(prog,.8,'Preparing the preview…');
     res.doc=await pdfjsLib.getDocument({data:res.bytes.slice(),isEvalSupported:false}).promise; JU.result=res;
     $('jpUpOut').hidden=false; $('jpUpTitle').textContent='Uplifts · '+dayLabel(dk);
