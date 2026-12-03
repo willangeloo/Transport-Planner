@@ -4,6 +4,23 @@ What changed in each version, grouped as **Features**, **Bug fixes** and **Edits
 
 > Versions before 0.9.1 were built before this repository existed. They contained company data, so they aren't published or documented here.
 
+## v0.13.0 — 2026-12-04
+
+First version after the application review. **The application is now called Transport HUB.** See [review-plan.md](review-plan.md) for what is done and what is planned.
+
+### Features
+- **Planning:** Move / Defer / Split / Merge on the Routes & orders line; **products of each order** (› toggle: 2nd item number, description, quantity, UOM); **JDE orders** (Products report orders not in the DIPS plan: confirm docket and bay, or ignore; no shipment flagged); **EMO** flag; **Google Maps** button; warning for different bays with the same driver.
+- **Manifest** (print and Excel, no PDF needed): front page and products per bay.
+- **POD outstanding** (Planning › POD): import, JDE status, user status list (CHECK, Microlise ok, Deferred day, Cancel, P&W, JDE stuck + own options), comments and a history that also keeps the planning changes of the order.
+- **Processes status** on Home: daily and route checklists, who and when kept in the plan.
+- **Printing:** summary page in the uplift PDF.
+
+### Edits
+- Application name: **Transport HUB**.
+- **New route:** only name, driver and truck are mandatory. **New order:** the customer name is required when the customer is not in the master.
+- **Printing:** more than one PDF per day is accepted; the Customer PO is no longer matched.
+- Tests no longer depend on the real date (fixed after login).
+
 ## v0.12.91 — 2026-12-03
 
 ### Features

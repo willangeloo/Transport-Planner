@@ -1,6 +1,6 @@
-# Route Planner — user guide
+# Transport HUB — user guide
 
-How to do each task in the Route Planner (v0.12.3). The screenshots come from a small made-up one-week data set (the demo folder in [`demo/`](../demo/README.md) holds a whole made-up month), so you can follow along and present it to the team without using company files.
+How to do each task in the Transport HUB (v0.13.0; the file is still `Route Planner.html`). The screenshots come from a small made-up one-week data set (the demo folder in [`demo/`](../demo/README.md) holds a whole made-up month), so you can follow along and present it to the team without using company files.
 
 **Contents**
 
@@ -24,6 +24,7 @@ How to do each task in the Route Planner (v0.12.3). The screenshots come from a 
 18. [Delivery Shortages](#18-delivery-shortages)
 19. [Home page](#19-home-page)
 20. [Uplifts](#20-uplifts)
+21. [Transport HUB: review features (v0.13.0)](#21-transport-hub-review-features-v0130)
 
 ---
 
@@ -449,3 +450,23 @@ Click a triangle for the details, **Confirm with this delivery**, **Allocate to 
 | Printing › Uplift | Change report |
 |---|---|
 | ![Organised uplift PDF](img/40-print-uplift.png) | ![Uplifts planned](img/41-report-uplifts.png) |
+
+## 21. Transport HUB: review features (v0.13.0)
+
+The application is now called **Transport HUB**. What was added after the application review (the plan for the rest is in [review-plan.md](review-plan.md)):
+
+**Planning**
+- **Routes & orders line:** the main buttons are on the same line as the title: **+ New route**, **+ New order**, **Expand all**, **Collapse all**, and the actions on the ticked drops: **Move**, **Defer**, **Split**, **Merge** (they wait for a selection). *New route*: only the **name (bay), driver and truck** are mandatory (loading number and helper are optional; a loading number is made up if empty). *New order*: order number, Ship To, bay and docket are mandatory, and the customer name when the customer is not in the master file.
+- **Products of each order:** the **›** button on a drop opens the products of its orders (**2nd item number, description, quantity, UOM** — CS, EA…) from the Products report, by order number; **▾** closes them. The price comes later.
+- **JDE orders:** orders that are in the **Products** report of the day but not in the DIPS plan (normally shipment `10xxxxxx`) are listed in a banner. **Review JDE orders…** lists each one: confirm the **docket** (Check Sheet / P&W) and the **bay** (and the Ship To if the report has none) and **Add**, or **Ignore**. An order with **no shipment** is flagged for you to decide. Added orders are tagged **JDE order**.
+- **EMO:** an order that came straight from the DIPS / Products report for a day that is **not a normal delivery day** of the customer is flagged **EMO** (also counted under Orders on Home). Anything done by hand in the planner (moved, inserted…) does not count; moving it to a normal delivery day takes the flag off.
+- **Google Maps:** the map balloon of a customer or a drop has **📍 Google Maps**, which opens that exact location.
+- **Same driver, different bays:** a warning suggests merging the bays (**Move … to …** opens Move with all the drops of the second bay).
+
+**Manifest.** **🧾 Manifest** (Planning) makes the loading summary of each bay for the drivers, **without any PDF**: per bay a **Front Page** (date, load number, bay, driver, helper, vehicle, totals of orders, drops, weight, CS, EA, KEG and the list of orders with Ship To, customer, weight, Eircode, address, CS, EA, KEG) and the **Products** (order, customer, item, description, quantity, CS / EA / KEG, type). Orders of the same Ship To are kept together; each order has a shading (white / grey) and customers are separated by a space; type **WIN** is purple and **SPR** light blue. **🖨 Print** (A4 landscape) or **⤓ Excel** (two sheets). The dockets don't wait for the manifest.
+
+**POD outstanding** (Planning › POD). Load the POD report (**Reports › Delivery Control**, or drop it in Reports): the list of the depot's deliveries not charged yet, with the same rule as the uplifts (the newest report decides; an order not in it any more is *complete or cancelled* and goes to the archive; an order already there is updated, not duplicated). Columns: **Order Number, Customer Name (Ship To), Status (JDE), Value, Comments** (the last one) and your **Status**: **CHECK** (red, the default), **Microlise ok, Deferred day** (you pick the day), **Cancel, P&W, JDE stuck**, and **＋ Add option…** for your own. The **(i)** button shows the history: the report, every status change, the comments, and **every planning change of that order** (matched by order number).
+
+**Processes status** (Home). Each day shows **Processes n/14**; click it for the checklist of the day — Routes ok, HUB update check, POD report, Uplift update, QR Safety Walk, Vehicle Walkaround summary, Wines to floor, DIPS closing, Next day Manifest, Rework planning, Reprice, Printing (check sheets, uplifts), Microlise set — and, per route, Microlise check, vehicle loaded, dockets given, EPOD, vehicle walkaround. Who ticked and when is kept in the plan.
+
+**Printing.** The Customer PO of the report and of the PDF are no longer matched. **More than one check-sheet PDF** can be loaded for the same day. The uplift PDF starts with a **summary page** (every uplift printed, with a box to tick when collected).
