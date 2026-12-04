@@ -615,6 +615,17 @@ const ok=(c,m)=>{ console.log((c?'PASS ':'FAIL ')+m); if(!c) process.exitCode=1;
         await r.click('.subnav [data-tab=pod]'); await r.click(`table[data-tbl=pod] tr:has(.upl-no:text-is("${o1}")) [data-podh]`); ok(/Planning: defer/.test(await r.textContent('#modal')),'POD: a planning change (deferral) of the order is added to its history'); await r.click('#modal [data-act=close]'); }
       else ok(true,'(the first POD order is not on Monday: planning hook not exercised)'); }
     ok(!e14.length,'no script errors (review)'+(e14.length?': '+e14.join(' | '):'')); await c14.close(); }
+  // ---------- v0.13.02: uplift orders of the same customer are one line ----------
+  { const D8=path.join(TMP,'grp'); fs.cpSync(DEMO,D8,{recursive:true});
+    { const f=path.join(D8,'REPORTS','week_46','UPLIFTS_Wed_AM.xlsx'); const wb=XLSX.readFile(f); const n=wb.SheetNames.find(x=>{ const r=XLSX.utils.sheet_to_json(wb.Sheets[x],{header:1}); return r[0]&&r[0].includes('Order Number'); }); const rows=XLSX.utils.sheet_to_json(wb.Sheets[n],{header:1}); const h=rows[0], iS=h.indexOf('Ship To'), iN=h.indexOf('Ship To Name'), iO=h.indexOf('Order Number'); const d=rows.slice(1).filter(r=>r[iO]);
+      d[1][iS]=d[0][iS]; d[1][iN]=d[0][iN]; wb.Sheets[n]=XLSX.utils.aoa_to_sheet(rows); XLSX.writeFile(wb,f); }
+    const c15=await demoContext(b,D8); const r=await c15.newPage(); const e15=[]; r.on('pageerror',e=>e15.push(e.message)); await r.goto('file://'+APP); ok(await enter(r,'Alex'),'Alex is in (grouped uplifts)'); await r.clock.setFixedTime(new Date('2026-11-11T07:30:00'));
+    await r.click('#reportsBtn'); await r.waitForSelector('input[name=fb]'); await r.click('#modal [data-act="m:delivery"]'); await r.check('input[value="REPORTS/week_46/UPLIFTS_Wed_AM.xlsx"]'); await r.click('#fbOk'); await r.waitForSelector('[data-act=add]'); await r.click('[data-act=add]'); await r.waitForTimeout(900);
+    await r.click('nav [data-tab=plan]'); await r.click('.subnav [data-tab=upl]');
+    ok(await r.$$eval('table[data-tbl=upl] tbody tr.uc-grp',x=>x.length)===1 && await r.$$eval('table[data-tbl=upl] tbody tr.uc-grp .upl-no',x=>x.length)===2 && await r.$$eval('table[data-tbl=upl] tbody > tr:not(.uc-lines)',x=>x.length)===5,'Uplift summary: two orders of the same customer are one line (the numbers in the same column): 6 uplifts → 5 lines');
+    await r.click('table[data-tbl=upl] tr.uc-grp [data-uctg] >> nth=0'); ok(await r.$$eval('table[data-tbl=upl] .uc-lines',x=>x.length)===1,'… each order keeps its product lines toggle');
+    await r.click('[data-ucgrp]'); ok(await r.$$eval('table[data-tbl=upl] [data-uact=alloc]',x=>x.length)===6,'… ▸ details opens the full line of each order (Allocate, done / not done…)');
+    ok(!e15.length,'no script errors (grouped uplifts)'+(e15.length?': '+e15.join(' | '):'')); await c15.close(); }
   // ---------- UPLIFT MATCH BY ADDRESS (v0.12.2): same Eircode, another Ship To — any loaded planning day ----------
   { const D3=path.join(TMP,'addr'); fs.cpSync(DEMO,D3,{recursive:true});
     const rd=f=>XLSX.utils.sheet_to_json(XLSX.readFile(path.join(D3,f)).Sheets[XLSX.readFile(path.join(D3,f)).SheetNames[0]],{header:1});

@@ -575,6 +575,7 @@ html[data-theme=dark] .uplbtn.off{background:transparent;color:#cbd5e1}
 .pod-add{display:flex;gap:4px;margin-top:4px}.pod-add input{flex:1;min-width:120px;font-size:12px;padding:3px 6px}
 #tab-pod .rep{max-width:none;padding:18px clamp(12px,2vw,32px)}#tab-pod .rep .card{overflow-x:auto}#tab-pod .pod-tbl{min-width:1100px}
 .prodbox{padding:4px 16px 8px 44px;background:var(--soft);border-bottom:1px solid var(--line)}.prodbox table{margin:2px 0 8px;font-size:11.5px;width:100%;border-collapse:collapse}.prodbox th,.prodbox td{padding:2px 8px;border-bottom:1px solid var(--line);text-align:left}
+.uc-grp>td{background:var(--soft,#fafbfc)}
 .kindsel{font:inherit;font-size:12px;border:0;background:transparent;font-weight:600;cursor:pointer;max-width:210px}
 .uc-dn{display:inline-flex;align-items:center;gap:4px;font-size:11.5px;color:var(--muted);margin-top:3px;cursor:pointer}
 .uc-drop{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;width:78px;height:78px;border:2px dashed #b8c4cf;border-radius:10px;background:var(--soft);cursor:pointer;text-align:center;flex:none}.uc-drop b{font-size:20px;line-height:1}.uc-drop span{font-size:10.5px;line-height:1.15;color:var(--muted)}.uc-drop:hover,.uc-drop:focus,.uc-drop.over{border-color:var(--accent);background:var(--accent-soft);outline:none}
@@ -2679,6 +2680,22 @@ function ucTag(x){ return x.manual ? `<span class="flag mv">Manual${x.by?' · '+
 function ucAttempt(u, x){ const att=u.att||[], miss=att.length?`<div class="muted small" title="${esc(att.map(a=>dayLbl(a.date)+(a.route?' · '+a.route:'')).join('\n'))}">✗ ${att.map(a=>esc(dayLbl(a.date))).join(', ')}</div>`:'';
   if(u.closed) return (u.closed.planned!==false&&u.closed.date)||att.length ? `<b>${ordinal(att.length+(u.closed.planned!==false&&u.closed.date?1:0))}</b>${miss}` : '<span class="muted">—</span>';
   return x ? `<b>${ordinal(att.length+1)}</b>${miss}` : (att.length?`<span class="muted">${att.length} not done</span>${miss}`:'<span class="muted">—</span>'); }
+// v0.13.02: the orders of the same customer are ONE line (like the POD report): all the uplift numbers in the same column, a compact line for each; ▸ details opens the full line of each order.
+const UCG=new Set();
+function ucRows(rows,tr,pl,pr){
+  const groups=[], idx={}; rows.forEach(u=>{ const k=u.ship||('#'+u.no); if(idx[k]==null){ idx[k]=groups.length; groups.push([]); } groups[idx[k]].push(u); });
+  return groups.map(g=>{ if(g.length<2) return tr(g[0]);
+    const k=g[0].ship, open=UCG.has(k), sub=f=>g.map(u=>`<div class="pod-sub">${f(u)}</div>`).join('');
+    const dayTxt=u=>{ const x=pl[u.no], cl=u.closed; return cl?`${cl.date?esc(dayLbl(cl.date)):'—'} <span class="flag">complete</span>`:x?`${x.day?esc(dayLabel(x.day)):esc(uplWhenTxt(x))} ${x.manual?'<span class="flag mv">Manual</span>':'<span class="flag ad">Auto</span>'}${S.upl.done[u.no]?' <span class="flag dn">done</span>':''}`:pr[u.no]?'<span class="flag dup">to confirm</span>':'—'; };
+    const routeTxt=u=>{ const x=pl[u.no], cl=u.closed; return cl?(cl.route?esc(cl.route):'—'):x?`<b>${esc(uplRouteTxt(x))}</b>`:'<b style="color:var(--danger)">Not Planned</b>'; };
+    const att=u=>u.closed?'—':'<b>'+ordinal((u.att||[]).length+1)+'</b>';
+    const fa=g.map(u=>u.firstAt||'').filter(Boolean).sort()[0]||'', la=g.map(u=>u.lastAt||'').filter(Boolean).sort().pop()||'';
+    return `<tr class="uc-grp"><td>${sub(u=>`<span class="upl-no">${esc(u.no)}</span> <button class="uc-tg ${UC.open.has(u.no)?'on':''}" data-uctg="${esc(u.no)}" aria-expanded="${UC.open.has(u.no)}" title="${UC.open.has(u.no)?'Hide':'Show'} the product lines">${UC.open.has(u.no)?'▾':'›'} <span>${(u.lines||[]).length} line${(u.lines||[]).length!==1?'s':''}</span></button>`)}</td>
+      <td>${ucCust(g[0])}<div><button class="uc-tg ${open?'on':''}" data-ucgrp="${esc(k)}" aria-expanded="${open}" title="Open the full line of each order (route, day, done / not done, allocate…)">${open?'▾':'›'} ${g.length} uplifts · details</button></div></td>
+      <td>${sub(u=>u.status!=null?esc(u.status):'—')}</td><td style="text-align:right;white-space:nowrap">${sub(u=>esc(money(u.value)))}</td><td>${sub(routeTxt)}</td><td>${sub(dayTxt)}</td><td>${sub(att)}</td>
+      <td>${esc((fmtAt(fa)||'').slice(0,9))}</td><td>${esc((fmtAt(la)||'').slice(0,9))}</td><td>${sub(u=>u.note?`<div class="uc-cm" title="${esc(u.note)}">${esc(u.note)}</div>`:'<span class="muted">—</span>')}</td><td>${sub(u=>infoBtn(u.no))}</td><td class="no-print"></td></tr>`
+      +(open?g.map(tr).join(''):g.map(u=>ucLines(u,12)).join('')); }).join('');
+}
 function renderUplCtl(){
   const el=$('tab-upl'); const U=uplState(), cc=uplCalc(), pl=cc.plan, pr=cc.prop, all=uplList(), ro=!can('edit');
   const open=all.filter(u=>!u.closed), done=all.filter(u=>u.closed);
@@ -2705,7 +2722,7 @@ function renderUplCtl(){
   el.innerHTML=`<div class="rep">${head}
     <div class="kpis">${kpi('open',open.length,'outstanding')}${kpi('conf',cnt('conf'),'to confirm')}${kpi('none',cnt('none'),'not planned · no delivery')}${kpi('auto',cnt('auto'),'planned · auto')}${kpi('hand',cnt('hand'),'planned · manual')}${kpi('dn',cnt('dn'),'done · not credited yet')}${kpi('done',done.length,'complete (archive)')}${kpi('all',all.length,'all')}</div>
     <div class="card"><h2>↩ Uplift summary <span class="muted" style="font-weight:400">(${rows.length})</span><span class="spacer"></span>${filt}<input type="search" id="ucQ" class="secf" placeholder="Search uplift, customer, ship to, bay…" value="${esc(UC.q)}"><button type="button" class="sclr" data-ucclr="1" title="Clear the search and the filters of this page" aria-label="Clear filters">✕</button></h2>
-     ${rows.length?`<table class="uc-tbl" data-tbl="upl"><thead><tr><th>Uplift Order</th><th>Customer Name</th><th>Status</th><th style="text-align:right">Value</th><th>Route</th><th>Day Planned</th><th>Attempt</th><th>First seen</th><th>Last seen</th><th>Comments</th><th></th><th class="no-print"></th></tr></thead><tbody>${rows.map(tr).join('')}</tbody></table>`:'<div class="empty small">No uplifts here.</div>'}</div>
+     ${rows.length?`<table class="uc-tbl" data-tbl="upl"><thead><tr><th>Uplift Order</th><th>Customer Name</th><th>Status</th><th style="text-align:right">Value</th><th>Route</th><th>Day Planned</th><th>Attempt</th><th>First seen</th><th>Last seen</th><th>Comments</th><th></th><th class="no-print"></th></tr></thead><tbody>${ucRows(rows,tr,pl,pr)}</tbody></table>`:'<div class="empty small">No uplifts here.</div>'}</div>
     <div class="card"><h2>📥 Reports loaded <span class="muted" style="font-weight:400">(${reps.length})</span></h2>${reps.length?`<table><thead><tr><th>Report time</th><th>File</th><th>Uplifts</th><th>New</th><th>Completed</th><th>Loaded</th></tr></thead><tbody>${reps.map(r=>`<tr><td><b>${esc(fmtAt(r.at))}</b>${r.old?'<div class="muted">older than the newest — record only</div>':''}</td><td class="muted">${esc(r.path||r.file)}</td><td>${r.n}</td><td>${r.old?'—':r.added}</td><td>${r.old?'—':r.closed}</td><td class="muted">${esc(fmtTime(r.loadedAt))}${r.by?' · '+esc(r.by):''}</td></tr>`).join('')}</tbody></table>`:'<div class="empty small">None yet.</div>'}</div></div>`;
   { const f2=$('ucFSt2'); if(f2) f2.onchange=e=>{ UC.fs=e.target.value; renderUplCtl(); }; }
   { const fd=$('ucFDay'), fs=$('ucFSt'); if(fd) fd.onchange=e=>{ UC.fd=e.target.value; renderUplCtl(); }; if(fs) fs.onchange=e=>{ UC.fs=e.target.value; renderUplCtl(); }; }
@@ -2780,6 +2797,7 @@ $('tab-upl').addEventListener('click',e=>{
   const udx=e.target.closest('[data-uundo]'); if(udx){ uplUndo(udx.dataset.uundo); return; }
   const dnx=e.target.closest('[data-udone]'); if(dnx){ uplDone(dnx.dataset.udone, dnx.checked); return; }
   if(e.target.closest('[data-ucclr]')){ UC.q=''; UC.f='open'; UC.df='all'; UC.fd=''; UC.fs=''; return renderUplCtl(); }
+  const gp=e.target.closest('[data-ucgrp]'); if(gp){ const k=gp.dataset.ucgrp; UCG.has(k)?UCG.delete(k):UCG.add(k); return renderUplCtl(); }
   const f=e.target.closest('[data-ucf]'); if(f){ UC.f=f.dataset.ucf; return renderUplCtl(); }
   const df=e.target.closest('[data-ucdf]'); if(df){ UC.df=UC.df===df.dataset.ucdf?'all':df.dataset.ucdf; return renderUplCtl(); }
   const g=e.target.closest('[data-ucgo]'); if(g){ e.preventDefault(); UC.view='days'; if(g.dataset.ucgo) UC.day=g.dataset.ucgo; return renderUplCtl(); }
