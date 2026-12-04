@@ -4,6 +4,15 @@ What changed in each version, grouped as **Features**, **Bug fixes** and **Edits
 
 > Versions before 0.9.1 were built before this repository existed. They contained company data, so they aren't published or documented here.
 
+## v0.13.04 — 2026-12-04
+
+### Features
+- **Traffic light** beside Save (replaces the coloured dot): **green** = last plan, nothing to save · **yellow** = last plan, changes to save · **red** = a more recent plan is in the repository · **yellow + red** = a more recent plan AND changes not saved. Click it for details.
+- **Yellow + red — three ways** (click the light or Save): **1** keep doing changes · **2** load the most recent plan — your changes are compared with it; if the same order or customer was changed in both, you choose per conflict (or for all): **most recent plan**, **mine**, or the **original status**; the result opens with your other changes on top, still to be saved (yellow) · **3** save as usual, after a conflict warning, and the file is tagged **⚠ needs review** (file name ends `_NEEDS-REVIEW`, same kind of tag as “loaded” / “not loaded”; also shown when the plan is opened).
+
+### Notes
+- Conflicts are found on moves / deferrals, docket types, split lines and customer edits. Uplifts, POD and resources of the merged plan come from the most recent plan.
+
 ## v0.13.03 — 2026-12-04
 
 ### Bug fixes

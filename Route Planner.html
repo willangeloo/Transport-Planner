@@ -208,7 +208,11 @@ input[type=search]{border:1px solid var(--line);border-radius:6px;padding:7px 9p
 .hbtn{white-space:nowrap}
 header .spacer{flex:1 1 0;min-width:0}
 .savest{display:inline-block;width:11px;height:11px;border-radius:50%;flex:none;box-shadow:0 0 0 2px rgba(255,255,255,.3);cursor:help}.savewrap{display:inline-flex;align-items:center;gap:6px}
-.savest.ok{background:#22c55e}.savest.warn{background:#eab308}.savest.bad{background:#ef4444}
+.savest.ok{background:#22c55e}.savest.warn{background:#eab308}.savest.bad{background:#ef4444}.savest.both{background:linear-gradient(#ef4444 50%,#eab308 50%)}
+/* v0.13.04: the save light is a traffic light: green = last plan, nothing to save · yellow = changes to save · red = a more recent plan exists · yellow + red = both */
+.savest.tl,.savest.tl.ok,.savest.tl.warn,.savest.tl.bad,.savest.tl.both{width:auto;height:auto;border-radius:7px;background:#1f2937;padding:3px 4px;display:inline-flex;flex-direction:column;gap:2px;border:0;box-shadow:0 0 0 2px rgba(255,255,255,.25);cursor:pointer}
+.savest.tl i{display:block;width:7px;height:7px;border-radius:50%;background:#4b5563;opacity:.5}
+.savest.tl.bad i.r,.savest.tl.both i.r{background:#ef4444;opacity:1;box-shadow:0 0 5px #ef4444}.savest.tl.warn i.y,.savest.tl.both i.y{background:#eab308;opacity:1;box-shadow:0 0 5px #eab308}.savest.tl.ok i.g{background:#22c55e;opacity:1;box-shadow:0 0 5px #22c55e}
 .repobusy{position:fixed;right:14px;bottom:14px;z-index:60;background:#12212e;color:#e8eff5;font-size:12px;padding:8px 12px;border-radius:8px;box-shadow:0 4px 14px rgba(0,0,0,.3);display:flex;gap:8px;align-items:center}.repobusy[hidden]{display:none}.repobusy i{display:inline-block;animation:rpspin 1s linear infinite;font-style:normal}@keyframes rpspin{to{transform:rotate(360deg)}}
 header{gap:14px}
 @media (max-width:1500px){ header .hbtn:not(#userBtn) span{display:none} header .hbtn{padding:6px 9px} }
@@ -635,7 +639,7 @@ html[data-theme=dark] .hball.none{background:#0a1016;color:#6b7c8c;border-color:
   <button class="bitab" data-tab="sop" id="navSOP" title="Transport SOP — standard operating procedures (Transport-SOP.html in the company folder)">📘 SOP</button>
   <button class="bitab" data-tab="shortages" id="navBI" title="Delivery Shortages report (Power BI)">📊 Delivery Shortages</button>
   <button class="hbtn" id="userBtn" title="User and shared folder">👤</button>
-  <span class="savewrap"><button class="hbtn" id="saveBtn" title="Save the plan: into PLANS/week_XX, save as…, or a snapshot to share">💾 <span>Save</span></button><span class="savest ok" id="saveSt" role="img" aria-label="Saved"></span></span>
+  <span class="savewrap"><button class="hbtn" id="saveBtn" title="Save the plan: into PLANS/week_XX, save as…, or a snapshot to share">💾 <span>Save</span></button><button type="button" class="savest tl ok" id="saveSt" aria-label="Saved"><i class="r"></i><i class="y"></i><i class="g"></i></button></span>
   <button class="hbtn" id="reportsBtn" title="Reports: master data, planning data and saved plans in the company folder">📁 <span>Reports</span></button>
   <button class="hbtn" id="openBtn" title="Open a plan file (.json) or snapshot (.html) saved by someone">⤒ <span>Open plan</span></button>
   <button class="hbtn" id="resetBtn" title="Reset the whole application: plan, customer master, fixed routes, users file and folder links">↺ <span>Reset</span></button>
@@ -2042,7 +2046,7 @@ const DATA = {customers:[], days:[]};   // customers come from MASTER_DEL_DETAIL
 <script>
 (function(){
 'use strict';
-const APP_VERSION='0.13.03';
+const APP_VERSION='0.13.04';
 // Pristine copy of this page (taken before the app touches the page) — used to write snapshot files.
 const PRISTINE = (()=>{ const c=document.documentElement.cloneNode(true); const e=c.querySelector('#embeddedPlan'); if(e) e.remove(); return '<!doctype html>\n'+c.outerHTML; })();
 let EMB=null; try{ const el=document.getElementById('embeddedPlan'); if(el) EMB=JSON.parse(el.textContent); }catch(e){ EMB=null; }
@@ -5161,7 +5165,7 @@ function renderFolderBrowser(){
     return colHead+fs.map(f=>{ const nd=nameDate(f.name,f.week); const ld=nd&&nd.date&&dayKeyForDate(nd.date); const cur=lineage().current===f.name.replace(/\.(json|html?)$/i,'');
       const when=!plan&&!master&&nd&&nd.date?`<span class="flag">${esc(dayLbl(nd.date))}</span> `:'';
       const tracked=['planning','res','cust','fixed','upl','prod'].includes(g), st=tracked?fileStatus(f):'';
-      const tag=(tracked?STATUS_FLAG[st]+(st==='new'&&ld?' <span class="flag mv" title="This day is in the planner from another file">day loaded</span>':''):'')+(cur?' <span class="flag ad">working on</span>':'');
+      const tag=(tracked?STATUS_FLAG[st]+(st==='new'&&ld?' <span class="flag mv" title="This day is in the planner from another file">day loaded</span>':''):'')+(plan&&/needs[-_ ]review/i.test(f.name)?' <span class="flag dup" title="Saved while a more recent plan existed: check it against the other plan">⚠ needs review</span>':'')+(cur?' <span class="flag ad">working on</span>':'');
       return `<label class="fbrow ${off(g)?'dis':''}"><input type="${plan?'radio':'checkbox'}" name="fb" value="${esc(f.path)}" ${off(g)?'disabled':''} ${FB.sel.has(f.path)?'checked':''}>
         <span class="fn" title="${esc(f.path)}">${when}${esc(f.name)} <span class="muted small">${esc(f.dir)}</span></span><span class="c-mod muted small">${fmtD(f.mod)}</span><span class="c-tag">${tag||'<span class="muted small">—</span>'}</span><span class="c-up muted small">${tracked&&st!=='new'?fmtDT(fileLoadedAt(f)):'—'}</span><span class="c-sz muted small">${fmtSz(f.size)}</span></label>`; }).join(''); };
   const hasOther=weekly && FB.files.some(f=>(FB_KINDS[mode]||[]).includes(f.kind) && !f.week);
@@ -5297,23 +5301,24 @@ const hasWork = () => UPLOADS.length>0 || changeCount()>0;
 function savedDirty(){ if(SAVED && SAVED.sig) return planSig()!==SAVED.sig; return hasWork(); }
 // v0.12.91: green = the last plan and nothing to save · yellow = the last plan, changes to save · red = another plan, more recent than the one being worked on, is in the repository
 const REPO_EVERY=5*60*1000, RW={newer:null, last:0, busy:false, said:'', timer:0};
-const saveState = () => RW.newer ? 'bad' : savedDirty() ? 'warn' : 'ok';
+const saveState = () => RW.newer ? (savedDirty() ? 'both' : 'bad') : savedDirty() ? 'warn' : 'ok';   // v0.13.04: both = a more recent plan AND changes not saved
 function saveStatusNote(){ const st=saveState(), nm=SAVED&&SAVED.name, n=RW.newer;
-  const txt = st==='bad' ? `<b>A more recent plan is in the repository:</b> “${esc(n.name)}” (${esc(fmtTime(new Date(n.mod).toISOString()))}) — the plan you are working on (${nm?'“'+esc(nm)+'”':'no name'}) is out of date. Open the newer one, or save yours knowing it is newer than yours.`
+  const txt = st==='both' ? `<b>A more recent plan is in the repository AND you have changes not saved:</b> “${esc(n.name)}”. Keep working, load the most recent plan (the conflicts are shown so you choose), or save yours tagged <b>needs review</b>. <button class="btn sm pri" data-saveway="1">What do you want to do?</button>`
+    : st==='bad' ? `<b>A more recent plan is in the repository:</b> “${esc(n.name)}” (${esc(fmtTime(new Date(n.mod).toISOString()))}) — the plan you are working on (${nm?'“'+esc(nm)+'”':'no name'}) is out of date. Open the newer one, or save yours knowing it is newer than yours.`
     : st==='warn' ? '<b>Changes not saved</b> in the plan you are working on — save it first (💾 Save) or they are lost when you open another plan.'
     : `<b>Last plan, nothing to save</b> — your work matches ${nm?'“'+esc(nm)+'”':'the plan loaded'}.`;
   return `<div class="note ${st==='ok'?'info':'warn'}" id="saveNote"><span class="savest ${st}" style="margin:0 6px 0 0;vertical-align:-1px"></span>${txt}</div>`; }
 let _sst=0;
 function schedSaveSt(){ clearTimeout(_sst); _sst=setTimeout(updateSaveState,250); }
 function updateSaveState(){ const el=$('saveSt'); if(!el||EMB) return; const st=saveState(); el.className='savest '+st; const nm=SAVED&&SAVED.name;
-  el.title = st==='bad' ? `A more recent plan is in the repository: “${RW.newer.name}” — yours is out of date` : st==='warn' ? 'Last plan, but changes are not saved yet — click 💾 Save' : 'Last plan, nothing to save'+(nm?' — “'+nm+'”':'');
-  el.setAttribute('aria-label', st==='bad'?'A more recent plan exists':st==='warn'?'Unsaved changes':'Saved'); }
+  el.title = st==='both' ? `Red + yellow: a more recent plan is in the repository (“${RW.newer.name}”) and you have changes not saved — click to choose` : st==='bad' ? `A more recent plan is in the repository: “${RW.newer.name}” — yours is out of date` : st==='warn' ? 'Last plan, but changes are not saved yet — click 💾 Save' : 'Last plan, nothing to save'+(nm?' — “'+nm+'”':'');
+  el.setAttribute('aria-label', st==='both'?'A more recent plan exists and there are unsaved changes':st==='bad'?'A more recent plan exists':st==='warn'?'Unsaved changes':'Saved'); }
 // every 5 minutes the repository is looked at again (a light check: one list of the PLANS folders, file dates only — nothing is read or opened)
 async function repoPlans(){
   const h=await repoDir(SAVED&&SAVED.repo==='test'&&can('dev')?'test':'main',false); if(!h) return []; const pl=await subDirIf(h,['PLANS']); if(!pl) return [];
-  const dirs=[], out=[]; for await (const [n,x] of pl.entries()){ if(x.kind==='directory'){ const m=n.match(/(\d{1,2})/); dirs.push({x,w:m?+m[1]:0}); } else if(/\.json$/i.test(n)){ const f=await x.getFile(); out.push({name:n.replace(/\.json$/i,''), mod:f.lastModified}); } }
+  const dirs=[], out=[]; for await (const [n,x] of pl.entries()){ if(x.kind==='directory'){ const m=n.match(/(\d{1,2})/); dirs.push({x,w:m?+m[1]:0}); } else if(/\.json$/i.test(n)){ const f=await x.getFile(); out.push({name:n.replace(/\.json$/i,''), mod:f.lastModified, h:x}); } }
   dirs.sort((a,b)=>b.w-a.w);
-  for(const d of dirs.slice(0,3)){ for await (const [n,x] of d.x.entries()){ if(x.kind==='file' && /\.json$/i.test(n)){ const f=await x.getFile(); out.push({name:n.replace(/\.json$/i,''), mod:f.lastModified}); } } await new Promise(r=>setTimeout(r,0)); }   // lets the page breathe between folders
+  for(const d of dirs.slice(0,3)){ for await (const [n,x] of d.x.entries()){ if(x.kind==='file' && /\.json$/i.test(n)){ const f=await x.getFile(); out.push({name:n.replace(/\.json$/i,''), mod:f.lastModified, h:x}); } } await new Promise(r=>setTimeout(r,0)); }   // lets the page breathe between folders
   return out;
 }
 async function checkRepo(){
@@ -5321,15 +5326,83 @@ async function checkRepo(){
   try{ if(await folderCheck(FOLDER.handle,false)==='ok'){
       const base=SAVED&&SAVED.mod; if(base){ const ps=await repoPlans(); RW.newer=ps.filter(p=>p.mod>base+1000 && p.name!==SAVED.name).sort((a,b)=>b.mod-a.mod)[0]||null; } else RW.newer=null; } }catch(e){}
   setTimeout(()=>{ if(box) box.hidden=true; }, Math.max(0,1000-(Date.now()-t0))); RW.busy=false; updateSaveState();
-  if(RW.newer && RW.said!==RW.newer.name){ RW.said=RW.newer.name; toast('A more recent plan is in the repository: “'+RW.newer.name+'” — the dot beside Save is red'); }
+  if(RW.newer && RW.said!==RW.newer.name){ RW.said=RW.newer.name; toast('A more recent plan is in the repository: “'+RW.newer.name+'” — the light beside Save shows red'); }
 }
 function startRepoWatch(){ if(RW.timer||EMB) return; RW.timer=setInterval(()=>{ if(!document.hidden) checkRepo(); },REPO_EVERY);
   document.addEventListener('visibilitychange',()=>{ if(!document.hidden && Date.now()-RW.last>REPO_EVERY) checkRepo(); }); }
-async function savePlanFile(saveAs){
+// ---------- v0.13.04: a more recent plan + changes not saved (red + yellow): keep working · load the newest and decide the conflicts · save it tagged "needs review" ----------
+const MK=['cur','dock','grp','cust'], MKL={cur:'Moved / deferred',dock:'Docket type',grp:'Split line',cust:'Customer details'};
+function mkTxt(m,v){ if(v==null) return 'original (as imported)'; try{ if(m==='cur') return (v.day?dayLabel(v.day):'—')+' · '+(v.load?routeName(v.day,v.load):'no bay'); if(m==='dock') return DOCK[v]||String(v); if(m==='grp') return 'on its own line'; if(m==='cust') return Object.keys(v).map(k=>k+': '+(Array.isArray(v[k])?daysTxt(v[k]):v[k])).join(', '); }catch(e){} return JSON.stringify(v).slice(0,60); }
+function mkName(m,k){ if(m==='cust'){ const c=custMap[k]; return (c?c.name:k)+' ('+k+')'; } const o=ORD[k]; return o?`Order ${o.o} · ${o.n}`:String(k); }
+// the same order / customer changed on both sides, differently (a change on one side only is simply kept)
+function findConflicts(plan){ const out=[]; MK.forEach(m=>{ const a=S[m]||{}, b=(plan.state&&plan.state[m])||{}; Object.keys(a).forEach(k=>{ if(b[k]!=null && JSON.stringify(a[k])!==JSON.stringify(b[k])) out.push({m,k,mine:a[k],theirs:b[k]}); }); }); return out; }
+function mergePlan(plan, cf, ch){
+  const st=clone0(plan.state), drop=new Set();
+  MK.forEach(m=>{ st[m]=st[m]||{}; const a=S[m]||{}; Object.keys(a).forEach(k=>{ if(st[m][k]==null) st[m][k]=clone0(a[k]); }); });
+  cf.forEach((c,i)=>{ const v=ch[i]; if(v==='m') st[c.m][c.k]=clone0(c.mine); else { if(v==='o') delete st[c.m][c.k]; drop.add(c.k); } });
+  st.log=st.log||[]; const have=new Set(st.log.map(e=>e.type+'|'+e.ts)); let seq=Math.max(st.seq||0,0,...st.log.map(e=>e.id||0))+1;
+  S.log.forEach(e=>{ if(e.type==='load'||have.has(e.type+'|'+e.ts)) return; if((e.uids||[]).some(u=>drop.has(u))||(e.ship&&drop.has(e.ship))) return; const x=clone0(e); x.id=seq++; st.log.push(x); });
+  st.seq=seq;
+  const uni=(a,b)=>{ if(Array.isArray(a)||Array.isArray(b)){ const o=[...(b||[])], seen=new Set(o.map(x=>JSON.stringify(x))); (a||[]).forEach(x=>{ if(!seen.has(JSON.stringify(x))) o.push(clone0(x)); }); return o; } return Object.assign({},a||{},b||{}); };
+  ['routes','added','days'].forEach(k=>{ if(S[k]!=null) st[k]=uni(S[k],st[k]); });
+  const up=(plan.uploads||[]).slice(), dates=new Set(up.map(x=>x.date)); UPLOADS.forEach(x=>{ if(!dates.has(x.date)) up.push(clone0(x)); });
+  return {state:st, uploads:up};
+}
+function commitMerged(f, plan, merged, nConf){
+  const lin={label:'Merged', current:stripExt(f.name), history:[lineage().current].concat(plan.history||[]).filter(Boolean).slice(0,30)};
+  const ok = store(KEY,Object.assign(freshState(),merged.state)) && store(UPKEY,merged.uploads) && store(PREFKEY,Object.assign({},PREFS,{lineage:lin}));
+  if(!ok){ toast('Browser storage is full — could not open the plan'); return; }
+  store(SAVEDKEY,{pending:true, dirty:true, name:stripExt(f.name), mod:f.lastModified, repo:(SAVED&&SAVED.repo)||'main'});   // after the reload: the newest plan is the baseline and your changes on top of it are still to be saved (yellow)
+  try{ sessionStorage.setItem('rp.msg',`Opened “${stripExt(f.name)}” with your changes on top${nConf?` (${nConf} conflict${nConf>1?'s':''} decided)`:''} — save it to share the result`); }catch(e){}
+  location.reload();
+}
+function conflictWindow(f, plan){
+  const cf=findConflicts(plan), n=RW.newer||{};
+  const rows=cf.map((c,i)=>`<div class="cfrow"><div><b>${esc(mkName(c.m,c.k))}</b> <span class="muted small">${esc(MKL[c.m])}</span></div>
+    <label><input type="radio" name="cf${i}" value="t" checked> Most recent plan: <b>${esc(mkTxt(c.m,c.theirs))}</b></label>
+    <label><input type="radio" name="cf${i}" value="m"> Mine (being worked): <b>${esc(mkTxt(c.m,c.mine))}</b></label>
+    <label><input type="radio" name="cf${i}" value="o"> Original status: <b>${esc(mkTxt(c.m,null))}</b></label></div>`).join('');
+  openModal(`<div class="mh"><h2>Load the most recent plan</h2><div class="muted small">${esc(f.name)} · saved by ${esc(plan.savedBy||'?')} on ${esc(fmtTime(plan.savedAt))}</div></div>
+   <div class="mb">${cf.length?`<div class="note warn"><b>${cf.length} conflict${cf.length>1?'s':''}</b>: the same order or customer was changed in both plans, differently. Choose what to keep for each.</div>
+     <div class="row" style="gap:6px;margin:6px 0"><button class="btn sm" data-act="allt">All: most recent plan</button><button class="btn sm" data-act="allm">All: mine</button><button class="btn sm" data-act="allo">All: original</button></div>
+     <div class="mlist cflist" style="max-height:320px;overflow:auto">${rows}</div>`
+     :'<div class="note info"><b>No conflicts.</b> Your changes and the most recent plan do not touch the same orders: both are kept.</div>'}
+    <div class="muted small" style="margin-top:6px">Your other changes are kept on top of the most recent plan. Uplifts, POD and resources come from the most recent plan. The result is <b>not saved</b> until you press Save (yellow light).</div></div>
+   <div class="mf"><button class="btn" data-act="close">Cancel</button><button class="btn pri" data-act="ok">Open the most recent plan</button></div>`,
+   {onAct:a=>{ const set=v=>$('modal').querySelectorAll(`input[type=radio][value="${v}"]`).forEach(r=>r.checked=true);
+     if(a==='allt') return set('t'); if(a==='allm') return set('m'); if(a==='allo') return set('o');
+     if(a!=='ok') return; const ch=cf.map((c,i)=>(($('modal').querySelector(`input[name=cf${i}]:checked`)||{}).value)||'t'); closeModal(); commitMerged(f,plan,mergePlan(plan,cf,ch),cf.length); }});
+  $('modal').classList.add('wide');
+}
+async function openNewer(){
+  const n=RW.newer; if(!n||!n.h) return toast('The most recent plan could not be read — use Open plan');
+  let f=null, plan=null; try{ f=await n.h.getFile(); plan=JSON.parse(await f.text()); }catch(e){}
+  if(!plan||plan.app!=='route-planner'||!plan.state) return manualAlert('Plan not readable','Could not read “'+esc(n.name)+'”. Use <b>Open plan</b>.');
+  if(!savedDirty()) return handlePlanFile(f);
+  conflictWindow(f,plan);
+}
+function waysWindow(){
+  const n=RW.newer, nm=SAVED&&SAVED.name; if(!n) return saveWindow();
+  openModal(`<div class="mh"><h2><span class="savest tl both" style="vertical-align:middle;margin-right:8px;cursor:default"><i class="r"></i><i class="y"></i><i class="g"></i></span>A more recent plan exists</h2></div>
+   <div class="mb"><div class="note warn">The repository has <b>“${esc(n.name)}”</b> (${esc(fmtTime(new Date(n.mod).toISOString()))}), more recent than the plan you are working on (${nm?'“'+esc(nm)+'”':'no name'}) — and you have changes not saved. What do you want to do?</div>
+    <div class="card2"><b>1 · Keep doing changes</b><div class="muted small">Nothing changes now; the light stays red + yellow.</div><div class="row"><button class="btn" data-act="keep">Keep working</button></div></div>
+    <div class="card2"><b>2 · Load the most recent plan</b><div class="muted small">Your changes are compared with it. If the same order or customer was changed in both, you choose which to keep: the most recent plan, the one you are working on, or the original status.</div><div class="row"><button class="btn pri" data-act="load">Load it…</button></div></div>
+    <div class="card2"><b>3 · Save my plan anyway</b><div class="muted small">Saved as usual, but tagged <b>⚠ needs review</b> (like “loaded” / “not loaded”) so the conflict is checked by whoever opens it.</div><div class="row"><button class="btn" data-act="save">Save…</button></div></div></div>
+   <div class="mf"><button class="btn" data-act="close">Close</button></div>`,
+   {onAct:a=>{ if(a==='keep') closeModal(); else if(a==='load'){ closeModal(); openNewer(); } else if(a==='save'){ closeModal(); saveWindow(); } }});
+}
+document.addEventListener('click',e=>{ if(e.target.closest('[data-saveway]')){ e.preventDefault(); waysWindow(); } });
+$('saveSt').addEventListener('click',()=>{ const st=saveState();
+  if(st==='both') return waysWindow();
+  if(st==='bad'){ const n=RW.newer; return openModal(`<div class="mh"><h2>A more recent plan exists</h2></div><div class="mb"><div class="note warn">The repository has <b>“${esc(n.name)}”</b> (${esc(fmtTime(new Date(n.mod).toISOString()))}), more recent than the plan you are working on. You have no unsaved changes.</div></div><div class="mf"><button class="btn" data-act="close">Close</button><button class="btn pri" data-act="open">Open the most recent plan</button></div>`,{onAct:a=>{ if(a==='open'){ closeModal(); openNewer(); } }}); }
+  toast($('saveSt').title); });
+async function savePlanFile(saveAs, confirmed){
   if(!guard('edit','save plans')) return;
+  const review=saveState()==='both';   // v0.13.04: saving over a more recent plan = the file is tagged "needs review"
+  if(review && !confirmed){ const n=RW.newer; openModal(`<div class="mh"><h2>⚠ Conflict warning</h2></div><div class="mb"><div class="note warn">A more recent plan, <b>“${esc(n.name)}”</b>, is in the repository and you have changes not saved. If you save now, your file is tagged <b>⚠ needs review</b>: whoever opens it must check it against the other plan. You can also load the most recent plan first and decide the conflicts.</div></div><div class="mf"><button class="btn" data-act="close">Cancel</button><button class="btn" data-act="load">Load the most recent plan…</button><button class="btn pri" data-act="go">Save, needs review</button></div>`,{onAct:a=>{ if(a==='go'){ closeModal(); savePlanFile(saveAs,true); } else if(a==='load'){ closeModal(); openNewer(); } }}); return; }
   if(!saveAs){ const rp=await chooseRepo('save the plan',true); if(!rp) return toast('Save cancelled'); }
   const prev=lineage(); let plan=null;
-  const r=await saveFile(defaultFileName(), name=>JSON.stringify(plan=planObject(name)), 'application/json', '.json', 'Transport HUB plan', saveAs);
+  const r=await saveFile(defaultFileName()+(review?'_NEEDS-REVIEW':''), name=>JSON.stringify(plan=Object.assign(planObject(name),review?{needsReview:true}:{})), 'application/json', '.json', 'Transport HUB plan', saveAs);
   if(!r){ toast('Save cancelled'); return; }
   setLineage('Saved', r.name, plan.history); SAVED={sig:planSig(), name:r.name, at:new Date().toISOString(), mod:Date.now(), repo:/^TESTS\//.test(r.path||'')?'test':'main'}; RW.newer=null; store(SAVEDKEY,SAVED); updateSaveState();
   toast(r.folder ? `Saved to 📁 ${r.path}: “${r.name}.json”` : r.picked ? `Saved “${r.name}.json”` : `“${r.name}.json” saved to your Downloads folder — move it to the SharePoint folder`);
@@ -5349,8 +5422,8 @@ async function saveSnapshot(saveAs){
 }
 $('reportsBtn').onclick=()=>openFolderBrowser('data');
 // one button: the window offers Save (into PLANS/week_XX), Save as… and a snapshot
-$('saveBtn').onclick=()=>{
-  if(!guard('edit','save')) return;
+$('saveBtn').onclick=()=>{ if(!guard('edit','save')) return; if(saveState()==='both') return waysWindow(); saveWindow(); };
+function saveWindow(){
   const sm=planSummary(S,UPLOADS);
   openModal(`<div class="mh"><h2>Save / share this plan</h2><div class="muted small">Your work is only stored in this browser. Save it to a file in the SharePoint folder so others can open it.</div></div>
    <div class="mb">
@@ -5365,7 +5438,7 @@ $('saveBtn').onclick=()=>{
    <div class="mf"><button class="btn" data-act="close">Close</button></div>`,
    {onAct:a=>{ if(a==='json'||a==='jsonas') savePlanFile(a==='jsonas'); if(a==='snap'||a==='snapas') saveSnapshot(a==='snapas'); }});
   $('modal').classList.add('wide');
-};
+}
 $('openBtn').onclick=()=>openFolderBrowser('plan');
 async function handlePlanFile(f){
   let plan=null;
@@ -5378,6 +5451,7 @@ async function handlePlanFile(f){
   const inc=planSummary(plan.state,plan.uploads), cur=planSummary(S,UPLOADS);
   openModal(`<div class="mh"><h2>Open plan</h2><div class="muted small">${esc(f.name)}</div></div>
    <div class="mb"><div class="note info">Saved by <b>${esc(plan.savedBy||'(no name)')}</b> on <b>${esc(fmtTime(plan.savedAt))}</b>${plan.day?` · viewing ${esc(plan.day)}`:''} · v${esc(plan.version||'?')}${plan.history&&plan.history[0]?`<br>Based on: <b>${esc(plan.history[0])}</b>`:''}</div>
+    ${plan.needsReview||/needs[-_ ]review/i.test(f.name)?'<div class="note warn">⚠ <b>Needs review</b>: this plan was saved while a more recent plan existed. Check it against the other plan.</div>':''}
     <div><label>This file contains</label>${summaryHtml(inc)}</div>
     ${cur.total||cur.days.length?`<div class="note warn">Opening it <b>replaces</b> what is in your planner now (${cur.days.length} uploaded day${cur.days.length!==1?'s':''}, ${cur.total} logged change${cur.total!==1?'s':''}). Save your current plan first if you want to keep it.</div>`:''}</div>
    <div class="mf"><button class="btn" data-act="close">Cancel</button>${cur.total||cur.days.length?'<button class="btn" data-act="savefirst">Save my current plan first</button>':''}<button class="btn pri" data-act="ok">Open this plan</button></div>`,
@@ -6477,7 +6551,7 @@ function clearPlanFilters(){ P.q=''; $('pSearch').value=''; P.hidden.clear(); P.
 addSearchClear('cSearch',clearCustFilters); addSearchClear('pSearch',clearPlanFilters); addSearchClear('rSearch',clearRepFilters);
 addSearchClear('jpSearch',()=>{ JS.q=''; JS.tf=''; JS.issueFilter='all'; $('jpSearch').value=''; renderPrint(); });
 addSearchClear('jpQuery',()=>{ $('jpQuery').value=''; JS.rpLoad=''; jpRenderReprint(); });
-if(SAVED&&SAVED.pending){ SAVED={sig:planSig(), name:SAVED.name||'', at:new Date().toISOString(), mod:SAVED.mod, repo:SAVED.repo}; store(SAVEDKEY,SAVED); }
+if(SAVED&&SAVED.pending){ SAVED={sig:SAVED.dirty?'merged-unsaved':planSig(), name:SAVED.name||'', at:new Date().toISOString(), mod:SAVED.mod, repo:SAVED.repo}; store(SAVEDKEY,SAVED); }
 startRepoWatch();
 updateSaveState();
 { const hd=document.querySelector('header'); const setH=()=>document.documentElement.style.setProperty('--hh',hd.offsetHeight+'px'); setH(); if(window.ResizeObserver) new ResizeObserver(setH).observe(hd); window.addEventListener('resize',setH); }

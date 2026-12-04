@@ -496,6 +496,12 @@ const ok=(c,m)=>{ console.log((c?'PASS ':'FAIL ')+m); if(!c) process.exitCode=1;
     const chk=r.evaluate(()=>__rpRepo.check()); await r.waitForSelector('#repoBusy:not([hidden])',{timeout:3000});
     ok(await r.evaluate(()=>{ const b=document.getElementById('repoBusy').getBoundingClientRect(); return b.right>innerWidth-40 && b.bottom>innerHeight-40 && /Refreshing/.test(document.getElementById('repoBusy').textContent); }),'while looking at the repository: a small window at the bottom right says it is refreshing');
     await chk; await r.waitForTimeout(1300); ok(/bad/.test(await r.getAttribute('#saveSt','class')) && await r.isHidden('#repoBusy'),'a plan more recent than the one being worked on: red (and the refresh window goes away)');
+    // v0.13.04: traffic light — red + yellow, the three ways
+    ok(await r.evaluate(()=>{ const e=document.getElementById('saveSt'), on=c=>+getComputedStyle(e.querySelector('i.'+c)).opacity===1; return e.querySelectorAll('i').length===3 && on('r') && !on('y') && !on('g'); }),'traffic light: only red on when a more recent plan exists');
+    await r.click('[data-ucc] >> nth=0'); await r.waitForTimeout(500);
+    ok(await r.evaluate(()=>{ const e=document.getElementById('saveSt'), on=c=>+getComputedStyle(e.querySelector('i.'+c)).opacity===1; return /both/.test(e.className) && on('r') && on('y') && !on('g'); }),'traffic light: yellow and red on = a more recent plan AND changes to save');
+    await r.click('#saveSt'); await r.waitForSelector('#modal [data-act=keep]'); { const t=await r.textContent('#modal'); ok(/Keep doing changes/.test(t) && /Load the most recent plan/.test(t) && /needs review/.test(t),'red + yellow: the window offers the three ways (keep working, load the most recent plan, save as needs review)'); }
+    await r.click('#modal [data-act=keep]'); await r.click('[data-ucu] >> nth=0'); await r.waitForTimeout(500);
     await r.click('#openBtn'); await r.waitForSelector('#saveNote'); ok(/more recent plan/.test(await r.textContent('#saveNote')),'the window of plans says which plan is more recent'); await r.click('#modal [data-act=close]');
     ok(!e11.length,'no script errors (v0.12.81)'+(e11.length?': '+e11.join(' | '):'')); await c11.close(); }
   // ---------- v0.12.9: the DEV group and the TESTS repository ----------

@@ -487,3 +487,5 @@ The application is now called **Transport HUB**. What was added after the applic
 - **POD:** each order has **its own status**; the comment is one per customer. After loading a POD report the list is refreshed at once.
 - **Clear filters (✕):** in Planning it returns the screen to how it opens — all bays collapsed and shown on the map, no selection. The map filter **Uplifts** (not planned) starts off for every user; **Planned CU** starts on.
 - **Show on map** is always the right-most button of a customer line.
+
+**v0.13.04 — the save traffic light.** Beside 💾 Save: green (last plan, nothing to save), yellow (changes to save), red (a more recent plan is in the repository), yellow + red (both). With yellow + red, click the light or Save: **keep working**, **load the most recent plan** (the window lists the orders / customers changed in both plans — choose the most recent plan, yours or the original status for each), or **save anyway** (the file is tagged ⚠ needs review). Open plan lists show the same tag.
