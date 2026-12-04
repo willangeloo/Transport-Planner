@@ -5310,7 +5310,7 @@ function saveStatusNote(){ const st=saveState(), nm=SAVED&&SAVED.name, n=RW.newe
   return `<div class="note ${st==='ok'?'info':'warn'}" id="saveNote"><span class="savest ${st}" style="margin:0 6px 0 0;vertical-align:-1px"></span>${txt}</div>`; }
 let _sst=0;
 function schedSaveSt(){ clearTimeout(_sst); _sst=setTimeout(updateSaveState,250); }
-function updateSaveState(){ const el=$('saveSt'); if(!el||EMB) return; const st=saveState(); el.className='savest '+st; const nm=SAVED&&SAVED.name;
+function updateSaveState(){ const el=$('saveSt'); if(!el||EMB) return; const st=saveState(); el.className='savest tl '+st; const nm=SAVED&&SAVED.name;
   el.title = st==='both' ? `Red + yellow: a more recent plan is in the repository (“${RW.newer.name}”) and you have changes not saved — click to choose` : st==='bad' ? `A more recent plan is in the repository: “${RW.newer.name}” — yours is out of date` : st==='warn' ? 'Last plan, but changes are not saved yet — click 💾 Save' : 'Last plan, nothing to save'+(nm?' — “'+nm+'”':'');
   el.setAttribute('aria-label', st==='both'?'A more recent plan exists and there are unsaved changes':st==='bad'?'A more recent plan exists':st==='warn'?'Unsaved changes':'Saved'); }
 // every 5 minutes the repository is looked at again (a light check: one list of the PLANS folders, file dates only — nothing is read or opened)
