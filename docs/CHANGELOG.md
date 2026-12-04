@@ -4,6 +4,21 @@ What changed in each version, grouped as **Features**, **Bug fixes** and **Edits
 
 > Versions before 0.9.1 were built before this repository existed. They contained company data, so they aren't published or documented here.
 
+## v0.13.03 — 2026-12-04
+
+### Bug fixes
+- **Products report** (real `PRODUCTS.xlsx`): the report says **Quantity Ordered** / **UOM**, which the planner did not recognise, so it never matched; it is now identified and read (type WIN / SPR / BER… taken from **Sls Cd2**).
+- **Docket tags:** pressing a tag twice no longer adds a second line to the Change report.
+- **Merge** (Routes & orders line): joins the **ticked bays** into one (choose the bay that stays; only the ticked drops move). It no longer works only for split orders.
+- **POD** upload: the screen shows the new report at once (it needed a filter press).
+- **Clear filters** (✕ next to the search): Planning goes back to how it opens — every bay collapsed and on the map, selection cleared; the Change report also clears the day.
+
+### Edits
+- **Change report** (all sections, not only tags): shows only what **differs from the original as imported**. A docket swapped back, an order moved back to its own bay / day, a customer edit reverted disappear from the report and the counters; the log keeps every step as history.
+- **POD:** one **status per order** (the comment stays one per customer). Uplift Control already has the status per uplift order.
+- **Planning:** the **Show on map** button is always the last (right-most) button of a customer line (rule).
+- **Planning:** the map filter **Uplifts** (not planned) starts **off** for everybody.
+
 ## v0.13.02 — 2026-12-04
 
 ### Features
