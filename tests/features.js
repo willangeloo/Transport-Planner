@@ -620,7 +620,7 @@ const ok=(c,m)=>{ console.log((c?'PASS ':'FAIL ')+m); if(!c) process.exitCode=1;
     { const n0=+await r.textContent('#navCount'); await r.$eval('.drop [data-dkswap]',e=>e.click()); await r.waitForTimeout(200); const n1=+await r.textContent('#navCount');
       await r.$eval('.drop [data-dkswap]',e=>e.click()); await r.waitForTimeout(200); const n2=+await r.textContent('#navCount');
       ok(n1===n0+1 && n2===n0,'Change report: a docket tag swapped and swapped back is NOT a change any more ('+n0+' → '+n1+' → '+n2+')'); }
-    { await r.$$eval('.route [data-act=tickroute]',x=>{ x[0].click(); x[1].click(); }); ok(!(await r.isDisabled('#hMerge')),'Merge is enabled when two bays are ticked');
+    { await r.$$eval('.route [data-act=tickroute]',x=>x[0].click()); await r.waitForTimeout(200); await r.$$eval('.route [data-act=tickroute]',x=>x[1].click()); await r.waitForTimeout(200);   // the list is redrawn after each tick ok(!(await r.isDisabled('#hMerge')),'Merge is enabled when two bays are ticked');
       await r.$eval('#hMerge',e=>e.click()); await r.waitForSelector('#modal input[name=mbKeep]'); ok(await r.$$eval('#modal input[name=mbKeep]',x=>x.length)>=2 && /Merge bays/.test(await r.textContent('#modal')),'Merge with two bays ticked: choose the bay that stays'); await r.click('#modal [data-act=close]'); }
     { await r.$eval('#pSearch ~ .sclr',e=>e.click()); await r.waitForTimeout(300);
       ok(await r.$$eval('.route.open',x=>x.length)===0 && await r.getAttribute('#uplBtn','aria-pressed')==='false' && await r.$$eval('.drop.sel',x=>x.length)===0,'Clear filters (✕): every bay collapsed, nothing selected, Uplifts (not planned) off'); }
