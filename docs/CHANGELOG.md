@@ -4,6 +4,19 @@ What changed in each version, grouped as **Features**, **Bug fixes** and **Edits
 
 > Versions before 0.9.1 were built before this repository existed. They contained company data, so they aren't published or documented here.
 
+## v0.13.02 — 2026-12-04
+
+### Features
+- **Report identification:** a Products report is no longer taken for an uplift report; the file name helps; **the user can change what a report is** in the preview, and the planner checks it would fit (Yes / No).
+- **POD:** wide list grouped by customer; Schedule pick and Planning (date) columns; products of each order with their status; inline comment box with **add**; red only on the CHECK area, Microlise ok in green; square drop box.
+- **Uplift Control:** orders of the same customer are one line (details toggle).
+- **Planning:** select all orders of a bay with one checkbox; **docket tags swap on click** (also in the Change report); **Merge bays…** (choose the bay that stays).
+- **Drop areas:** the Resources Upload sheet button takes dropped files.
+
+### Edits
+- **JDE orders** are P&W by default.
+- **Planning:** the Move / Defer buttons of each customer line are removed (the main buttons act on the ticked drops).
+
 ## v0.13.0 — 2026-12-04
 
 First version after the application review. **The application is now called Transport HUB.** See [review-plan.md](review-plan.md) for what is done and what is planned.

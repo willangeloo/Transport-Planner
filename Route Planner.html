@@ -573,7 +573,7 @@ html[data-theme=dark] .uplbtn.off{background:transparent;color:#cbd5e1}
 .pod-st option{background:#fff;color:#111;font-weight:400}.pod-st option[value="Microlise ok"]{color:#15803d}
 .pod-sub{min-height:26px;padding:2px 0;border-bottom:1px dashed var(--line)}.pod-sub:last-child{border-bottom:0}
 .pod-add{display:flex;gap:4px;margin-top:4px}.pod-add input{flex:1;min-width:120px;font-size:12px;padding:3px 6px}
-#tab-pod .rep{max-width:none;padding:18px clamp(12px,2vw,32px)}#tab-pod .rep .card{overflow-x:auto}#tab-pod .pod-tbl{min-width:1100px}
+#tab-pod .rep{max-width:none;width:100%;box-sizing:border-box;margin:0;padding:18px clamp(12px,2vw,32px)}#tab-pod .rep .card{overflow-x:auto}#tab-pod .pod-tbl{min-width:1100px}
 .prodbox{padding:4px 16px 8px 44px;background:var(--soft);border-bottom:1px solid var(--line)}.prodbox table{margin:2px 0 8px;font-size:11.5px;width:100%;border-collapse:collapse}.prodbox th,.prodbox td{padding:2px 8px;border-bottom:1px solid var(--line);text-align:left}
 .uc-grp>td{background:var(--soft,#fafbfc)}
 .kindsel{font:inherit;font-size:12px;border:0;background:transparent;font-weight:600;cursor:pointer;max-width:210px}
@@ -5484,6 +5484,10 @@ function resOpenDay(date){
    <div class="mf"><button class="btn" data-act="close">Cancel</button><button class="btn pri" data-act="ok">Open ${esc(dayLbl(date))}</button></div>`,
    {onAct:a=>{ if(a!=='ok') return; if(!S.days.includes(date)) S.days.push(date); save(); closeModal(); afterDataChange(); const k=dayKeyForDate(date); RS.day=k; RS.browse=false; RS.a=RS.f=null; if(pInit) selectDay(k); else P.day=k; renderResources(); toast(`${dayLbl(date)} opened — no routes yet`); }});
 }
+// v0.13.02: every upload option is also a drop area: the Resources "Upload sheet" button takes a dropped file
+document.addEventListener('dragover',e=>{ const l=e.target.closest&&e.target.closest('label'); if(l&&l.querySelector('#rsFile')){ e.preventDefault(); l.classList.add('over'); } });
+document.addEventListener('dragleave',e=>{ const l=e.target.closest&&e.target.closest('label'); if(l&&l.querySelector('#rsFile')) l.classList.remove('over'); });
+document.addEventListener('drop',e=>{ const l=e.target.closest&&e.target.closest('label'); if(l&&l.querySelector('#rsFile')){ e.preventDefault(); l.classList.remove('over'); const f=e.dataTransfer&&e.dataTransfer.files[0]; if(f) resUpload(f); } });
 function renderResources(){
   const el=$('tab-res'); const dk=resDayKey(); RS.day=dk;
   const ro=!can('edit');
@@ -5497,7 +5501,7 @@ function renderResources(){
   const orphans=d.loads.filter(l=>l.orphan);
   el.innerHTML=`<div class="rep rs"><div class="rep-head"><div><div class="muted small">Routes, crews and trucks of a planning day · used by Planning and Printing</div><h1>Resources</h1></div><div class="spacer"></div>
     <button class="btn no-viewer" data-rs="newday" title="Create a new planning day">＋ Day</button>
-    <label class="btn no-viewer" title="Upload a RESOURCES sheet (.xlsx / .csv) into this day">⤒ Upload sheet<input type="file" id="rsFile" accept=".xlsx,.xls,.xlsm,.csv" hidden></label>
+    <label class="btn no-viewer" title="Upload a RESOURCES sheet (.xlsx / .csv) into this day">⤒ Upload sheet <span class="muted small">(or drop it here)</span><input type="file" id="rsFile" accept=".xlsx,.xls,.xlsm,.csv" hidden></label>
     <button class="btn" data-rs="export" title="Excel file in the same layout as the RESOURCES files">⤓ Export Excel</button></div>
     <div class="rs-daybar" id="rsDays">${resDaysHtml(dk)}</div>
     <div class="kpis"><div class="kpi"><b>${ids.length}</b><span>routes with a shipment number</span></div><div class="kpi"><b>${kg(sum('drops'))}</b><span>drops</span></div><div class="kpi"><b>${kg(sum('kgs'))}</b><span>kg</span></div><div class="kpi"><b>${kg(sum('pallets'))}</b><span>pallets</span></div></div>

@@ -65,6 +65,20 @@ These need decisions from you; each one has a first version that can be built in
 - **Reports for meetings:** one-page weekly summary (print / PDF) for the director / board meetings.
 - **Link to BI:** the Delivery Shortages and SOP tabs are already there.
 
+## 2b. "Next steps" list (v0.13.02)
+
+| Item | Status | Notes |
+|---|---|---|
+| JDE orders: P&W by default, changeable | ✅ | |
+| Products vs uplift confusion; change the identification when uploading; fit check | ✅ | Content rule: quantity + unit with no JDE status / amount = Products. The name (PROD / UPLIFT / POD) also counts. ❓ 8 |
+| P&W / Check Sheet tag swaps on click (Planning and Change report) | ✅ | |
+| Merge: same driver → choose the bay | ✅ | Window with the bays; the others move into the chosen one. |
+| POD: wide, columns, grouped by customer, products with status, inline comments, colours | ✅ | One status / comment per customer line applies to all its orders (history written for each order). |
+| Uplift Control grouped by customer | ✅ | One line per customer with the numbers in a column; *details* opens the full lines. Planned days is still one line per delivery. |
+| Every upload option has a drop area | 🟡 | Added to POD, Uplift, Reports (before) and the Resources button. |
+| Every screen has a main search box with an ✕ that clears its filters | 🟡 | Done for Customers, Planning, Change report, Uplift Control, POD, Printing. **Not** Home, Resources and Options: the Resources sheet is an editable grid where row positions matter, so hiding rows would break copy / paste (❓ 9). |
+| Planning: one checkbox per bay; no Move / Defer on each customer line | ✅ | The map balloon still has its own Move / Defer. |
+
 ## 3. Questions
 
 1. **JDE orders — customer:** the Products report may not carry the Ship To / name. If it does not, the user types them in the window (and the customer must be in the master to show on the map). Does the real Products report have *Shipment Number* and *Ship To* columns? The shipment test is built on a column called `SHIPMENT NUMBER`.
@@ -74,3 +88,6 @@ These need decisions from you; each one has a first version that can be built in
 5. **Manifest:** please upload `Manifest_v2.xlsm`: I want to check its macros and formulas so the new manifest follows the same rules (the *Type* WIN / SPR is guessed from the product text if the Products report has no *Type* column).
 6. **EMO:** it uses the customer's delivery days of the master file. A customer with no days in the master is never EMO.
 7. **Processes:** the list of 14 daily and 5 route processes is taken from the review text; the *QR Safety Walk* as a daily item only for now.
+8. **Identification:** the real Products and Uplift reports: which column names do they have in common? The rule now is: *quantity + unit and no Next Status / Extended Amount = Products*.
+9. **Search boxes:** Home, Resources and Options have no search box yet. For Resources I propose to **highlight** the matching cells instead of hiding rows. "…as selecting tab to open screen" was not clear to me: should the filters be cleared every time a tab is opened?
+10. **POD / Uplift grouped lines:** a status or comment set on a customer line goes to all its orders. If you need a different status per order, open the (i) history… or tell me and I add a per-order status in the product toggle.
