@@ -94,7 +94,7 @@ let fails=0, n=0; const ok=(c,m)=>{ console.log((c?'PASS ':'FAIL ')+m); if(!c){ 
     ok((await p.$$eval('.fbmain .fbtab',x=>x.map(e=>e.textContent.trim()))).join('|')==='Master Data|Planning Data|Delivery Control|Saved Plans','Reports: four main groups on top (Master Data, Planning Data, Delivery Control, Saved Plans)');
     ok(/Week 46/.test(await p.textContent('#modal .chips')) && (await labels()).join('|')==='📋 DIPS Plan|🚚 Resources|📦 Products','Planning Data: grouped by weeks; sections DIPS Plan, Resources, Products');
     ok((await p.$$eval('#modal .fbhead span',x=>x.map(e=>e.textContent.trim()).filter(Boolean))).slice(0,5).join('|')==='File name|Date modified|Tag|Uploaded|Size' && await p.evaluate(()=>document.getElementById('modal').getBoundingClientRect().width>1000),'Reports window: wide, with the columns File name, Date modified, Tag, Uploaded and Size');
-    await p.click('#modal [data-act="m:delivery"]'); ok((await labels()).join('|')==='↩ Uplifts outstanding|✍ POD — not used yet' && await p.$$eval('#modal .fbrow.dis input',x=>x.length>0 && x.every(i=>i.disabled && /POD_/.test(i.value))),'Delivery Control: sections Uplifts and POD — only POD (not used yet) is blocked');
+    await p.click('#modal [data-act="m:delivery"]'); ok((await labels()).join('|')==='↩ Uplifts outstanding|✍ POD outstanding' && await p.$$eval('#modal .fbrow input[disabled]',x=>x.length)===0,'Delivery Control: sections Uplifts and POD — both can be imported');
     await p.click('#modal [data-act="m:master"]'); ok((await labels()).join('|')==='👥 Customer Master|🗓 Fixed Routes' && !(await p.$('#modal .chips')),'Master Data: sections Customer Master and Fixed Routes');
     await p.click('#modal [data-act="m:plan"]'); ok((await labels()).join('|')==='📄 Saved Plans (.json) — to keep working|📸 Snapshots (.html) — read-only copies','Saved Plans: sections Saved Plans and Snapshots'); await shot('reports'); await p.click('#modal [data-act=close]'); }
 
@@ -138,7 +138,7 @@ let fails=0, n=0; const ok=(c,m)=>{ console.log((c?'PASS ':'FAIL ')+m); if(!c){ 
   const big=routes.filter(r=>r.n>=4); const A=big[0], B=big[1];
   const dropsOf=async rid=>p.$$eval(`.route[data-r="${rid}"] .drop:not(.dh)`,ds=>ds.map(d=>({k:d.dataset.k, name:d.querySelector('.nm div').firstChild.textContent.trim(), n:d.querySelector('.c-ord').textContent.split(',').length})));
   let dA=await dropsOf(A.id);
-  await p.click(`.drop[data-k="${dA[0].k}"] [data-act=move]`); await p.selectOption('#mTo',B.id); await shot('move-one'); await p.click('#mOk');
+  await p.check(`.drop[data-k="${dA[0].k}"] [data-act=tick]`); await p.click('#hMove'); await p.selectOption('#mTo',B.id); await shot('move-one'); await p.click('#mOk');
   ok((await p.textContent(`.route[data-r="${B.id}"]`)).includes(dA[0].name),`moved ${dA[0].name} to ${B.name}`);
   dA=await dropsOf(A.id);
   await p.check(`.drop[data-k="${dA[0].k}"] [data-act=tick]`); await p.check(`.drop[data-k="${dA[1].k}"] [data-act=tick]`); await shot('select-group');
@@ -147,7 +147,7 @@ let fails=0, n=0; const ok=(c,m)=>{ console.log((c?'PASS ':'FAIL ')+m); if(!c){ 
 
   // 4. DEFER — one drop to Tuesday on a bay, a group to Wednesday without a bay
   dA=await dropsOf(A.id); const d1=dA[0];
-  await p.click(`.drop[data-k="${d1.k}"] [data-act=defer]`); await p.waitForSelector('#dBay'); await p.selectOption('#dBay',{index:1}); await shot('defer-one'); await p.click('#dOk');
+  await p.check(`.drop[data-k="${d1.k}"] [data-act=tick]`); await p.click('#hDefer'); await p.waitForSelector('#dBay'); await p.selectOption('#dBay',{index:1}); await shot('defer-one'); await p.click('#dOk');
   const C=routes.find(r=>r.id!==A.id&&r.id!==B.id&&r.n>=3); let dC=await dropsOf(C.id); const grp=[dC[0],dC[1]];
   for(const d of grp) await p.check(`.drop[data-k="${d.k}"] [data-act=tick]`);
   await p.click('#selDefer'); await p.click('#dCal [data-d="2026-11-11"]'); await p.selectOption('#dReason','Customer closed / not available'); await shot('defer-group'); await p.click('#dOk');
@@ -286,7 +286,7 @@ let fails=0, n=0; const ok=(c,m)=>{ console.log((c?'PASS ':'FAIL ')+m); if(!c){ 
   for(const [dk,t] of [['D2026-11-10','2026-11-09T15:40:00'],['D2026-11-11','2026-11-10T15:35:00'],['D2026-11-12','2026-11-11T15:50:00'],['D2026-11-13','2026-11-12T15:45:00']]){
     await p.selectOption('#pDay',dk); await p.click('#expAll');
     const rs=await p.$$eval('.route:not(.deferred)',x=>x.map(r=>({id:r.dataset.r,n:r.querySelectorAll('.drop:not(.dh)').length}))); const src=rs.find(r=>r.n>=2);
-    const k=(await dropsOf(src.id))[0].k; await p.click(`.drop[data-k="${k}"] [data-act=move]`); await p.selectOption('#mTo',await p.$eval('#mTo',s=>[...s.options].find(o=>o.value&&!o.disabled).value)); await p.click('#mOk');
+    const k=(await dropsOf(src.id))[0].k; await p.check(`.drop[data-k="${k}"] [data-act=tick]`); await p.click('#hMove'); await p.selectOption('#mTo',await p.$eval('#mTo',s=>[...s.options].find(o=>o.value&&!o.disabled).value)); await p.click('#mOk');
     await at(t); await saveNow();
   }
   saved=await p.evaluate(()=>Object.keys(window.__TREE.PLANS.week_46)); ok(saved.filter(f=>f.endsWith('.json')).length===5 && saved.some(f=>f.endsWith('.html')),`5 plan files + 1 snapshot in PLANS/week_46`);

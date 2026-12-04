@@ -4,6 +4,60 @@ What changed in each version, grouped as **Features**, **Bug fixes** and **Edits
 
 > Versions before 0.9.1 were built before this repository existed. They contained company data, so they aren't published or documented here.
 
+## v0.13.04 — 2026-12-04
+
+### Features
+- **Traffic light** beside Save (replaces the coloured dot): **green** = last plan, nothing to save · **yellow** = last plan, changes to save · **red** = a more recent plan is in the repository · **yellow + red** = a more recent plan AND changes not saved. Click it for details.
+- **Yellow + red — three ways** (click the light or Save): **1** keep doing changes · **2** load the most recent plan — your changes are compared with it; if the same order or customer was changed in both, you choose per conflict (or for all): **most recent plan**, **mine**, or the **original status**; the result opens with your other changes on top, still to be saved (yellow) · **3** save as usual, after a conflict warning, and the file is tagged **⚠ needs review** (file name ends `_NEEDS-REVIEW`, same kind of tag as “loaded” / “not loaded”; also shown when the plan is opened).
+
+### Notes
+- Conflicts are found on moves / deferrals, docket types, split lines and customer edits. Uplifts, POD and resources of the merged plan come from the most recent plan.
+
+## v0.13.03 — 2026-12-04
+
+### Bug fixes
+- **Products report** (real `PRODUCTS.xlsx`): the report says **Quantity Ordered** / **UOM**, which the planner did not recognise, so it never matched; it is now identified and read (type WIN / SPR / BER… taken from **Sls Cd2**).
+- **Docket tags:** pressing a tag twice no longer adds a second line to the Change report.
+- **Merge** (Routes & orders line): joins the **ticked bays** into one (choose the bay that stays; only the ticked drops move). It no longer works only for split orders.
+- **POD** upload: the screen shows the new report at once (it needed a filter press).
+- **Clear filters** (✕ next to the search): Planning goes back to how it opens — every bay collapsed and on the map, selection cleared; the Change report also clears the day.
+
+### Edits
+- **Change report** (all sections, not only tags): shows only what **differs from the original as imported**. A docket swapped back, an order moved back to its own bay / day, a customer edit reverted disappear from the report and the counters; the log keeps every step as history.
+- **POD:** one **status per order** (the comment stays one per customer). Uplift Control already has the status per uplift order.
+- **Planning:** the **Show on map** button is always the last (right-most) button of a customer line (rule).
+- **Planning:** the map filter **Uplifts** (not planned) starts **off** for everybody.
+
+## v0.13.02 — 2026-12-04
+
+### Features
+- **Report identification:** a Products report is no longer taken for an uplift report; the file name helps; **the user can change what a report is** in the preview, and the planner checks it would fit (Yes / No).
+- **POD:** wide list grouped by customer; Schedule pick and Planning (date) columns; products of each order with their status; inline comment box with **add**; red only on the CHECK area, Microlise ok in green; square drop box.
+- **Uplift Control:** orders of the same customer are one line (details toggle).
+- **Planning:** select all orders of a bay with one checkbox; **docket tags swap on click** (also in the Change report); **Merge bays…** (choose the bay that stays).
+- **Drop areas:** the Resources Upload sheet button takes dropped files.
+
+### Edits
+- **JDE orders** are P&W by default.
+- **Planning:** the Move / Defer buttons of each customer line are removed (the main buttons act on the ticked drops).
+
+## v0.13.0 — 2026-12-04
+
+First version after the application review. **The application is now called Transport HUB.** See [review-plan.md](review-plan.md) for what is done and what is planned.
+
+### Features
+- **Planning:** Move / Defer / Split / Merge on the Routes & orders line; **products of each order** (› toggle: 2nd item number, description, quantity, UOM); **JDE orders** (Products report orders not in the DIPS plan: confirm docket and bay, or ignore; no shipment flagged); **EMO** flag; **Google Maps** button; warning for different bays with the same driver.
+- **Manifest** (print and Excel, no PDF needed): front page and products per bay.
+- **POD outstanding** (Planning › POD): import, JDE status, user status list (CHECK, Microlise ok, Deferred day, Cancel, P&W, JDE stuck + own options), comments and a history that also keeps the planning changes of the order.
+- **Processes status** on Home: daily and route checklists, who and when kept in the plan.
+- **Printing:** summary page in the uplift PDF.
+
+### Edits
+- Application name: **Transport HUB**.
+- **New route:** only name, driver and truck are mandatory. **New order:** the customer name is required when the customer is not in the master.
+- **Printing:** more than one PDF per day is accepted; the Customer PO is no longer matched.
+- Tests no longer depend on the real date (fixed after login).
+
 ## v0.12.91 — 2026-12-03
 
 ### Features
