@@ -4,6 +4,11 @@ What changed in each version, grouped as **Features**, **Bug fixes** and **Edits
 
 > Versions before 0.9.1 were built before this repository existed. They contained company data, so they aren't published or documented here.
 
+## v0.13.05 — 2026-12-04
+
+### Features
+- **Clicking the traffic light refreshes the repository** (looks for a more recent plan) and then acts on the colour it shows: **green** → a message only, no window · **yellow** → the Save window · **red** → offers to open the most recent plan · **red + yellow** → the three ways (keep working, load the most recent plan, save as needs review).
+
 ## v0.13.04 — 2026-12-04
 
 ### Features
