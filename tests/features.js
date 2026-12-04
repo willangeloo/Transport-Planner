@@ -491,6 +491,7 @@ const ok=(c,m)=>{ console.log((c?'PASS ':'FAIL ')+m); if(!c) process.exitCode=1;
     // v0.12.91: every 5 minutes the repository is looked at again; a more recent plan = red
     ok(await r.evaluate(()=>__rpRepo.every)===300000,'the repository is refreshed every 5 minutes');
     ok(/ok/.test(await r.getAttribute('#saveSt','class')),'green = last plan and no changes');
+    await r.click('#saveSt'); await r.waitForTimeout(900); ok(!(await r.evaluate(()=>document.getElementById('scrim').classList.contains('on'))) && /Up to date/.test(await r.textContent('#toast')),'v0.13.05: clicking a green light refreshes the repository and opens no window');
     await r.click('[data-ucc] >> nth=0'); await r.waitForTimeout(500); ok(/warn/.test(await r.getAttribute('#saveSt','class')),'yellow = last plan and changes to be saved'); await r.click('[data-ucu] >> nth=0'); await r.waitForTimeout(500);
     await r.evaluate(()=>{ window.__TREE.PLANS=window.__TREE.PLANS||{}; const w=window.__TREE.PLANS.week_46=window.__TREE.PLANS.week_46||{}; w['v0.12.91_2026-11-11_09.00_Sam.json']={text:'{}',mod:Date.now()+600000}; });
     const chk=r.evaluate(()=>__rpRepo.check()); await r.waitForSelector('#repoBusy:not([hidden])',{timeout:3000});

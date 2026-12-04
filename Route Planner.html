@@ -2046,7 +2046,7 @@ const DATA = {customers:[], days:[]};   // customers come from MASTER_DEL_DETAIL
 <script>
 (function(){
 'use strict';
-const APP_VERSION='0.13.04';
+const APP_VERSION='0.13.05';
 // Pristine copy of this page (taken before the app touches the page) — used to write snapshot files.
 const PRISTINE = (()=>{ const c=document.documentElement.cloneNode(true); const e=c.querySelector('#embeddedPlan'); if(e) e.remove(); return '<!doctype html>\n'+c.outerHTML; })();
 let EMB=null; try{ const el=document.getElementById('embeddedPlan'); if(el) EMB=JSON.parse(el.textContent); }catch(e){ EMB=null; }
@@ -5392,10 +5392,16 @@ function waysWindow(){
    {onAct:a=>{ if(a==='keep') closeModal(); else if(a==='load'){ closeModal(); openNewer(); } else if(a==='save'){ closeModal(); saveWindow(); } }});
 }
 document.addEventListener('click',e=>{ if(e.target.closest('[data-saveway]')){ e.preventDefault(); waysWindow(); } });
-$('saveSt').addEventListener('click',()=>{ const st=saveState();
+// v0.13.05: clicking the light first refreshes the repository (looks for a more recent plan), then answers by the colour it shows now:
+// green = nothing to do (no window) · yellow = the Save window · red = open the most recent plan · red + yellow = the three ways
+$('saveSt').addEventListener('click',async()=>{
+  toast('Checking the repository…'); try{ await checkRepo(); }catch(e){}
+  const st=saveState(); updateSaveState();
+  if(st==='ok') return toast('Up to date: this is the most recent plan and there is nothing to save');
   if(st==='both') return waysWindow();
-  if(st==='bad'){ const n=RW.newer; return openModal(`<div class="mh"><h2>A more recent plan exists</h2></div><div class="mb"><div class="note warn">The repository has <b>“${esc(n.name)}”</b> (${esc(fmtTime(new Date(n.mod).toISOString()))}), more recent than the plan you are working on. You have no unsaved changes.</div></div><div class="mf"><button class="btn" data-act="close">Close</button><button class="btn pri" data-act="open">Open the most recent plan</button></div>`,{onAct:a=>{ if(a==='open'){ closeModal(); openNewer(); } }}); }
-  toast($('saveSt').title); });
+  if(st==='warn') return saveWindow();
+  const n=RW.newer; openModal(`<div class="mh"><h2>A more recent plan exists</h2></div><div class="mb"><div class="note warn">The repository has <b>“${esc(n.name)}”</b> (${esc(fmtTime(new Date(n.mod).toISOString()))}), more recent than the plan you are working on. You have no unsaved changes.</div></div><div class="mf"><button class="btn" data-act="close">Close</button><button class="btn pri" data-act="open">Open the most recent plan</button></div>`,{onAct:a=>{ if(a==='open'){ closeModal(); openNewer(); } }});
+});
 async function savePlanFile(saveAs, confirmed){
   if(!guard('edit','save plans')) return;
   const review=saveState()==='both';   // v0.13.04: saving over a more recent plan = the file is tagged "needs review"
