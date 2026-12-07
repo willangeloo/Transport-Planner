@@ -14,6 +14,7 @@ const MOCK=`(()=>{ const b2u=b=>Uint8Array.from(atob(b),c=>c.charCodeAt(0));
     async *values(){ for await (const [,h] of this.entries()) yield h; },
     async getFileHandle(n,o){ if(!node[n]){ if(!(o&&o.create)) throw new DOMException('nf','NotFoundError'); node[n]={text:''}; } return fileH(n,node[n]); },
     async getDirectoryHandle(n,o){ if(!node[n]){ if(!(o&&o.create)) throw new DOMException('nf','NotFoundError'); node[n]={}; } return dirH(n,node[n]); },
+    async removeEntry(n){ delete node[n]; },
     async queryPermission(){ return 'granted'; }, async requestPermission(){ return 'granted'; }});
   window.showDirectoryPicker=async()=>dirH('Route_planning',window.__TREE); window.showSaveFilePicker=undefined; })();`;
 // a browser context that serves the libraries locally, blocks everything else and holds the demo folder

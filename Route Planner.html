@@ -4998,14 +4998,14 @@ const _idbGet=idb.get.bind(idb); idb.get=async k=>{ const v=await _idbGet(k).cat
 // ---- 2. the users file, listed from MASTER_DATA (like Open plan)
 async function listUsersFiles(){
   const md=await subDirIf(FOLDER.handle,['MASTER_DATA']); if(!md) return {md:null, files:[]};
-  const files=[]; for await (const [n,h] of md.entries()) if(h.kind==='file' && /^users.*\.json$/i.test(n)){ const f=await h.getFile(); files.push({name:n, mod:f.lastModified, file:f}); }
+  // v0.13.10: the company file is named after the company (“Demo Transport Ltd.json”); an old users*.json is still read
+  const files=[]; for await (const [n,h] of md.entries()) if(h.kind==='file' && /\.json$/i.test(n)){ const f=await h.getFile(); if(!/^users.*\.json$/i.test(n)){ let ok=false; try{ ok=/"users"\s*:\s*\[/.test(await f.slice(0,200000).text()); }catch(e){} if(!ok) continue; } files.push({name:n, mod:f.lastModified, file:f}); }
   return {md, files:files.sort((a,b)=>b.mod-a.mod)};
 }
 async function gateUsersFile(msg, pick){
   let L; try{ L=await listUsersFiles(); }catch(e){ return gateHome('Could not read the company folder: '+esc(e&&e.message||e)); }
   const relink='<button class="btn" data-act="relink" style="margin-right:auto">📁 Change folder…</button>';
-  if(!L.md || !L.files.length) return gateModal(`<div class="mh"><h2>No users file found</h2><div class="muted small">📁 ${esc(FOLDER.name)}</div></div><div class="mb">${msg?`<div class="note warn">${msg}</div>`:''}<div class="note warn">${L.md?'There is no <b>users.json</b> in <b>MASTER_DATA</b>.':'This folder has no <b>MASTER_DATA</b> subfolder — is it the right folder?'} The Route Planner can't be used without the company's users file. Ask a Master user to put <b>users.json</b> in <b>MASTER_DATA</b>.</div></div>
-    <div class="mf">${relink}<button class="btn pri" data-act="refresh">↻ Check again</button></div>`,{onAct:a=>{ if(a==='relink') return linkRoot(); if(a==='refresh') gateUsersFile(); }});
+  if(!L.md || !L.files.length) return companyNotFound(msg, !!L.md);
   const last=load(UFILEKEY,'');
   const chosen = !pick && (L.files.length===1 ? L.files[0] : L.files.find(f=>f.name===last));
   if(chosen) return readUsersFile(chosen, msg);
@@ -5014,6 +5014,27 @@ async function gateUsersFile(msg, pick){
     <div class="mlist fblist">${L.files.map((f,i)=>`<label class="fbrow"><input type="radio" name="uf" value="${i}" ${f.name===last?'checked':''}><span class="fn">${esc(f.name)}</span><span class="muted small">${fmtD(f.mod)}</span></label>`).join('')}</div></div>
     <div class="mf">${relink}<button class="btn pri" data-act="use">Use this file</button></div>`,
     {onAct:a=>{ if(a==='relink') return linkRoot(); if(a==='use'){ const i=$('modal').querySelector('input[name=uf]:checked'); if(i) readUsersFile(L.files[+i.value]); } }});
+}
+// v0.13.10: no company file in the repository: change the repository, check again, or create a new company from scratch
+function companyNotFound(msg, hasMd){
+  gateModal(`<div class="mh"><h2>Company not found</h2><div class="muted small">📁 ${esc(FOLDER.name)}</div></div><div class="mb">${msg?`<div class="note warn">${msg}</div>`:''}<div class="note warn">${hasMd?'There is no company file in <b>MASTER_DATA</b>.':'This folder has no <b>MASTER_DATA</b> subfolder.'} Change the repository, check it again, or create a new company here.</div></div>
+    <div class="mf"><button class="btn" data-act="relink" style="margin-right:auto">📁 Change Repo</button><button class="btn" data-act="refresh">↻ Check Again</button><button class="btn pri" data-act="newco">＋ Create new Company</button></div>`,{onAct:a=>{ if(a==='relink') return linkRoot(); if(a==='refresh') return gateUsersFile(); if(a==='newco') return newCompany(); }});
+}
+function newCompany(err){
+  gateModal(`<div class="mh"><h2>Create new Company</h2><div class="muted small">📁 ${esc(FOLDER.name)} becomes the company's repository</div></div><div class="mb">${err?`<div class="note warn">${esc(err)}</div>`:''}
+    <div><label>Company name</label><input type="text" id="ncName" placeholder="e.g. Acme Transport" autocomplete="off"></div>
+    <div><label>Your name (you are the first Master user)</label><input type="text" id="ncUser" placeholder="Your name" autocomplete="off"></div>
+    <div class="note info">The folders <b>MASTER_DATA</b>, <b>REPORTS</b>, <b>PLANS</b> and <b>CHECK_SHEETS</b> are created in the repository and the company file is saved in MASTER_DATA. The customers and fixed routes are not needed to start: upload them later, with the reports.</div></div>
+    <div class="mf"><button class="btn" data-act="back" style="margin-right:auto">← Back</button><button class="btn pri" data-act="create">Create company</button></div>`,
+    {onAct:async a=>{ if(a==='back') return gateUsersFile(); if(a!=='create') return;
+      const co=$('ncName').value.trim(), me=$('ncUser').value.trim(); if(!co||!me) return newCompany('Fill in the company name and your name.');
+      const fn=safeName(co).replace(/[.]+$/,'')+'.json';
+      try{ const root=FOLDER.handle; const md=await subDir(root,'MASTER_DATA'); await subDir(root,'REPORTS'); await subDir(root,'PLANS'); const cs=await subDir(root,'CHECK_SHEETS'); await subDir(cs,'JDE'); await subDir(cs,'UPLIFTS');
+        const j={company:co, users:[{name:me, role:'MASTER', path:FOLDER.name}]};
+        const fh=await md.getFileHandle(fn,{create:true}); const w=await fh.createWritable(); await w.write(new Blob([JSON.stringify(j,null,2)],{type:'application/json'})); await w.close();
+        store(UFILEKEY,fn); toast(`Company “${co}” created`); gateUsersFile(); }
+      catch(e){ newCompany('Could not create the company in this folder: '+(e&&e.message||e)); } }});
+  setTimeout(()=>{ const i=$('ncName'); if(i) i.focus(); },0);
 }
 async function readUsersFile(f, msg){
   let j=null; try{ j=JSON.parse(await f.file.text()); }catch(e){ return gateUsersFile(`“${esc(f.name)}” is not a valid JSON file.`, true); }
@@ -5090,7 +5111,10 @@ async function enterAs(name, quiet){
 async function writeUsersFile(){
   const md=await subDirIf(FOLDER.handle,['MASTER_DATA']); if(!md) throw new Error('MASTER_DATA not found');
   const j=Object.assign({company:companyName()}, UCFG.bi?{deliveryShortagesUrl:UCFG.bi}:{}, Array.isArray(UCFG.dash)?{dashboards:UCFG.dash.map(d=>({id:d.id,title:d.title,url:d.url||''}))}:{}, UCFG.bays&&Object.keys(UCFG.bays).length?{bayColours:UCFG.bays}:{}, UCFG.shareComputers?{shareComputers:true}:{}, {users:UCFG.users.map(u=>Object.assign({name:u.name, role:u.role, path:u.path||''}, u.device?{device:u.device}:{}))});
-  const fh=await md.getFileHandle(UCFG.file,{create:true}); const w=await fh.createWritable(); await w.write(new Blob([JSON.stringify(j,null,2)],{type:'application/json'})); await w.close();
+  // v0.13.10: the company file is named after the company; an old users.json (or a file of an earlier name) is replaced by it
+  const want=companyName()?safeName(companyName()).replace(/[.]+$/,'')+'.json':UCFG.file, old=UCFG.file;
+  const fh=await md.getFileHandle(want,{create:true}); const w=await fh.createWritable(); await w.write(new Blob([JSON.stringify(j,null,2)],{type:'application/json'})); await w.close();
+  if(want!==old){ UCFG.file=want; store(UFILEKEY,want); try{ if(typeof md.removeEntry==='function') await md.removeEntry(old); }catch(e){} }
   store(UCFGKEY,UCFG);
 }
 function openPathEdit(target){
