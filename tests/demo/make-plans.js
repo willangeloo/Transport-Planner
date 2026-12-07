@@ -16,7 +16,7 @@ const ORDER=['Mon','Tue','Wed','Thu','Fri']; const dayKey=(wk,wd)=>{ const d=new
   const at=t=>p.clock.setFixedTime(new Date(t)); const closeModal=async()=>{ if(await p.isVisible('#scrim.on')) await p.evaluate(()=>{ const x=document.querySelector('#modal [data-act=close]'); if(x) x.click(); }); };
   const saveNow=async()=>{ await p.click('#saveBtn'); await p.click('#modal [data-act=json]'); await p.waitForTimeout(800); await closeModal(); };
   for(const {wk,files} of WEEKS){
-    await p.click('nav [data-tab=plan]'); await p.click('#uploadBtn'); await p.waitForSelector('input[name=fb]');
+    await p.evaluate(()=>window.__rpNav.show('plan')); await p.click('#uploadBtn'); await p.waitForSelector('input[name=fb]');
     await p.click(`#modal [data-act="w:${wk}"]`); await p.waitForTimeout(300);
     for(const wd of files) for(const k of ['DIPS_Plan','RES']) await p.check(`input[value="REPORTS/week_${wk}/${k}_${wd}.xlsx"]`);
     await p.click('#fbOk'); await p.waitForSelector('[data-act=add]',{timeout:120000}); await p.click('[data-act=add]'); await p.waitForTimeout(1500);

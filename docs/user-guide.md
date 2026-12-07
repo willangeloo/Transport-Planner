@@ -1,6 +1,15 @@
 # Transport HUB — user guide
 
-How to do each task in the Transport HUB (v0.13.0; the file is still `Route Planner.html`). The screenshots come from a small made-up one-week data set (the demo folder in [`demo/`](../demo/README.md) holds a whole made-up month), so you can follow along and present it to the team without using company files.
+How to do each task in the Transport HUB (v0.13.10; the file is still `Route Planner.html`). The screenshots come from a small made-up one-week data set (the demo folder in [`demo/`](../demo/README.md) holds a whole made-up month), so you can follow along and present it to the team without using company files.
+
+> **What changed in v0.13.10** (the sections below still describe v0.13.0 where they differ; see the [changelog](CHANGELOG.md)):
+> - **Headings:** Overview (Home, POD, Dashboards › SOP, Delivery Shortages, other Power BI dashboards) · Planning (Planning, Uplift, Resources, Printing) · Ops Data (Customers; Crew and Vehicle not implemented yet) · **Summary** (the Change report) · Options. Clicking a heading opens its sub-headings; only Overview changes the screen (Home).
+> - **Uploading:** every upload button (click it or drop files on it) opens **Upload Checking**: check or change the **type** and **date** of each file (✓ fits / ⚠ does not fit), add more files, then **Confirm and upload**. Nothing is saved in the company folder before you confirm.
+> - **Company file:** `MASTER_DATA/<Company name>.json` replaces `users.json`. With no company file, the start offers **Change Repo**, **Check Again** or **Create new Company**.
+> - **Plans** are saved as `yyyy-mm-dd_HH.MM.json` in the week of the last day open; the Reports window shows who saved them and with which version.
+> - **The version button** (top left) lists the latest file of each type.
+> - **Options:** Users configuration on the page, Dashboards, Files uploaded by type, Customize (honeycomb colour picker, saved for everyone), Themes. Sections fold.
+> - **Uplift not done:** choose **Try again** or **Cancel the uplift**.
 
 **Contents**
 

@@ -51,6 +51,7 @@ body.hassub main{height:calc(100% - var(--hh,54px) - 38px)}
 .subnav button:hover{color:#fff}.subnav button.on{color:#fff;border-bottom-color:var(--accent-2,#2dd4bf)}
 .subnav button.dis{color:#5d7183;cursor:not-allowed}.subnav button.dis small{font-size:10px;font-style:italic;margin-left:4px}
 .subnav-sep{align-self:center;color:#7f93a4;margin:0 2px 0 8px}.subnav button.lv3{font-size:12px;padding:0 10px}
+@media (max-width:1100px){.subnav{height:auto;min-height:38px;flex-wrap:wrap;row-gap:0;padding:0 10px}.subnav button{height:34px;padding:0 9px}.subnav button.lv3{padding:0 7px}}
 nav button.open{background:rgba(255,255,255,.08)}
 .tab{display:none;height:100%}
 .tab.on{display:grid}
@@ -652,6 +653,7 @@ html[data-theme=dark] .hball.none{background:#0a1016;color:#6b7c8c;border-color:
 @media (max-width:820px){ .cuwrap{grid-template-columns:1fr} }
 /* v0.13.10: one upload button everywhere (click or drop), the size of Resources' Upload sheet */
 .upbtn{display:inline-flex;align-items:center;gap:6px;white-space:nowrap;border-style:dashed!important;cursor:pointer;width:auto;flex:none}
+.rep-head .btn{white-space:nowrap}
 .upbtn.over,.upbtn:focus{border-color:var(--accent)!important;background:var(--accent-soft);outline:none}
 .upadd{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin:6px 0 10px}
 .uptbl td{vertical-align:middle}.uptbl select,.uptbl input[type=date]{font:inherit;font-size:12.5px;padding:3px 6px}
@@ -759,7 +761,7 @@ html[data-theme=dark] .hball.none{background:#0a1016;color:#6b7c8c;border-color:
       <div class="rep-head">
         <div>
           <div class="muted small" id="rSub">Planning changes vs. uploaded files</div>
-          <h1>Route change report</h1>
+          <h1>Summary</h1>
           <div class="print-only small" id="printMeta"></div>
         </div>
         <div class="spacer"></div>
@@ -2890,7 +2892,7 @@ $('tab-upl').addEventListener('click',e=>{
 const BI={src:''};
 function renderShortages(){
   const el=$('tab-shortages'); const url=UCFG?UCFG.bi:'';
-  if(!url){ BI.src=''; el.innerHTML=`<div class="bi-bar"><h1>📊 Delivery Shortages</h1></div><div class="bi-empty"><div class="note warn">The Delivery Shortages report is not set up yet.${can('users')?'':' Ask a Master to add its link in <b>Options › Users</b>.'}</div>${can('users')?`<div style="margin-top:12px"><label>Power BI report link</label><div class="muted small" style="margin:2px 0 6px">Paste the report link or the whole embed code (&lt;iframe …&gt;). It is saved in users.json for everyone.</div><div class="row"><input type="text" id="biNew" placeholder="https://app.powerbi.com/reportEmbed?reportId=…" style="flex:1"><button class="btn pri" id="biSave">Save link</button></div></div>`:''}</div>`;
+  if(!url){ BI.src=''; el.innerHTML=`<div class="bi-bar"><h1>📊 Delivery Shortages</h1></div><div class="bi-empty"><div class="note warn">The Delivery Shortages report is not set up yet.${can('users')?'':' Ask a Master to add its link in <b>Options › Dashboards</b>.'}</div>${can('users')?`<div style="margin-top:12px"><label>Power BI report link</label><div class="muted small" style="margin:2px 0 6px">Paste the report link or the whole embed code (&lt;iframe …&gt;). It is saved in the company file for everyone.</div><div class="row"><input type="text" id="biNew" placeholder="https://app.powerbi.com/reportEmbed?reportId=…" style="flex:1"><button class="btn pri" id="biSave">Save link</button></div></div>`:''}</div>`;
     const b=$('biSave'); if(b) b.onclick=()=>saveBiLink($('biNew').value).then(()=>{ if(curTab==='shortages') renderShortages(); }); return; }
   if(BI.src===url && $('biFrame')) return;      // keep the loaded report when switching tabs
   BI.src=url;
@@ -6797,6 +6799,7 @@ window.__rpMaps={cMap:()=>cMap, pMap:()=>pMap, pCount:()=>Object.keys(pMarkers).
 window.__rpPrint={state:JS, replan:jpReplan, loadPdfLibs, selPages:jpSelPages, upl:JU};
 window.__rpRepo={check:()=>checkRepo(), every:REPO_EVERY, state:()=>({newer:RW.newer, busy:RW.busy})};
 window.__rpUpl={plan:()=>uplPlan(), prop:()=>uplProposals(), state:()=>S.upl, markers:()=>Object.keys(uMarkers), prod:()=>S.prod};
+window.__rpNav={show:t=>showTab(t)};
 
 // ---------- boot ----------
 indexDays(); normalizeState(); save();
