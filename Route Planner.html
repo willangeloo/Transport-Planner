@@ -622,6 +622,13 @@ html[data-theme=dark] .uplbtn.off{background:transparent;color:#cbd5e1}
 html[data-theme=dark] .hball.none{background:#0a1016;color:#6b7c8c;border-color:#2a3846} html[data-theme=dark] .hball.none .st{background:#1a2430;color:#8a9aaa}
 .hball.today{outline:3px solid var(--accent);outline-offset:2px}
 .hwk{display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+/* v0.13.10: one upload button everywhere (click or drop), the size of Resources' Upload sheet */
+.upbtn{display:inline-flex;align-items:center;gap:6px;white-space:nowrap;border-style:dashed!important;cursor:pointer;width:auto;flex:none}
+.upbtn.over,.upbtn:focus{border-color:var(--accent)!important;background:var(--accent-soft);outline:none}
+.upadd{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin:6px 0 10px}
+.uptbl td{vertical-align:middle}.uptbl select,.uptbl input[type=date]{font:inherit;font-size:12.5px;padding:3px 6px}
+.upic{display:inline-flex;align-items:center;justify-content:center;width:22px;height:22px;border-radius:50%;font-weight:700;font-size:13px}
+.upic.ok{background:#dcf3e4;color:#137a3a}.upic.bad{background:#fde7d9;color:#b4500e}
 </style>
 </head>
 <body>
@@ -2492,7 +2499,7 @@ function renderPod(){
     return n?`<div class="uc-cm" title="${esc(n.u.note)}">${esc(n.u.note)}</div><div class="muted small">${esc((n.h&&n.h.by)||'')}${n.h&&n.h.by?' · ':''}${esc(n.h?fmtAt(String(n.h.ts).slice(0,16)).slice(0,9):'')}</div>`:'<div class="muted">—</div>'; };
   const lines=u=>!POD_OPEN.has(u.no)?'':`<tr class="uc-lines"><td></td><td colspan="9"><table class="uc-ltbl"><thead><tr><th>Order ${esc(u.no)} · product</th><th>Description</th><th style="text-align:right">Quantity</th><th>Status</th></tr></thead><tbody>${(u.ls||[]).map(l=>`<tr><td><b>${esc(l[0]||'—')}</b></td><td>${esc(l[1])}</td><td style="text-align:right">${l[2]==null?'':esc(l[2])}</td><td>${esc(l[3]||'')}</td></tr>`).join('')||'<tr><td colspan="4" class="muted">The report has no product lines for this order.</td></tr>'}</tbody></table></td></tr>`;
   el.innerHTML=`<div class="rep"><div class="rep-head"><div><div class="muted small">Planning › POD · the deliveries of the depot not charged yet, from the newest POD report</div><h1>POD outstanding</h1></div><div class="spacer"></div>
-     <button class="btn no-viewer" data-pod="load" title="Load a POD report from REPORTS › week_XX">📁 From the company folder</button>${ro?'':`<label class="uc-drop no-viewer" id="podDrop" tabindex="0" title="Drop the POD report here, or click to choose it"><input type="file" id="podFile" accept=".xlsx,.xls,.xlsm" multiple hidden><b>⤒</b><span>Drop POD report</span></label>`}</div>
+     <button class="btn no-viewer" data-pod="load" title="Load a POD report from REPORTS › week_XX">📁 From the company folder</button>${ro?'':`${dropBtn('podDrop','Upload POD report','',true,'podFile')}`}</div>
     ${last?`<div class="note info" style="margin-bottom:12px">Outstanding as of the report of <b>${esc(fmtAt(last.at))}</b> (${esc(last.file)}): <b>${open.length}</b> order${open.length!==1?'s':''} · <b>${groups.length}</b> customer${groups.length!==1?'s':''}. An order that is not in the newest report any more is complete or cancelled (archive).</div>`:'<div class="note warn" style="margin-bottom:12px">No POD report loaded yet. Load the newest <b>POD</b> report from REPORTS › week_XX (Reports › Delivery Control) or drop it in the box.</div>'}
     <div class="kpis">${[['','all',open.length]].concat(podOpts().map(o=>[o,o,cnt(o)])).map(([f,t,n])=>`<div class="kpi click ${PD.f===f&&!PD.arch?'on2':''}" data-podf="${esc(f)}"><b>${n}</b><span>${f===''?'outstanding':esc(t)}</span></div>`).join('')}<div class="kpi click ${PD.arch?'on2':''}" data-podarch="1"><b>${all.filter(u=>u.closed).length}</b><span>complete / cancelled</span></div></div>
     <div class="card"><h2>✍ ${PD.arch?'Archive':'Outstanding'} <span class="muted" style="font-weight:400">(${rows.length} order${rows.length!==1?'s':''} · ${groups.length} customer${groups.length!==1?'s':''})</span><span class="spacer"></span><input type="search" id="podQ" class="secf" placeholder="Search order, customer, product, status, comment…" value="${esc(PD.q)}"><button type="button" class="sclr" data-podclr="1" title="Clear the search and the filters of this page" aria-label="Clear filters">✕</button></h2>
@@ -2500,14 +2507,9 @@ function renderPod(){
        <td><b>${esc(g.name)}</b><div class="muted">${esc(g.ship)}</div></td><td>${sub(g,u=>esc(u.status||'—'))}</td><td style="text-align:right;white-space:nowrap">${sub(g,u=>esc(money(u.value)))}</td><td style="white-space:nowrap">${sub(g,u=>u.pick?esc(dayLbl(u.pick)):'—')}</td><td style="white-space:nowrap">${sub(g,u=>{ const d=podPlanDate(u.no); return d?esc(dayLbl(d)):'<span class="muted">—</span>'; })}</td>
        <td>${sub(g,sel)}</td><td class="pod-cm">${lastNote(g)}${ro||g.items.every(u=>u.closed)?'':`<div class="pod-add"><input type="text" data-podni="${esc(g.key)}" placeholder="Add a comment…" autocomplete="off"><button class="btn sm" data-podadd="${esc(g.key)}">add</button></div>`}</td><td>${sub(g,u=>`<button class="ibtn" data-podh="${esc(u.no)}" title="History of order ${esc(u.no)}" aria-label="History of ${esc(u.no)}">${INFO_SVG}</button>`)}</td></tr>${g.items.map(lines).join('')}`).join('')}</tbody></table>`:'<div class="empty small">No orders here.</div>'}</div></div>`;
   const qi=$('podQ'); if(qi) qi.oninput=e=>{ PD.q=e.target.value; const pos=e.target.selectionStart; renderPod(); const n=$('podQ'); n.focus(); n.setSelectionRange(pos,pos); };
-  const dz=$('podDrop'), fi=$('podFile'); if(dz&&fi){ fi.onchange=()=>{ const fs_=Array.from(fi.files); fi.value=''; if(fs_.length) podDrop(fs_); }; dz.addEventListener('keydown',e=>{ if(e.key==='Enter'||e.key===' '){ e.preventDefault(); fi.click(); } }); dz.addEventListener('dragover',e=>{ e.preventDefault(); dz.classList.add('over'); }); dz.addEventListener('dragleave',()=>dz.classList.remove('over')); dz.addEventListener('drop',e=>{ e.preventDefault(); dz.classList.remove('over'); if(e.dataTransfer&&e.dataTransfer.files.length) podDrop(e.dataTransfer.files); }); }
   $('tab-pod').querySelectorAll('[data-podni]').forEach(i=>i.addEventListener('keydown',e=>{ if(e.key==='Enter'){ e.preventDefault(); podAddNote(i.dataset.podni,i.value); } }));
 }
-async function podDrop(files){
-  if(!guard('edit','load reports')) return; if(typeof XLSX==='undefined') return toast('The Excel library needs an internet connection');
-  const ok=[], bad=[]; for(const f of Array.from(files)){ if(!/\.xls[xm]?$/i.test(f.name)){ bad.push(`“${f.name}” is not an Excel file`); continue; } try{ const wb=await readWorkbook(f); if(wb.SheetNames.some(n=>findHeader(sheetRows(wb.Sheets[n]),['ORDER NUMBER']))){ f.__forceKind='pod'; ok.push(f); } else bad.push(`“${f.name}” has no Order Number column — not a POD report`); }catch(e){ bad.push(`“${f.name}” could not be read`); } }
-  if(bad.length) toast(bad.join(' · ')); if(ok.length) uploadFromComputer(ok);
-}
+function podDrop(files){ return uploadFromComputer(files,{hint:'pod'}); }
 // a comment of a customer line is written into the history of each of its orders
 function podAddNote(key,text){ const v=String(text||'').trim(); if(!v) return; if(!guard('edit','write comments')) return; podGroups(podList().filter(u=>!u.closed)).filter(g=>g.key===key).forEach(g=>g.items.forEach(u=>{ u.note=v; podHist(u,'Comment',{note:v}); })); save(); renderPod(); }
 function podSetStatus(key, val, extra){ if(!guard('edit','change POD status')) return; podList().filter(u=>!u.closed && String(u.no)===String(key)).forEach(u=>{ const was=podStatusTxt(u); u.us=val; if(val==='Deferred day') u.dd=extra||u.dd||''; else delete u.dd; podHist(u,'Status: '+podStatusTxt(u),{note:'was '+was}); }); save(); renderPod(); }
@@ -2706,7 +2708,7 @@ function renderUplCtl(){
   const open=all.filter(u=>!u.closed), done=all.filter(u=>u.closed);
   const reps=U.reports.slice().sort((a,b)=>b.at.localeCompare(a.at)||b.loadedAt.localeCompare(a.loadedAt)); const last=reps.find(r=>!r.old);
   const head=`<div class="rep-head"><div><div class="muted small">Planning › Uplift Control · uplifts outstanding from the newest report, matched with the deliveries; a match is planned once you confirm it</div><h1>Uplift Control</h1></div><div class="spacer"></div>
-    <button class="btn no-viewer" data-uc="load" title="Load an uplifts outstanding report from REPORTS › week_XX">📁 From the company folder</button><button class="btn" data-uc="print" title="Upload the uplift docket PDF and print by route">🖨 Printing › Uplift</button><button class="btn" data-uc="export" title="Summary and Archive sheets, in the layout of the Uplift control workbook">⤓ Export Excel</button>${ro?'':`<label class="uc-drop no-viewer" id="ucDrop" tabindex="0" title="Drop the uplifts report here, or click to choose it. Its time and day are the moment you upload it (now: ${esc(fmtAt(uplReportAt()))})"><input type="file" id="ucFile" accept=".xlsx,.xls,.xlsm" multiple hidden><b>⤒</b><span>Drop uplifts report</span></label>`}</div>
+    <button class="btn no-viewer" data-uc="load" title="Load an uplifts outstanding report from REPORTS › week_XX">📁 From the company folder</button><button class="btn" data-uc="print" title="Upload the uplift docket PDF and print by route">🖨 Printing › Uplift</button><button class="btn" data-uc="export" title="Summary and Archive sheets, in the layout of the Uplift control workbook">⤓ Export Excel</button>${ro?'':`${dropBtn('ucDrop','Upload uplifts report','',true,'ucFile')}`}</div>
     <div class="jp-modes" style="margin-bottom:12px;display:inline-flex"><button data-ucv="sum" class="${UC.view==='sum'?'on':''}">Uplift summary</button><button data-ucv="days" class="${UC.view==='days'?'on':''}">Planned days</button></div>
     ${last?`<div class="note info" style="margin-bottom:12px">Outstanding as of the report of <b>${esc(fmtAt(last.at))}</b> (${esc(last.file)}). <b>${Object.keys(pr).length}</b> match${Object.keys(pr).length!==1?'es':''} with a delivery to confirm in <b>Planned days</b>.</div>`:'<div class="note warn" style="margin-bottom:12px">No uplifts report loaded yet. Load the newest <b>UPLIFTS</b> / <b>CU_Rep</b> report from REPORTS › week_XX.</div>'}`;
   if(UC.view==='days'){ el.innerHTML=`<div class="rep">${head}${ucDaysHtml(cc,ro)}</div>`; ucWireDrop(); return; }
@@ -2734,19 +2736,9 @@ function renderUplCtl(){
   const qi=$('ucQ'); if(qi) qi.oninput=e=>{ UC.q=e.target.value; const pos=e.target.selectionStart; renderUplCtl(); const n=$('ucQ'); n.focus(); n.setSelectionRange(pos,pos); };
   ucWireDrop();
 }
-// v0.12.4: the box on top of Uplift Control: drop (or choose) the uplifts report; it is saved in its folder and imported — its time is the upload time
-async function uplDrop(files){
-  if(!guard('edit','load reports')) return; if(typeof XLSX==='undefined') return toast('The Excel library needs an internet connection');
-  const ok=[], bad=[];
-  for(const f of Array.from(files)){ if(!/\.xls[xm]?$/i.test(f.name)){ bad.push(`“${f.name}” is not an Excel file`); continue; }
-    try{ const wb=await readWorkbook(f); if(classifyWorkbook(wb)==='upl') ok.push(f); else bad.push(`“${f.name}” is not an uplifts report`); }catch(e){ bad.push(`“${f.name}” could not be read`); } }
-  if(bad.length) toast(bad.join(' · ')); if(ok.length) uploadFromComputer(ok);
-}
-function ucWireDrop(){ const dz=$('ucDrop'), fi=$('ucFile'); if(!dz||!fi) return;
-  fi.onchange=()=>{ const fs_=Array.from(fi.files); fi.value=''; if(fs_.length) uplDrop(fs_); };
-  dz.addEventListener('keydown',e=>{ if(e.key==='Enter'||e.key===' '){ e.preventDefault(); fi.click(); } });
-  dz.addEventListener('dragover',e=>{ e.preventDefault(); dz.classList.add('over'); }); dz.addEventListener('dragleave',()=>dz.classList.remove('over'));
-  dz.addEventListener('drop',e=>{ e.preventDefault(); dz.classList.remove('over'); if(e.dataTransfer&&e.dataTransfer.files.length) uplDrop(e.dataTransfer.files); }); }
+// v0.12.4 → v0.13.10: the Upload button of Uplift Control opens the Upload Checking window (its time is the upload time)
+function uplDrop(files){ return uploadFromComputer(files,{hint:'upl'}); }
+function ucWireDrop(){}
 // Planned days: the deliveries of a day that match an outstanding uplift — the planner confirms them (then they are planned, "Auto")
 function ucDaysHtml(cc, ro){
   const dk=ucDayKey(); UC.day=dk; if(!dk) return '<div class="card"><div class="empty">No planning day loaded.</div></div>';
@@ -3370,13 +3362,28 @@ let modalOpts=null;
 function openModal(html,opts){ $('modal').classList.remove('wide','xwide'); $('modal').innerHTML=html; modalOpts=opts||{}; $('scrim').classList.add('on'); }
 function closeModal(force){ if(!force && modalOpts && modalOpts.lock) return; if(modalOpts&&modalOpts.onClose) modalOpts.onClose(); $('scrim').classList.remove('on'); $('modal').classList.remove('wide','xwide'); modalOpts=null;
   if(typeof GATE!=='undefined' && GATE && !EMB) setTimeout(()=>{ if(GATE && !$('scrim').classList.contains('on')) gateHome(); },50); }
+// v0.13.10: a window closes only on a full click outside it (pressed AND released on the backdrop): selecting text inside and releasing outside keeps it open
+let scrimDown=false; $('scrim').addEventListener('mousedown',e=>{ scrimDown=e.target===$('scrim'); });
 $('scrim').addEventListener('click',e=>{
-  if(e.target===$('scrim')) return closeModal();   // ignored for the locked start window
+  if(e.target===$('scrim')){ const full=scrimDown; scrimDown=false; if(full) closeModal(); return; }   // ignored for the locked start window
   const a=e.target.closest('[data-act]'); if(!a) return;
   if(a.dataset.act==='close') return closeModal();
   if(modalOpts&&modalOpts.onAct) modalOpts.onAct(a.dataset.act, a);
 });
 document.addEventListener('keydown',e=>{ if(e.key==='Escape' && $('scrim').classList.contains('on')) closeModal(); });
+// v0.13.10: ONE kind of upload button everywhere (the size of Resources' “Upload sheet”): click to choose files or drop them on it
+const DROPS={};
+function dropBtn(id, label, accept, multiple, inputId){ return `<label class="btn upbtn no-viewer" id="${id}" data-drop="${id}" tabindex="0" title="Click to choose files, or drop them here">⤒ ${esc(label)} <span class="muted small">(or drop here)</span><input type="file" id="${inputId||id+'File'}" ${accept?`accept="${accept}"`:''} ${multiple?'multiple':''} hidden></label>`; }
+const dropFor = e => e.target && e.target.closest && e.target.closest('label[data-drop]');
+document.addEventListener('change',e=>{ const l=dropFor(e); if(!l||e.target.type!=='file') return; const fs_=Array.from(e.target.files||[]); e.target.value=''; const fn=DROPS[l.dataset.drop]||uploadFromComputer; if(fs_.length) fn(fs_); });
+document.addEventListener('dragover',e=>{ const l=dropFor(e); if(l){ e.preventDefault(); l.classList.add('over'); } });
+document.addEventListener('dragleave',e=>{ const l=dropFor(e); if(l) l.classList.remove('over'); });
+document.addEventListener('drop',e=>{ const l=dropFor(e); if(!l) return; e.preventDefault(); l.classList.remove('over'); const fs_=Array.from((e.dataTransfer&&e.dataTransfer.files)||[]); const fn=DROPS[l.dataset.drop]||uploadFromComputer; if(fs_.length) fn(fs_); });
+document.addEventListener('keydown',e=>{ const l=dropFor(e); if(l && (e.key==='Enter'||e.key===' ') && e.target===l){ e.preventDefault(); const i=l.querySelector('input[type=file]'); if(i) i.click(); } });
+DROPS.upAdd=fs_=>uploadFromComputer(fs_);
+DROPS.fbDrop=fs_=>uploadFromComputer(fs_);
+DROPS.ucDrop=fs_=>uploadFromComputer(fs_,{hint:'upl'});
+DROPS.podDrop=fs_=>uploadFromComputer(fs_,{hint:'pod'});
 const REASONS=['Truck at capacity','Customer closed / not available','Time window conflict','Route rebalancing','Vehicle / driver unavailable','Customer request','Other'];
 function dropListHtml(keys){ return `<div class="mlist">${keys.map(k=>{const d=view.drops[k]; return `<div><span>${esc(d.name)}${d.grp?' <span class="flag sp">split</span>':''} <span class="muted small">· ${esc(routeName(d.day,d.load))} · ${d.uids.map(u=>esc(ORD[u].o)).join(', ')}</span></span><b>${kg(d.kg)} kg</b></div>`;}).join('')}</div>`; }
 function routeOptions(dayKey, exclude){
@@ -4031,7 +4038,8 @@ function parseDays(planFiles, resFiles, cm){
   const resSheets=[];
   resFiles.forEach(f=>f.wb.SheetNames.forEach(n=>{
     const rows=sheetRows(f.wb.Sheets[n]); const h=findHeader(rows,['SHIPMENT','BAY']); if(!h) return;
-    const cands=[nameDate(n,f.week),nameDate(f.name,f.week)].filter(Boolean); const nd=cands.find(x=>x.dm)||cands[0]||{};
+    const ud=f.dateSet&&f.date?{dm:fmtDM(f.date),dow:dateDow(f.date),date:f.date}:null;   // v0.13.10: a date set by the user in Upload Checking wins over the file name
+    const cands=[nameDate(n,f.week),ud,nameDate(f.name,f.week)].filter(Boolean); const nd=(ud&&!(nameDate(n,f.week)||{}).dm?ud:null)||cands.find(x=>x.dm)||cands[0]||{};
     resSheets.push({file:f.name, sheet:n, rows, h, dm:nd.dm||null, dow:nd.dow, used:false});
   }));
   planFiles.forEach(f=>f.wb.SheetNames.forEach(n=>{
@@ -4040,7 +4048,7 @@ function parseDays(planFiles, resFiles, cm){
     const miss=['LOAD NUMBER','ORDER NUMBER','ADDRESS NUMBER SHIP TO'].filter(k=>col(k)==null);
     if(miss.length){ issues.push({lvl:'err',t:`${f.name} › “${n}” skipped — missing column ${miss.join(', ')}.`}); return; }
     let dcol=col('DATE PROMISED SHIPMENT'); if(dcol==null){ const dn=h.names.find(x=>x.includes('DATE')); if(dn) dcol=h.idx[dn]; }
-    const fb=nameDate(n)&&nameDate(n).date ? nameDate(n) : nameDate(f.name,f.week);
+    const fb=nameDate(n)&&nameDate(n).date ? nameDate(n) : f.dateSet&&f.date ? {date:f.date} : nameDate(f.name,f.week);
     const fbDate=fb&&fb.date;
     let noDate=0; const seen=new Set();
     rows.slice(h.row+1).forEach(row=>{
@@ -4067,7 +4075,7 @@ function parseDays(planFiles, resFiles, cm){
     let r=resSheets.find(x=>x.dm===dm) || resSheets.find(x=>!x.dm && x.dow===dow);
     if(!r && resSheets.length===1 && Object.keys(byDate).length===1 && !resSheets[0].dm && resSheets[0].dow==null){ r=resSheets[0]; issues.push({lvl:'warn',t:`${lbl}: RESOURCES sheet “${r.sheet}” has no date in its name — used it for this day.`}); }   // only a sheet with no date at all; a sheet of another day feeds that day's Resources only
     let loads={}; let resName=null;
-    if(!r){ const other=resSheets.filter(x=>x.dm&&x.dm!==dm); issues.push({lvl:'warn',t:`${lbl}: no RESOURCES file for this day${other.length?' (the RESOURCES sheet “'+other[0].sheet+'” is for '+other[0].dm+' and only feeds that day)':''} — routes keep the details already in the planner, or show the route code.`}); }
+    if(!r){ const had=uploadOf(g.date), hasRes=!!(S.res[g.date] || (had&&had.loads&&had.loads.some(l=>l.driver||l.truck))); if(hasRes) issues.push({lvl:'info',t:`${lbl}: the Resources already in the planner for this day are kept.`}); }   // v0.13.10: no Resources file is fine
     else { r.used=true; resName=r.file; loads=resLoads(r); }
     const noMaster=new Set(), noRes=new Set();
     g.orders.forEach(o=>{
@@ -4075,7 +4083,6 @@ function parseDays(planFiles, resFiles, cm){
       if(!CM[o.s]) noMaster.add(o.s);
     });
     if(noRes.size) issues.push({lvl:'warn',t:`${lbl}: load${noRes.size>1?'s':''} ${[...noRes].join(', ')} not in the RESOURCES file — shown by route code.`});
-    if(noMaster.size) issues.push({lvl:'warn',t:`${lbl}: ${noMaster.size} Ship To${noMaster.size>1?'s':''} not in the customer master (${[...noMaster].slice(0,4).join(', ')}${noMaster.size>4?'…':''}) — listed but not on the map until you add them.`});
     const week=String(isoWeek(g.date));
     days.push({key:'D'+g.date, date:g.date, dow, week, label:lbl, loads:Object.values(loads), orders:g.orders, files:[...g.files].concat(resName?[resName]:[]), res:!!r});
   });
@@ -4144,14 +4151,34 @@ function clearChanges(ch){ ch.uids.forEach(u=>{ delete S.cur[u]; delete S.grp[u]
 
 const UP={files:[], parsed:null, busy:false, err:''};
 $('uploadBtn').onclick=()=>{ if(!guard('edit','load days')) return; openFolderBrowser('data'); };
+// ================= v0.13.10: UPLOAD CHECKING =================
+// Every way of uploading (drop or choose, in any screen) ends here. The window lists each file with what the planner thinks it is
+// (type) and the day it is for (date); the user can change both — the icon says if the file fits the type. Nothing is saved in the
+// repository before the user confirms: then each file from this computer is saved in its place with the CONFIRMED type and date.
+const UPK_TXT=Object.assign({},KIND_TXT,{jde:'🖨 Check sheet PDF (Printing)', planfile:'📄 Plan file (open it)'});
+const upExt = n => /\.pdf$/i.test(n)?'pdf':/\.(json|html?)$/i.test(n)?'plan':/\.(xlsx|xls|xlsm)$/i.test(n)?'xls':'';
+const upKinds = f => f.ext==='pdf'?['jde']:f.ext==='plan'?['planfile']:Object.keys(KIND_TXT);
+const upNeedsDate = f => f.kind!=='planfile' && f.kind!=='cust' && f.kind!=='fixed';
+function upFits(f){ if(!f.kind) return 0; if(f.kind==='jde'||f.kind==='planfile') return 1; if(f._fit && f._fit.k===f.kind && f._fit.d===f.date) return f._fit.n; const n=kindFit(f,f.kind); f._fit={k:f.kind,d:f.date,n}; return n; }
+function upDefaultDate(kind, f, wb){ if(kind==='upl'||kind==='pod'||kind==='cust'||kind==='fixed') return todayStr(); return reportDay(kind, f, wb); }
+const upFileTxt = f => f.path||f.name;
 function renderUpload(){
-  const noLib = typeof XLSX==='undefined';
-  let body = noLib ? `<div class="note warn">The Excel reader needs an internet connection to load. Connect and reopen the file to use uploads.</div>` :
-   (UP.files.length||UP.busy ? '' : `<div class="note info">Reports are loaded from the company folder only: <b>REPORTS › week_XX</b> (DIPS Plan and RES) and <b>MASTER_DATA</b> (customer master, fixed routes). Click <b>📁 Choose files</b>.</div>`);
-  if(UP.files.length) body+=`<div class="fchips">${UP.files.map(f=>`<span class="fchip ${f.kind}"><select class="kindsel" data-kindsel="${esc(f.key)}" title="What is this report? Change it if the planner got it wrong">${Object.keys(KIND_TXT).map(k=>`<option value="${k}" ${f.kind===k?'selected':''}>${KIND_TXT[k]}</option>`).join('')}</select> · ${esc(f.path||f.name)}</span>`).join('')}</div><div class="muted small" style="margin:-4px 0 8px">Check the summary below. If the planner identified a report wrongly, choose what it is in the list above the file name: it tells you if the file would fit.</div>`;
+  const noLib = typeof XLSX==='undefined', ed=can('edit');
+  let body = noLib ? `<div class="note warn">The Excel reader needs an internet connection to load. Connect and reopen the file to use uploads.</div>` : '';
+  if(ed && !EMB) body+=`<div class="upadd">${dropBtn('upAdd','Add files','',true)}<span class="muted small">Drop or choose more files: they are all checked here and uploaded together.</span></div>`;
+  if(UP.files.length){
+    body+=`<table class="ptbl uptbl"><thead><tr><th></th><th>Type</th><th>Date</th><th>File</th><th></th></tr></thead><tbody>${UP.files.map(f=>{ const n=upFits(f), ok=n>0;
+      const icon=!f.kind?'<span class="upic bad" title="Choose what this file is">?</span>':ok?`<span class="upic ok" title="The file fits this type">✓</span>`:`<span class="upic bad" title="The planner finds no usable rows for this type in the file">⚠</span>`;
+      const other=(f.kind==='jde'||f.kind==='planfile')?' <span class="flag mv" title="Not a report: it is handled by its own feature after you confirm">other file</span>':'';
+      return `<tr data-upk="${esc(f.key)}"><td>${icon}</td><td><select class="kindsel" data-kindsel="${esc(f.key)}" title="What is this file? Change it if the planner got it wrong">${f.kind?'':'<option value="" selected>— choose —</option>'}${upKinds(f).map(k=>`<option value="${k}" ${f.kind===k?'selected':''}>${UPK_TXT[k]}</option>`).join('')}</select>${other}</td>
+        <td>${upNeedsDate(f)?`<input type="date" class="update" data-update="${esc(f.key)}" value="${esc(f.date||'')}" title="The day this report is for: it decides its week folder and name">`:'<span class="muted small">—</span>'}</td>
+        <td><span title="${esc(upFileTxt(f))}">${esc(f.name)}</span>${f.local?' <span class="flag" style="background:#eef1f4;color:#4b5563" title="From this computer: saved in the repository when you confirm">new upload</span>':''}</td><td><button class="btn sm ghost" data-act="uprm:${esc(f.key)}" title="Leave this file out" aria-label="Remove ${esc(f.name)}">✕</button></td></tr>`; }).join('')}</tbody></table>`;
+  }
   if(UP.err) body+=`<div class="note warn">${esc(UP.err)}</div>`;
   if(UP.busy) body+=`<div class="note info">Reading files…</div>`;
   let ok='';
+  const blockers=[];
+  UP.files.forEach(f=>{ if(!f.kind) blockers.push(`${f.name}: choose what this file is.`); else if(upNeedsDate(f) && !f.date) blockers.push(`${f.name}: no date — fill it in.`); });
   if(UP.parsed){
     const p=UP.parsed;
     if(p.days.length){
@@ -4168,106 +4195,146 @@ function renderUpload(){
           : '<span style="color:var(--ok)">New day with these bays (no orders yet)</span>';
         return `<tr><td><b>${esc(d.label)}</b> <span class="muted">${esc(d.file)}</span></td><td>${esc(d.week)}</td><td class="n">${d.loads.length}</td><td>${st}</td></tr>`;}).join('')}</tbody></table>`;
     }
-    if(p.fixed) body+=`<div class="note info">🗓 <b>Fixed routes:</b> ${p.fixed.bays.length} bays from ${esc(p.fixed.file)} — ${[0,1,2,3,4,5].map(i=>DOW[i]+' '+p.fixed.bays.filter(b=>b.days.includes(i)).length).join(' · ')}. These bays will be available on every planning day.</div>`;
+    if(p.fixed) body+=`<div class="note info">🗓 <b>Fixed routes:</b> ${p.fixed.bays.length} bays from ${esc(p.fixed.file)} — ${[0,1,2,3,4,5].map(i=>DOW[i]+' '+p.fixed.bays.filter(b=>b.days.includes(i)).length).join(' · ')}.</div>`;
     if(p.cust){ const cu=p.cust, nb=new Set(cu.list.map(c=>c.bay).filter(Boolean)).size;
-      body+=`<div class="note ${cu.noLoc?'warn':'info'}">👥 <b>Customer master:</b> ${cu.list.length} customers from ${esc(cu.file)} › ${esc(cu.sheet)} · ${nb} bays${cu.noLoc?` · <b>${cu.noLoc}</b> without coordinates (not on the map)`:''}.${MASTER?` Replaces the current master (${MASTER.list.length} customers from ${esc(MASTER.file)}). Customer edits made in the planner are kept.`:''} The page reloads after loading it.</div>`; }
+      body+=`<div class="note ${cu.noLoc?'warn':'info'}">👥 <b>Customers:</b> ${cu.list.length} customers from ${esc(cu.file)} › ${esc(cu.sheet)} · ${nb} bays${cu.noLoc?` · <b>${cu.noLoc}</b> without coordinates (not on the map)`:''}. The page reloads after loading it.</div>`; }
     if(p.upl&&p.upl.length){ const latest=uplState().reports.filter(r=>!r.old).reduce((m,r)=>r.at>m?r.at:m,'');
-      body+=`<div class="note info">↩ <b>Uplifts outstanding:</b> ${p.upl.map(r=>`${esc(r.file)}${r.sheet&&r.cu?' › '+esc(r.sheet):''} <span class="muted">(${esc(fmtAt(r.at))})</span>: <b>${r.items.length}</b> order${r.items.length!==1?'s':''} from ${r.lines} line${r.lines!==1?'s':''}${r.skipped?` <span class="muted">· ${r.skipped} line${r.skipped>1?'s':''} without an order number left out (totals row)</span>`:''}${(()=>{ const ex=r.items.filter(x=>S.upl.items[x.no]).length; return ` <span class="muted">· ${ex} already in Uplift Control — updated, not duplicated · ${r.items.length-ex} new</span>`; })()}${r.repeated?` <span class="warn">· ⚠ ${r.repeated} line${r.repeated>1?'s':''} repeated exactly in the file — check it</span>`:''}${r.control?` · <b>notes of ${r.control.summary.length} uplifts and ${r.control.archive.length} archived</b> from the Summary / Archive sheets`:''}${latest&&r.at<latest?' <span class="muted">· older than the report already loaded, kept as a record only</span>':''}`).join('<br>')}<div class="muted small" style="margin-top:4px">One uplift per order: the first line's details, the lowest Next Status, the Extended Amount added up. The newest report says what is outstanding; an order it doesn't list any more is completed (archived with its notes). Uplifts are planned with the customer's delivery on the next day, or by hand in Uplift Control.</div></div>`; }
-    if(p.prod&&p.prod.length) body+=`<div class="note info">📦 <b>Products:</b> ${p.prod.map(r=>`${esc(r.file)}: ${Object.keys(r.orders).length} orders, ${r.lines} lines`).join(' · ')} — the CS / EA / KEG totals on the Home page.</div>`;
+      body+=`<div class="note info">↩ <b>Uplifts outstanding:</b> ${p.upl.map(r=>`${esc(r.file)}${r.sheet&&r.cu?' › '+esc(r.sheet):''} <span class="muted">(${esc(fmtAt(r.at))})</span>: <b>${r.items.length}</b> order${r.items.length!==1?'s':''} from ${r.lines} line${r.lines!==1?'s':''}${(()=>{ const ex=r.items.filter(x=>S.upl.items[x.no]).length; return ` <span class="muted">· ${ex} already in Uplift Control — updated, not duplicated · ${r.items.length-ex} new</span>`; })()}${r.repeated?` <span class="warn">· ⚠ ${r.repeated} line${r.repeated>1?'s':''} repeated exactly in the file — check it</span>`:''}${r.control?` · <b>notes of ${r.control.summary.length} uplifts and ${r.control.archive.length} archived</b> from the Summary / Archive sheets`:''}${latest&&r.at<latest?' <span class="muted">· older than the report already loaded, kept as a record only</span>':''}`).join('<br>')}</div>`; }
+    if(p.prod&&p.prod.length) body+=`<div class="note info">📦 <b>Products:</b> ${p.prod.map(r=>`${esc(r.file)}: ${Object.keys(r.orders).length} orders, ${r.lines} lines`).join(' · ')}</div>`;
     if(p.pod&&p.pod.length) body+=`<div class="note info">✍ <b>POD outstanding:</b> ${p.pod.map(r=>`${esc(r.file)} <span class="muted">(${esc(fmtAt(r.at))})</span>: <b>${r.items.length}</b> order${r.items.length!==1?'s':''} · ${r.items.filter(x=>S.pod.items[x.no]).length} already in the list — updated, not duplicated`).join('<br>')}</div>`;
-    const nAct=p.days.length+(p.resDays?p.resDays.length:0)+(p.fixed?1:0)+(p.cust?1:0)+(p.upl?p.upl.length:0)+(p.pod?p.pod.length:0)+(p.prod?p.prod.length:0);
-    const lbl=[p.days.length?`Add ${p.days.length} day${p.days.length>1?'s':''}`:'', p.resDays&&p.resDays.length?'Apply RESOURCES':'', p.upl&&p.upl.length?'Load uplifts':'', p.pod&&p.pod.length?'Load POD':'', p.prod&&p.prod.length?'Load products':'', p.fixed?'Apply fixed routes':'', p.cust?'Load customer master':''].filter(Boolean).join(' + ');
-    if(nAct) ok=`<button class="btn pri" data-act="add">${lbl}</button>`;
-    if(p.issues.length) body+=`<div><label>Data checks (${p.issues.length})</label><div class="note ${p.issues.some(i=>i.lvl==='err')?'warn':'info'}"><ul class="issues">${p.issues.map(i=>`<li>${i.lvl==='err'?'⛔':i.lvl==='warn'?'⚠':'ℹ'} ${esc(i.t)}</li>`).join('')}</ul></div></div>`;
-    else if(p.days.length) body+=`<div class="note info">✓ All loads matched to resources and all customers found in the master file.</div>`;
+    const others=UP.files.filter(f=>f.kind==='jde'||f.kind==='planfile');
+    if(others.length) body+=`<div class="note info">${others.map(f=>f.kind==='jde'?`🖨 <b>${esc(f.name)}</b> goes to <b>Printing</b> (check sheet of ${f.date?esc(dayLbl(f.date)):'—'}).`:`📄 <b>${esc(f.name)}</b> is opened as a plan after the reports.`).join('<br>')}</div>`;
+    const nAct=p.days.length+(p.resDays?p.resDays.length:0)+(p.fixed?1:0)+(p.cust?1:0)+(p.upl?p.upl.length:0)+(p.pod?p.pod.length:0)+(p.prod?p.prod.length:0)+others.length;
+    const issues=p.issues.concat(blockers.map(t=>({lvl:'err',t})));
+    if(nAct) ok=`<button class="btn pri" data-act="add" ${blockers.length?'disabled title="Fix the issues in Data checks first"':''}>${UP.files.some(f=>f.local)?'Confirm and upload':'Confirm and load'}</button>`;
+    if(issues.length) body+=`<div><label>Data checks (${issues.length})</label><div class="note ${issues.some(i=>i.lvl==='err')?'warn':'info'}"><ul class="issues">${issues.map(i=>`<li>${i.lvl==='err'?'⛔':i.lvl==='warn'?'⚠':'ℹ'} ${esc(i.t)}</li>`).join('')}</ul></div></div>`;
   }
-  const loaded = DATA.days.map(d=>{ const u=uploadOf(d.date);
-      const src = u ? (u.orders.length?`${d.orders.length} orders · uploaded ${esc(fmtTime(u.at))}`:`RESOURCES only · ${esc(fmtTime(u.at))}`) : 'created in the planner (fixed bays)';
-      return `<div class="wk"><span><b>${esc(d.label)}</b> <span class="muted">· Week ${esc(d.week)} · ${src}</span></span><button class="btn sm" data-act="rm:${esc(d.date)}" title="Removes this day and any changes made to its orders">Remove</button></div>`; }).join('')
-    || '<div class="muted small">No days loaded yet.</div>';
-  body+=`<div><label>Days in the planner</label>${loaded}</div>`;
-  body+=`<div><label>Fixed routes</label>${S.fixed?`<div class="wk"><span><b>${S.fixed.bays.length} bays</b> <span class="muted">· ${esc(S.fixed.file)} · loaded ${esc(fmtTime(S.fixed.at))}</span></span><button class="btn sm" data-act="rmfixed">Remove</button></div>`:'<div class="muted small">Not loaded — put FIXED_ROUTES_DIPSDATA in MASTER_DATA.</div>'}</div>`;
-  body+=`<div><label>Customer master</label>${MASTER?`<div class="wk"><span><b>${MASTER.list.length} customers</b> <span class="muted">· ${esc(MASTER.file)} · loaded ${esc(fmtTime(MASTER.at))}</span></span></div>`:'<div class="note warn">Not loaded — put MASTER_DEL_DETAILS in MASTER_DATA. Without it customers are not shown on the map.</div>'}</div>`;
-  openModal(`<div class="mh"><h2>Load planning day(s)</h2><div class="muted small">The day is read from the <b>Date Promised Shipment</b> column (or the file name / week folder). Files are read in your browser — nothing is uploaded to a server.</div></div><div class="mb">${body}</div><div class="mf"><button class="btn" data-act="fbrowse" style="margin-right:auto">📁 Choose files</button><button class="btn" data-act="close">${UP.parsed?'Cancel':'Close'}</button>${ok}</div>`, {onAct:uploadAct});
+  openModal(`<div class="mh"><h2>Upload Checking</h2></div><div class="mb">${body}</div><div class="mf"><button class="btn" data-act="fbrowse" style="margin-right:auto">📁 Choose from the repository</button><button class="btn" data-act="close">Cancel</button>${ok}</div>`, {onAct:uploadAct});
   $('modal').classList.add('wide');
-  $('modal').querySelectorAll('[data-kindsel]').forEach(sel=>sel.onchange=()=>{ const f=UP.files.find(x=>x.key===sel.dataset.kindsel); if(!f) return; const nk=sel.value, n=kindFit(f,nk);
-    const apply=()=>{ f.kind=nk; const errs=[]; try{ reparseUpload(errs); }catch(e){ errs.push(String(e&&e.message||e)); } UP.err=errs.join(' '); renderUpload(); };
-    if(n>0) return apply();
-    openModal(`<div class="mh"><h2>Does this file fit?</h2><div class="muted small">${esc(f.name)}</div></div><div class="mb"><div class="note warn">As <b>${esc(KIND_TXT[nk])}</b> the planner finds <b>no usable rows</b> in this file. Use it as that anyway?</div></div><div class="mf"><button class="btn" data-act="no">No</button><button class="btn warn" data-act="yes">Yes, use it anyway</button></div>`,{onAct:a=>{ if(a==='yes') apply(); else renderUpload(); }});
-  });
-  const dz=$('dz'), fi=$('fi');
-  if(dz){
-    dz.onclick=()=>fi.click();
-    fi.onchange=()=>takeFiles([...fi.files]);
-    dz.ondragover=e=>{e.preventDefault(); dz.classList.add('over');};
-    dz.ondragleave=()=>dz.classList.remove('over');
-    dz.ondrop=e=>{e.preventDefault(); dz.classList.remove('over'); takeFiles([...e.dataTransfer.files]);};
-  }
+  // v0.13.10: changing the type only changes the icon (no warning window)
+  $('modal').querySelectorAll('[data-kindsel]').forEach(sel=>sel.onchange=()=>{ const f=UP.files.find(x=>x.key===sel.dataset.kindsel); if(!f) return; f.kind=sel.value; if(upNeedsDate(f) && !f.dateSet) f.date=upDefaultDate(f.kind,f,f.wb); upRefresh(); });
+  $('modal').querySelectorAll('[data-update]').forEach(inp=>inp.onchange=()=>{ const f=UP.files.find(x=>x.key===inp.dataset.update); if(!f) return; f.date=inp.value||''; f.dateSet=true; upRefresh(); });
 }
+function upRefresh(){ const errs=[]; try{ reparseUpload(errs); }catch(e){ errs.push(String(e&&e.message||e)); } UP.err=errs.join(' '); renderUpload(); }
 function reparseUpload(errs){
-  const plans=UP.files.filter(f=>f.kind==='plan'), ress=UP.files.filter(f=>f.kind==='res'), fx=UP.files.filter(f=>f.kind==='fixed'), cm=UP.files.filter(f=>f.kind==='cust');
+  const xl=UP.files.filter(f=>f.wb);
+  const plans=xl.filter(f=>f.kind==='plan'), ress=xl.filter(f=>f.kind==='res'), fx=xl.filter(f=>f.kind==='fixed'), cm=xl.filter(f=>f.kind==='cust');
   let cust=null; if(cm.length){ cust=parseCust(cm[cm.length-1]); if(!cust) errs.push(`“${cm[cm.length-1].name}”: no customer rows found.`); }
   const cmap=cust?Object.fromEntries(cust.list.map(c=>[c.id,c])):null;
   UP.parsed = (plans.length||ress.length) ? parseDays(plans, ress, cmap) : {days:[], resDays:[], issues:[]};
   UP.parsed.fixed=null; UP.parsed.cust=cust; UP.parsed.cmap=cmap;
   if(fx.length){ UP.parsed.fixed=parseFixed(fx[fx.length-1]); if(!UP.parsed.fixed) errs.push(`“${fx[fx.length-1].name}”: no “Trip Tag” / “Day” rows found.`); }
-  UP.parsed.upl=UP.files.filter(f=>f.kind==='upl').map(f=>{ const r=parseUplifts(f); if(!r) errs.push(`“${f.name}”: no uplift rows found.`); return r; }).filter(Boolean).sort((a,b)=>a.at.localeCompare(b.at)||(a.nameAt||'').localeCompare(b.nameAt||''));
-  UP.parsed.pod=UP.files.filter(f=>f.kind==='pod').map(f=>{ const r=parsePod(f); if(!r) errs.push(`“${f.name}”: no POD rows found.`); return r; }).filter(Boolean).sort((a,b)=>a.at.localeCompare(b.at)||(a.nameAt||'').localeCompare(b.nameAt||''));
-  UP.parsed.prod=UP.files.filter(f=>f.kind==='prod').map(f=>{ const r=parseProducts(f); if(!r) errs.push(`“${f.name}”: no product rows found.`); return r; }).filter(Boolean);
+  UP.parsed.upl=xl.filter(f=>f.kind==='upl').map(f=>parseUplifts(f)).filter(Boolean).sort((a,b)=>a.at.localeCompare(b.at)||(a.nameAt||'').localeCompare(b.nameAt||''));
+  UP.parsed.pod=xl.filter(f=>f.kind==='pod').map(f=>parsePod(f)).filter(Boolean).sort((a,b)=>a.at.localeCompare(b.at)||(a.nameAt||'').localeCompare(b.nameAt||''));
+  UP.parsed.prod=xl.filter(f=>f.kind==='prod').map(f=>parseProducts(f)).filter(Boolean);
 }
-async function takeFiles(files){
-  UP.confirmed=false;
-  const planF=files.find(f=>/\.(json|html?)$/i.test(f.name));
-  if(planF){ handlePlanFile(planF); return; }
-  if(typeof XLSX==='undefined') return;
-  UP.err=''; UP.busy=true; renderUpload();
-  const errs=[];
+// files chosen in the repository (already saved there) or from this computer (local: saved when the user confirms)
+async function addUploadFiles(files, opts){
+  opts=opts||{}; UP.confirmed=false; if(!UP.files) UP.files=[];
+  UP.err=''; UP.busy=true; renderUpload(); const errs=[];
   try{
-    for(const f of files){
-      if(!/\.xls[xm]?$/i.test(f.name)){ errs.push(`“${f.name}” is not an Excel file.`); continue; }
-      const wb=await readWorkbook(f); let kind=classifyWorkbook(wb); if(isPodFile(f,wb)) kind='pod'; if(f.__forceKind) kind=f.__forceKind;
-      if(!f.__forceKind){ const hint=nameKind(f.name); if(hint && hint!==kind && kindFit({name:f.name,path:f.rpPath||'',week:f.rpPath?weekOfPath(f.rpPath):null,wb,hash:'',mod:f.lastModified},hint)>0) kind=hint; }   // the name says it and the content fits
-      if(!kind){ errs.push(`“${f.name}” doesn't look like a planning, RESOURCES, uplifts, products, fixed-routes or customer master file — ignored.`); continue; }
-      const key=f.rpPath||f.name, hash=f.rpHash||await fileHash(f); UP.files=UP.files.filter(x=>x.key!==key); UP.files.push({key, name:f.name, path:f.rpPath||'', week:f.rpPath?weekOfPath(f.rpPath):null, kind, wb, hash, mod:f.lastModified});
+    for(const f of Array.from(files)){
+      const ext=upExt(f.name), local=!f.rpPath, key=(f.rpPath||'pc:'+f.name);
+      if(!ext){ errs.push(`“${f.name}” is not a file the HUB can use (Excel report, check sheet PDF or plan).`); continue; }
+      UP.files=UP.files.filter(x=>x.key!==key);
+      if(ext==='pdf'){ let iso=''; try{ await loadPdfLibs(); iso=await jdeDetectDate(f)||''; }catch(e){} UP.files.push({key, name:f.name, path:f.rpPath||'', ext, kind:'jde', file:f, local, date:iso||todayStr(), hash:''}); continue; }
+      if(ext==='plan'){ UP.files.push({key, name:f.name, path:f.rpPath||'', ext, kind:'planfile', file:f, local:false, date:''}); continue; }
+      if(typeof XLSX==='undefined'){ errs.push('The Excel library needs an internet connection'); continue; }
+      const wb=await readWorkbook(f); let kind=classifyWorkbook(wb); if(isPodFile(f,wb)) kind='pod';
+      const base={name:f.name,path:f.rpPath||'',week:f.rpPath?weekOfPath(f.rpPath):null,wb,hash:'',mod:f.lastModified};
+      const hint=f.__forceKind||opts.hint||nameKind(f.name); if(hint && hint!==kind && kindFit(base,hint)>0) kind=hint;   // the name (or the screen it was dropped on) says it and the content fits
+      const hash=f.rpHash||await fileHash(f);
+      const e=Object.assign(base,{key, ext, kind:kind||'', file:f, local, hash});
+      e.date=f.rpPath&&nameDate(f.name,e.week)&&nameDate(f.name,e.week).date&&kind!=='upl'&&kind!=='pod' ? nameDate(f.name,e.week).date : upDefaultDate(kind,f,wb);
+      UP.files.push(e);
     }
     reparseUpload(errs);
+    UP.files.forEach(f=>{ if(f.kind==='res' && !f.dateSet && f.local){ const d=upDefaultDate('res',f.file,f.wb); if(d) f.date=d; } });   // a RESOURCES sheet named by weekday only: the day of the planning checked with it
   }catch(e){ errs.push('Could not read the file: '+(e&&e.message||e)); }
   UP.err=errs.join(' '); UP.busy=false; renderUpload();
 }
-function uploadAct(a){
+async function takeFiles(files){ return addUploadFiles(files); }
+// v0.13.10: every drop / choose button of the app (same size as Resources' Upload sheet) opens the Upload Checking window
+async function uploadFromComputer(fileList, opts){
+  if(!guard('edit','upload files')) return;
+  const fs_=Array.from(fileList); if(!fs_.length) return;
+  const open=$('scrim').classList.contains('on') && $('modal').querySelector('.uptbl,.upadd');
+  if(!open){ UP.files=[]; UP.parsed=null; UP.err=''; }
+  await addUploadFiles(fs_, opts);
+}
+// a window of its own for what the Upload Checking window does not show any more: the days in the planner, fixed routes, customers
+function openDaysWindow(){
+  const loaded = DATA.days.map(d=>{ const u=uploadOf(d.date);
+      const src = u ? (u.orders.length?`${d.orders.length} orders · uploaded ${esc(fmtTime(u.at))}`:`RESOURCES only · ${esc(fmtTime(u.at))}`) : 'created in the planner (fixed bays)';
+      return `<div class="wk"><span><b>${esc(d.label)}</b> <span class="muted">· Week ${esc(d.week)} · ${src}</span></span><button class="btn sm" data-act="rm:${esc(d.date)}" title="Removes this day and any changes made to its orders">Remove</button></div>`; }).join('')
+    || '<div class="muted small">No days loaded yet.</div>';
+  let body=`<div><label>Days in the planner</label>${loaded}</div>`;
+  body+=`<div><label>Fixed routes</label>${S.fixed?`<div class="wk"><span><b>${S.fixed.bays.length} bays</b> <span class="muted">· ${esc(S.fixed.file)} · loaded ${esc(fmtTime(S.fixed.at))}</span></span><button class="btn sm" data-act="rmfixed">Remove</button></div>`:'<div class="muted small">Not loaded.</div>'}</div>`;
+  body+=`<div><label>Customers</label>${MASTER?`<div class="wk"><span><b>${MASTER.list.length} customers</b> <span class="muted">· ${esc(MASTER.file)} · loaded ${esc(fmtTime(MASTER.at))}</span></span></div>`:'<div class="muted small">Not loaded.</div>'}</div>`;
+  openModal(`<div class="mh"><h2>Days in the planner</h2></div><div class="mb">${body}</div><div class="mf"><button class="btn" data-act="close">Close</button></div>`,{onAct:a=>uploadAct(a,true)}); $('modal').classList.add('wide');
+}
+// saves the files from this computer in the repository, with the type and date the user confirmed
+async function upSaveLocals(){
+  const locals=UP.files.filter(f=>f.local && !f.saved && f.kind && f.kind!=='cust' && f.kind!=='fixed' && f.kind!=='planfile');
+  if(!locals.length || EMB || !can('edit') || FOLDER.status!=='ok' || !FOLDER.handle) return true;
+  if(!(await chooseRepo('upload these files',true))) return false;   // Dev users choose the repository
+  const saved=[];
+  for(const f of locals){
+    const r=await keepUpload(f.file, f.kind==='plan'?'planning':f.kind, f.date||todayStr()); if(!r) continue;
+    f.saved=true; f.dateSet=true; f.path=r.path; f.name=r.name; saved.push(r.path);
+    if(f.kind==='jde'){ try{ f.file.rpPath=r.path; }catch(e){} }
+  }
+  if(saved.length) setTimeout(()=>toast('Saved in the company folder: '+saved.join(' · ')),2600);
+  return true;
+}
+async function uploadAct(a, daysWin){
   if(a==='sample'){ PREFS.hideSample=!PREFS.hideSample; savePrefs(); afterDataChange(); renderUpload(); toast(PREFS.hideSample?'Sample weeks hidden':'Sample weeks shown'); return; }
   if((a.startsWith('rm:')||a==='rmfixed') && !guard('del','remove days or fixed routes')) return;
+  if(a.startsWith('uprm:')){ const k=a.slice(5); UP.files=UP.files.filter(f=>f.key!==k); return upRefresh(); }
   if(a.startsWith('rm:')){
     const date=a.slice(3); const k=dayKeyForDate(date);
     if(k){ clearChanges(originChanges(k)); const rmA=S.added.filter(x=>x.day===k).map(x=>x.uid); S.added=S.added.filter(x=>x.day!==k); S.log=S.log.filter(e=>!(e.uids&&e.uids.some(u=>rmA.includes(u)))); }
     S.routes=S.routes.filter(r=>r.date!==date); S.log=S.log.filter(e=>!(e.type==='route'&&e.date===date));
     S.days=S.days.filter(x=>x!==date);
-    UPLOADS=UPLOADS.filter(u=>u.date!==date); saveUploads(); afterDataChange(); toast(`${dayLbl(date)} removed`); renderUpload(); return;
+    UPLOADS=UPLOADS.filter(u=>u.date!==date); saveUploads(); afterDataChange(); toast(`${dayLbl(date)} removed`); return daysWin?openDaysWindow():renderUpload();
   }
-  if(a==='rmfixed'){ S.fixed=null; try{ localStorage.removeItem(FIXKEY); }catch(e){} afterDataChange(); renderUpload(); toast('Fixed routes removed'); return; }
+  if(a==='rmfixed'){ S.fixed=null; try{ localStorage.removeItem(FIXKEY); }catch(e){} afterDataChange(); toast('Fixed routes removed'); return daysWin?openDaysWindow():renderUpload(); }
   if(a==='fbrowse'){ openFolderBrowser('data'); return; }
   if(a!=='add' || !UP.parsed) return;
-  const p=UP.parsed, at=new Date().toISOString();
-  const fi=n=>{ const f=UP.files.find(x=>x.name===n); return {name:n, path:f?f.path:'', hash:f?f.hash:''}; };
+  if(UP.files.some(f=>!f.kind || (upNeedsDate(f)&&!f.date))) return;
+  const p=UP.parsed;
   // replacing what is already loaded: show the differences first
   if(!UP.confirmed){
     const rows=[];
     p.days.forEach(d=>{ const old=uploadOf(d.date); if(!old||!old.orders.length) return; const ex=dayKeyForDate(d.date); const lost=ex?originChanges(ex).logs.length:0; const df=dayDiff(old,d);
       if(!df.n && !lost) return;   // same orders and routes, nothing of yours lost: no need to ask
       rows.push(`<li><b>${esc(d.label)}</b> — ${esc(d.files.join(' + '))}<br>${df.html}${lost?`<div class="note warn" style="margin-top:4px">⚠ <b>${lost}</b> change${lost>1?'s':''} you made to orders of this day will be lost.</div>`:''}</li>`); });
-    if(p.cust && MASTER){ const df=custDiff(MASTER.list,p.cust.list); if(df.n) rows.push(`<li><b>Customer master</b> — ${esc(p.cust.file)}<br>${df.html}<div class="muted small">Customer edits made in the planner are kept.</div></li>`); }
+    if(p.cust && MASTER){ const df=custDiff(MASTER.list,p.cust.list); if(df.n) rows.push(`<li><b>Customers</b> — ${esc(p.cust.file)}<br>${df.html}<div class="muted small">Customer edits made in the planner are kept.</div></li>`); }
     if(p.fixed && S.fixed){ const df=fixedDiff(S.fixed,p.fixed); if(df.n) rows.push(`<li><b>Fixed routes</b> — ${esc(p.fixed.file)}<br>${df.html}</li>`); }
     if(rows.length){ openModal(`<div class="mh"><h2>Replace what is loaded?</h2><div class="muted small">Differences between what is in the planner and the files you chose</div></div>
       <div class="mb"><ul class="diffl">${rows.join('')}</ul></div><div class="mf"><button class="btn" data-act="back" style="margin-right:auto">← Back</button><button class="btn warn" data-act="go">Replace and load</button></div>`,
       {onAct:x=>{ if(x==='back') return renderUpload(); if(x==='go'){ UP.confirmed=true; uploadAct('add'); } }}); $('modal').classList.add('wide'); return; }
   }
+  // v0.13.10: only now, with the type and date confirmed, the files from this computer are saved in the repository
+  if(UP.files.some(f=>f.local && !f.saved)){
+    if(!(await upSaveLocals())) return toast('Not uploaded (cancelled)');
+    const errs=[]; reparseUpload(errs);
+  }
+  const jde=UP.files.filter(f=>f.kind==='jde').map(f=>f.file), plf=UP.files.filter(f=>f.kind==='planfile').map(f=>f.file);
+  applyUpload(UP.parsed);
+  if(jde.length){ closeModal(); showTab('print'); try{ await jpAddFiles(jde); }catch(e){ toast('Could not read the check sheet: '+(e&&e.message||e)); } }
+  if(plf.length) handlePlanFile(plf[0]);
+}
+function applyUpload(p){
+  const at=new Date().toISOString();
+  const fi=n=>{ const f=UP.files.find(x=>x.name===n); return {name:n, path:f?f.path:'', hash:f?f.hash:''}; };
   // log every file loaded
   p.days.forEach(d=>{ const old=uploadOf(d.date); logLoad({kind:'day', day:'D'+d.date, date:d.date, files:d.files.slice(), replaced:!!(old&&old.orders.length), summary:old&&old.orders.length?dayDiff(old,d).txt:`${d.orders.length} orders, ${d.loads.length} routes`}); });
   (p.resDays||[]).forEach(rd=>{ const u=uploadOf(rd.date); logLoad({kind:'res', day:'D'+rd.date, date:rd.date, files:[rd.file], replaced:!!u, summary:u?`${resDiff(u.loads,rd.loads).length} route update${resDiff(u.loads,rd.loads).length!==1?'s':''}`:`day created with ${rd.loads.length} routes`}); });
   if(p.cust) logLoad({kind:'master', day:'', files:[p.cust.file], replaced:!!MASTER, summary:MASTER?custDiff(MASTER.list,p.cust.list).txt:`${p.cust.list.length} customers`});
   if(p.fixed) logLoad({kind:'fixed', day:'', files:[p.fixed.file], replaced:!!S.fixed, summary:S.fixed?fixedDiff(S.fixed,p.fixed).txt:`${p.fixed.bays.length} bays`});
   p.days.forEach(d=>{ d.fileInfo=d.files.map(fi); });
-  if(!p.days.length && !(p.resDays&&p.resDays.length) && !p.fixed && !p.cust && !(p.upl&&p.upl.length) && !(p.pod&&p.pod.length) && !(p.prod&&p.prod.length)) return;
+  if(!p.days.length && !(p.resDays&&p.resDays.length) && !p.fixed && !p.cust && !(p.upl&&p.upl.length) && !(p.pod&&p.pod.length) && !(p.prod&&p.prod.length)){ closeModal(); return; }
   if(p.cust && !store(CUSTKEY,{file:p.cust.file, at, list:p.cust.list, hash:fi(p.cust.file).hash, path:fi(p.cust.file).path})){ toast('Browser storage is full — could not keep the customer master'); return; }
   if(p.fixed){ const f=fi(p.fixed.file); S.fixed=Object.assign({at, hash:f.hash, path:f.path},p.fixed); store(FIXKEY,S.fixed); }
   p.days.forEach(d=>{ const ex=dayKeyForDate(d.date); if(ex) clearChanges(originChanges(ex));
@@ -5063,30 +5130,18 @@ async function keepUpload(file, type, date){
 }
 // the day a report is for: from its content (planning, resources, uplifts), else its name, else today
 function reportDay(kind, f, wb){
+  if(kind==='upl'||kind==='pod') return todayStr();   // v0.13.10: Delivery Control reports are for the day they are uploaded
   try{ if(kind==='plan'){ const p=parseDays([{name:f.name, wb, week:null}],[]); if(p.days.length) return p.days[0].date; }
     if(kind==='res'){ for(const n of wb.SheetNames){ const d=nameDate(n); if(d&&d.date) return d.date; } }
     if(kind==='prod'){ const pr=parseProducts({name:f.name, wb}); if(pr){ const o=Object.keys(pr.orders)[0]; const x=o&&Object.values(ORD).find(q=>String(q.o)===o); if(x&&dateOfKey(x.day0)) return dateOfKey(x.day0); } }
   }catch(e){}
   const nd=nameDate(f.name); if(nd&&nd.date) return nd.date;
+  // v0.13.10: only a weekday in the name (RES_Fri): the day of the files being checked with it, else a loaded day, else the next such weekday
+  { let dw=nd&&nd.dow; if(dw==null && wb) for(const n of wb.SheetNames){ const x=nameDate(n); if(x&&x.dow!=null){ dw=x.dow; break; } }
+    if(dw!=null){ const inUp=((UP.parsed&&UP.parsed.days)||[]).find(d=>d.dow===dw); if(inUp) return inUp.date; const ld=DATA.days.slice().reverse().find(d=>dateDow(d.date)===dw && d.date>=todayStr()); if(ld) return ld.date;
+      let t=todayStr(); for(let i=0;i<7;i++){ if(dateDow(t)===dw) return t; t=addDays(t,1); } } }
   if(kind==='res' && dayMap[P.day]) return dayMap[P.day].date;
   return todayStr();
-}
-// Reports window › ⤒ Upload from this computer: recognise each file, save it in REPORTS/week_XX with its name, then import as usual
-async function uploadFromComputer(fileList){
-  if(!guard('edit','upload reports')) return; if(typeof XLSX==='undefined') return toast('The Excel library needs an internet connection');
-  if(!(await chooseRepo('upload these files',true))) return;   // v0.12.9: Dev users choose the repository first
-  const out=[], saved=[], errs=[];
-  for(const f of Array.from(fileList)){
-    if(!/\.xls[xm]?$/i.test(f.name)){ errs.push(`“${f.name}” is not an Excel file`); continue; }
-    let wb; try{ wb=await readWorkbook(f); }catch(e){ errs.push(`“${f.name}” could not be read`); continue; }
-    let kind=classifyWorkbook(wb); if(isPodFile(f,wb)) kind='pod'; if(f.__forceKind) kind=f.__forceKind; if(!kind){ errs.push(`“${f.name}” is not a recognised report`); continue; }
-    if(kind==='cust'||kind==='fixed'){ out.push(f); continue; }      // master data keeps its own names in MASTER_DATA
-    const r=await keepUpload(f, kind==='plan'?'planning':kind, reportDay(kind,f,wb));
-    if(r){ const nf=new File([f], r.name, {lastModified:Date.now(), type:f.type}); if(f.__forceKind) nf.__forceKind=f.__forceKind; try{ nf.rpPath=r.path; nf.rpHash=await fileHash(nf); }catch(e){} out.push(nf); saved.push(r.path); } else out.push(f);
-  }
-  if(errs.length) toast(errs.join(' · '));
-  if(saved.length) setTimeout(()=>toast('Saved in the company folder: '+saved.join(' · ')),errs.length?2600:0);
-  if(!out.length) return; UP.files=[]; UP.parsed=null; UP.err=''; renderUpload(); await takeFiles(out);
 }
 // ---- folder browser (a window inside the app listing the files in the shared folder)
 // v0.10.1: every file type has its own folder (File_Arch) and only files there are listed:
@@ -5176,24 +5231,20 @@ function renderFolderBrowser(){
     ${can('dev')?`<div class="chips" style="margin-bottom:10px"><span class="muted small" style="align-self:center">Repository (Dev):</span><button class="chip ${FB.repo==='main'?'on':''}" data-act="repo:main">📁 Main</button><button class="chip ${FB.repo==='test'?'on':''}" data-act="repo:test">🧪 TESTS</button>${FB.noTests?'<span class="muted small" style="align-self:center">TESTS does not exist yet — it is created on the first save or upload.</span>':''}</div>`:''}
     ${plan?saveStatusNote():''}
     ${weekChips}
-    ${!plan&&can('edit')?'<label class="jp-drop" id="fbDrop" tabindex="0" style="margin:10px 0;padding:14px 12px"><input type="file" id="fbDropFile" multiple accept=".xlsx,.xls,.xlsm" hidden><strong>⤒ Drop reports here to upload them</strong><span>or click to choose files. They are recognised, saved in their folder (REPORTS › week_XX) and imported.</span></label>':''}
+    ${!plan&&can('edit')?`<div class="upadd">${dropBtn('fbDrop','Upload files','',true)}<span class="muted small">Reports, check sheet PDFs or plans: you check the type and date of each file before it is saved.</span></div>`:''}
     ${groups.map(([g,t])=>`<div><label>${t}</label><div class="mlist fblist" style="max-height:${off(g)?130:240}px">${rows(g)}</div>${off(g)?'<div class="muted small">Not used yet — blocked: it can\'t be uploaded.</div>':''}</div>`).join('')}</div>
-   <div class="mf">${plan?'':master?'<button class="btn" data-act="dmaster" style="margin-right:auto" title="Compare MASTER_DATA with what is loaded and load what is new or changed">Check master data…</button>':'<button class="btn" data-act="days" style="margin-right:auto">Days in the planner…</button>'}${!plan&&!master&&can('edit')?'<label class="btn" title="Upload reports from this computer: they are recognised, saved in REPORTS › week_XX as “MM.DD - weekday - type - user - time” and imported">⤒ Upload from this computer<input type="file" id="fbUp" multiple accept=".xlsx,.xls,.xlsm" hidden></label>':''}<button class="btn" data-act="refresh">↻ Refresh</button><button class="btn" data-act="close">Cancel</button><button class="btn pri" data-act="import" id="fbOk" ${FB.sel.size&&(plan||can('edit'))?'':'disabled'} title="${plan||can('edit')?'':'View only for your role'}">${plan?'Open plan':'Import selected'}</button></div>`,
+   <div class="mf">${plan?'':master?'<button class="btn" data-act="dmaster" style="margin-right:auto" title="Compare MASTER_DATA with what is loaded and load what is new or changed">Check master data…</button>':'<button class="btn" data-act="days" style="margin-right:auto">Days in the planner…</button>'}<button class="btn" data-act="refresh">↻ Refresh</button><button class="btn" data-act="close">Cancel</button><button class="btn pri" data-act="import" id="fbOk" ${FB.sel.size&&(plan||can('edit'))?'':'disabled'} title="${plan||can('edit')?'':'View only for your role'}">${plan?'Open plan':'Import selected'}</button></div>`,
    {onAct:a=>{
      if(a.startsWith('m:')){ const nm=a.slice(2); if(nm==='plan'||FB.mode==='plan') FB.sel.clear(); FB.mode=nm; const ws=fbWeeks(); FB.week=ws.length?String(ws[0]):''; renderFolderBrowser(); return; }   // ticks in Master Data and Planning Data are kept, so both can be imported together
      if(a.startsWith('repo:')){ FB.repo=a.slice(5)==='test'?'test':'main'; FB.sel.clear(); return openFolderBrowser(FB.mode); }
      if(a.startsWith('w:')){ FB.week=a.slice(2); FB.sel.clear(); renderFolderBrowser(); return; }
      if(a==='refresh') return openFolderBrowser(FB.mode);
      if(a==='dmaster'){ try{ sessionStorage.removeItem('rp.skip.cust'); sessionStorage.removeItem('rp.skip.fixed'); }catch(e){} closeModal(); return autoRef(true,false); }
-     if(a==='days'){ UP.files=[]; UP.parsed=null; UP.err=''; renderUpload(); return; }
+     if(a==='days') return openDaysWindow();
      if(a==='import'){ const fs=FB.files.filter(f=>FB.sel.has(f.path)).map(f=>f.file); if(!fs.length) return;
        if(FB.mode==='plan') handlePlanFile(fs[0]); else { UP.files=[]; UP.parsed=null; UP.err=''; renderUpload(); takeFiles(fs); } }
    }});
   $('modal').classList.add('wide','xwide');
-  { const dz=$('fbDrop'), fi=$('fbDropFile'); if(dz&&fi){ fi.addEventListener('change',()=>{ const fs_=Array.from(fi.files); fi.value=''; if(fs_.length) uploadFromComputer(fs_); });
-      dz.addEventListener('keydown',e=>{ if(e.key==='Enter'||e.key===' '){ e.preventDefault(); fi.click(); } }); dz.addEventListener('dragover',e=>{ e.preventDefault(); dz.classList.add('over'); }); dz.addEventListener('dragleave',()=>dz.classList.remove('over'));
-      dz.addEventListener('drop',e=>{ e.preventDefault(); dz.classList.remove('over'); if(e.dataTransfer&&e.dataTransfer.files.length) uploadFromComputer(Array.from(e.dataTransfer.files)); }); } }
-  { const up=$('fbUp'); if(up) up.addEventListener('change',()=>{ const fs_=Array.from(up.files); up.value=''; if(fs_.length) uploadFromComputer(fs_); }); }
   $('modal').querySelectorAll('input[name=fb]').forEach(i=>i.addEventListener('change',()=>{
     if(plan) FB.sel=new Set([i.value]); else i.checked?FB.sel.add(i.value):FB.sel.delete(i.value);
     $('fbOk').disabled=!FB.sel.size || (!plan && !can('edit')); }));
@@ -5596,7 +5647,7 @@ function renderResources(){
   const orphans=d.loads.filter(l=>l.orphan);
   el.innerHTML=`<div class="rep rs"><div class="rep-head"><div><div class="muted small">Routes, crews and trucks of a planning day · used by Planning and Printing</div><h1>Resources</h1></div><div class="spacer"></div>
     <button class="btn no-viewer" data-rs="newday" title="Create a new planning day">＋ Day</button>
-    <label class="btn no-viewer" title="Upload a RESOURCES sheet (.xlsx / .csv) into this day">⤒ Upload sheet <span class="muted small">(or drop it here)</span><input type="file" id="rsFile" accept=".xlsx,.xls,.xlsm,.csv" hidden></label>
+    <label class="btn upbtn no-viewer" title="Upload a RESOURCES sheet (.xlsx / .csv) into this day">⤒ Upload sheet <span class="muted small">(or drop it here)</span><input type="file" id="rsFile" accept=".xlsx,.xls,.xlsm,.csv" hidden></label>
     <button class="btn" data-rs="export" title="Excel file in the same layout as the RESOURCES files">⤓ Export Excel</button></div>
     <div class="rs-daybar" id="rsDays">${resDaysHtml(dk)}</div>
     <div class="kpis"><div class="kpi"><b>${ids.length}</b><span>routes with a shipment number</span></div><div class="kpi"><b>${kg(sum('drops'))}</b><span>drops</span></div><div class="kpi"><b>${kg(sum('kgs'))}</b><span>kg</span></div><div class="kpi"><b>${kg(sum('pallets'))}</b><span>pallets</span></div></div>
@@ -5931,7 +5982,7 @@ function jpSkeleton(){
    <aside class="jp-setup">
     <section class="jp-card"><h2><span class="jp-step">1</span>Import PDF</h2>
      <button class="btn jp-big" id="jpJde" title="Choose the check-sheet PDFs from CHECK_SHEETS › JDE in the company folder">📁 Choose from CHECK_SHEETS › JDE</button>
-     <label class="jp-drop" id="jpDrop" tabindex="0"><input type="file" id="jpFile" accept="application/pdf,.pdf" multiple hidden><strong>Drop the check-sheet PDF here</strong><span>or click to choose a file from elsewhere. More than one file is accepted.</span></label>
+     <label class="btn upbtn" id="jpDrop" tabindex="0" title="Click to choose the check-sheet PDF, or drop it here. More than one file is accepted.">⤒ Import PDF <span class="muted small">(or drop here)</span><input type="file" id="jpFile" accept="application/pdf,.pdf" multiple hidden></label>
      <div class="jp-progress" id="jpReadProgress" hidden><div class="bar"></div><span class="label"></span></div>
      <ul class="jp-files" id="jpFiles"></ul>
      <p class="jp-hint" style="margin-top:8px">The PDF is read in this browser only. It is not saved with the plan. The day of a PDF is read from its first pages, not from its file name.</p></section>
@@ -5963,7 +6014,7 @@ function jpSkeleton(){
    <section class="jp-card"><h2>Uplift dockets (PDF)</h2>
     <p class="jp-hint">The uplift dockets printed by JDE (DELIVERY DOCKET … ***UPLIFT***). Each page is matched with the uplifts report by its <b>Order No</b>, and checked: Load No = shipment, Customer Number = Ship To, Customer PO and products. Their pages are printed under the route where the uplift is collected. Never mixed with the delivery check sheets.</p>
     <button class="btn jp-big" id="jpUpJde" style="width:auto" title="Choose uplift docket PDFs from CHECK_SHEETS › UPLIFTS in the company folder">📁 Choose from CHECK_SHEETS › UPLIFTS</button>
-    <label class="jp-drop" id="jpUpDrop" tabindex="0" style="margin-top:8px"><input type="file" id="jpUpFile" accept="application/pdf,.pdf" multiple hidden><strong>Drop the uplift docket PDF here</strong><span>or click to choose a file. More than one file is accepted.</span></label>
+    <label class="btn upbtn" id="jpUpDrop" tabindex="0" style="margin-top:8px" title="Click to choose the uplift docket PDF, or drop it here. More than one file is accepted.">⤒ Import PDF <span class="muted small">(or drop here)</span><input type="file" id="jpUpFile" accept="application/pdf,.pdf" multiple hidden></label>
     <div class="jp-progress" id="jpUpReadProgress" hidden><div class="bar"></div><span class="label"></span></div>
     <div id="jpUpFiles"></div></section>
    <section class="jp-card"><h2>Uplifts planned <span class="spacer"></span><button class="btn sm" data-jpgo="upl">Uplift Control</button></h2>
@@ -6497,11 +6548,12 @@ function jpMode(m){ JS.mode=m; $('jpOrganise').hidden=m!=='organise'; $('jpRepri
 // ---------- wiring ----------
 function jpWire(){
   const dz=$('jpDrop'), fi=$('jpFile');
-  fi.addEventListener('change',()=>{ const f=Array.from(fi.files); fi.value=''; jpAddFiles(f); });
+  const jpTake=fl=>{ const a=Array.from(fl), pdf=a.filter(f=>/\.pdf$/i.test(f.name)||f.type==='application/pdf'), other=a.filter(f=>!pdf.includes(f)); if(other.length) uploadFromComputer(other); if(pdf.length) jpAddFiles(pdf); };   // v0.13.10: any other file goes to Upload Checking
+  fi.addEventListener('change',()=>{ const f=Array.from(fi.files); fi.value=''; jpTake(f); });
   dz.addEventListener('keydown',e=>{ if(e.key==='Enter'||e.key===' '){ e.preventDefault(); fi.click(); } });
   dz.addEventListener('dragover',e=>{ e.preventDefault(); dz.classList.add('over'); });
   dz.addEventListener('dragleave',()=>dz.classList.remove('over'));
-  dz.addEventListener('drop',e=>{ e.preventDefault(); dz.classList.remove('over'); if(e.dataTransfer&&e.dataTransfer.files.length) jpAddFiles(e.dataTransfer.files); });
+  dz.addEventListener('drop',e=>{ e.preventDefault(); dz.classList.remove('over'); if(e.dataTransfer&&e.dataTransfer.files.length) jpTake(e.dataTransfer.files); });
   $('jpDay').addEventListener('change',e=>{ jpSetDay(e.target.value); jpReplan(); });
   $('jpJde').addEventListener('click',()=>openJdeBrowser('del'));
   $('jpUpJde').addEventListener('click',()=>openJdeBrowser('upl'));
@@ -6529,7 +6581,7 @@ function jpWire(){
   $('jpRpDownload').addEventListener('click',e=>{ if(String(JS.reprintKey||'').startsWith('upl:')) return jpBusy(e.currentTarget,'Preparing…',async()=>{ const r=await jpRpUplBytes(); if(r) jpDownload(r.bytes,'Reprint_uplift_'+r.no+'.pdf'); }); const o=jpRpOrder(); if(o) jpBusy(e.currentTarget,'Preparing…',async()=>jpDownload(await JS.org.orderPdf(o),'Reprint_'+o.order+'.pdf')); });
   $('jpDiscardBox').addEventListener('toggle',()=>{ if($('jpDiscardBox').open) (JS.discardThumbs||[]).forEach(f=>f()); });
   $('jpViewerClose').addEventListener('click',()=>$('jpViewer').close());
-  $('jpViewer').addEventListener('click',e=>{ if(e.target===$('jpViewer')) $('jpViewer').close(); });
+  { let d=false; $('jpViewer').addEventListener('mousedown',e=>{ d=e.target===$('jpViewer'); }); $('jpViewer').addEventListener('click',e=>{ if(e.target===$('jpViewer') && d) $('jpViewer').close(); d=false; }); }
 }
 // for the browser tests
 window.__rpMaps={cMap:()=>cMap, pMap:()=>pMap, pCount:()=>Object.keys(pMarkers).length, pPoints:()=>Object.values(pMarkers).map(m=>m.getLatLng())};
