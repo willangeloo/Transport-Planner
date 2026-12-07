@@ -640,6 +640,16 @@ html[data-theme=dark] .uplbtn.off{background:transparent;color:#cbd5e1}
 html[data-theme=dark] .hball.none{background:#0a1016;color:#6b7c8c;border-color:#2a3846} html[data-theme=dark] .hball.none .st{background:#1a2430;color:#8a9aaa}
 .hball.today{outline:3px solid var(--accent);outline-offset:2px}
 .hwk{display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+.opth{cursor:pointer;user-select:none}.optcar{display:inline-block;width:14px;color:var(--muted)}.optsec.folded{padding-bottom:4px}
+.optsub{border:1px solid var(--line);border-radius:10px;margin-bottom:8px;padding:4px 10px}.optsub h3{margin:6px 0;font-size:13px}
+.cuwrap{display:grid;grid-template-columns:auto minmax(0,1fr);gap:22px;align-items:start}
+.cuhex{position:sticky;top:0;display:flex;flex-direction:column;gap:6px;align-items:center}
+.honey polygon{stroke:#fff;stroke-width:1.2;cursor:pointer}.honey polygon:hover{stroke:#12212e;stroke-width:2}.honey polygon.on{stroke:#12212e;stroke-width:3}
+.cubays{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:6px;align-content:start}
+.cubay{display:flex;gap:8px;align-items:center;border:1px solid var(--line);background:var(--card,#fff);color:var(--ink);border-radius:8px;padding:6px 10px;cursor:pointer;font:inherit;text-align:left}
+.cubay i{width:18px;height:18px;border-radius:5px;flex:none;border:1px solid rgba(0,0,0,.15)}.cubay small{margin-left:auto;color:var(--warn);font-size:10.5px}
+.cubay.on{outline:2px solid var(--accent);border-color:var(--accent)}
+@media (max-width:820px){ .cuwrap{grid-template-columns:1fr} }
 /* v0.13.10: one upload button everywhere (click or drop), the size of Resources' Upload sheet */
 .upbtn{display:inline-flex;align-items:center;gap:6px;white-space:nowrap;border-style:dashed!important;cursor:pointer;width:auto;flex:none}
 .upbtn.over,.upbtn:focus{border-color:var(--accent)!important;background:var(--accent-soft);outline:none}
@@ -2147,7 +2157,8 @@ Object.keys(S.cust).forEach(applyCust);
 function bayBase(b){ const m=String(b).match(/^(BAY \d+)[AB]$/); return m?m[1]:b; }
 const masterBays = [...new Set(Object.values(BASECUST).map(c=>c.bay))].sort();
 const bayColor = {}; [...new Set(masterBays.map(bayBase))].forEach((b,i)=>{ masterBays.filter(x=>bayBase(x)===b).forEach(x=>bayColor[x]=PALETTE[i%PALETTE.length]); });
-const colorOfBay = b => (S.look&&S.look.colors[bayBase(b)]) || bayColor[b] || bayColor[bayBase(b)] || bayColor[masterBays.find(x=>bayBase(x)===bayBase(b))] || '#888';
+const lookCol = b => (typeof UCFG!=='undefined'&&UCFG&&UCFG.bays&&UCFG.bays[b]) || (S.look&&S.look.colors[b]) || '';   // v0.13.10: the company file (users.json) first, then the plan
+const colorOfBay = b => lookCol(bayBase(b)) || bayColor[b] || bayColor[bayBase(b)] || bayColor[masterBays.find(x=>bayBase(x)===bayBase(b))] || '#888';
 
 // ---------- days & orders ----------
 const BUILTIN_DAYS = DATA.days.slice();
@@ -2191,7 +2202,7 @@ function indexDays(){
     // one colour per bay number: BAY 05A and BAY 05B share a colour
     const bases=[...new Set(d.loads.map(l=>bayBase(l.bay)))].sort();
     const ci={}; bases.forEach((b,i)=>ci[b]=PALETTE[i%PALETTE.length]);
-    d.loads.forEach(l=>routeColor[d.key+'|'+l.id]=S.look.colors[bayBase(l.bay)]||ci[bayBase(l.bay)]);
+    d.loads.forEach(l=>routeColor[d.key+'|'+l.id]=lookCol(bayBase(l.bay))||ci[bayBase(l.bay)]);
   });
   S.added.forEach(a=>{ if(dayMap[a.day]) ORD[a.uid]={uid:a.uid,o:a.o,s:a.s,n:a.n,a:a.a||'',w:a.w||0,r:'',day0:a.day,load0:fixLoad(a.day,a.load)||a.load,added:true,jde:!!a.jde,dk:a.dk||'OFF'}; });
 }
@@ -2587,37 +2598,71 @@ function prodApply(p, at){ Object.assign(S.prod.orders, p.orders); Object.assign
 // the colour a bay really shows: the planner's choice, else the master-file colour, else the colour it has on the loaded days
 function bayShown(b){ const c=colorOfBay(b); if(c!=='#888') return c; for(const d of DATA.days) for(const l of d.loads) if(bayBase(l.bay)===b && routeColor[d.key+'|'+l.id]) return routeColor[d.key+'|'+l.id]; return '#888888'; }
 function allBays(){ return [...new Set(masterBays.concat(DATA.days.flatMap(d=>d.loads.map(l=>l.bay))).filter(Boolean).map(bayBase))].sort(); }
+// v0.13.10: Options — sections can be folded (kept in this browser), in this order: Users configuration · Dashboards · Files uploaded · Customize · Themes
+const OPT={hex:null, bay:'', draft:null};
+function optHidden(id){ return (PREFS.optHide||[]).includes(id); }
+// a 127-tile hexagonal honeycomb (radius 6): white in the middle, the hues around, darker to the edge
+function hexColors(){ const out=[], R=6; for(let q=-R;q<=R;q++) for(let r=Math.max(-R,-q-R);r<=Math.min(R,-q+R);r++){ const d=Math.max(Math.abs(q),Math.abs(r),Math.abs(-q-r));
+    const x=Math.sqrt(3)*(q+r/2), y=1.5*r; let h=Math.round((Math.atan2(y,x)*180/Math.PI+360)%360); const l=d===0?100:Math.round(92-d*8.5), sat=d===0?0:Math.min(100,40+d*12);
+    out.push({x,y,c:hslHex(h,sat,l)}); } return out; }
+function hslHex(h,s,l){ s/=100; l/=100; const k=n=>(n+h/30)%12, a=s*Math.min(l,1-l), f=n=>l-a*Math.max(-1,Math.min(k(n)-3,Math.min(9-k(n),1))); return '#'+[f(0),f(8),f(4)].map(v=>Math.round(v*255).toString(16).padStart(2,'0')).join(''); }
+function honeycombSvg(sel){ const hs=hexColors(), sz=11, w=Math.sqrt(3)*sz; const pts=(cx,cy)=>[0,1,2,3,4,5].map(i=>{ const a=Math.PI/180*(60*i-30); return (cx+sz*Math.cos(a)).toFixed(1)+','+(cy+sz*Math.sin(a)).toFixed(1); }).join(' ');
+  const W=w*13+4, H=sz*1.5*12+sz*2+4, ox=W/2, oy=H/2;
+  return `<svg class="honey" viewBox="0 0 ${W.toFixed(0)} ${H.toFixed(0)}" width="${W.toFixed(0)}" height="${H.toFixed(0)}" role="listbox" aria-label="Colour">${hs.map(t=>`<polygon points="${pts(ox+t.x*sz,oy+t.y*sz)}" fill="${t.c}" data-hex="${t.c}" class="${sel&&sel.toLowerCase()===t.c?'on':''}"><title>${t.c}</title></polygon>`).join('')}</svg>`; }
 function renderOptions(){
   const el=$('tab-options'); const th=PREFS.theme==='dark'||PREFS.theme==='light'?PREFS.theme:'system';
   const bays=allBays();
-  const sec=(id,ic,t,body)=>`<div class="card" id="opt-${id}" style="margin-bottom:14px"><h2 style="margin:0 0 6px">${ic} ${t}</h2><div style="padding:0 16px 14px">${body}</div></div>`;
-  const thBtn=(v,t)=>`<button class="thopt ${th===v?'on':''}" data-theme="${v}"><span class="pv ${v==='dark'?'d':'l'}"><i></i><b></b></span><b>${t}</b></button>`;
-  const theme=`<div class="muted small" style="margin:8px 0 10px">Your choice, kept in this browser. <b>Same as the browser</b> follows the light / dark setting of your browser or computer. Printing always uses the light theme.</div>
-    <div class="thpick">${thBtn('light','Light')}${thBtn('dark','Dark')}${thBtn('system','Same as the browser')}</div>`;
-  const customize=`<div class="muted small" style="margin:8px 0 10px">Bay colours: Used on both maps and on the route list. BAY 05A and BAY 05B share the colour of BAY 05. Saved with the plan.${can('custom')?'':' <b>Only Master users can change them.</b>'}</div>
-    <div class="cugrid">${bays.map(b=>`<label class="curow"><input type="color" data-cucol="${esc(b)}" value="${bayShown(b)}" ${can('custom')?'':'disabled'}><span>${esc(b)}</span>${S.look.colors[b]&&can('custom')?`<button class="btn sm" data-cureset="${esc(b)}">Default</button>`:''}</label>`).join('')}</div>
-    <div class="muted small" style="margin-top:12px">Route names are changed in the <b>Resources</b> tab (Route / Bay column).</div>`;
-  const users=can('users')&&UCFG?`<div class="muted small" style="margin:8px 0 10px">Only Master users see this. Add and remove users, change roles and folders, unregister a laptop. Saved into MASTER_DATA › ${esc(UCFG.file)} for everyone.</div>
-    <table class="ptbl"><thead><tr><th>Name</th><th>Role</th><th>Folder on their computer</th><th>Computer</th></tr></thead><tbody>${UCFG.users.map(u=>`<tr><td><b>${esc(u.name)}</b></td><td>${esc(ROLE_TXT[u.role])}</td><td class="muted small">${esc(u.path||'—')}</td><td>${u.device?'💻 registered':'<span class="muted">not yet</span>'}</td></tr>`).join('')}</tbody></table>
-    <div class="row" style="margin-top:10px"><button class="btn pri" data-opt="users">👥 Manage users…</button><span class="muted small">Company name: <b>${esc(companyName()||'—')}</b></span></div>
-    <div style="margin-top:14px"><label>Delivery Shortages report (Power BI)</label><div class="muted small" style="margin:2px 0 6px">Paste the report link, or the whole embed code (&lt;iframe …&gt;). Only powerbi.com is accepted. It is saved in users.json for everyone.</div>
-     <div class="row"><input type="text" id="optBi" value="${esc(UCFG.bi||'')}" placeholder="https://app.powerbi.com/reportEmbed?reportId=…" style="flex:1"><button class="btn" data-opt="bi">Save link</button></div></div>`:'';
+  const sec=(id,ic,t,body)=>`<div class="card optsec ${optHidden(id)?'folded':''}" id="opt-${id}" style="margin-bottom:14px"><h2 style="margin:0 0 6px" class="opth" data-optfold="${id}" title="Show / hide this section"><span class="optcar">${optHidden(id)?'›':'▾'}</span> ${ic} ${t}</h2><div class="optbody" style="padding:0 16px 14px" ${optHidden(id)?'hidden':''}>${body}</div></div>`;
+  // Themes: just the choice
+  const theme=`<div class="thpick">${[['light','Light'],['dark','Dark'],['system','Same as the browser']].map(([v,t])=>`<button class="thopt ${th===v?'on':''}" data-theme="${v}"><b>${t}</b></button>`).join('')}</div>`;
+  // Customize: the honeycomb on the left, the bays on the right
+  if(OPT.draft===null) OPT.draft={}; const cur=b=>OPT.draft[b]||bayShown(b);
+  if(!OPT.bay || !bays.includes(OPT.bay)) OPT.bay=bays[0]||'';
+  const cu=can('custom');
+  const customize=`<div class="cuwrap"><div class="cuhex">${honeycombSvg(OPT.bay?cur(OPT.bay):'')}<div class="muted small">${cu?(OPT.bay?`Pick a colour for <b>${esc(OPT.bay)}</b>`:'Choose a bay first'):'Only Master users can change the colours.'}</div></div>
+    <div class="cubays">${bays.map(b=>`<button type="button" class="cubay ${OPT.bay===b?'on':''}" data-cubay="${esc(b)}"><i style="background:${esc(cur(b))}"></i><span>${esc(b)}</span>${OPT.draft[b]?'<small>changed</small>':''}</button>`).join('')||'<div class="muted small">No bays yet.</div>'}</div></div>
+    ${cu?`<div class="row" style="margin-top:12px;justify-content:flex-end"><span class="muted small" style="margin-right:auto">BAY 05A and BAY 05B share the colour of BAY 05. Saved in the company file (MASTER_DATA › ${esc(UCFG?UCFG.file:'users.json')}) for everyone.</span><button class="btn" data-opt="cuundo" ${Object.keys(OPT.draft).length?'':'disabled'}>Undo</button><button class="btn pri" data-opt="cusave" ${Object.keys(OPT.draft).length?'':'disabled'}>Save colours</button></div>`:''}`;
+  // Users configuration (Master): managed here
+  const users=can('users')&&UCFG?`<div id="optUsersBox"></div>`:'';
+  // Dashboards: the embeddings shown in Overview › Dashboards
+  const dl=(Array.isArray(UCFG&&UCFG.dash)?UCFG.dash:DASH_DEFAULT);
+  const dash=`<table class="ptbl"><thead><tr><th>Dashboard</th><th>Embed code or link (powerbi.com)</th><th></th></tr></thead><tbody>
+    <tr><td><b>Delivery Shortages</b></td><td>${can('users')?`<input type="text" id="optBi" value="${esc(UCFG&&UCFG.bi||'')}" placeholder="https://app.powerbi.com/reportEmbed?reportId=…" style="width:100%">`:(UCFG&&UCFG.bi?'<span class="flag ad">linked</span>':'<span class="muted">not linked</span>')}</td><td>${can('users')?'<button class="btn sm" data-opt="bi">Save</button>':''}</td></tr>
+    ${dl.map((d,i)=>`<tr><td>${can('users')?`<input type="text" data-dt="${i}" value="${esc(d.title)}" style="width:100%">`:`<b>${esc(d.title)}</b>`}</td><td>${can('users')?`<input type="text" data-du="${i}" value="${esc(d.url||'')}" placeholder="&lt;iframe … src=&quot;https://app.powerbi.com/…&quot;&gt;" style="width:100%">`:(d.url?'<span class="flag ad">linked</span>':'<span class="muted">not linked</span>')}</td><td>${can('users')?`<button class="btn sm ghost" data-dashrm="${i}" title="Remove this dashboard">✕</button>`:''}</td></tr>`).join('')}</tbody></table>
+    ${can('users')?`<div class="row" style="margin-top:8px"><button class="btn sm" data-opt="dashadd">+ Add dashboard</button><span class="spacer"></span><button class="btn pri" data-opt="dashsave">Save dashboards</button></div><div class="muted small" style="margin-top:6px">Paste the whole embed code (&lt;iframe …&gt;) or the report link. SOP is the Transport-SOP.html page of the company folder.</div>`:''}`;
+  // Files uploaded: a sub-section per file type
   const loaded=S.log.filter(e=>e.type==='load').slice().sort((a,b)=>b.id-a.id);
-  const files=`<div class="muted small" style="margin:8px 0 10px">Every file loaded into the planner (information only — these are not planning changes).</div>`+(loaded.length?`<table data-tbl="load"><thead><tr><th>Day</th><th>What</th><th>File</th><th>Details</th><th>Logged</th></tr></thead><tbody>${loaded.map(e=>`<tr><td>${e.day?esc(dayLabel(e.day)):'—'}</td><td><b>${esc({day:'Planning day',res:'RESOURCES',master:'Customer master',fixed:'Fixed routes',upl:'Uplifts outstanding',prod:'Products',pod:'POD outstanding'}[e.kind]||e.kind)}</b>${e.replaced?'<div class="muted">replaced the loaded version</div>':''}</td><td class="muted">${(e.files||[]).map(esc).join('<br>')}</td><td>${esc(e.summary||'')}</td><td class="muted">${fmtTime(e.ts)}${e.by?`<div><span class="flag dk-off byflag">👤 ${esc(e.by)}</span></div>`:''}</td></tr>`).join('')}</tbody></table>`:'<div class="muted small">No files loaded yet.</div>');
-  el.innerHTML=`<div class="rep"><div class="rep-head"><div><div class="muted small">Look, users and files of the planner</div><h1>Options</h1></div></div>
-   ${sec('customize','🎨','Customize',customize)}${users?sec('users','👥','Users',users):''}${sec('files','📥',`Files loaded <span class="muted" style="font-weight:400">(${loaded.length})</span>`,files)}
-   ${/* RULE: Theme is always the LAST section of Options; any section added later goes above it */''}${sec('theme','🌓','Theme',theme)}</div>`;
+  const KIND_N={day:'Planning day (DIPS Plan)',res:'RESOURCES',prod:'Products',upl:'Uplifts outstanding',pod:'POD outstanding',master:'Customers',fixed:'Fixed routes'};
+  const fsub=k=>{ const ls=loaded.filter(e=>e.kind===k); const id='f-'+k, hid=optHidden(id);
+    return `<div class="optsub"><h3 data-optfold="${id}" class="opth"><span class="optcar">${hid?'›':'▾'}</span> ${esc(KIND_N[k])} <span class="muted" style="font-weight:400">(${ls.length})</span></h3>${hid?'':(ls.length?`<table data-tbl="load"><thead><tr><th>Day</th><th>File</th><th>Details</th><th>Logged</th></tr></thead><tbody>${ls.map(e=>`<tr><td>${e.day?esc(dayLabel(e.day)):'—'}${e.replaced?'<div class="muted">replaced the loaded version</div>':''}</td><td class="muted">${(e.files||[]).map(esc).join('<br>')}</td><td>${esc(e.summary||'')}</td><td class="muted">${fmtTime(e.ts)}${e.by?`<div>${esc(e.by)}</div>`:''}</td></tr>`).join('')}</tbody></table>`:'<div class="muted small">None yet.</div>')}</div>`; };
+  const files=`<div class="muted small" style="margin:8px 0 10px">Every file loaded into the planner (information only — these are not planning changes).</div>`+Object.keys(KIND_N).map(fsub).join('');
+  el.innerHTML=`<div class="rep"><div class="rep-head"><div><div class="muted small">Users, dashboards, files and look of the HUB</div><h1>Options</h1></div></div>
+   ${users?sec('users','👥','Users configuration',users):''}${sec('dash','📊','Dashboards',dash)}${sec('files','📥',`Files uploaded <span class="muted" style="font-weight:400">(${loaded.length})</span>`,files)}${sec('customize','🎨','Customize',customize)}
+   ${/* RULE: Themes is always the LAST section of Options; any section added later goes above it */''}${sec('theme','🌓','Themes',theme)}</div>`;
+  if(users && !optHidden('users')) openUsersAdmin($('optUsersBox'));
 }
 const CU={day:null};
-$('tab-options').addEventListener('change',e=>{
-  const c=e.target.closest('[data-cucol]'); if(c){ if(!guard('custom','customize')) return; S.look.colors[c.dataset.cucol]=c.value; lookChanged(); return; }
-});
 $('tab-options').addEventListener('click',e=>{
+  const fo=e.target.closest('[data-optfold]'); if(fo){ const id=fo.dataset.optfold, h=new Set(PREFS.optHide||[]); h.has(id)?h.delete(id):h.add(id); PREFS.optHide=[...h]; savePrefs(); renderOptions(); return; }
   const t=e.target.closest('button[data-theme]'); if(t){ PREFS.theme=t.dataset.theme; savePrefs(); applyTheme(); renderOptions(); return; }
   if(e.target.closest('[data-opt=users]')){ openUsersAdmin(); return; }
   if(e.target.closest('[data-opt=bi]')){ saveBiLink($('optBi').value); return; }
-  const r=e.target.closest('[data-cureset]'); if(!r||!guard('custom','customize')) return; delete S.look.colors[r.dataset.cureset]; lookChanged();
+  const cb=e.target.closest('[data-cubay]'); if(cb){ OPT.bay=cb.dataset.cubay; renderOptions(); return; }
+  const hx=e.target.closest('[data-hex]'); if(hx){ if(!guard('custom','customize')||!OPT.bay) return; OPT.draft[OPT.bay]=hx.dataset.hex; renderOptions(); return; }
+  if(e.target.closest('[data-opt=cuundo]')){ OPT.draft={}; renderOptions(); return; }
+  if(e.target.closest('[data-opt=cusave]')){ saveBayColours(); return; }
+  const dashCollect=()=>{ const list=(Array.isArray(UCFG.dash)?UCFG.dash:DASH_DEFAULT).map(d=>Object.assign({},d)); $('tab-options').querySelectorAll('[data-dt]').forEach(i=>{ const d=list[+i.dataset.dt]; if(d) d.title=i.value.trim()||d.title; });
+    let bad=false; $('tab-options').querySelectorAll('[data-du]').forEach(i=>{ const d=list[+i.dataset.du]; if(!d) return; const u=biLink(i.value); if(i.value.trim()&&!u) bad=true; d.url=u; }); return bad?null:list; };
+  if(e.target.closest('[data-opt=dashadd]')){ if(!can('users')) return; const l=dashCollect()||[]; l.push({id:'d'+Date.now().toString(36), title:'New dashboard', url:''}); UCFG.dash=l; renderOptions(); return; }
+  const rm=e.target.closest('[data-dashrm]'); if(rm){ const l=dashCollect()||(Array.isArray(UCFG.dash)?UCFG.dash:DASH_DEFAULT).slice(); l.splice(+rm.dataset.dashrm,1); dashWrite(l,'Dashboard removed'); return; }
+  if(e.target.closest('[data-opt=dashsave]')){ const l=dashCollect(); if(!l) return toast('Only powerbi.com embed codes or links are accepted'); dashWrite(l,'Dashboards saved in the company file'); return; }
 });
+async function saveBayColours(){
+  if(!guard('custom','customize')) return; if(!UCFG||!sessionOk(FOLDER.user)) return toast('Choose your user first');
+  const keep=Object.assign({},UCFG.bays||{}); UCFG.bays=Object.assign({},UCFG.bays||{},OPT.draft);
+  try{ await writeUsersFile(); }catch(e){ UCFG.bays=keep; return toast('Could not save the company file: '+(e&&e.message||e)); }
+  OPT.draft={}; indexDays(); if(pInit) renderPlan(); if(cInit) renderCustomers(false); renderOptions(); toast('Bay colours saved in the company file');
+}
 async function saveBiLink(v){
   if(!can('users')||!UCFG||!sessionOk(FOLDER.user)) return toast('Only a Master can set the report link');
   const u=biLink(v); if(String(v||'').trim() && !u) return toast('That is not a Power BI (powerbi.com) link');
@@ -5068,7 +5113,7 @@ function openPathEdit(target){
   $('modal').classList.add('wide');
 }
 // Master / Manager: the users list, saved straight into MASTER_DATA
-function openUsersAdmin(){
+function openUsersAdmin(host){
   if(!guard('users','manage users') || !sessionOk(FOLDER.user)) return;
   const me=role(), master=RANK[me]>=RANK.MASTER; const draft=clone(UCFG.users); let draftCo=companyName();
   const draw=()=>{ const rows=draft.map((u,i)=>{ const lockRole=(!master && (u.role==='MASTER'||u.role==='MANAGER'&&u.name!==FOLDER.user)) || (u.role==='DEV'&&me!=='DEV');   // v0.12.9: a Master assigns users to Dev, only Dev changes a Dev user
@@ -5077,11 +5122,9 @@ function openUsersAdmin(){
       const pcOk=u.name!==FOLDER.user && (u.role!=='DEV'||me==='DEV') && (master || RANK[u.role]<RANK.MANAGER);
       const pc=u.device?`<span class="flag ad" title="Registered ${esc(fmtTime(u.device.since))}">💻 registered${u.device.id===DEVICE?' (this one)':''}</span>`:'<span class="flag" style="background:#eef1f4;color:#4b5563">not yet</span>';
       return `<tr><td>${master?`<input type="text" data-ua="name:${i}" value="${esc(u.name)}">`:`<b>${esc(u.name)}</b>`}</td><td><select data-ua="role:${i}" ${lockRole?'disabled':''}>${opts}</select></td><td><input type="text" data-ua="path:${i}" value="${esc(u.path||'')}" placeholder="C:\\Users\\…\\Route_planning" ${pathOk?'':'disabled'}></td><td style="white-space:nowrap">${pc} ${pcOk&&u.device?`<button class="btn sm" data-act="pc:${i}" title="Lets ${esc(u.name)} register a new computer">Unregister</button>`:''}</td><td>${master&&u.name!==FOLDER.user?`<button class="btn sm" data-act="rm:${i}">Remove</button>`:''}</td></tr>`; }).join('');
-    openModal(`<div class="mh"><h2>Users${companyName()?' · '+esc(companyName()):''}</h2><div class="muted small">${master?'Master: add, edit and remove users, and set anyone\'s folder.':'Manager: roles and folders of Users and Viewers, and your own folder.'} Saved into MASTER_DATA › ${esc(UCFG.file)} for everyone.</div></div>
-     <div class="mb">${master?`<div class="row" style="margin-bottom:8px"><label style="margin:0">Company name</label><input type="text" id="uaCo" value="${esc(draftCo)}" placeholder="Company name" style="flex:1"></div>`:''}<table><thead><tr><th>Name</th><th>Role</th><th>Route_planning folder on their computer</th><th>Computer</th><th></th></tr></thead><tbody>${rows}</tbody></table>
-      ${master?'<div class="row"><button class="btn sm" data-act="add">+ Add user</button></div>':''}<div id="uaErr"></div></div>
-     <div class="mf"><button class="btn" data-act="close">Cancel</button><button class="btn pri" data-act="save">Save to MASTER_DATA</button></div>`,
-     {onAct:async a=>{
+    const inner=`${master?`<div class="row" style="margin-bottom:8px"><label style="margin:0">Company name</label><input type="text" id="uaCo" value="${esc(draftCo)}" placeholder="Company name" style="flex:1"></div>`:''}<table><thead><tr><th>Name</th><th>Role</th><th>Route_planning folder on their computer</th><th>Computer</th><th></th></tr></thead><tbody>${rows}</tbody></table>
+      ${master?'<div class="row"><button class="btn sm" data-act="add">+ Add user</button></div>':''}<div id="uaErr"></div>`;
+    const onAct=async a=>{
        if(a==='add'){ draft.push({name:'',role:'USER',path:''}); return draw(); }
        if(a.startsWith('rm:')){ draft.splice(+a.slice(3),1); return draw(); }
        if(a.startsWith('pc:')){ draft[+a.slice(3)].device=null; return draw(); }
@@ -5092,10 +5135,13 @@ function openUsersAdmin(){
          const me0=cfgUser(FOLDER.user); const okTarget=u=>{ const o=UCFG.users.find(x=>x.name===u.name); return master || !o || RANK[o.role]<RANK.MANAGER || o.name===me0.name; };
          if(!master && draft.some((u,i)=>{ const o=UCFG.users[i]; return o && !okTarget(o) && (o.role!==u.role || o.path!==u.path || JSON.stringify(o.device)!==JSON.stringify(u.device)); })){ $('uaErr').innerHTML='<div class="note warn">You can only change Users and Viewers.</div>'; return; }
          const keep=UCFG.users; setUsersCfg(j,UCFG.file); try{ await writeUsersFile(); }catch(e){ UCFG.users=keep; $('uaErr').innerHTML=`<div class="note warn">Could not save: ${esc(e&&e.message||e)}</div>`; return; }
-         closeModal(); applyRole(); renderCompany(); toast(`Users saved to MASTER_DATA › ${UCFG.file}`); }
-     }});
-    $('modal').classList.add('wide');
-    $('modal').querySelectorAll('[data-ua]').forEach(x=>x.addEventListener('input',()=>{ const [f,i]=x.dataset.ua.split(':'); draft[+i][f]=x.value; }));
+         if(!host) closeModal(); applyRole(); renderCompany(); toast(`Users saved to MASTER_DATA › ${UCFG.file}`); }
+     };
+    // v0.13.10: in Options the users are managed on the page itself (no window)
+    if(host){ host.innerHTML=inner+`<div class="row" style="margin-top:10px;justify-content:flex-end"><button class="btn" data-act="ureset">Undo changes</button><button class="btn pri" data-act="save">Save to MASTER_DATA</button></div>`;
+      host.onclick=e=>{ const b=e.target.closest('[data-act]'); if(!b) return; if(b.dataset.act==='ureset') return renderOptions(); onAct(b.dataset.act); }; }
+    else { openModal(`<div class="mh"><h2>Users${companyName()?' · '+esc(companyName()):''}</h2><div class="muted small">Saved into MASTER_DATA › ${esc(UCFG.file)} for everyone.</div></div><div class="mb">${inner}</div><div class="mf"><button class="btn" data-act="close">Cancel</button><button class="btn pri" data-act="save">Save to MASTER_DATA</button></div>`,{onAct}); $('modal').classList.add('wide'); }
+    (host||$('modal')).querySelectorAll('[data-ua]').forEach(x=>x.addEventListener('input',()=>{ const [f,i]=x.dataset.ua.split(':'); draft[+i][f]=x.value; }));
   };
   draw();
 }
