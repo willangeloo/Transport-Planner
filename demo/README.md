@@ -15,7 +15,7 @@ demo/Route_planning/
 ├── MASTER_DATA/
 │   ├── MASTER_DEL_DETAILS.xlsx      1,500 customers in 30 bays (some without a map location)
 │   ├── FIXED_ROUTES_DIPSDATA.xlsx   the 28 bays with the days they run (only a reference when deferring orders; no routes are built from it)
-│   └── users.json                   Alex (Master), Sam (Manager), Jordan + Casey (User), Warehouse (Viewer)
+│   └── Demo Transport Ltd.json      the company file (named after the company since v0.13.10; an old users.json is still read): Alex (Master), Sam (Manager), Jordan + Casey (User), Warehouse (Viewer)
 ├── REPORTS/week_36 … week_40/       Tue 01.09 – Wed 30.09.2026 (week 36 starts on Tue 01.09, week 40 ends on Wed 30.09)
 │   └── DIPS_Plan_<wd>.xlsx  RES_<wd>.xlsx  PROD_<wd>.xlsx  UPLIFTS_<wd>.xlsx   (+ POD_<wd>.xlsx in week 37)
 ├── CHECK_SHEETS/JDE/week_37/        two fake check-sheet PDFs (Mon 07.09 and Thu 10.09); the file names don't say the day, the app reads it from the pages
@@ -27,7 +27,7 @@ demo/Route_planning/
     └── week_40/  the whole month (22 days)
 ```
 
-Each weekly plan has one planning change (a drop moved to another route) on the first day of that week, so the change report grows from 1 change in week 36 to 5 in week 40.
+Plan files are named `yyyy-mm-dd_HH.MM.json` (who saved them, the app version and the tags are inside the file) and sit in the week of the last day open. Each weekly plan has one planning change (a drop moved to another route) on the first day of that week, so the Summary (was Change report) grows from 1 change in week 36 to 5 in week 40.
 
 ## What the demo files hold
 
@@ -39,7 +39,7 @@ Each weekly plan has one planning change (a drop moved to another route) on the 
 | `POD_<wd>` (week 37) | Proof of delivery: one row per order with time and receiver; a few are short or refused. POD can't be imported yet |
 | `CHECK_SHEETS/JDE/week_37/*.pdf` | One page per order, in the layout of the JDE Offloading Sheet Report: load, customer PO (some empty), order and delivery date, customer number and address, products with weights, empties, totals. Every order's weight adds up to the weight in the planning file. Everything is invented: no real customer, product, brand or logo. Upload one in **Printing** to try it |
 
-The **Delivery Shortages** link isn't set in the demo's `users.json`: a Master pastes it during the demo.
+The **Delivery Shortages** link isn't set in the demo's company file: a Master pastes it during the demo.
 
 ## Use it
 
