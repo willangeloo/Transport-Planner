@@ -5,6 +5,7 @@ The Route Planner has no names built in. The list of people, their roles and the
 **v0.13.10:**
 - An old `users.json` is still read. The first time a Master saves, it is renamed to the company name.
 - The file also keeps the dashboards (`dashboards`) and the bay colours (`bayColours`) set in **Options**.
+- Since v0.13.11 it also keeps the **POD customer groups** (`podGroups`: a list of `{"name": "…", "ships": ["Ship To", …]}`), set by a Master in **Options › POD customer groups**.
 - If the folder has no company file, the start window says **Company not found**, with three choices: **Change Repo**, **Check Again** or **Create new Company**. Creating a company makes the folders (`MASTER_DATA`, `REPORTS`, `PLANS`, `CHECK_SHEETS/JDE`, `CHECK_SHEETS/UPLIFTS`) and a company file with you as the first Master. Master data can be added later.
 
 The real file lives only on the shared drive. It's git-ignored and must **never** be committed to this public repository.

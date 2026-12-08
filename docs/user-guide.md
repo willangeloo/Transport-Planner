@@ -178,7 +178,7 @@ Every file loaded is listed in **Options › Files loaded**: day, file, what cha
 
 1. Click **Defer** on the drop.
 2. Pick the day on the calendar. Days whose files are loaded are highlighted, and the customer's usual days are marked.
-3. If that day has routes, choose a **bay** now or leave it unassigned. If it has no routes yet, you can choose a **fixed-route bay as a reference**: no route is created. When the day's Resources are loaded the orders go to that bay; if the day has no such bay they stay **not assigned** and a warning is shown in Planning. Add the reason, then click **Defer**.
+3. If that day has routes, choose a **bay** now or leave it unassigned. If the day is not open or has no DIPS plan yet, it is opened and the orders show there at once: **unassigned**, or on the **fixed-route bay** you choose (marked *fixed route*). When the day's Resources are loaded the orders go to that bay's load; if the day has no such bay they stay **not assigned**. Add the reason, then click **Defer**.
 
 **A group:** tick the drops, click **Defer** in the bottom bar and continue as above.
 
@@ -498,3 +498,22 @@ The application is now called **Transport HUB**. What was added after the applic
 - **Show on map** is always the right-most button of a customer line.
 
 **v0.13.04 — the save traffic light.** Beside 💾 Save: green (last plan, nothing to save), yellow (changes to save), red (a more recent plan is in the repository), yellow + red (both). With yellow + red, click the light or Save: **keep working**, **load the most recent plan** (the window lists the orders / customers changed in both plans — choose the most recent plan, yours or the original status for each), or **save anyway** (the file is tagged ⚠ needs review). Open plan lists show the same tag.
+
+## 22. v0.13.11: sorting, POD groups, products and Planning
+
+**Lists like Excel (POD, Uplift Control).** Click a column heading to sort by it (▲ / ▼; a third click takes the sort off). The funnel beside the heading lists the values of the column: tick the ones to keep and press **OK**. Several columns can be filtered together; **✕** clears everything.
+
+**POD**
+- **Customer groups** (Options › POD customer groups, Master): give a name and the Ship To numbers (for example *Staff Cash*, *Sponsorship*). In POD each group has its own **filter box** on top; its orders stay on one line, but **each order has its own comment box**.
+- An order **deferred to yesterday or before** turns **red** (like CHECK): check it again.
+
+**Uplifts.** An uplift marked **Done** (still in the report) is no longer matched with other deliveries. After **Not done**, **Try again** lets it match on the planned days again; **Cancel** stops the matching.
+
+**Planning**
+- **Balloons:** beside routes, drops and kg, **EMO** (the EMO orders of the day) and **Deferred in** (orders, with routes, drops, kg and EMO). Press one to list and map only those orders; press again to see all.
+- **Products:** each customer line shows its **CS / EA / KEG** (KEG = Sls Cd5 *LP*; singles become cases when the Products report gives the units per case). Each bay shows its totals beside drops, orders, kg, pallets, km and time. Click anywhere on a customer line to open or close its products (the › on the right is only a signal; **⌖ Show on map** sits left of it).
+- **Same driver on two bays:** a green **⇄ Merge with …** button on both bay lines. **✕** hides that suggestion for good.
+- **Day buttons:** green background = DIPS plan loaded; outline only = no DIPS plan, but orders deferred to that day; grey = nothing yet.
+- **JDE orders** (*Orders in Products report but not on DIPS Planning*): a wider window; Ship To and name as in the report; a blank shipment when there is none; **›** opens the products of an order; click the **P&W / Check Sheet** tag to swap it; choose the bay and **Add**, or **Ignore**.
+
+**Summary** uses the whole width of the window.

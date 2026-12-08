@@ -78,10 +78,14 @@ These need decisions from you; each one has a first version that can be built in
 | Every upload option has a drop area | 🟡 | Added to POD, Uplift, Reports (before) and the Resources button. |
 | Every screen has a main search box with an ✕ that clears its filters | 🟡 | Done for Customers, Planning, Change report, Uplift Control, POD, Printing. **Not** Home, Resources and Options: the Resources sheet is an editable grid where row positions matter, so hiding rows would break copy / paste (❓ 9). |
 | Planning: one checkbox per bay; no Move / Defer on each customer line | ✅ | The map balloon still has its own Move / Defer. |
+| **13.11:** Excel-like sort / filter headings (POD, Uplift Control) | ✅ | v0.13.11. Not on the other tables (Summary keeps its own sortable headings). |
+| **13.11:** POD customer groups (Staff Cash, Sponsorship): own filter box, comment per order | ✅ | Groups and Ship To numbers are set in Options (company file), not in the code. |
+| **13.11:** Products CS / EA / KEG per customer and per bay; KEG = Sls Cd5 LP | 🟡 | EA → CS needs the units per case: read from the Products report if it has such a column. ❓ 10 |
+| **13.11:** EMO and Deferred in balloons; merge suggestion on the bay lines; no warning sections; 3 looks of the day buttons; JDE window | ✅ | v0.13.11. |
 
 ## 3. Questions
 
-1. **JDE orders — customer:** the Products report may not carry the Ship To / name. If it does not, the user types them in the window (and the customer must be in the master to show on the map). Does the real Products report have *Shipment Number* and *Ship To* columns? The shipment test is built on a column called `SHIPMENT NUMBER`.
+1. **JDE orders — customer:** the Products report may not carry the Ship To / name. Since v0.13.11 they can't be changed in the window (spec 13.11): an order with no Ship To can't be added. Before, the user typed them in the window (and the customer must be in the master to show on the map). Does the real Products report have *Shipment Number* and *Ship To* columns? The shipment test is built on a column called `SHIPMENT NUMBER`.
 2. **JDE orders — weight:** added with weight 0 (the Products report has none). OK, or should a default be asked?
 3. **Merge** on the Routes & Orders line puts split lines of one customer back together. The review mentions a pop-up to *select the details of one bay or insert new ones* — I read it as merging **bays** (two bays → one). Today the same-driver warning moves the drops of the second bay to the first. Is that the intended *Merge*?
 4. **POD report:** I do not have a real POD report. The import expects `Order Number` and takes `Ship To`, `Customer Name`, `Status` / `Next Status`, `Extended Amount` / `Order Value`, and a date if they exist. Please send the real column names.
@@ -91,3 +95,4 @@ These need decisions from you; each one has a first version that can be built in
 8. **Identification:** the real Products and Uplift reports: which column names do they have in common? The rule now is: *quantity + unit and no Next Status / Extended Amount = Products*.
 9. **Search boxes:** Home, Resources and Options have no search box yet. For Resources I propose to **highlight** the matching cells instead of hiding rows. "…as selecting tab to open screen" was not clear to me: should the filters be cleared every time a tab is opened?
 10. **POD / Uplift grouped lines:** a status or comment set on a customer line goes to all its orders. If you need a different status per order, open the (i) history… or tell me and I add a per-order status in the product toggle.
+10. **Products conversion (13.11):** the spec says *Rule of conversion — sheet attached*, but no sheet came with it. Please send it: is it a list of products with the units per case? Should it be a file in MASTER_DATA, or a column of the Products report?
