@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Transport HUB BETA v0.13.11</title>
+<title>Transport HUB BETA v0.13.12</title>
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -79,10 +79,8 @@ select,input[type=text],textarea{border:1px solid var(--line);border-radius:6px;
 .kpis.kpis2{grid-template-columns:1fr 2fr;margin-top:8px}.kpi .ksub{font-size:11px;color:var(--muted);margin-top:1px}.kpi .ksub b{display:inline;font-size:11px;color:var(--ink)}
 /* v0.13.11: bay line — crew on the left, the numbers beside it; the merge suggestion is a green button on the line */
 .rhead .rmain{flex:0 1 auto;min-width:180px;max-width:46%}.rhead .rside{flex:1;min-width:0;margin-top:1px;align-content:flex-start;justify-content:flex-start}
-.rstats .rprod{color:#7c3aed}.rstats .rprod b{color:#6d28d9}
 .btn.go{background:#16a34a;border-color:#15803d;color:#fff}.btn.go:hover{background:#15803d}
 .rsug{display:flex;gap:4px;align-items:center;flex-wrap:wrap}
-.drop .pqty{font-size:11.5px;color:#6d28d9;margin-top:1px}
 .drop.hasprod{cursor:pointer}.drop .ptg{color:var(--muted);font-size:13px;width:14px;text-align:center;transition:transform .15s;display:inline-block;user-select:none}.drop .ptg.on{transform:rotate(90deg)}
 @media (max-width:1250px){ .rhead{flex-wrap:wrap} .rhead .rmain{max-width:none} .rhead .rside{flex-basis:100%;padding-left:16px} }
 .rs-day.part{background:var(--card);border-color:var(--accent);color:var(--accent)}.rs-day.part.on{background:var(--card);box-shadow:inset 0 0 0 2px var(--accent)}
@@ -133,9 +131,10 @@ input[type=search]{border:1px solid var(--line);border-radius:6px;padding:7px 9p
 .route.open .chev{transform:rotate(90deg)}
 .drops{display:none;background:#fafbfc;border-top:1px solid var(--line)}
 .route.open .drops{display:block}
-.drop{display:grid;grid-template-columns:18px minmax(120px,1.6fr) minmax(158px,1.2fr) 62px 58px 76px 184px;gap:8px;align-items:center;padding:7px 16px 7px 31px;border-bottom:1px dashed var(--line)}
+.drop{display:grid;grid-template-columns:18px minmax(120px,1.6fr) minmax(110px,1fr) 62px 58px 88px 70px 124px;gap:8px;align-items:center;padding:7px 16px 7px 31px;border-bottom:1px dashed var(--line)}
 .drop.dh{padding-top:6px;padding-bottom:6px;font-size:10.5px;text-transform:uppercase;letter-spacing:.05em;color:var(--muted);font-weight:600;background:#f1f3f5;border-bottom:1px solid var(--line)}
 .drop .c-kg{text-align:right;font-variant-numeric:tabular-nums}
+.drop .c-pr{text-align:right;font-variant-numeric:tabular-nums;display:flex;flex-wrap:wrap;justify-content:flex-end;column-gap:6px}.drop .c-pr span{white-space:nowrap}   /* v0.13.12: products of the customer line, like the Kg column */
 .drop .c-ord{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:10.5px;line-height:1.45;white-space:nowrap}
 .drop .c-upl{white-space:nowrap}
 .drop .acts .btn.sm{padding-left:7px;padding-right:7px}
@@ -147,7 +146,7 @@ input[type=search]{border:1px solid var(--line);border-radius:6px;padding:7px 9p
 #tab-plan .side .list{flex:none;overflow:visible}
 .lhead{display:flex;justify-content:space-between;align-items:center;padding:8px 16px;border-bottom:1px solid var(--line);background:#fafbfc;position:sticky;top:0;z-index:2}
 .lhead h3{margin:0;font-size:11px;letter-spacing:.07em;text-transform:uppercase;color:var(--muted);font-weight:600}
-@media (max-width:1250px){ .drop{grid-template-columns:18px minmax(150px,2fr) 66px 66px 82px 205px} .drop .c-ord{display:none} .side-top{grid-template-columns:1fr} }
+@media (max-width:1250px){ .drop{grid-template-columns:18px minmax(150px,2fr) 66px 66px 88px 76px 130px} .drop .c-ord{display:none} .side-top{grid-template-columns:1fr} }
 .drop:last-child{border-bottom:0}
 .drop.sel{background:var(--accent-soft)}
 .drop input{margin:0}
@@ -328,7 +327,7 @@ th.sortable:hover{text-decoration:underline}
   #tab-customers,#tab-plan{grid-template-columns:1fr;grid-template-rows:45% 55%}
   .side{border-right:0;border-bottom:1px solid var(--line)}
   .drop{grid-template-columns:18px minmax(0,1fr) auto;padding-left:16px}
-  .drop .c-ord,.drop .c-upl,.drop .c-kg,.drop .c-tw,.drop.dh{display:none}
+  .drop .c-ord,.drop .c-upl,.drop .c-kg,.drop .c-pr,.drop .c-tw,.drop.dh{display:none}
   header{gap:10px;padding:0 10px}
   .brand .tag,.hbtn span,.legend{display:none}
   nav button{padding:0 7px}
@@ -682,7 +681,7 @@ html[data-theme=dark] .hball.none{background:#0a1016;color:#6b7c8c;border-color:
 </head>
 <body>
 <header>
-  <div class="brandwrap"><div class="brand">Transport HUB <button type="button" class="tag vertag" id="verBtn" aria-haspopup="true" aria-expanded="false" title="The latest files of each type">BETA v0.13.11 ▾</button><span class="co" id="coName" hidden></span></div><div class="verpanel" id="verPanel" hidden></div><div class="lineage" id="lineage"></div></div>
+  <div class="brandwrap"><div class="brand">Transport HUB <button type="button" class="tag vertag" id="verBtn" aria-haspopup="true" aria-expanded="false" title="The latest files of each type">BETA v0.13.12 ▾</button><span class="co" id="coName" hidden></span></div><div class="verpanel" id="verPanel" hidden></div><div class="lineage" id="lineage"></div></div>
   <nav>
     <button data-nav="overview" class="on">Overview</button>
     <button data-nav="plan">Planning</button>
@@ -2106,7 +2105,7 @@ const DATA = {customers:[], days:[]};   // customers come from MASTER_DEL_DETAIL
 <script>
 (function(){
 'use strict';
-const APP_VERSION='0.13.11';
+const APP_VERSION='0.13.12';
 // Pristine copy of this page (taken before the app touches the page) — used to write snapshot files.
 const PRISTINE = (()=>{ const c=document.documentElement.cloneNode(true); const e=c.querySelector('#embeddedPlan'); if(e) e.remove(); return '<!doctype html>\n'+c.outerHTML; })();
 let EMB=null; try{ const el=document.getElementById('embeddedPlan'); if(el) EMB=JSON.parse(el.textContent); }catch(e){ EMB=null; }
@@ -2168,6 +2167,8 @@ DATA.customers = MASTER ? clone(MASTER.list) : [];
 const BASECUST = {}; DATA.customers.forEach(c=>BASECUST[c.id]=clone(c));
 // v0.10: fixed routes are reference data too — kept in this browser, not reloaded every day
 const FIXKEY='routePlannerBeta.v082.fixed'+NS;
+// v0.13.12: the units per case of each product (MASTER_DATA, e.g. UNITS_PER_CASE.xlsx: Item · Description · Units per case) — used INSIDE the app only, to show singles as cases
+const UPCKEY='routePlannerBeta.v082.upc'+NS; let UPC=load(UPCKEY,null); if(!UPC||!UPC.map||typeof UPC.map!=='object') UPC=null;
 if(!S.fixed){ const fx=load(FIXKEY,null); if(fx && Array.isArray(fx.bays)) S.fixed=fx; }
 const custMap = {}; DATA.customers.forEach(c=>custMap[c.id]=c);
 const CUST_DEFAULT = {name:'',pc:'',addr:'',lat:null,lng:null,bay:'',days:[],tw:''};
@@ -2346,8 +2347,8 @@ function uplNotDoneAsk(no){
   if(!guard('edit','mark uplifts as not done')) return; const u=S.upl.items[no]; const x=uplCalc().plan[no]; if(!u||u.closed) return;
   if(!x){ toast('Only a planned uplift can be marked as not done'); return; }
   openModal(`<div class="mh"><h2>Uplift ${esc(no)} not done</h2><div class="muted small">${esc(u.name||'')} · planned ${esc(dayLbl(x.date))}</div></div><div class="mb"><div class="note info">What happens to this uplift now?</div></div>
-   <div class="mf"><button class="btn" data-act="close" style="margin-right:auto">Back</button><button class="btn warn" data-act="cx" title="Not done, and the uplift is cancelled: it is not proposed or planned any more (kept in the historic; it can be restored)">Cancel the uplift</button><button class="btn pri" data-act="again" title="Not done: plan the next attempt now">Try again</button></div>`,
-   {onAct:a=>{ if(a==='again'){ closeModal(); uplNotDone(no); openUplAlloc(no); } if(a==='cx'){ closeModal(); uplNotDone(no); const v=S.upl.items[no]; if(v){ v.cx={by:FOLDER.user||'', ts:new Date().toISOString()}; uplHist(v,'Uplift cancelled after not done — not planned any more'); uplChanged(); } } }});
+   <div class="mf"><button class="btn" data-act="close" style="margin-right:auto">Back</button><button class="btn warn" data-act="cx" title="Not done, and the uplift is cancelled: it is not proposed or planned any more (kept in the historic; it can be restored)">Cancel the uplift</button><button class="btn pri" data-act="again" title="Not done: the uplift stays outstanding and can be matched with a new planning day">Try again</button></div>`,
+   {onAct:a=>{ if(a==='again'){ closeModal(); uplNotDone(no); const v=S.upl.items[no]; if(v){ uplHist(v,'Try again — it can be matched with a new planning day'); uplChanged(); } }   /* v0.13.12: no Allocate window: only the status and the history change */ if(a==='cx'){ closeModal(); uplNotDone(no); const v=S.upl.items[no]; if(v){ v.cx={by:FOLDER.user||'', ts:new Date().toISOString()}; uplHist(v,'Uplift cancelled after not done — not planned any more'); uplChanged(); } } }});
 }
 function uplUncancel(no){ if(!guard('edit','restore uplifts')) return; const u=S.upl.items[no]; if(!u||!u.cx) return; delete u.cx; uplHist(u,'Cancellation removed — the uplift can be planned again'); uplChanged(); toast(`Uplift ${no} can be planned again`); }
 function uplDone(no, on){
@@ -2675,33 +2676,38 @@ function prodHeader(rows){ return findHeader(rows,['ORDER NUMBER','QUANTITY','UN
 function parseProducts(f){
   for(const n of f.wb.SheetNames){ const rows=sheetRows(f.wb.Sheets[n]); const h=prodHeader(rows); if(!h) continue;
     const col=(...ks)=>{ for(const k of ks) if(h.idx[k]!=null) return h.idx[k]; return null; };
-    const cO=h.idx['ORDER NUMBER'], cQ=col('QUANTITY','QUANTITY ORDERED'), cU=col('UNIT','UOM'), cT=col('TYPE','CATEGORY','PRODUCT TYPE','SLS CD2'), cI=col('2ND ITEM NUMBER','PRODUCT','ITEM NUMBER','ITEM','2ND ITEM NO'), cD=col('DESCRIPTION 1','DESCRIPTION'), cSh=col('SHIPMENT NUMBER','SHIPMENT','SHIPMENT NO'), cST=col('SHIP TO','ADDRESS NUMBER SHIP TO'), cSN=col('SHIP TO NAME','CUSTOMER NAME','NAME'), c5=col('SLS CD5'), cPk=col('UNITS PER CASE','UNITS/CASE','UNITS PER CS','CASE QTY','CASE SIZE','PACK SIZE','CONVERSION','CONVERSION FACTOR','CONV FACTOR','UOM CONVERSION');   // v0.13.11: Sls Cd5 = LP → KEG; units per case convert singles to cases
-    const orders={}, lines={}, items={}, meta={}, types={}, upc={}; let nl=0; const fd=(()=>{ try{ const x=nameDate(f.name,f.week); return x&&x.date||''; }catch(e){ return ''; } })();
-    rows.slice(h.row+1).forEach(r=>{ const o=toId(r[cO]), q=toNum(r[cQ]); if(!o||q==null) return; let u=String(r[cU]==null?'':r[cU]).trim().toUpperCase(); if(c5!=null && String(r[c5]==null?'':r[c5]).trim().toUpperCase()==='LP') u='KEG'; if(!PROD_UNITS.includes(u)) u='other';
+    const cO=h.idx['ORDER NUMBER'], cQ=col('QUANTITY','QUANTITY ORDERED'), cU=col('UNIT','UOM'), cT=col('TYPE','CATEGORY','PRODUCT TYPE','SLS CD2'), cI=col('2ND ITEM NUMBER','PRODUCT','ITEM NUMBER','ITEM','2ND ITEM NO'), cD=col('DESCRIPTION 1','DESCRIPTION'), cSh=col('SHIPMENT NUMBER','SHIPMENT','SHIPMENT NO'), cST=col('SHIP TO','ADDRESS NUMBER SHIP TO'), cSN=col('SHIP TO NAME','CUSTOMER NAME','NAME'), c5=(()=>{ const i=h.names.findIndex(x=>['SLSCD5','SALESCODE5','SLSCODE5','SALESCD5','SLSCDE5'].includes(String(x).replace(/[^A-Z0-9]/g,''))); return i>=0?i:null; })(), cPk=col('UNITS PER CASE','UNITS/CASE','UNITS PER CS','CASE QTY','CASE SIZE','PACK SIZE','CONVERSION','CONVERSION FACTOR','CONV FACTOR','UOM CONVERSION');   // v0.13.11: Sls Cd5 = LP → KEG; units per case convert singles to cases
+    const orders={}, lines={}, items={}, meta={}, types={}, upc={}, keg={}; let kegLines=0; let nl=0; const fd=(()=>{ try{ const x=nameDate(f.name,f.week); return x&&x.date||''; }catch(e){ return ''; } })();
+    rows.slice(h.row+1).forEach(r=>{ const o=toId(r[cO]), q=toNum(r[cQ]); if(!o||q==null) return; let u=String(r[cU]==null?'':r[cU]).trim().toUpperCase(); const isKeg=c5!=null && /^LP$/.test(String(r[c5]==null?'':r[c5]).replace(/\s+/g,'').toUpperCase()); if(isKeg){ u='KEG'; kegLines++; }   // v0.13.12: every line with LP in Sls Cd5 is a KEG, whatever its UOM if(!PROD_UNITS.includes(u)) u='other';
       const t=orders[o]||(orders[o]={}); t[u]=(t[u]||0)+q; nl++;
-      const code=cleanStr(cI!=null?r[cI]:'')||''; if(code){ (lines[o]=lines[o]||[]).push([code,q,u==='other'?String(r[cU]==null?'':r[cU]).trim():u]); const d=cD!=null?cleanStr(r[cD]):''; if(d) items[code]=d; if(cT!=null&&r[cT]) types[code]=cleanStr(r[cT]); if(cPk!=null){ const n=toNum(r[cPk]); if(n>1) upc[code]=n; } }
+      const code=cleanStr(cI!=null?r[cI]:'')||''; if(code){ (lines[o]=lines[o]||[]).push([code,q,u==='other'?String(r[cU]==null?'':r[cU]).trim():u]); const d=cD!=null?cleanStr(r[cD]):''; if(d) items[code]=d; if(isKeg) keg[code]=1; if(cT!=null&&r[cT]) types[code]=cleanStr(r[cT]); if(cPk!=null){ const n=toNum(r[cPk]); if(n>1) upc[code]=n; } }
       if(!meta[o]){ meta[o]={}; if(fd) meta[o].d=fd; } if(cSh!=null&&r[cSh]!=null&&r[cSh]!=='') meta[o].sh=toId(r[cSh])||String(r[cSh]); if(cST!=null&&r[cST]!=null) meta[o].ship=toId(r[cST])||''; if(cSN!=null&&r[cSN]!=null) meta[o].name=cleanStr(r[cSN])||''; });
-    return {file:f.name, path:f.path||'', hash:f.hash||'', orders, lines:nl, plines:lines, items, types, meta, upc};
+    return {file:f.name, path:f.path||'', hash:f.hash||'', orders, lines:nl, plines:lines, items, types, meta, upc, keg, kegLines, hasCd5:c5!=null};
   }
   return null;
 }
-// v0.13.11: the products of an order as CS / EA / KEG. Singles (EA) of a product with a known number of units per case become cases + singles
-// (10 EA of a 6-bottle case = 1 CS 4 EA); KEG = Sls Cd5 LP. Without product lines the totals of the report are used as they are.
+// v0.13.11 / v0.13.12: the products of an order as CS / EA / KEG. KEG = a product with LP in Sls Cd5 (whatever its UOM).
+// Inside the app, singles (EA) of a product with known units per case (MASTER_DATA › units per case) are shown as cases + singles (10 EA of a 6-bottle case = 1 CS 4 EA).
+// raw = the original amounts (printing: Manifest), only the KEG rule applied. Without product lines the totals of the report are used as they are.
 let PRODC={};
 const prodRound = x => Math.round(x*100)/100;
-function prodOrderTot(o){ o=String(o); if(PRODC.__p!==S.prod) PRODC={__p:S.prod}; if(o in PRODC) return PRODC[o]; const t={CS:0,EA:0,KEG:0}, ls=S.prod.lines[o], upc=S.prod.upc||{};
-  if(ls&&ls.length){ const ea={}; ls.forEach(([code,q,u])=>{ q=+q||0; if(u==='EA'&&upc[code]>1) ea[code]=(ea[code]||0)+q; else if(t[u]!=null) t[u]+=q; });
-    Object.keys(ea).forEach(c=>{ const n=upc[c]; t.CS+=Math.floor(ea[c]/n); t.EA+=prodRound(ea[c]-Math.floor(ea[c]/n)*n); }); }
-  else { const x=S.prod.orders[o]; if(!x) return PRODC[o]=null; PROD_UNITS.forEach(k=>t[k]=x[k]||0); }
-  PROD_UNITS.forEach(k=>t[k]=prodRound(t[k])); return PRODC[o]=t; }
+const upcOf = code => (UPC&&UPC.map&&+UPC.map[code]) || +((S.prod.upc||{})[code]) || 0;
+const prodUom = l => (S.prod.keg||{})[l[0]] ? 'KEG' : l[2];
+function prodOrderTot(o, raw){ o=String(o); const ck=(raw?'r|':'c|')+o; if(PRODC.__p!==S.prod||PRODC.__u!==UPC) PRODC={__p:S.prod, __u:UPC}; if(ck in PRODC) return PRODC[ck]; const t={CS:0,EA:0,KEG:0}, ls=S.prod.lines[o];
+  if(ls&&ls.length){ const ea={}; ls.forEach(l=>{ const code=l[0], q=+l[1]||0, u=prodUom(l), n=raw?0:upcOf(code); if(u==='EA'&&n>1) ea[code]=(ea[code]||0)+q; else if(t[u]!=null) t[u]+=q; });
+    Object.keys(ea).forEach(c=>{ const n=upcOf(c); t.CS+=Math.floor(ea[c]/n); t.EA+=prodRound(ea[c]-Math.floor(ea[c]/n)*n); }); }
+  else { const x=S.prod.orders[o]; if(!x) return PRODC[ck]=null; PROD_UNITS.forEach(k=>t[k]=x[k]||0); }
+  PROD_UNITS.forEach(k=>t[k]=prodRound(t[k])); return PRODC[ck]=t; }
 function prodTot(uids){ const t={CS:0,EA:0,KEG:0}; let has=false; uids.forEach(u=>{ const x=ORD[u]&&prodOrderTot(ORD[u].o); if(x){ has=true; PROD_UNITS.forEach(k=>t[k]+=x[k]); } }); if(!has) return null; PROD_UNITS.forEach(k=>t[k]=prodRound(t[k])); return t; }
+const prodCell = t => PROD_UNITS.filter(k=>t[k]).map(k=>`<span>${t[k].toLocaleString('en-IE')} ${k}</span>`).join('')||'<span class="muted">—</span>';
 const prodTxt = t => !t ? '' : (PROD_UNITS.filter(k=>t[k]).map(k=>`${t[k].toLocaleString('en-IE')} ${k}`).join(' · ')||'no products');
-function prodApply(p, at){ PRODC={}; S.prod.upc=Object.assign(S.prod.upc||{}, p.upc||{}); Object.assign(S.prod.orders, p.orders); Object.assign(S.prod.lines, p.plines||{}); Object.assign(S.prod.items, p.items||{}); S.prod.types=Object.assign(S.prod.types||{}, p.types||{}); Object.assign(S.prod.meta, p.meta||{}); S.prod.files=S.prod.files.filter(x=>!(x.name===p.file && (x.path||'')===(p.path||''))).concat([{name:p.file, path:p.path, hash:p.hash, at, n:Object.keys(p.orders).length}]); }
+function prodApply(p, at){ PRODC={}; S.prod.upc=Object.assign(S.prod.upc||{}, p.upc||{}); S.prod.keg=Object.assign(S.prod.keg||{}, p.keg||{}); Object.assign(S.prod.orders, p.orders); Object.assign(S.prod.lines, p.plines||{}); Object.assign(S.prod.items, p.items||{}); S.prod.types=Object.assign(S.prod.types||{}, p.types||{}); Object.assign(S.prod.meta, p.meta||{}); S.prod.files=S.prod.files.filter(x=>!(x.name===p.file && (x.path||'')===(p.path||''))).concat([{name:p.file, path:p.path, hash:p.hash, at, n:Object.keys(p.orders).length}]); }
 
 // ---------- customization (v0.10, MASTER only): bay colours and route names for one day ----------
 // the colour a bay really shows: the planner's choice, else the master-file colour, else the colour it has on the loaded days
 function bayShown(b){ const c=colorOfBay(b); if(c!=='#888') return c; for(const d of DATA.days) for(const l of d.loads) if(bayBase(l.bay)===b && routeColor[d.key+'|'+l.id]) return routeColor[d.key+'|'+l.id]; return '#888888'; }
-function allBays(){ return [...new Set(masterBays.concat(DATA.days.flatMap(d=>d.loads.map(l=>l.bay))).filter(Boolean).map(bayBase))].sort(); }
+// v0.13.12: a route created by hand (+ New route) belongs to its day only: its bay is not a bay of the company (not in Customize)
+function allBays(){ const man=new Set((S.routes||[]).map(r=>r.date+'|'+r.id)); return [...new Set(masterBays.concat(DATA.days.flatMap(d=>d.loads.filter(l=>!l.custom && !man.has(d.date+'|'+l.id)).map(l=>l.bay))).filter(Boolean).map(bayBase))].sort(); }
 // v0.13.10: Options — sections can be folded (kept in this browser), in this order: Users configuration · Dashboards · Files uploaded · Customize · Themes
 const OPT={hex:null, bay:'', draft:null};
 function optHidden(id){ return (PREFS.optHide||[]).includes(id); }
@@ -2729,10 +2735,9 @@ function renderOptions(){
   // Users configuration (Master): managed here
   const users=can('users')&&UCFG?`<div id="optUsersBox"></div>`:'';
   // Dashboards: the embeddings shown in Overview › Dashboards
-  const dl=(Array.isArray(UCFG&&UCFG.dash)?UCFG.dash:DASH_DEFAULT);
+  const dl=dashOwn();
   const dash=`<table class="ptbl"><thead><tr><th>Dashboard</th><th>Embed code or link (powerbi.com)</th><th></th></tr></thead><tbody>
-    <tr><td><b>Delivery Shortages</b></td><td>${can('users')?`<input type="text" id="optBi" value="${esc(UCFG&&UCFG.bi||'')}" placeholder="https://app.powerbi.com/reportEmbed?reportId=…" style="width:100%">`:(UCFG&&UCFG.bi?'<span class="flag ad">linked</span>':'<span class="muted">not linked</span>')}</td><td>${can('users')?'<button class="btn sm" data-opt="bi">Save</button>':''}</td></tr>
-    ${dl.map((d,i)=>`<tr><td>${can('users')?`<input type="text" data-dt="${i}" value="${esc(d.title)}" style="width:100%">`:`<b>${esc(d.title)}</b>`}</td><td>${can('users')?`<input type="text" data-du="${i}" value="${esc(d.url||'')}" placeholder="&lt;iframe … src=&quot;https://app.powerbi.com/…&quot;&gt;" style="width:100%">`:(d.url?'<span class="flag ad">linked</span>':'<span class="muted">not linked</span>')}</td><td>${can('users')?`<button class="btn sm ghost" data-dashrm="${i}" title="Remove this dashboard">✕</button>`:''}</td></tr>`).join('')}</tbody></table>
+    ${dl.map((d,i)=>`<tr><td>${can('users')?`<input type="text" data-dt="${i}" value="${esc(d.title)}" style="width:100%">`:`<b>${esc(d.title)}</b>`}</td><td>${can('users')?`<input type="text" data-du="${i}" value="${esc(d.url||'')}" placeholder="&lt;iframe … src=&quot;https://app.powerbi.com/…&quot;&gt;" style="width:100%">`:(d.url?'<span class="flag ad">linked</span>':'<span class="muted">not linked</span>')}</td><td>${can('users')?`<button class="btn sm ghost" data-dashrm="${i}" title="Remove this dashboard">✕</button>`:''}</td></tr>`).join('')||'<tr><td colspan="3" class="muted">No dashboards yet. The company adds its own: <b>+ Add dashboard</b>.</td></tr>'}</tbody></table>
     ${can('users')?`<div class="row" style="margin-top:8px"><button class="btn sm" data-opt="dashadd">+ Add dashboard</button><span class="spacer"></span><button class="btn pri" data-opt="dashsave">Save dashboards</button></div><div class="muted small" style="margin-top:6px">Paste the whole embed code (&lt;iframe …&gt;) or the report link. SOP is the Transport-SOP.html page of the company folder.</div>`:''}`;
   // v0.13.11: POD customer groups (Staff Cash, Sponsorship…): a filter box each on top of POD, one comment box per order
   const pgl=OPT.podg||(OPT.podg=(UCFG&&UCFG.podGroups||[]).map(g=>({name:g.name, ships:g.ships.join(', ')})));
@@ -2741,7 +2746,7 @@ function renderOptions(){
     ${can('users')?`<div class="row" style="margin-top:8px"><button class="btn sm" data-opt="pgadd">+ Add group</button><span class="spacer"></span><button class="btn pri" data-opt="pgsave">Save groups</button></div>`:''}`;
   // Files uploaded: a sub-section per file type
   const loaded=S.log.filter(e=>e.type==='load').slice().sort((a,b)=>b.id-a.id);
-  const KIND_N={day:'Planning day (DIPS Plan)',res:'RESOURCES',prod:'Products',upl:'Uplifts outstanding',pod:'POD outstanding',master:'Customers',fixed:'Fixed routes'};
+  const KIND_N={upc:'Units per case',day:'Planning day (DIPS Plan)',res:'RESOURCES',prod:'Products',upl:'Uplifts outstanding',pod:'POD outstanding',master:'Customers',fixed:'Fixed routes'};
   const fsub=k=>{ const ls=loaded.filter(e=>e.kind===k); const id='f-'+k, hid=optHidden(id);
     return `<div class="optsub"><h3 data-optfold="${id}" class="opth"><span class="optcar">${hid?'›':'▾'}</span> ${esc(KIND_N[k])} <span class="muted" style="font-weight:400">(${ls.length})</span></h3>${hid?'':(ls.length?`<table data-tbl="load"><thead><tr><th>Day</th><th>File</th><th>Details</th><th>Logged</th></tr></thead><tbody>${ls.map(e=>`<tr><td>${e.day?esc(dayLabel(e.day)):'—'}${e.replaced?'<div class="muted">replaced the loaded version</div>':''}</td><td class="muted">${(e.files||[]).map(esc).join('<br>')}</td><td>${esc(e.summary||'')}</td><td class="muted">${fmtTime(e.ts)}${e.by?`<div>${esc(e.by)}</div>`:''}</td></tr>`).join('')}</tbody></table>`:'<div class="muted small">None yet.</div>')}</div>`; };
   const files=`<div class="muted small" style="margin:8px 0 10px">Every file loaded into the planner (information only — these are not planning changes).</div>`+Object.keys(KIND_N).map(fsub).join('');
@@ -2764,10 +2769,10 @@ $('tab-options').addEventListener('click',e=>{
   if(e.target.closest('[data-opt=pgadd]')){ if(!can('users')) return; OPT.podg=pgCollect().concat([{name:'',ships:''}]); renderOptions(); return; }
   const pr=e.target.closest('[data-pgrm]'); if(pr){ const l=pgCollect(); l.splice(+pr.dataset.pgrm,1); OPT.podg=l; renderOptions(); return; }
   if(e.target.closest('[data-opt=pgsave]')){ savePodGroups(pgCollect()); return; }
-  const dashCollect=()=>{ const list=(Array.isArray(UCFG.dash)?UCFG.dash:DASH_DEFAULT).map(d=>Object.assign({},d)); $('tab-options').querySelectorAll('[data-dt]').forEach(i=>{ const d=list[+i.dataset.dt]; if(d) d.title=i.value.trim()||d.title; });
+  const dashCollect=()=>{ const list=dashOwn(); $('tab-options').querySelectorAll('[data-dt]').forEach(i=>{ const d=list[+i.dataset.dt]; if(d) d.title=i.value.trim()||d.title; });
     let bad=false; $('tab-options').querySelectorAll('[data-du]').forEach(i=>{ const d=list[+i.dataset.du]; if(!d) return; const u=biLink(i.value); if(i.value.trim()&&!u) bad=true; d.url=u; }); return bad?null:list; };
   if(e.target.closest('[data-opt=dashadd]')){ if(!can('users')) return; const l=dashCollect()||[]; l.push({id:'d'+Date.now().toString(36), title:'New dashboard', url:''}); UCFG.dash=l; renderOptions(); return; }
-  const rm=e.target.closest('[data-dashrm]'); if(rm){ const l=dashCollect()||(Array.isArray(UCFG.dash)?UCFG.dash:DASH_DEFAULT).slice(); l.splice(+rm.dataset.dashrm,1); dashWrite(l,'Dashboard removed'); return; }
+  const rm=e.target.closest('[data-dashrm]'); if(rm){ const l=dashCollect()||dashOwn(); l.splice(+rm.dataset.dashrm,1); dashWrite(l,'Dashboard removed'); return; }
   if(e.target.closest('[data-opt=dashsave]')){ const l=dashCollect(); if(!l) return toast('Only powerbi.com embed codes or links are accepted'); dashWrite(l,'Dashboards saved in the company file'); return; }
 });
 async function saveBayColours(){
@@ -3037,11 +3042,11 @@ function renderDash(){
 }
 async function dashWrite(list, msg){
   if(!can('users')||!UCFG||!sessionOk(FOLDER.user)) return toast('Only a Master can change the dashboards');
-  const keep=UCFG.dash; UCFG.dash=list; try{ await writeUsersFile(); }catch(e){ UCFG.dash=keep; return toast('Could not save the company file: '+(e&&e.message||e)); }
+  const keep=UCFG.dash, keepBi=UCFG.bi; UCFG.dash=list; UCFG.bi=''; try{ await writeUsersFile(); }catch(e){ UCFG.dash=keep; UCFG.bi=keepBi; return toast('Could not save the company file: '+(e&&e.message||e)); }   // v0.13.12: the old Delivery Shortages link is now one of the list
   $('tab-dash').dataset.src=''; renderSubnav(); if(curTab==='dash') renderDash(); if(curTab==='options') renderOptions(); if(msg) toast(msg);
 }
 function dashSetUrl(id, v){ const u=biLink(v); if(String(v||'').trim() && !u) return toast('That is not a Power BI (powerbi.com) link');
-  const list=(Array.isArray(UCFG.dash)?UCFG.dash:DASH_DEFAULT).map(d=>Object.assign({},d)); const d=list.find(x=>x.id===id); if(!d) return; d.url=u; return dashWrite(list, u?'Dashboard linked':'Dashboard link removed'); }
+  const list=dashOwn(); const d=list.find(x=>x.id===id); if(!d) return; d.url=u; return dashWrite(list, u?'Dashboard linked':'Dashboard link removed'); }
 // Ops Data › Crew and Vehicle: planned (see docs/review-plan.md 2.1, 2.2)
 function renderSoon(t){ const el=$('tab-'+t); if(el) el.innerHTML=`<div class="rep"><div class="rep-head"><div><div class="muted small">Ops Data</div><h1>${t==='crew'?'Crew':'Vehicle'}</h1></div></div><div class="card"><div class="empty">Not implemented yet.</div></div></div>`; }
 // ---------- SOP (v0.12.81): Transport-SOP.html, kept in the company folder, shown in its own tab like Delivery Shortages ----------
@@ -3110,8 +3115,11 @@ const SUBTAB={home:'overview', pod:'overview', sop:'overview', shortages:'overvi
 const isDashTab = t => t==='sop'||t==='shortages'||t==='dash';
 const SUBNAV={overview:['Overview',[['home','Home'],['pod','POD'],['dashboards','Dashboards']]], plan:['Planning',[['plan','Planning'],['upl','Uplift'],['res','Resources'],['print','Printing']]], ops:['Ops Data',[['customers','Customers'],['crew','Crew',1],['vehicle','Vehicle',1]]]};
 const DASH={cur:''};
-const DASH_DEFAULT=[{id:'ntp',title:'National Transport Performance'},{id:'dds',title:'Dublin Delivery Shortages'},{id:'nwp',title:'National Warehouse Performance'}];
-function dashList(){ const own=(UCFG&&Array.isArray(UCFG.dash))?UCFG.dash:DASH_DEFAULT; return [{id:'sop',title:'SOP',tab:'sop'},{id:'shortages',title:'Delivery Shortages',tab:'shortages'}].concat(own.map(d=>Object.assign({tab:'dash'},d))); }
+// v0.13.12: no predefined dashboards — the list starts blank and the company adds its own (Options › Dashboards). A Delivery Shortages link saved by an
+// earlier version (deliveryShortagesUrl) is shown as an ordinary dashboard of the list (kept until the list is saved again).
+const DASH_DEFAULT=[];
+function dashOwn(){ const own=(UCFG&&Array.isArray(UCFG.dash))?UCFG.dash.map(d=>Object.assign({},d)):[]; if(UCFG&&UCFG.bi&&!own.some(d=>d.url===UCFG.bi)) own.unshift({id:'shortages', title:'Delivery Shortages', url:UCFG.bi}); return own; }
+function dashList(){ const own=dashOwn(); return [{id:'sop',title:'SOP',tab:'sop'}].concat(own.map(d=>Object.assign({tab:'dash'},d))); }
 const dashOn = d => d.tab==='dash' ? (curTab==='dash' && DASH.cur===d.id) : curTab===d.tab;
 function renderSubnav(){
   const g=NAVG, sn=SUBNAV[g]; $('subnav').hidden=!sn; document.body.classList.toggle('hassub',!!sn);
@@ -3272,7 +3280,7 @@ const prodOpen=new Set();
 const hasProd = d => d.uids.some(u=>S.prod.lines[String(ORD[u].o)]||S.prod.orders[String(ORD[u].o)]);
 const prodTg = d => hasProd(d) ? `<span class="ptg ${prodOpen.has(d.key)?'on':''}" aria-hidden="true">›</span>` : '<span class="ptg"></span>';   // v0.13.11: only a signal (like the bays): the whole customer line opens / closes the products
 function prodBox(d){ if(!prodOpen.has(d.key)) return '';
-  return `<div class="prodbox">${d.uids.map(u=>{ const o=String(ORD[u].o), ls=S.prod.lines[o]||[]; return `<div class="small"><b>Order ${esc(o)}</b></div>${ls.length?`<table class="ptbl"><thead><tr><th>2nd item number</th><th>Description</th><th style="text-align:right">Quantity</th><th>UOM</th></tr></thead><tbody>${ls.map(l=>`<tr><td><b>${esc(l[0])}</b></td><td>${esc(S.prod.items[l[0]]||'')}</td><td style="text-align:right">${esc(l[1])}</td><td>${esc(l[2])}</td></tr>`).join('')}</tbody></table>`:`<div class="muted small" style="margin:2px 0 6px">${S.prod.orders[o]?'Totals only: '+PROD_UNITS.filter(k=>S.prod.orders[o][k]).map(k=>k+' '+S.prod.orders[o][k]).join(' · '):'No products loaded for this order.'}</div>`}`; }).join('')}</div>`; }
+  return `<div class="prodbox">${d.uids.map(u=>{ const o=String(ORD[u].o), ls=S.prod.lines[o]||[]; return `<div class="small"><b>Order ${esc(o)}</b></div>${ls.length?`<table class="ptbl"><thead><tr><th>2nd item number</th><th>Description</th><th style="text-align:right">Quantity</th><th>UOM</th></tr></thead><tbody>${ls.map(l=>`<tr><td><b>${esc(l[0])}</b></td><td>${esc(S.prod.items[l[0]]||'')}</td><td style="text-align:right">${esc(l[1])}</td><td>${esc(prodUom(l))}</td></tr>`).join('')}</tbody></table>`:`<div class="muted small" style="margin:2px 0 6px">${S.prod.orders[o]?'Totals only: '+PROD_UNITS.filter(k=>S.prod.orders[o][k]).map(k=>k+' '+S.prod.orders[o][k]).join(' · '):'No products loaded for this order.'}</div>`}`; }).join('')}</div>`; }
 const P={day:null, hidden:new Set(), show:new Set(), sel:new Set(), open:new Set(), q:'', upl:false, uplPl:true, flt:''};   // v0.13.11: flt = '' | 'emo' | 'din' (balloons)   // v0.13.03: "Uplifts" (not planned) starts off for everybody; "Planned CU" on
 let UPLP={}, UPLPR={};   // v0.12.0: the uplift plan (and v0.12.1 the matches to confirm), worked out once per render of Planning
 const daySel=$('pDay');
@@ -3340,7 +3348,7 @@ function openJde(){
   const open=new Set(), dock={};
   const draw=()=>{ const cs=jdeCandidates(dk); const keep={}; $('modal').querySelectorAll&&$('modal').querySelectorAll('tr[data-jo] [data-jf=bay]').forEach(sb=>{ keep[sb.closest('tr').dataset.jo]=sb.value; });
     const tag=o=>{ const v=dock[o]||'PW'; return `<span class="flag dk-${v.toLowerCase()} dk-click" data-jdk="${esc(o)}" role="button" tabindex="0" title="Click to change to ${v==='PW'?'Check Sheet':'P&amp;W'}">${v==='PW'?'P&amp;W':'Check Sheet'}</span>`; };
-    const prodRow=x=>{ if(!open.has(x.o)) return ''; const ls=S.prod.lines[x.o]||[]; return `<tr class="uc-lines"><td></td><td colspan="7">${ls.length?`<table class="ptbl"><thead><tr><th>2nd item number</th><th>Description</th><th style="text-align:right">Quantity</th><th>UOM</th></tr></thead><tbody>${ls.map(l=>`<tr><td><b>${esc(l[0])}</b></td><td>${esc(S.prod.items[l[0]]||'')}</td><td style="text-align:right">${esc(l[1])}</td><td>${esc(l[2])}</td></tr>`).join('')}</tbody></table>`:'<div class="muted small">Totals only: '+esc(prodTxt(prodOrderTot(x.o)))+'</div>'}</td></tr>`; };
+    const prodRow=x=>{ if(!open.has(x.o)) return ''; const ls=S.prod.lines[x.o]||[]; return `<tr class="uc-lines"><td></td><td colspan="7">${ls.length?`<table class="ptbl"><thead><tr><th>2nd item number</th><th>Description</th><th style="text-align:right">Quantity</th><th>UOM</th></tr></thead><tbody>${ls.map(l=>`<tr><td><b>${esc(l[0])}</b></td><td>${esc(S.prod.items[l[0]]||'')}</td><td style="text-align:right">${esc(l[1])}</td><td>${esc(prodUom(l))}</td></tr>`).join('')}</tbody></table>`:'<div class="muted small">Totals only: '+esc(prodTxt(prodOrderTot(x.o)))+'</div>'}</td></tr>`; };
     openModal(`<div class="mh"><h2>JDE orders · ${esc(dayLabel(dk))}</h2><div class="muted small">Orders in Products report but not on DIPS Planning</div></div>
      <div class="mb"><div class="muted small" style="margin-bottom:6px">JDE orders are <b>P&amp;W</b> by default: click the tag to change it. Confirm the <b>bay</b> to add each one to the plan, or ignore it.</div>${cs.length?`<table class="ptbl jde-tbl"><thead><tr><th>Order</th><th>Shipment</th><th>Ship To</th><th>Name</th><th>Products</th><th>Docket</th><th>Bay</th><th></th></tr></thead><tbody>${cs.map(x=>`<tr data-jo="${esc(x.o)}"><td><span class="upl-no">${esc(x.o)}</span></td><td>${esc(x.sh||'')}</td><td>${esc(x.ship||'')}</td><td>${esc(x.name||(custMap[x.ship]||{}).name||'')}</td>
        <td><button type="button" class="uc-tg ${open.has(x.o)?'on':''}" data-jtg="${esc(x.o)}" aria-expanded="${open.has(x.o)}" title="${open.has(x.o)?'Hide':'Show'} the products of this order">${open.has(x.o)?'▾':'›'} <span>${x.lines?x.lines+' line'+(x.lines!==1?'s':''):'products'}</span></button> <span class="muted small">${esc(prodTxt(prodOrderTot(x.o)))}</span></td>
@@ -3436,15 +3444,16 @@ function renderRoutes(){
       const more = d.grp ? `<button class="btn sm" data-act="merge" title="Put these orders back on one line">Merge</button>` : (d.uids.length>1 ? `<button class="btn sm" data-act="split" title="Split this customer's orders into two lines">Split</button>` : '');
       const dp=prodTot(d.uids), hp=hasProd(d);
       return `<div class="drop ${P.sel.has(d.key)?'sel':''} ${hp?'hasprod':''}" data-k="${esc(d.key)}" ${hp?`data-ptg="1" aria-expanded="${prodOpen.has(d.key)}" title="Click the line to ${prodOpen.has(d.key)?'hide':'show'} the products"`:''}><input type="checkbox" ${P.sel.has(d.key)?'checked':''} data-act="tick">
-        <div class="nm"><div title="${esc(d.name)}">${esc(d.name)}${dropFlags(d)}</div><div class="muted small" title="${esc(addr)}">${esc(d.ship)}${addr?' · '+esc(addr):''}</div>${dp?`<div class="pqty" title="Products of this line (CS = cases, EA = singles, KEG)">📦 ${esc(prodTxt(dp))}</div>`:''}</div>
+        <div class="nm"><div title="${esc(d.name)}">${esc(d.name)}${dropFlags(d)}</div><div class="muted small" title="${esc(addr)}">${esc(d.ship)}${addr?' · '+esc(addr):''}</div></div>
         <div class="c-ord">${by3(d.uids,u=>esc(ORD[u].o))}</div>
         <div class="c-upl">${du.length?uplNoHtml(du.map(x=>x.no)):''}</div>
         <div class="c-kg">${kg(d.kg)}</div>
+        <div class="c-pr" title="Products of this line (CS = cases, EA = singles, KEG)">${dp?prodCell(dp):''}</div>
         <div class="c-tw">${c&&c.tw?esc(c.tw):'<span class="muted">—</span>'}</div>
         <div class="acts">${more}<button class="btn sm" data-act="locate" title="Show on map">⌖</button>${prodTg(d)}</div></div>${prodBox(d)}`;
     }).join('') + rUpl.filter(x=>!P.flt && !r.drops.some(d=>d.ship===x.u.ship)).filter(x=>!q || routeMatch(r,q) || [x.u.name,x.u.ship,x.no].some(v=>String(v).toLowerCase().includes(q))).map(x=>{ const u=x.u, c=custMap[u.ship];
       return `<div class="drop uplonly" data-un="${esc(u.no)}"><span></span><div class="nm"><div title="${esc(u.name)}">${esc(u.name)}<span class="flag upl" title="No delivery for this customer on this route: the uplift was put here by hand">uplift only</span>${x.manual?'<span class="flag mv">by hand</span>':''}</div><div class="muted small">${esc(u.ship)} · ${esc(uplProducts(u))}</div></div>
-        <div class="c-ord"><span class="muted">—</span></div><div class="c-upl">${uplNoHtml([u.no])}</div><div class="c-kg"></div><div class="c-tw">${c&&c.tw?esc(c.tw):'<span class="muted">—</span>'}</div>
+        <div class="c-ord"><span class="muted">—</span></div><div class="c-upl">${uplNoHtml([u.no])}</div><div class="c-kg"></div><div class="c-pr"></div><div class="c-tw">${c&&c.tw?esc(c.tw):'<span class="muted">—</span>'}</div>
         <div class="acts"><button class="btn sm" data-uact="alloc" data-no="${esc(u.no)}">Allocate…</button><button class="btn sm" data-uact="locate" data-no="${esc(u.no)}" title="Show on map">⌖</button></div></div>`; }).join('');
     const nUpl=rUpl.length;
     return `<div class="route ${P.open.has(r.id)||q||P.flt?'open':''} ${r.deferred?'deferred':''}" data-r="${r.id}">
@@ -3453,8 +3462,8 @@ function renderRoutes(){
         ${crew?`<div class="crew">${crew}</div>`:''}
         ${l&&l.area?`<div class="area">${esc(l.area)}</div>`:''}
         ${sg&&!r.deferred?`<div class="rsug"><button class="btn sm go" data-mergebays="${sg.rs.map(x=>esc(String(x.id))).join('|')}" title="Same driver on ${sg.rs.length} bays (${esc(sg.rs.map(x=>x.name).join(' + '))}): merge them">⇄ Merge with ${esc(sg.rs.filter(x=>x!==r).map(x=>x.name).join(' + '))}</button><button class="btn sm ghost" data-mergeno="${esc(sg.key)}" title="Don't suggest this merge again" aria-label="Dismiss the merge suggestion">✕</button></div>`:''}
-      </div><div class="rstats rside"><span><b>${st.drops}</b> drop${st.drops!==1?'s':''}</span><span><b>${st.orders}</b> order${st.orders!==1?'s':''}</span><span><b>${kg(st.kg)}</b> kg</span>${meta}${rp?PROD_UNITS.map(k=>`<span class="rprod" title="${k==='CS'?'Cases':k==='EA'?'Singles':'Kegs'} (Products report)"><b>${rp[k].toLocaleString('en-IE')}</b> ${k}</span>`).join(''):''}${nUpl?`<span class="upl"><b>${nUpl}</b> uplift${nUpl!==1?'s':''}</span>`:''}</div><span class="chev">›</span></div>
-      <div class="drops">${r.drops.length||nUpl?'<div class="drop dh"><span></span><span>Customer</span><span class="c-ord">Orders</span><span class="c-upl">Uplift</span><span class="c-kg">Kg</span><span class="c-tw">Window</span><span></span></div>':''}${drops||'<div class="empty small">No drops on this route.</div>'}</div></div>`;
+      </div><div class="rstats rside"><span><b>${st.drops}</b> drop${st.drops!==1?'s':''}</span><span><b>${st.orders}</b> order${st.orders!==1?'s':''}</span><span><b>${kg(st.kg)}</b> kg</span>${meta}${rp?PROD_UNITS.map(k=>`<span title="${k==='CS'?'Cases':k==='EA'?'Singles':'Kegs'} (Products report)"><b>${rp[k].toLocaleString('en-IE')}</b> ${k}</span>`).join(''):''}${nUpl?`<span class="upl"><b>${nUpl}</b> uplift${nUpl!==1?'s':''}</span>`:''}</div><span class="chev">›</span></div>
+      <div class="drops">${r.drops.length||nUpl?'<div class="drop dh"><span></span><span>Customer</span><span class="c-ord">Orders</span><span class="c-upl">Uplift</span><span class="c-kg">Kg</span><span class="c-pr">Products</span><span class="c-tw">Window</span><span></span></div>':''}${drops||'<div class="empty small">No drops on this route.</div>'}</div></div>`;
   }).join('');
   // search summary + matches on other days
   if(!q){ $('pSearchN').innerHTML=''; return; }
@@ -4184,24 +4193,32 @@ function parseDateCell(v){
 }
 // v0.13.02: what the file name suggests (PROD → Products, UPLIFT / CU_Rep → Uplifts, POD); only used when the content fits it
 const nameKind = n => { const s=String(n).replace(/\.[a-z]+$/i,''); return /(^|[^a-z])pod([^a-z]|$)/i.test(s)?'pod':/(^|[^a-z])(uplifts?|cu[ _-]?rep)/i.test(s)?'upl':/(^|[^a-z])prod/i.test(s)?'prod':''; };
-const KIND_TXT={plan:'📋 Planning (DIPS Plan)',res:'🚚 Resources',prod:'📦 Products',upl:'↩ Uplifts outstanding',pod:'✍ POD outstanding',cust:'👥 Customer master',fixed:'🗓 Fixed routes'};
+const KIND_TXT={plan:'📋 Planning (DIPS Plan)',res:'🚚 Resources',prod:'📦 Products',upl:'↩ Uplifts outstanding',pod:'✍ POD outstanding',cust:'👥 Customer master',fixed:'🗓 Fixed routes',upc:'📏 Units per case'};
 // how many rows of this file the feature would take (0 = it doesn't fit)
 function kindFit(f,kind){ try{ const t=Object.assign({},f); if(t.date) t.dateSet=true;   // v0.13.10: with the date of Upload Checking
 
   if(kind==='upl'){ const r=parseUplifts(t); return r?r.items.length:0; } if(kind==='prod'){ const r=parseProducts(t); return r?Object.keys(r.orders).length:0; } if(kind==='pod'){ const r=parsePod(t); return r?r.items.length:0; }
   if(kind==='plan'){ const r=parseDays([t],[],null); return r.days.reduce((n,d)=>n+d.orders.length,0); } if(kind==='res'){ const r=parseDays([],[t],null); return r.resDays.reduce((n,d)=>n+d.loads.length,0); }
-  if(kind==='cust'){ const r=parseCust(t); return r?r.list.length:0; } if(kind==='fixed'){ const r=parseFixed(t); return r?r.bays.length:0; } }catch(e){} return 0; }
+  if(kind==='cust'){ const r=parseCust(t); return r?r.list.length:0; } if(kind==='fixed'){ const r=parseFixed(t); return r?r.bays.length:0; } if(kind==='upc'){ const r=parseUpc(t); return r?r.n:0; } }catch(e){} return 0; }
+// v0.13.12: the units-per-case list (Item · Units per case, no order number)
+function upcHeader(rows){ for(let i=0;i<Math.min(rows.length,10);i++){ const h=(rows[i]||[]).map(c=>String(c==null?'':c).toUpperCase().replace(/[^A-Z0-9]/g,''));
+    if(h.includes('ORDERNUMBER')) return null; const ci=h.findIndex(x=>['ITEM','ITEMNUMBER','2NDITEMNUMBER','PRODUCT','PRODUCTCODE'].includes(x)), cu=h.findIndex(x=>/^UNITS?PER(CASE|CS)$/.test(x)||['UNITSCASE','CASESIZE','PACKSIZE'].includes(x));
+    if(ci>=0&&cu>=0) return {row:i, ci, cu}; } return null; }
+function parseUpc(f){ for(const n of f.wb.SheetNames){ const rows=sheetRows(f.wb.Sheets[n]); const h=upcHeader(rows); if(!h) continue; const map={}; let bad=0;
+    rows.slice(h.row+1).forEach(r=>{ const code=cleanStr(r[h.ci]); if(!code) return; const v=toNum(r[h.cu]); if(v>0) map[code]=v; else bad++; });
+    return {file:f.name, sheet:n, map, n:Object.keys(map).length, bad}; } return null; }
 function classifyWorkbook(wb){
-  let plan=0, res=0, fixed=0, cust=0, upl=0, prod=0;
+  let plan=0, res=0, fixed=0, cust=0, upl=0, prod=0, upc=0;
   wb.SheetNames.forEach(n=>{ const rows=sheetRows(wb.Sheets[n]);
-    if(findCustHeader(rows)) cust++;
+    if(upcHeader(rows)) upc++;
+    else if(findCustHeader(rows)) cust++;
     else if(findHeader(rows,['TRIP TAG','DAY'])) fixed++;
     else if(prodHeader(rows) && !findHeader(rows,['ORDER NUMBER','NEXT STATUS']) && !findHeader(rows,['ORDER NUMBER','EXTENDED AMOUNT'])) prod++;   // v0.13.02: quantity + unit and no JDE status / amount = Products
     else if(uplHeader(rows)) upl++;
     else if(prodHeader(rows)) prod++;
     else if(findHeader(rows,['LOAD NUMBER','ORDER NUMBER'])) plan++;
     else if(findHeader(rows,['SHIPMENT','BAY'])) res++; });
-  return cust ? 'cust' : fixed ? 'fixed' : upl ? 'upl' : plan>res ? 'plan' : res>0 ? 'res' : prod ? 'prod' : null;   // the Uplift control workbook also has Planning / Resources sheets: its CU_Rep wins
+  return upc && !plan && !res && !prod && !upl ? 'upc' : cust ? 'cust' : fixed ? 'fixed' : upl ? 'upl' : plan>res ? 'plan' : res>0 ? 'res' : prod ? 'prod' : null;   // the Uplift control workbook also has Planning / Resources sheets: its CU_Rep wins
 }
 function resLoads(r){
   const loads={}; const ri=r.h.idx, gv=(row,k)=>ri[k]!=null?row[ri[k]]:null;
@@ -4380,7 +4397,7 @@ async function fileHash(f){
 }
 // every file the planner has loaded: days (DIPS Plan / RES), customer master, fixed routes
 function loadedFiles(){ const out=[]; UPLOADS.forEach(u=>(u.fileInfo||[]).forEach(fi=>out.push(Object.assign({date:u.date, at:u.at},fi))));
-  if(MASTER) out.push({name:MASTER.file, path:MASTER.path||'', hash:MASTER.hash||'', kind:'cust', at:MASTER.at}); if(S.fixed) out.push({name:S.fixed.file, path:S.fixed.path||'', hash:S.fixed.hash||'', kind:'fixed', at:S.fixed.at});
+  if(MASTER) out.push({name:MASTER.file, path:MASTER.path||'', hash:MASTER.hash||'', kind:'cust', at:MASTER.at}); if(S.fixed) out.push({name:S.fixed.file, path:S.fixed.path||'', hash:S.fixed.hash||'', kind:'fixed', at:S.fixed.at}); if(UPC) out.push({name:UPC.file, path:UPC.path||'', hash:UPC.hash||'', kind:'upc', at:UPC.at});
   uplState().reports.forEach(r=>out.push({name:r.file, path:r.path||'', hash:r.hash||'', kind:'upl', at:r.loadedAt})); S.prod.files.forEach(f=>out.push({name:f.name, path:f.path||'', hash:f.hash||'', kind:'prod', at:f.at})); podState().reports.forEach(r=>out.push({name:r.file, path:r.path||'', hash:r.hash||'', kind:'pod', at:r.loadedAt})); return out; }
 // v0.12.7: when the planner loaded (uploaded) this file — for the Reports window
 function fileLoadedAt(f){ const L=loadedFiles(); const m=(f.hash&&L.find(x=>x.hash===f.hash))||L.find(x=>(x.path&&f.path&&x.path===f.path)||((!x.path||!f.path)&&x.name===f.name)); return m&&m.at||''; }
@@ -4434,9 +4451,9 @@ $('uploadBtn').onclick=()=>{ if(!guard('edit','load days')) return; openFolderBr
 const UPK_TXT=Object.assign({},KIND_TXT,{jde:'🖨 Check sheet PDF (Printing)', planfile:'📄 Plan file (open it)'});
 const upExt = n => /\.pdf$/i.test(n)?'pdf':/\.(json|html?)$/i.test(n)?'plan':/\.(xlsx|xls|xlsm)$/i.test(n)?'xls':'';
 const upKinds = f => f.ext==='pdf'?['jde']:f.ext==='plan'?['planfile']:Object.keys(KIND_TXT);
-const upNeedsDate = f => f.kind!=='planfile' && f.kind!=='cust' && f.kind!=='fixed';
+const upNeedsDate = f => f.kind!=='planfile' && f.kind!=='cust' && f.kind!=='fixed' && f.kind!=='upc';
 function upFits(f){ if(!f.kind) return 0; if(f.kind==='jde'||f.kind==='planfile') return 1; if(f._fit && f._fit.k===f.kind && f._fit.d===f.date) return f._fit.n; const n=kindFit(f,f.kind); f._fit={k:f.kind,d:f.date,n}; return n; }
-function upDefaultDate(kind, f, wb){ if(kind==='upl'||kind==='pod'||kind==='cust'||kind==='fixed') return todayStr(); return reportDay(kind, f, wb); }
+function upDefaultDate(kind, f, wb){ if(kind==='upl'||kind==='pod'||kind==='cust'||kind==='fixed'||kind==='upc') return todayStr(); return reportDay(kind, f, wb); }
 const upFileTxt = f => f.path||f.name;
 function renderUpload(){
   const noLib = typeof XLSX==='undefined', ed=can('edit');
@@ -4476,11 +4493,12 @@ function renderUpload(){
       body+=`<div class="note ${cu.noLoc?'warn':'info'}">👥 <b>Customers:</b> ${cu.list.length} customers from ${esc(cu.file)} › ${esc(cu.sheet)} · ${nb} bays${cu.noLoc?` · <b>${cu.noLoc}</b> without coordinates (not on the map)`:''}. The page reloads after loading it.</div>`; }
     if(p.upl&&p.upl.length){ const latest=uplState().reports.filter(r=>!r.old).reduce((m,r)=>r.at>m?r.at:m,'');
       body+=`<div class="note info">↩ <b>Uplifts outstanding:</b> ${p.upl.map(r=>`${esc(r.file)}${r.sheet&&r.cu?' › '+esc(r.sheet):''} <span class="muted">(${esc(fmtAt(r.at))})</span>: <b>${r.items.length}</b> order${r.items.length!==1?'s':''} from ${r.lines} line${r.lines!==1?'s':''}${(()=>{ const ex=r.items.filter(x=>S.upl.items[x.no]).length; return ` <span class="muted">· ${ex} already in Uplift Control — updated, not duplicated · ${r.items.length-ex} new</span>`; })()}${r.repeated?` <span class="warn">· ⚠ ${r.repeated} line${r.repeated>1?'s':''} repeated exactly in the file — check it</span>`:''}${r.control?` · <b>notes of ${r.control.summary.length} uplifts and ${r.control.archive.length} archived</b> from the Summary / Archive sheets`:''}${latest&&r.at<latest?' <span class="muted">· older than the report already loaded, kept as a record only</span>':''}`).join('<br>')}</div>`; }
-    if(p.prod&&p.prod.length) body+=`<div class="note info">📦 <b>Products:</b> ${p.prod.map(r=>`${esc(r.file)}: ${Object.keys(r.orders).length} orders, ${r.lines} lines`).join(' · ')}</div>`;
+    if(p.prod&&p.prod.length) body+=`<div class="note ${p.prod.some(r=>!r.hasCd5)?'warn':'info'}">📦 <b>Products:</b> ${p.prod.map(r=>`${esc(r.file)}: ${Object.keys(r.orders).length} orders, ${r.lines} lines · ${r.hasCd5?`<b>${r.kegLines}</b> KEG line${r.kegLines!==1?'s':''} (Sls Cd5 = LP)`:'<b>no Sls Cd5 column</b>: KEGs can’t be identified'}`).join(' · ')}</div>`;
+    if(p.upc) body+=`<div class="note ${p.upc.bad?'warn':'info'}">📏 <b>Units per case:</b> ${p.upc.n} products from ${esc(p.upc.file)}${p.upc.bad?` · <b>${p.upc.bad}</b> without a number (left out)`:''}. Used inside the HUB only: singles (EA) are shown as cases + singles; printing keeps the original amounts. Saved in MASTER_DATA for everyone.</div>`;
     if(p.pod&&p.pod.length) body+=`<div class="note info">✍ <b>POD outstanding:</b> ${p.pod.map(r=>`${esc(r.file)} <span class="muted">(${esc(fmtAt(r.at))})</span>: <b>${r.items.length}</b> order${r.items.length!==1?'s':''} · ${r.items.filter(x=>S.pod.items[x.no]).length} already in the list — updated, not duplicated`).join('<br>')}</div>`;
     const others=UP.files.filter(f=>f.kind==='jde'||f.kind==='planfile');
     if(others.length) body+=`<div class="note info">${others.map(f=>f.kind==='jde'?`🖨 <b>${esc(f.name)}</b> goes to <b>Printing</b> (check sheet of ${f.date?esc(dayLbl(f.date)):'—'}).`:`📄 <b>${esc(f.name)}</b> is opened as a plan after the reports.`).join('<br>')}</div>`;
-    const nAct=p.days.length+(p.resDays?p.resDays.length:0)+(p.fixed?1:0)+(p.cust?1:0)+(p.upl?p.upl.length:0)+(p.pod?p.pod.length:0)+(p.prod?p.prod.length:0)+others.length;
+    const nAct=p.days.length+(p.resDays?p.resDays.length:0)+(p.fixed?1:0)+(p.cust?1:0)+(p.upl?p.upl.length:0)+(p.pod?p.pod.length:0)+(p.prod?p.prod.length:0)+(p.upc?1:0)+others.length;
     const issues=p.issues.concat(blockers.map(t=>({lvl:'err',t})));
     if(nAct) ok=`<button class="btn pri" data-act="add" ${blockers.length?'disabled title="Fix the issues in Data checks first"':''}>${UP.files.some(f=>f.local)?'Confirm and upload':'Confirm and load'}</button>`;
     if(issues.length) body+=`<div><label>Data checks (${issues.length})</label><div class="note ${issues.some(i=>i.lvl==='err')?'warn':'info'}"><ul class="issues">${issues.map(i=>`<li>${i.lvl==='err'?'⛔':i.lvl==='warn'?'⚠':'ℹ'} ${esc(i.t)}</li>`).join('')}</ul></div></div>`;
@@ -4503,6 +4521,7 @@ function reparseUpload(errs){
   UP.parsed.upl=xl.filter(f=>f.kind==='upl').map(f=>parseUplifts(f)).filter(Boolean).sort((a,b)=>a.at.localeCompare(b.at)||(a.nameAt||'').localeCompare(b.nameAt||''));
   UP.parsed.pod=xl.filter(f=>f.kind==='pod').map(f=>parsePod(f)).filter(Boolean).sort((a,b)=>a.at.localeCompare(b.at)||(a.nameAt||'').localeCompare(b.nameAt||''));
   UP.parsed.prod=xl.filter(f=>f.kind==='prod').map(f=>parseProducts(f)).filter(Boolean);
+  const uf=xl.filter(f=>f.kind==='upc'); UP.parsed.upc=uf.length?parseUpc(uf[uf.length-1]):null; if(uf.length&&!UP.parsed.upc) errs.push(`“${uf[uf.length-1].name}”: no “Item” / “Units per case” columns found.`);
 }
 // files chosen in the repository (already saved there) or from this computer (local: saved when the user confirms)
 async function addUploadFiles(files, opts){
@@ -4553,9 +4572,10 @@ function openDaysWindow(){
 async function upSaveLocals(){
   const locals=UP.files.filter(f=>f.local && !f.saved && f.kind && f.kind!=='cust' && f.kind!=='fixed' && f.kind!=='planfile');
   if(!locals.length || EMB || !can('edit') || FOLDER.status!=='ok' || !FOLDER.handle) return true;
-  if(!(await chooseRepo('upload these files',true))) return false;   // Dev users choose the repository
+  const rp=await chooseRepo('upload these files',true); if(!rp) return false;   // Dev users choose the repository
   const saved=[];
   for(const f of locals){
+    if(f.kind==='upc'){ try{ const md=await subDir(await repoDir(rp,true),'MASTER_DATA'); const nm='UNITS_PER_CASE.'+(String(f.name).split('.').pop()||'xlsx').toLowerCase(); const fh=await md.getFileHandle(nm,{create:true}); const w=await fh.createWritable(); await w.write(f.file); await w.close(); f.saved=true; f.path='MASTER_DATA/'+nm; saved.push(repoPre(rp)+'MASTER_DATA/'+nm); }catch(e){ toast('Could not save the units per case in MASTER_DATA: '+(e&&e.message||e)); } continue; }
     const r=await keepUpload(f.file, f.kind==='plan'?'planning':f.kind, f.date||todayStr()); if(!r) continue;
     f.saved=true; f.dateSet=true; f.path=r.path; f.name=r.name; saved.push(r.path);
     if(f.kind==='jde'){ try{ f.file.rpPath=r.path; }catch(e){} }
@@ -4610,7 +4630,8 @@ function applyUpload(p){
   if(p.cust) logLoad({kind:'master', day:'', files:[p.cust.file], replaced:!!MASTER, summary:MASTER?custDiff(MASTER.list,p.cust.list).txt:`${p.cust.list.length} customers`});
   if(p.fixed) logLoad({kind:'fixed', day:'', files:[p.fixed.file], replaced:!!S.fixed, summary:S.fixed?fixedDiff(S.fixed,p.fixed).txt:`${p.fixed.bays.length} bays`});
   p.days.forEach(d=>{ d.fileInfo=d.files.map(fi); });
-  if(!p.days.length && !(p.resDays&&p.resDays.length) && !p.fixed && !p.cust && !(p.upl&&p.upl.length) && !(p.pod&&p.pod.length) && !(p.prod&&p.prod.length)){ closeModal(); return; }
+  if(p.upc){ const f=fi(p.upc.file); UPC={file:p.upc.file, at, hash:f.hash, path:f.path, map:p.upc.map, n:p.upc.n}; if(!store(UPCKEY,UPC)) toast('Browser storage is full — could not keep the units per case'); PRODC={}; logLoad({kind:'upc', day:'', files:[p.upc.file], replaced:false, summary:`${p.upc.n} products`}); }
+  if(!p.days.length && !(p.resDays&&p.resDays.length) && !p.fixed && !p.cust && !(p.upl&&p.upl.length) && !(p.pod&&p.pod.length) && !(p.prod&&p.prod.length)){ closeModal(); if(p.upc){ afterDataChange(); toast(`Units per case loaded: ${p.upc.n} products`); } return; }
   if(p.cust && !store(CUSTKEY,{file:p.cust.file, at, list:p.cust.list, hash:fi(p.cust.file).hash, path:fi(p.cust.file).path})){ toast('Browser storage is full — could not keep the customer master'); return; }
   if(p.fixed){ const f=fi(p.fixed.file); S.fixed=Object.assign({at, hash:f.hash, path:f.path},p.fixed); store(FIXKEY,S.fixed); }
   p.days.forEach(d=>{ const ex=dayKeyForDate(d.date); if(ex) clearChanges(originChanges(ex));
@@ -4765,9 +4786,9 @@ const prodType = (code,desc) => { const t=S.prod.types&&S.prod.types[code]; if(t
 function manifestData(dk){
   const d=dayMap[dk], v=dayView(dk), routes=[];
   v.routes.filter(r=>!r.deferred&&r.drops.length).forEach(r=>{ const li=r.load||{}, orders=[], lines=[];
-    r.drops.slice().sort((a,b)=>String(a.name).localeCompare(String(b.name))).forEach(dr=>dr.uids.forEach(u=>{ const o=ORD[u], c=custMap[o.s]||{}, pr=prodOrderTot(o.o)||{};
+    r.drops.slice().sort((a,b)=>String(a.name).localeCompare(String(b.name))).forEach(dr=>dr.uids.forEach(u=>{ const o=ORD[u], c=custMap[o.s]||{}, pr=prodOrderTot(o.o,true)||{};   // v0.13.12: printing = original amounts (only KEG re-classified)
       orders.push({no:o.o, ship:o.s, name:o.n, kg:o.w||0, pc:c.pc||'', addr:o.a||c.addr||'', CS:pr.CS||0, EA:pr.EA||0, KEG:pr.KEG||0});
-      (S.prod.lines[String(o.o)]||[]).forEach(l=>lines.push({no:o.o, ship:o.s, name:o.n, code:l[0], desc:S.prod.items[l[0]]||'', qty:l[1], uom:l[2], type:prodType(l[0],S.prod.items[l[0]])})); }));
+      (S.prod.lines[String(o.o)]||[]).forEach(l=>lines.push({no:o.o, ship:o.s, name:o.n, code:l[0], desc:S.prod.items[l[0]]||'', qty:l[1], uom:prodUom(l), type:prodType(l[0],S.prod.items[l[0]])})); }));
     const sum=k=>orders.reduce((t,o)=>t+(o[k]||0),0);
     routes.push({name:r.name, load:li.id||r.id, driver:li.driver||'', helper:li.helper||'', truck:li.truck||'', orders, lines, tot:{orders:orders.length, drops:r.drops.length, kg:sum('kg'), CS:sum('CS'), EA:sum('EA'), KEG:sum('KEG')}}); });
   return {date:d.date, label:d.label, routes};
@@ -5028,7 +5049,8 @@ function verPanelHtml(){
   const co=companyName()||'Company';
   let h=`<button type="button" class="vp-co" id="vpCo" aria-expanded="${VP.md}">${esc(co)} ${VP.md?'▾':'›'}</button>`;
   if(VP.md) h+=`<div class="vp-md"><div class="vp-sec"><b>MASTER DATA</b><dl><dt>Date modified</dt><dd>${md?esc(fmtTime(md.at)):'—'}</dd><dt>Customers</dt><dd>${md?md.list.length:'—'}</dd></dl></div>
-     <div class="vp-sec"><b>FIXED ROUTES</b><dl><dt>Date modified</dt><dd>${fx?esc(fmtTime(fx.at)):'—'}</dd><dt>Fixed routes</dt><dd>${fx?esc(fxN):'—'}</dd></dl></div></div>`;
+     <div class="vp-sec"><b>FIXED ROUTES</b><dl><dt>Date modified</dt><dd>${fx?esc(fmtTime(fx.at)):'—'}</dd><dt>Fixed routes</dt><dd>${fx?esc(fxN):'—'}</dd></dl></div>
+     <div class="vp-sec"><b>UNITS PER CASE</b><dl><dt>Date modified</dt><dd>${UPC?esc(fmtTime(UPC.at)):'—'}</dd><dt>Products</dt><dd>${UPC?UPC.n:'—'}</dd></dl></div></div>`;
   const pi=SAVED&&SAVED.info;
   h+=`<div class="vp-sec"><b>Planning</b>${pi&&pi.day?`<dl><dt>Date</dt><dd>${esc(dayLbl(pi.day))}</dd><dt>User</dt><dd>${esc(pi.by||'—')}</dd><dt>Tag</dt><dd>${(pi.tags||[]).map(t=>`<span class="flag dup">${esc(t)}</span>`).join(' ')||'—'}</dd><dt>Uploaded</dt><dd>${esc(fmtTime(pi.at||SAVED.at))}</dd></dl>`:'<div class="muted small">No plan saved or opened yet.</div>'}</div>`;
   const dp=last('day'); h+=row('DIPS Plan',dp,dp&&dp.date?esc(dayLbl(dp.date)):undefined);
@@ -5349,9 +5371,10 @@ async function autoRefCore(win, chain){
     const md=await subDirIf(FOLDER.handle,['MASTER_DATA']); if(!md) return;
     const ask=[]; const msgs=[]; let reload=false;
     for await (const [n,h] of md.entries()){
-      if(h.kind!=='file') continue; const k=fileKind(n,'MASTER_DATA'); if(k!=='cust' && k!=='fixed') continue;
+      if(h.kind!=='file') continue; const k=fileKind(n,'MASTER_DATA'); if(k!=='cust' && k!=='fixed' && k!=='upc') continue;
       const f=await h.getFile(); const hash=await fileHash(f); const at=new Date().toISOString(); const path='MASTER_DATA/'+n;
-      const cur=k==='cust'?MASTER:S.fixed; if(cur && cur.hash===hash) continue;
+      const cur=k==='cust'?MASTER:k==='upc'?UPC:S.fixed; if(cur && cur.hash===hash) continue;
+      if(k==='upc'){ const u=parseUpc({name:n, wb:await readWorkbook(f)}); if(!u){ msgs.push(`${n}: no Item / Units per case columns`); continue; } UPC={file:n, at, hash, path, map:u.map, n:u.n}; store(UPCKEY,UPC); PRODC={}; logLoad({kind:'upc', day:'', files:[n], replaced:false, summary:`${u.n} products`}); afterDataChange(); msgs.push(`units per case (${u.n} products)`); continue; }
       let skip=''; try{ skip=sessionStorage.getItem('rp.skip.'+k)||''; }catch(e){} if(skip===hash) continue;
       const wb=await readWorkbook(f);
       if(k==='fixed'){ const fx=parseFixed({name:n, wb}); if(!fx) continue; const nu=Object.assign({at, mod:f.lastModified, hash, path},fx);
@@ -5389,10 +5412,10 @@ async function openDataWindow(chain){
   const FLAG={loaded:'<span class="flag ad">✓ loaded — same as the folder</span>', changed:'<span class="flag dup">⚠ the folder has a different version</span>', new:'<span class="flag" style="background:#eef1f4;color:#4b5563">not loaded</span>'};
   const row=f=>`<div class="fbrow" style="cursor:default"><span class="fn">${esc(f.name)} ${FLAG[fileStatus(f)]}</span><span class="muted small">${fmtD(f.mod)}</span></div>`;
   // left: customer master and fixed routes
-  const MD=[['cust','👥 Customer master',MASTER?`${MASTER.list.length} customers`:'','MASTER_DEL_DETAILS'],['fixed','🗓 Fixed routes',S.fixed?`${S.fixed.bays.length} bays`:'','FIXED_ROUTES_DIPSDATA']];
+  const MD=[['cust','👥 Customer master',MASTER?`${MASTER.list.length} customers`:'','MASTER_DEL_DETAILS'],['fixed','🗓 Fixed routes',S.fixed?`${S.fixed.bays.length} bays`:'','FIXED_ROUTES_DIPSDATA']].concat(UPC||files.some(f=>f.kind==='upc')?[['upc','📏 Units per case',UPC?`${UPC.n} products`:'','UNITS_PER_CASE']]:[]);
   let mdState=[];
   const left=MD.map(([k,t,info,hint])=>{ const fs=files.filter(f=>f.kind===k); const st=fs.map(fileStatus); mdState=mdState.concat(st.length?st:['missing']);
-    return `<div><label>${t}</label><div class="mlist fblist" style="max-height:150px">${fs.length?fs.map(row).join(''):`<div class="muted small" style="padding:4px 8px">No ${hint} file in MASTER_DATA.</div>`}</div>${info?`<div class="muted small">In the planner: ${info}${(k==='cust'?MASTER:S.fixed)&&(k==='cust'?MASTER:S.fixed).at?' · loaded '+esc(fmtTime((k==='cust'?MASTER:S.fixed).at)):''}</div>`:'<div class="muted small">Nothing loaded in the planner yet.</div>'}</div>`; }).join('');
+    return `<div><label>${t}</label><div class="mlist fblist" style="max-height:150px">${fs.length?fs.map(row).join(''):`<div class="muted small" style="padding:4px 8px">No ${hint} file in MASTER_DATA.</div>`}</div>${info?`<div class="muted small">In the planner: ${info}${(k==='cust'?MASTER:k==='upc'?UPC:S.fixed)&&(k==='cust'?MASTER:k==='upc'?UPC:S.fixed).at?' · loaded '+esc(fmtTime((k==='cust'?MASTER:k==='upc'?UPC:S.fixed).at)):''}</div>`:'<div class="muted small">Nothing loaded in the planner yet.</div>'}</div>`; }).join('');
   const mdOk = mdState.length && mdState.every(x=>x==='loaded'); const mdBad = mdState.some(x=>x==='changed'||x==='new');
   const mdNote = mdOk ? '<div class="note info">✓ The master data in the planner is the version found in the folder.</div>'
     : mdBad ? '<div class="note warn">⚠ The folder has master data that is not in the planner (or a different version). Click <b>Load master data</b>.</div>'
@@ -5486,7 +5509,7 @@ function fileKind(n, top){
   const s=n.toLowerCase(), t=String(top==null?'MASTER_DATA':top).toUpperCase();
   if(t==='PLANS') return /\.json$/.test(s) ? 'plan' : /\.html?$/.test(s) ? 'snap' : null;
   if(!/\.(xlsx|xls|xlsm)$/.test(s)) return null;
-  if(t==='MASTER_DATA'){ if(s.includes('fixed_routes')||s.includes('fixed routes')) return 'fixed'; if(s.includes('master_del')||s.includes('master del')) return 'cust'; return null; }
+  if(t==='MASTER_DATA'){ if(/units?[ _-]?per[ _-]?case|ea[ _-]?cs[ _-]?conver/.test(s)) return 'upc'; if(s.includes('fixed_routes')||s.includes('fixed routes')) return 'fixed'; if(s.includes('master_del')||s.includes('master del')) return 'cust'; return null; }
   if(t==='REPORTS'||t==='REPORT'){
     if(/(^|[^a-z])uplift/.test(s) || /(^|[^a-z])cu[ _-]?rep/.test(s)) return 'upl'; if(/^pod[ _-]|[ _-]pod[ _.-]/.test(s)) return 'pod'; if(/^prod[ _-]|product/.test(s)) return 'prod'; if(/^res[ _-]|resource/.test(s)) return 'res';
     if(/(^|[^a-z])dips[ _-]?plan/.test(s) || /^(mon|tue|wed|thu|fri|sat|sun)[^a-z].*\d{1,2}\s*\.\s*\d{1,2}/.test(s)) return 'planning';
@@ -5503,7 +5526,7 @@ async function scanFolder(dir, prefix, depth, out, top, skip){
     const k=fileKind(name, top); if(!k) continue;
     const f=await h.getFile(); const path=prefix+name;
     try{ f.rpPath=path; }catch(e){}
-    const hash=['planning','res','cust','fixed','upl','prod','pod'].includes(k)?await fileHash(f):''; try{ f.rpHash=hash; }catch(e){}
+    const hash=['planning','res','cust','fixed','upl','prod','pod','upc'].includes(k)?await fileHash(f):''; try{ f.rpHash=hash; }catch(e){}
     const e={name, path, dir:prefix.replace(/\/$/,''), week:weekOfPath(path), kind:k, mod:f.lastModified, size:f.size, file:f, hash};
     if(k==='plan'||k==='snap') e.meta=await planMeta(f);
     out.push(e);
@@ -5533,7 +5556,7 @@ async function openFolderBrowser(mode, opts){
 }
 // weeks that have files for the current mode; the week with the newest file first
 // v0.12.7: in order, left to right, from the highest week to the lowest
-const FB_KINDS={master:['cust','fixed'], data:['planning','res','prod'], delivery:['upl','pod'], plan:['plan','snap']};
+const FB_KINDS={master:['cust','fixed','upc'], data:['planning','res','prod'], delivery:['upl','pod'], plan:['plan','snap']};
 function fbWeeks(){
   const want=FB_KINDS[FB.mode]||[]; const ws=new Set();
   FB.files.forEach(f=>{ if(want.includes(f.kind)&&f.week) ws.add(f.week); });
@@ -5541,7 +5564,7 @@ function fbWeeks(){
 }
 // the Reports window: three main groups on top — Master Data, Planning Data (by week) and Saved Plans (by week)
 const FB_GROUPS={
-  master:[['cust','👥 Customer Master'],['fixed','🗓 Fixed Routes']],
+  master:[['cust','👥 Customer Master'],['fixed','🗓 Fixed Routes'],['upc','📏 Units per case']],
   data:[['planning','📋 DIPS Plan'],['prod','📦 Products'],['res','🚚 Resources']],
   delivery:[['upl','↩ Uplifts outstanding'],['pod','✍ POD outstanding']],
   plan:[['plan','📄 Saved Plans (.json) — to keep working'],['snap','📸 Snapshots (.html) — read-only copies']]};
@@ -5564,7 +5587,7 @@ function renderFolderBrowser(){
     : '<div class="fbrow fbhead"><span style="width:18px"></span><span class="c-dt">Date</span><span class="c-usr">User</span><span class="c-dir">Repo path</span><span class="c-tag">Tag</span><span class="fn">File name</span><span class="c-mod">Saved</span><span class="c-sz">Size</span></div>';
   const rows=g=>{ const fs=FB.files.filter(f=>f.kind===g && inView(f)); if(!fs.length) return '<div class="muted small" style="padding:4px 8px">None here.</div>';
     return colHead+fs.map(f=>{ const nd=nameDate(f.name,f.week); const ld=nd&&nd.date&&dayKeyForDate(nd.date); const cur=lineage().current===f.name.replace(/\.(json|html?)$/i,'');
-      const tracked=['planning','res','cust','fixed','upl','prod','pod'].includes(g), st=tracked?fileStatus(f):'';
+      const tracked=['planning','res','cust','fixed','upl','prod','pod','upc'].includes(g), st=tracked?fileStatus(f):'';
       const mt=f.meta||{}, review=plan&&((mt.tags||[]).includes('needs review')||/needs[-_ ]review/i.test(f.name));
       const tag=(tracked?STATUS_FLAG[st]+(st==='new'&&ld&&!delivery?' <span class="flag mv" title="This day is in the planner from another file">day loaded</span>':''):'')+(review?' <span class="flag dup" title="Saved while a more recent plan existed: check it against the other plan">⚠ needs review</span>':'')+(plan?(mt.tags||[]).filter(t=>t!=='needs review').map(t=>` <span class="flag">${esc(t)}</span>`).join(''):'')+(cur?' <span class="flag ad">working on</span>':'');
       const inp=`<input type="${plan?'radio':'checkbox'}" name="fb" value="${esc(f.path)}" ${off(g)?'disabled':''} ${FB.sel.has(f.path)?'checked':''}>`;
@@ -6955,7 +6978,7 @@ function jpWire(){
 window.__rpMaps={cMap:()=>cMap, pMap:()=>pMap, pCount:()=>Object.keys(pMarkers).length, pPoints:()=>Object.values(pMarkers).map(m=>m.getLatLng())};
 window.__rpPrint={state:JS, replan:jpReplan, loadPdfLibs, selPages:jpSelPages, upl:JU};
 window.__rpRepo={check:()=>checkRepo(), every:REPO_EVERY, state:()=>({newer:RW.newer, busy:RW.busy})};
-window.__rpUpl={plan:()=>uplPlan(), prop:()=>uplProposals(), matches:()=>uplCalc().matches, tot:o=>prodOrderTot(o), state:()=>S.upl, markers:()=>Object.keys(uMarkers), prod:()=>S.prod};
+window.__rpUpl={plan:()=>uplPlan(), prop:()=>uplProposals(), matches:()=>uplCalc().matches, tot:(o,raw)=>prodOrderTot(o,raw), upc:()=>UPC, state:()=>S.upl, markers:()=>Object.keys(uMarkers), prod:()=>S.prod};
 window.__rpNav={show:t=>showTab(t)};
 
 // ---------- boot ----------

@@ -97,7 +97,7 @@ let fails=0, n=0; const ok=(c,m)=>{ console.log((c?'PASS ':'FAIL ')+m); if(!c){ 
     ok(/Week 46/.test(await p.textContent('#modal .chips')) && (await labels()).join('|')==='📋 DIPS Plan|📦 Products|🚚 Resources','Planning Data: grouped by weeks; sections DIPS Plan, Products, Resources (v0.13.10 order)');
     ok((await p.$$eval('#modal .fbhead span',x=>x.map(e=>e.textContent.trim()).filter(Boolean))).slice(0,7).join('|')==='Date|User|Repo path|Tag|File name|Saved|Size' && await p.evaluate(()=>document.getElementById('modal').getBoundingClientRect().width>1000),'Reports window: wide, with the columns Date, User, Repo path, Tag, File name, Saved and Size');
     await p.click('#modal [data-act="m:delivery"]'); ok((await labels()).join('|')==='↩ Uplifts outstanding|✍ POD outstanding' && await p.$$eval('#modal .fbrow input[disabled]',x=>x.length)===0,'Delivery Control: sections Uplifts and POD — both can be imported');
-    await p.click('#modal [data-act="m:master"]'); ok((await labels()).join('|')==='👥 Customer Master|🗓 Fixed Routes' && !(await p.$('#modal .chips')),'Master Data: sections Customer Master and Fixed Routes');
+    await p.click('#modal [data-act="m:master"]'); ok((await labels()).join('|')==='👥 Customer Master|🗓 Fixed Routes|📏 Units per case' && !(await p.$('#modal .chips')),'Master Data: sections Customer Master, Fixed Routes and Units per case');
     await p.click('#modal [data-act="m:plan"]'); ok((await labels()).join('|')==='📄 Saved Plans (.json) — to keep working|📸 Snapshots (.html) — read-only copies','Saved Plans: sections Saved Plans and Snapshots'); await shot('reports'); await p.click('#modal [data-act=close]'); }
 
   // 2. LOAD THE WEEK from REPORTS/week_46
