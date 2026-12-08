@@ -23,7 +23,7 @@ const ORDER=['Mon','Tue','Wed','Thu','Fri']; const dayKey=(wk,wd)=>{ const d=new
     // one planning change in the first working day of the week: a drop moved to another route
     const first=dayKey(wk,files[0]); await p.selectOption('#pDay',first); await p.click('#expAll');
     const rs=await p.$$eval('.route:not(.deferred)',x=>x.map(r=>({id:r.dataset.r,k:(r.querySelector('.drop:not(.dh)')||{dataset:{}}).dataset.k,n:r.querySelectorAll('.drop:not(.dh)').length})));
-    const src=rs.find(r=>r.n>=2&&r.k); await p.click(`.drop[data-k="${src.k}"] [data-act=move]`);
+    const src=rs.find(r=>r.n>=2&&r.k); await p.check(`.drop[data-k="${src.k}"] [data-act=tick]`); await p.click('#hMove');   // v0.13.x: tick the drop, then Move
     await p.selectOption('#mTo',await p.$eval('#mTo',s=>[...s.options].find(o=>o.value&&!o.disabled).value)); await p.click('#mOk'); await p.waitForTimeout(400);
     const last=files[files.length-1]; const lastKey=dayKey(wk,last).slice(1);
     await at(lastKey+'T16:00:00'); await saveNow(); console.log(`week ${wk}: ${files.length} days loaded, plan saved (${lastKey})`);
