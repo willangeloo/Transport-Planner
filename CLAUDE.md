@@ -30,7 +30,9 @@ Run from `tests/`:
 - `main` always holds the version you would show the department. **Never commit to it directly**; everything comes in through a Pull Request.
 - **Every new feature, fix or improvement gets its own branch**, pushed to GitHub, so each can be reviewed (download the HTML from the PR), tested and merged or dropped on its own. Don't pile several features on one branch; don't reuse a branch after its PR is merged (start a new one from the latest `origin/main`).
 - Names: `<type>/<short-description>`, lowercase, hyphens, ≤ ~40 chars, no version number. Types: `feature/`, `fix/`, `improve/`, `refactor/`, `data/`, `docs/`, `test/`, `chore/`, `claude/` (see CONTRIBUTING.md). If the user asks for `improve/test`: git can't hold `improve` and `improve/test` together, so use `improve-test` and say so.
-- **Claude sessions** work on the branch they were given (usually `claude/<random-name>`; one session = one task). If a second, unrelated feature comes up, use a separate branch for it. If the user names a branch, use it.
+- **Claude sessions** work on the branch they were given (usually `claude/<random-name>`; one session = one task). If a second, unrelated feature comes up, use a separate branch for it. If the user names a branch, use it, and **don't push to any other branch**.
+- **Conflict to settle with the user:** the 4 Dec session was told "work on the feature branch, do not create any other branch, save it for any session of this project" (`claude/gifted-pasteur-t9zmjr`, since merged in PR #21). The later instruction is one branch per feature (above). Follow the **latest** instruction, and if a session was explicitly told to stay on one branch, stay on it and say so in the summary.
+- Commits made by Claude end with the `Co-Authored-By` and `Claude-Session` lines the harness asks for.
 - Push with `git push -u origin <branch>`; a push sometimes needs a retry. Update a branch with `git merge main`; never force-push. Another session may have pushed to the same branch: fetch, merge, keep both.
 - **Don't open a PR unless the user asks.** "Open a PR into main and merge" means do both. Finish a feature with "Tell me when to open the PR into main".
 - PRs and merges use `gh api` REST only (`POST repos/willangeloo/Transport-Planner/pulls --input file.json`, then `PUT …/pulls/N/merge -f merge_method=merge`); the GitHub MCP tools and `gh pr` are not available. Sessions cannot push tags: the user tags from GitHub Releases. Say which versions are untagged.
@@ -44,6 +46,8 @@ Run from `tests/`:
 - They prefer answers in the summary over questions up front. When a spec is ambiguous, pick the safe reading, say so, and offer the alternative.
 - They upload real company files (snapshots, workbooks) for diagnosis. Use them **only in the scratchpad, never commit them** (the repo is public). A real snapshot once revealed a real bug (uplifts listed twice), so read them for clues.
 - "Just plan now" means a plan only; "develop what is possible" on the test branch means build it.
+- Short asks are common: "merge the PR" → merge it with `gh api`; "open a PR into main" → open it and stop; "give a brief summary of what was done on v0.13.0x so I can manual test" → a short list of what to click and what to expect, not the changelog.
+- At the end of a long session the user runs a handoff skill. Keep the repo docs current so the next session can read them instead of the transcript.
 
 ## 7. Rules for the agent
 1. **Plan first** for anything larger than a small fix; say which part of the file you will change.
@@ -68,6 +72,11 @@ Run from `tests/`:
 - **Products** are stored per order (`S.prod.*`). **JDE orders** = product orders of the day that are not in the plan (added as `jde:true`, P&W by default). **EMO** = an order on a day outside the customer's delivery days (never for moved/inserted orders).
 - **POD** (`S.pod`): same list rule as uplifts, grouped by customer; a status or comment on a customer line is written to every order's history; planning changes (`logPush` → `podPlanNote`) are copied to the order's POD history.
 - **Report identification:** by content first (quantity + unit, no Next Status / Extended Amount = Products), name only as a hint; the user can change it in the upload preview (`kindFit`).
+- **Traffic light** beside Save (`#saveSt`, 3 lamps, classes `ok|warn|bad|both`). Clicking it refreshes the repository first. `waysWindow()` offers keep working / load newest / save as *needs review*; `conflictWindow()` + `mergePlan()` + `commitMerged()` resolve each conflict as most recent / mine / original. The file-name tag is `_NEEDS-REVIEW` and the plan JSON holds `needsReview`; the tag shows in the plan lists and the Open plan window. After a merge `SAVED` is written with `dirty:true`, so the light stays yellow until saved.
+- **Conflict detection has no base file.** "Original" = the state as imported (the keyed maps `S.cur / dock / grp / cust` hold only keys that differ from the import). A conflict = the same key on both sides with different values; a key changed on one side only is kept. Known limit: if the newer plan *reverted* a change, mine wins silently. Uplifts, POD, resources, look and proc of the merged result come from the most recent plan; `routes`, `added`, `days` and uploads are unioned.
+- **Change report shows only net differences** from the import (`isNet()`; the log keeps the history): a `dock` entry shows only if it is the latest for those orders and the docket differs from base; move/defer entries show if any order is not at `day0/load0`; `cust` shows if `S.cust[ship]` still exists. The Merge button merges the ticked bays (`selBays()`, `openMergeBays(ids,true)`).
+- **UI rules from the user:** the **Show on map** button is always the right-most button of a customer line. The "Uplifts" (not planned) map filter starts **off** for everyone ("Planned CU" on). The ✕ clear-filters button collapses every bay, shows all bays and resets the Change report day. POD status is **per order**, the comment per customer.
+- **Products report:** the real header is `Quantity Ordered` / `UOM`, and `Sls Cd2` is the product type. The user's real POD column names are fine.
 - Per-line Move/Defer buttons were removed from drops; select the drop and use `#hMove` / `#hDefer`. The floating selection bar (`#selMove`, `#selDefer`) remains.
 
 ## 10. Test pitfalls
@@ -75,6 +84,9 @@ Run from `tests/`:
 - `tests/lib/harness.js` `enter()` fixes the page clock to **2026-11-12 09:00** after login (the checks assume that week). A test that needs another "today" calls `page.clock.setFixedTime` itself.
 - A sticky header can intercept clicks: use `$eval(..., e=>e.click())`.
 - A drop's first child in `.nm` is read by the tests: don't add buttons there (the products toggle lives in `.acts`).
+- **Never run `features.js` alone against `demo/Route_planning`**: that is the month demo and has no `week_46`. `run.js` builds the small fixture with `tests/demo/make-demo.js`.
+- **A timed-out step leaves the browser open, so `run.js` hangs forever.** Watch the log for `TimeoutError`, then `pkill -f tests/features.js; pkill -f chrom`. Lists re-render after each tick, so re-query between clicks.
+- A "completed" notice for a `nohup … &` command only means the launcher exited, not that the tests finished.
 - Occasional timing flakes ("Reset at start", "New route"): re-run before assuming a bug. A failing step hangs until the 30 s timeout.
 
 ## 11. Docs to update with a change
@@ -82,8 +94,11 @@ Run from `tests/`:
 - Always → `docs/CHANGELOG.md`; fix the README's current-version line when it goes stale.
 - The demo month (`demo/Route_planning`) and `docs/presentation.html` are older than the app (v0.11.7 plans, v0.12.6); regenerate only when asked.
 
-## 12. Open items (as of the last handoff)
-- Answers still needed from the user (`docs/review-plan.md` §3): real POD report columns; `Manifest_v2.xlsm` (macros not checked); real Products report columns; POD status per customer line vs per order; whether filters clear when a tab opens; main search box; `Transport-SOP.html` must be placed in the company folder.
+## 12. Open items (as of the last handoff, 2026-12-04)
+- **Not tested:** loading a newer plan with conflicts (`conflictWindow` → `commitMerged`) and saving as *needs review*; it needs a real plan JSON in the mock repo `PLANS` (the red-light test uses a `{}` placeholder).
+- Screenshots in `docs/img` and `docs/presentation.html` predate the traffic light and the new screens.
+- `Manifest_v2.xlsm` was only inspected (sheets: Sources, Template_Plan, Template_Ord, Planning, Orders, Daily_Control); macros and formulas not checked; manifest output unchanged.
+- Answers still needed from the user (`docs/review-plan.md` §3): whether filters clear when a tab opens; main search box; `Transport-SOP.html` must be placed in the company folder.
 - Planned, not built (rules in `docs/review-plan.md` §2): truck and crew profiles, agency time sheet, reminders/alerts engine, Home dashboards and charts, trimming unnecessary messages.
 - Not tried on real hardware: the 5-minute check on a real network drive, the DEV/TESTS flow with real folders, real POD/Products/Uplift exports.
 
