@@ -6,8 +6,8 @@
 ## 1. Overview
 - **Purpose:** **Transport HUB** is a single-file HTML app for a transport department, no backend, runs in Chrome/Edge. Planners load daily planning and RESOURCES Excel files, see drops on a map by bay, move/defer/insert/split orders, produce a change report, organise JDE check-sheet PDFs (Printing), plan uplifts, follow POD and daily processes.
 - **Repo:** https://github.com/willangeloo/Transport-Planner (**public**). The app is one file, `Route Planner.html`. The app is called Transport HUB, but the file name, the plan id `app:'route-planner'` and the check-sheet PDF marker `Route Planner Check Sheets` deliberately stay.
-- **Status:** BETA. The version is `APP_VERSION` in the file (v0.13.05 on `main` when this was written; the README's version line can lag, the file is the truth).
-- **Roles:** Dev (above Master), Master, Manager, User, Viewer, read from `MASTER_DATA/users.json` (`docs/users-config.md`).
+- **Status:** BETA. The version is `APP_VERSION` in the file (v0.13.10 on `main` when this was written; the README's version line can lag, the file is the truth).
+- **Roles:** Dev (above Master), Master, Manager, User, Viewer, read from the **company file** `MASTER_DATA/<Company name>.json` (an old `users.json` is still read and renamed on the first Master save; `docs/users-config.md`). If the folder has none, the start window says *Company not found* (Change Repo / Check Again / Create new Company).
 
 ## 2. Repository map
 | Path | Contents |
@@ -22,7 +22,7 @@
 Run from `tests/`:
 - Test setup: `npm i --no-save leaflet xlsx pdfjs-dist pdf-lib` (the checks run offline against local packages). Delete any local `playwright` afterwards: use the one preinstalled in the container (`export NODE_PATH=/opt/node22/lib/node_modules`), and never run `playwright install`.
 - All checks: `export NODE_PATH=/opt/node22/lib/node_modules && node run.js` (**about 15 min**). Or run `folder.js`, `features.js` and `demo/walkthrough.js` separately. Run long suites in the background.
-- Last known results: all pass (483 checks at v0.13.05).
+- Last known results: all pass (483 checks at v0.13.05). **v0.13.10 was merged without a test run on `main`**: run the suite before building on it, and expect checks that mention the old screens (Load day, Change report) to need updating.
 - `npm run screenshots` regenerates `docs/img` (it also runs the walkthrough). `npm run demo` rebuilds the demo month.
 - To try the app by hand: open `Route Planner.html` in Chrome/Edge and pick `demo/Route_planning` (see `demo/README.md`).
 
@@ -74,10 +74,17 @@ Run from `tests/`:
 - **Report identification:** by content first (quantity + unit, no Next Status / Extended Amount = Products), name only as a hint; the user can change it in the upload preview (`kindFit`).
 - **Traffic light** beside Save (`#saveSt`, 3 lamps, classes `ok|warn|bad|both`). Clicking it refreshes the repository first. `waysWindow()` offers keep working / load newest / save as *needs review*; `conflictWindow()` + `mergePlan()` + `commitMerged()` resolve each conflict as most recent / mine / original. The file-name tag is `_NEEDS-REVIEW` and the plan JSON holds `needsReview`; the tag shows in the plan lists and the Open plan window. After a merge `SAVED` is written with `dirty:true`, so the light stays yellow until saved.
 - **Conflict detection has no base file.** "Original" = the state as imported (the keyed maps `S.cur / dock / grp / cust` hold only keys that differ from the import). A conflict = the same key on both sides with different values; a key changed on one side only is kept. Known limit: if the newer plan *reverted* a change, mine wins silently. Uplifts, POD, resources, look and proc of the merged result come from the most recent plan; `routes`, `added`, `days` and uploads are unioned.
-- **Change report shows only net differences** from the import (`isNet()`; the log keeps the history): a `dock` entry shows only if it is the latest for those orders and the docket differs from base; move/defer entries show if any order is not at `day0/load0`; `cust` shows if `S.cust[ship]` still exists. The Merge button merges the ticked bays (`selBays()`, `openMergeBays(ids,true)`).
+- **Summary (was "Change report") shows only net differences** from the import (`isNet()`; the log keeps the history): a `dock` entry shows only if it is the latest for those orders and the docket differs from base; move/defer entries show if any order is not at `day0/load0`; `cust` shows if `S.cust[ship]` still exists. The Merge button merges the ticked bays (`selBays()`, `openMergeBays(ids,true)`).
 - **UI rules from the user:** the **Show on map** button is always the right-most button of a customer line. The "Uplifts" (not planned) map filter starts **off** for everyone ("Planned CU" on). The ✕ clear-filters button collapses every bay, shows all bays and resets the Change report day. POD status is **per order**, the comment per customer.
 - **Products report:** the real header is `Quantity Ordered` / `UOM`, and `Sls Cd2` is the product type. The user's real POD column names are fine.
 - Per-line Move/Defer buttons were removed from drops; select the drop and use `#hMove` / `#hDefer`. The floating selection bar (`#selMove`, `#selDefer`) remains.
+
+- **v0.13.10 rework** (details in `docs/CHANGELOG.md`):
+  - **Upload Checking** replaced the Load day window. Every upload (drop or choose, any screen) opens it; each file has an editable type and date; **nothing is saved to the repository until the user confirms**, and a file is saved as the type confirmed. Any file can be dropped (a check-sheet PDF or plan file is "other file"). There is one upload button everywhere; "Upload from this computer" is gone.
+  - **Navigation:** Overview (Home, POD, Dashboards) · Planning (Planning, Uplift, Resources, Printing) · Ops Data (Customers; Crew and Vehicle greyed) · **Summary** · Options. Headings open their sub-headings without changing the screen. Use these names in docs and UI text.
+  - **Company file** also keeps `dashboards` and `bayColours`. Plan files are named `yyyy-mm-dd_HH.MM.json` (user, app version and tags inside) and saved in the week of the **last day open**. Uplift and POD reports are dated by upload day. Uplift *not done* asks Try again / Cancel (Restore in Uplift Control).
+  - The version button (top left, `BETA v0.13.10 ▾`) opens a panel with the latest file of each type.
+  - **Not done yet:** Products math rules (kegs and singles summed as cases), waiting on the user's product sheet.
 
 ## 10. Test pitfalls
 - The app is wrapped in an IIFE: nothing is global except `__rpUpl`, `__rpRepo`, `__rpPrint`, `__rpMaps`, `__rpGate`.
@@ -90,7 +97,7 @@ Run from `tests/`:
 - Occasional timing flakes ("Reset at start", "New route"): re-run before assuming a bug. A failing step hangs until the 30 s timeout.
 
 ## 11. Docs to update with a change
-- Behaviour change → `docs/user-guide.md` (+ screenshots via `npm run screenshots`). Roles/users file → `docs/users-config.md`. Review items → `docs/review-plan.md`.
+- Behaviour change → `docs/user-guide.md` (+ screenshots via `npm run screenshots`; those from before v0.13.10 show the old screens). Roles/users file → `docs/users-config.md`. Review items → `docs/review-plan.md`.
 - Always → `docs/CHANGELOG.md`; fix the README's current-version line when it goes stale.
 - The demo month (`demo/Route_planning`) and `docs/presentation.html` are older than the app (v0.11.7 plans, v0.12.6); regenerate only when asked.
 
