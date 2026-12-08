@@ -1,0 +1,105 @@
+# Transport Planner (Transport HUB): Project Guide
+
+> Read this whole file before any task. If something here is wrong or missing, say so and propose an edit.
+> Built from the handoff of the previous agent sessions (Improve 3, 2026-12-04, which builds on the earlier handoffs of 2026-11-09/12/13). Details of what was built live in `docs/CHANGELOG.md`, `docs/user-guide.md` and `docs/review-plan.md`: read them instead of re-deriving.
+
+## 1. Overview
+- **Purpose:** **Transport HUB** is a single-file HTML app for a transport department, no backend, runs in Chrome/Edge. Planners load daily planning and RESOURCES Excel files, see drops on a map by bay, move/defer/insert/split orders, produce a change report, organise JDE check-sheet PDFs (Printing), plan uplifts, follow POD and daily processes.
+- **Repo:** https://github.com/willangeloo/Transport-Planner (**public**). The app is one file, `Route Planner.html`. The app is called Transport HUB, but the file name, the plan id `app:'route-planner'` and the check-sheet PDF marker `Route Planner Check Sheets` deliberately stay.
+- **Status:** BETA. The version is `APP_VERSION` in the file (v0.13.05 on `main` when this was written; the README's version line can lag, the file is the truth).
+- **Roles:** Dev (above Master), Master, Manager, User, Viewer, read from `MASTER_DATA/users.json` (`docs/users-config.md`).
+
+## 2. Repository map
+| Path | Contents |
+|---|---|
+| `Route Planner.html` | The whole app (HTML + CSS + JS, ~630 KB) |
+| `docs/` | `user-guide.md` (+ `docs/img` screenshots), `CHANGELOG.md`, `review-plan.md` (application review: status of each item, rules for planned ones, open questions), `users-config.md`, `backend-blueprint.md`, `presentation.html` |
+| `demo/` | Invented demo month (Sept 2026, 1,500 customers) |
+| `tests/` | Playwright browser tests, demo and screenshot generators, fake data only |
+| `CONTRIBUTING.md` | Branch names, PR flow, versioning (authoritative) |
+
+## 3. Commands
+Run from `tests/`:
+- Test setup: `npm i --no-save leaflet xlsx pdfjs-dist pdf-lib` (the checks run offline against local packages). Delete any local `playwright` afterwards: use the one preinstalled in the container (`export NODE_PATH=/opt/node22/lib/node_modules`), and never run `playwright install`.
+- All checks: `export NODE_PATH=/opt/node22/lib/node_modules && node run.js` (**about 15 min**). Or run `folder.js`, `features.js` and `demo/walkthrough.js` separately. Run long suites in the background.
+- Last known results: all pass (483 checks at v0.13.05).
+- `npm run screenshots` regenerates `docs/img` (it also runs the walkthrough). `npm run demo` rebuilds the demo month.
+- To try the app by hand: open `Route Planner.html` in Chrome/Edge and pick `demo/Route_planning` (see `demo/README.md`).
+
+## 4. Branches: one feature = one branch on GitHub
+- `main` always holds the version you would show the department. **Never commit to it directly**; everything comes in through a Pull Request.
+- **Every new feature, fix or improvement gets its own branch**, pushed to GitHub, so each can be reviewed (download the HTML from the PR), tested and merged or dropped on its own. Don't pile several features on one branch; don't reuse a branch after its PR is merged (start a new one from the latest `origin/main`).
+- Names: `<type>/<short-description>`, lowercase, hyphens, ≤ ~40 chars, no version number. Types: `feature/`, `fix/`, `improve/`, `refactor/`, `data/`, `docs/`, `test/`, `chore/`, `claude/` (see CONTRIBUTING.md). If the user asks for `improve/test`: git can't hold `improve` and `improve/test` together, so use `improve-test` and say so.
+- **Claude sessions** work on the branch they were given (usually `claude/<random-name>`; one session = one task). If a second, unrelated feature comes up, use a separate branch for it. If the user names a branch, use it.
+- Push with `git push -u origin <branch>`; a push sometimes needs a retry. Update a branch with `git merge main`; never force-push. Another session may have pushed to the same branch: fetch, merge, keep both.
+- **Don't open a PR unless the user asks.** "Open a PR into main and merge" means do both. Finish a feature with "Tell me when to open the PR into main".
+- PRs and merges use `gh api` REST only (`POST repos/willangeloo/Transport-Planner/pulls --input file.json`, then `PUT …/pulls/N/merge -f merge_method=merge`); the GitHub MCP tools and `gh pr` are not available. Sessions cannot push tags: the user tags from GitHub Releases. Say which versions are untagged.
+
+## 5. Versions
+- `APP_VERSION` in the file and the header tag must match. **Z** for small fixes, **Y** for new features; X becomes 1 when the app leaves BETA. Version names follow the user's spec title (spec 12.7.1 → `0.12.71`; "v0.13.02" as written).
+- Every release gets an entry in `docs/CHANGELOG.md` (**Features**, **Bug fixes**, **Edits**; newest first) and a commit message like `Transport HUB v0.13.05: <what changed>`.
+
+## 6. How the user works
+- Specs arrive as Obsidian `.md` files, or as bullets in the message. The expected loop: build → test → regenerate screenshots → update docs and changelog → commit → push → short summary that lists your interpretations and **what was not done**.
+- They prefer answers in the summary over questions up front. When a spec is ambiguous, pick the safe reading, say so, and offer the alternative.
+- They upload real company files (snapshots, workbooks) for diagnosis. Use them **only in the scratchpad, never commit them** (the repo is public). A real snapshot once revealed a real bug (uplifts listed twice), so read them for clues.
+- "Just plan now" means a plan only; "develop what is possible" on the test branch means build it.
+
+## 7. Rules for the agent
+1. **Plan first** for anything larger than a small fix; say which part of the file you will change.
+2. **Edit the big file safely:** use Python `str.replace` with a count assert (`assert s.count(old)==1`), then run `node --check` on each extracted `<script>`. **Never** write `open(p,'w').write(open(p).read().replace(...))`: it truncates the file first (it once emptied `README.md`). Read, then write.
+3. **Keep it a single file** with no build step or backend. Search for the function you need and read only that part.
+4. **Test:** extend `features.js` / `folder.js` for new behaviour and add a regression check for every bug fix. Run the suite before pushing a release.
+5. **One concern per commit**, clear messages; never `git add .` over unrelated work.
+6. **Never fail silently:** show the user a message when a file can't be read or saved.
+7. **Ask before** adding dependencies, deleting files, or changing the saved plan `.json` structure: old plans must still open.
+8. **When corrected, add the lesson to "Common hurdles".**
+9. Keep wording simple and consistent with the existing UI text.
+
+## 8. Data safety (this repository is PUBLIC)
+- **Never commit real customer, order, driver, route or plan data**, or company names, logos and brands. `.gitignore` blocks spreadsheets and the data folders (`MASTER_DATA/`, `REPORTS/`, `PLANS/`, `CHECK_SHEETS/`, `PROMPTS/`, `_ARCHIVE/`), but check the file list of every commit and PR anyway.
+- Tests and examples use only invented data (`tests/demo/`, `demo/`). Old app builds contain the built-in customer list and stay out of git.
+- `CLAUDE.local.md` and `.claude/` are git-ignored. This `CLAUDE.md` is committed on purpose.
+
+## 9. Decisions not obvious from the code
+- **Uplifts:** a report never marks a planned uplift *not done*; the planner ticks **Not done** or **Done** (collected but not credited, stays in the report). **Complete** = gone from the report (archive). `↶ Undo` pops a per-uplift snapshot stack (`u.stk`). 1st and 2nd attempt never fall on the same day (`uplRepair`). Matching is by **Ship To only**. Report time/day = moment of upload.
+- **Save circle** (beside 💾): green = last plan, no changes; yellow = unsaved changes; red = a more recent plan exists in the repository (checked every 5 min from file dates only; `__rpRepo.check()` is the test hook). Clicking it refreshes the repository first (green: message only; yellow: Save window). Baseline lives in `routePlannerBeta.v082.saved`.
+- **Roles / TESTS:** DEV can use `./TESTS/` (same layout as the main folder); every save or upload by a DEV asks "Main or TESTS" (`chooseRepo`, 20 s memory for batches). A Master assigns DEV; only a DEV changes a DEV user.
+- **Products** are stored per order (`S.prod.*`). **JDE orders** = product orders of the day that are not in the plan (added as `jde:true`, P&W by default). **EMO** = an order on a day outside the customer's delivery days (never for moved/inserted orders).
+- **POD** (`S.pod`): same list rule as uplifts, grouped by customer; a status or comment on a customer line is written to every order's history; planning changes (`logPush` → `podPlanNote`) are copied to the order's POD history.
+- **Report identification:** by content first (quantity + unit, no Next Status / Extended Amount = Products), name only as a hint; the user can change it in the upload preview (`kindFit`).
+- Per-line Move/Defer buttons were removed from drops; select the drop and use `#hMove` / `#hDefer`. The floating selection bar (`#selMove`, `#selDefer`) remains.
+
+## 10. Test pitfalls
+- The app is wrapped in an IIFE: nothing is global except `__rpUpl`, `__rpRepo`, `__rpPrint`, `__rpMaps`, `__rpGate`.
+- `tests/lib/harness.js` `enter()` fixes the page clock to **2026-11-12 09:00** after login (the checks assume that week). A test that needs another "today" calls `page.clock.setFixedTime` itself.
+- A sticky header can intercept clicks: use `$eval(..., e=>e.click())`.
+- A drop's first child in `.nm` is read by the tests: don't add buttons there (the products toggle lives in `.acts`).
+- Occasional timing flakes ("Reset at start", "New route"): re-run before assuming a bug. A failing step hangs until the 30 s timeout.
+
+## 11. Docs to update with a change
+- Behaviour change → `docs/user-guide.md` (+ screenshots via `npm run screenshots`). Roles/users file → `docs/users-config.md`. Review items → `docs/review-plan.md`.
+- Always → `docs/CHANGELOG.md`; fix the README's current-version line when it goes stale.
+- The demo month (`demo/Route_planning`) and `docs/presentation.html` are older than the app (v0.11.7 plans, v0.12.6); regenerate only when asked.
+
+## 12. Open items (as of the last handoff)
+- Answers still needed from the user (`docs/review-plan.md` §3): real POD report columns; `Manifest_v2.xlsm` (macros not checked); real Products report columns; POD status per customer line vs per order; whether filters clear when a tab opens; main search box; `Transport-SOP.html` must be placed in the company folder.
+- Planned, not built (rules in `docs/review-plan.md` §2): truck and crew profiles, agency time sheet, reminders/alerts engine, Home dashboards and charts, trimming unnecessary messages.
+- Not tried on real hardware: the 5-minute check on a real network drive, the DEV/TESTS flow with real folders, real POD/Products/Uplift exports.
+
+## 13. Common hurdles (living list)
+| # | Symptom | Cause | Solution | Date |
+|---|---|---|---|---|
+| 1 | `README.md` came out empty | `open(p,'w').write(open(p).read().replace(...))` truncates before reading | Read the file into a variable first, then write | 2026-12-04 |
+| 2 | `npx playwright install` fails, or a second Playwright can't find the browser | Container already has Chromium + Playwright | Don't install; use `NODE_PATH=/opt/node22/lib/node_modules` | 2026-12-08 |
+| 3 | A calendar check fails on a different day | The tests assume the week of 2026-11-12 | The harness fixes the clock after login; use `page.clock.setFixedTime` for other dates | 2026-12-04 |
+| 4 | `gh pr` / MCP GitHub tools refuse | Only REST via `gh api` works here | Use `gh api` (see section 4) | 2026-12-04 |
+
+## 14. Post-implementation checklist
+- [ ] Own branch on GitHub, pushed, not `main`
+- [ ] `APP_VERSION`, header tag and `docs/CHANGELOG.md` updated (for a release)
+- [ ] Edits checked with `node --check`; test suite green, with a check for the new behaviour or fix
+- [ ] User guide / users-config / review-plan / README updated where behaviour changed
+- [ ] Only invented data in the diff (check the file list)
+- [ ] Clear on-screen message for every new failure path
+- [ ] Summary lists interpretations, what was not done, and untagged versions
