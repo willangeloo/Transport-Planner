@@ -4,6 +4,38 @@ What changed in each version, grouped as **Features**, **Bug fixes** and **Edits
 
 > Versions before 0.9.1 were built before this repository existed. They contained company data, so they aren't published or documented here.
 
+## v0.13.10 — 2026-12-07
+
+Task 13.10: bugs, rules and the visual / structure rework.
+
+### Features
+- **Upload Checking** (replaces the Load day window): every way of uploading — drop or choose, in any screen — opens it. Each file is listed with its **type** and **date**, both editable; an icon says if the file fits the type (changing the type only changes the icon, no warning window). More files can be added in the window (several at once). **Any file** can be dropped: a check-sheet PDF or a plan file is listed as *other file* and goes to Printing / opens as a plan after you confirm. **Nothing is saved in the repository before you confirm**: then each file is saved with the type and date you confirmed.
+- **Company file named after the company** (e.g. `MASTER_DATA/Demo Transport Ltd.json`; an old `users.json` is still read and is replaced by the new name when the file is saved).
+- **New company:** when the repository has no company file, the *Company not found* window offers **Change Repo**, **Check Again** and **Create new Company** (company name + first Master user; creates `MASTER_DATA`, `REPORTS`, `PLANS`, `CHECK_SHEETS`; customers and fixed routes are not needed to start).
+- **Uplift not done** asks what next: **Try again** (opens Allocate for the next attempt) or **Cancel the uplift** (not proposed or planned any more; Restore in Uplift Control).
+- **Version button** (top left, `BETA v0.13.10 ▾`): the latest files of each type — company (click it: master data and fixed routes), Planning, DIPS Plan, Products, Uplifts, Resources, PODs (date, user, tag, uploaded); Vehicle Walkaround greyed (not implemented yet).
+- **Dashboards** (Overview › Dashboards): SOP, Delivery Shortages and **National Transport Performance**, **Dublin Delivery Shortages**, **National Warehouse Performance**. A Master adds, renames and links them (embed code) in **Options › Dashboards**; they are saved in the company file.
+- **Options › Customize:** a 127-tile honeycomb colour picker; choose a bay, then its colour, then **Save colours** — saved in the company file for everyone.
+
+### Bug fixes
+- A window no longer closes when you select text inside it and release the mouse outside: only a full click outside (or a button) closes it.
+- A report identified as one type and changed to another before importing is now **saved as the type you chose** (a POD report taken for uplifts stayed saved as uplifts, so it was missing from Delivery Control › POD).
+- **Uplifts / POD** reports are dated by the day they are uploaded (not by a date in the file name).
+- The header showed v0.13.02.
+- On narrow screens the sub-headings (and the dashboards row) wrap instead of running off the screen; the buttons of Uplift Control stay on one line, the size of the upload button.
+
+### Edits
+- **Headings:** Overview (Home, POD, Dashboards) · Planning (Planning, Uplift, Resources, Printing) · Ops Data (Customers, Crew and Vehicle greyed) · **Summary** (was Change report) · Options. Clicking a heading opens its sub-headings without changing the screen (Overview opens Home). The SOP and Delivery Shortages buttons left the header. The company name left the header (it is in the version panel).
+- **One upload button everywhere**, the size of Resources' *Upload sheet*: click to choose or drop on it. *Upload from this computer* removed (the drop button does the same).
+- **Upload Checking** does not show the totals line note, the uplift rules text, the days in the planner, fixed routes, customers, nor the “read in your browser” note. A planning file only warns about Resources (no Resources file is fine; a file without a date is an issue to fix). *Days in the planner…* is a window of its own.
+- **Reports window:** Planning Data in the order DIPS Plan, Products, Resources; columns Date, User, Repo path, Tag, File name, Saved, Size. **Saved plans:** Saved, User, App version, Repo path, Tag, Size.
+- **Plan files** are named `yyyy-mm-dd_HH.MM.json`; who saved it, the app version and the tags are inside the file. They go to the week of the **last day open** in the planning (days 04.12 and 07.12 → week 50).
+- **Printing:** on top, the features (Delivery, Uplift, Reprint a Docket) on the left, the day in the middle, **1 Import PDF** on the right; the steps and the organised PDF below. Uplift and Reprint have the same layout.
+- **Options:** sections fold; order Users configuration (managed on the page, no window), Dashboards, Files uploaded (one sub-section per file type, no user icon), Customize, Themes (no pictures).
+
+### Not done yet
+- **Products math rules** (kegs, singles summed as cases): waiting for the sheet that describes the products.
+
 ## v0.13.05 — 2026-12-04
 
 ### Features

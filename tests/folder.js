@@ -78,13 +78,13 @@ const ok=(c,m)=>{ console.log((c?'PASS ':'FAIL ')+m); if(!c) process.exitCode=1;
   await p.selectOption('#pDay',{label:/Tue 03\.11/}).catch(()=>{});
   await p.click('#saveBtn'); await p.click('[data-act=json]'); await p.waitForTimeout(800);
   const saved=await p.evaluate(()=>Object.keys(window.__TREE.PLANS.Week_45));
-  const mine=saved.find(n=>/^v\d+\.\d+\.\d+_\d{4}-\d{2}-\d{2}_\d{2}\.\d{2}_Tester\.json$/.test(n));
-  ok(!!mine,'plan saved into the existing PLANS/Week_45 as version_date_time_user: '+mine);
+  const mine=saved.find(n=>/^\d{4}-\d{2}-\d{2}_\d{2}\.\d{2}\.json$/.test(n));
+  ok(!!mine && await p.evaluate(n=>{ const j=JSON.parse(window.__TREE.PLANS.Week_45[n].text); return j.savedBy==='Tester' && !!j.version; },mine),'v0.13.10: plan saved into the existing PLANS/Week_45 as yyyy-mm-dd_HH.MM (user and version inside the file): '+mine);
   ok(!(await p.evaluate(()=>'PLANS ' in window.__TREE || 'week_45' in window.__TREE.PLANS)),'no duplicate folder created (matched Week_45 without case)');
   await p.click('#modal [data-act=close]').catch(()=>{});
   // open plan from the folder
   await p.click('#openBtn'); await p.waitForSelector('input[name=fb]'); m=await p.textContent('#modal');
-  ok(m.includes(mine) && m.includes('v0.9.0 - 2026-11-05 10.40.json') && m.includes('PLANS/Week_45'),'Saved plans lists PLANS/Week_45');
+  ok(!!(await p.$(`input[value="PLANS/Week_45/${mine}"]`)) && !!(await p.$('input[value="PLANS/Week_45/v0.9.0 - 2026-11-05 10.40.json"]')) && m.includes('PLANS/Week_45') && m.includes('Tester'),'Saved plans lists PLANS/Week_45 (with the user who saved it)');
   await p.check(`input[value="PLANS/Week_45/${mine}"]`); await p.click('#fbOk'); await p.waitForSelector('[data-act=ok]');
   ok((await p.textContent('#modal')).includes('Saved by'),'plan opens from the folder');
   ok(errs.length===0,'no page errors'+(errs.length?': '+errs.join(' | '):''));

@@ -32,7 +32,7 @@ The app reads everything at runtime from files the planner chooses. The only spr
 
 | File | How it gets into the app |
 |---|---|
-| `users.json` (people, roles, folders) | Read from `MASTER_DATA` on the start window. Nobody can use the planner without picking a name from it and passing the folder check. See [users-config.md](docs/users-config.md) |
+| Company file, `MASTER_DATA/<Company name>.json` (was `users.json`: people, roles, folders, dashboards, bay colours) | Read from `MASTER_DATA` on the start window. Nobody can use the planner without picking a name from it and passing the folder check. See [users-config.md](docs/users-config.md) |
 | `MASTER_DEL_DETAILS.xlsx` (customer master) | Read from `MASTER_DATA` when the shared folder is linked (or **Load day** → drop the file). It's kept in the browser and copied into saved plans and snapshots |
 | `FIXED_ROUTES_DIPSDATA.xls` | Same as the customer master |
 | Planning + RESOURCES (`DIPS_Plan_<wd>.xlsx`, `RES_<wd>.xlsx`) | **Load day**, or **Resources → Upload sheet** for RESOURCES |
@@ -47,10 +47,10 @@ Each user links the shared **Route_planning** folder once (👤 button). After t
 - **Load day** lists the files by section (DIPS Plan, Resources, Products, Uplifts, POD, Customer master, Fixed routes), with one chip per `week_XX` folder. It opens on the week with the newest files.
 - **Dates:** a report named only with its weekday (`RES_Tue.xlsx`) gets its date from the week folder plus the weekday. For example, `REPORTS/week_45/RES_Tue.xlsx` is Tue 03.11. Planning files still take the date from the *Date Promised Shipment* column.
 - **Old names:** `Tue - 03.11.xlsx`, `Tue - 03.11 RESOURCES.xlsx` and `… - PRODUCTS.xlsx` are recognised too, and folder names are matched without case (`REPORT` / `REPORTS`, `Week_45` / `week_45`).
-- **Upload from this computer:** a report uploaded from outside the folder is saved in `REPORTS/week_XX` (PDFs in `CHECK_SHEETS/JDE` or `CHECK_SHEETS/UPLIFTS`) as `MM.DD - weekday - type - user - time`, then imported.
+- **Upload Checking (v0.13.10):** files dropped or chosen from your computer are listed with their type and date (both can be changed). Only when you confirm is each one saved in `REPORTS/week_XX` (PDFs in `CHECK_SHEETS/JDE` or `CHECK_SHEETS/UPLIFTS`) as `MM.DD - weekday - type - user - time`, with the type you confirmed, and imported.
 - **Skipped:** `_ARCHIVE`, `_RESTORED` and `PROMPTS` are ignored. POD is listed but can't be imported yet.
 - **MASTER_DATA:** the customer master and fixed routes are read automatically, and read again only when those files change.
-- **💾 Save** saves into `PLANS/week_XX` (the ISO week of the day being planned) as `v<version>_<date>_<time>_<user>.json`, for example `v0.10.0_2026-11-06_16.05_Alex.json`. **Save as / share** lets you choose the place, or make a snapshot.
+- **💾 Save** saves into `PLANS/week_XX` (the ISO week of the last day open in the planning) as `yyyy-mm-dd_HH.MM.json`, for example `2026-11-06_16.05.json`. The user, the app version and the tags are written inside the file. **Save as / share** lets you choose the place, or make a snapshot.
 - **Open plan** lists `PLANS/week_XX` the same way.
 
 ## Folder layout
@@ -63,7 +63,7 @@ The repo mirrors the shared "Planning app" folder. Data folders exist only on yo
 | `docs/` | yes | User guide, changelog, users file, backend blueprint |
 | `demo/` | yes | The demo month (made-up data, safe to share) |
 | `tests/` | yes | Browser tests and the demo generator |
-| `MASTER_DATA/` | no | Customer master, fixed routes, manifest, `users.json` |
+| `MASTER_DATA/` | no | Customer master, fixed routes, manifest, the company file `<Company name>.json` |
 | `REPORTS/week_XX/` | no | Daily reports |
 | `PLANS/week_XX/` | no | Saved plans and snapshots |
 | `_ARCHIVE/` | no | Old app versions and samples |
@@ -74,7 +74,7 @@ Branch names, the PR flow and versioning are described in [CONTRIBUTING.md](CONT
 
 ## Versions
 
-There is one file name, `Route Planner.html`. The current version is **v0.13.02** (BETA). What changed in each version is in [docs/CHANGELOG.md](docs/CHANGELOG.md). The version shown in the app header comes from `APP_VERSION` in the file. Releases are tagged on `main` after merging (see [CONTRIBUTING.md](CONTRIBUTING.md)).
+There is one file name, `Route Planner.html`. The current version is **v0.13.10** (BETA). What changed in each version is in [docs/CHANGELOG.md](docs/CHANGELOG.md). The version shown in the app header comes from `APP_VERSION` in the file. Releases are tagged on `main` after merging (see [CONTRIBUTING.md](CONTRIBUTING.md)).
 
 ## Customer master columns
 

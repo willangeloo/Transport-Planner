@@ -1,6 +1,11 @@
-# Users file (`users.json`)
+# Company file (`<Company name>.json`, was `users.json`)
 
-The Route Planner has no names built in. The list of people, their roles and their folder come from **`MASTER_DATA/users.json`** in the company folder. The app reads it fresh every time it opens.
+The Route Planner has no names built in. The list of people, their roles and their folder come from the **company file** in `MASTER_DATA`, named after the company (for example `MASTER_DATA/Demo Transport Ltd.json`). The app reads it fresh every time it opens.
+
+**v0.13.10:**
+- An old `users.json` is still read. The first time a Master saves, it is renamed to the company name.
+- The file also keeps the dashboards (`dashboards`) and the bay colours (`bayColours`) set in **Options**.
+- If the folder has no company file, the start window says **Company not found**, with three choices: **Change Repo**, **Check Again** or **Create new Company**. Creating a company makes the folders (`MASTER_DATA`, `REPORTS`, `PLANS`, `CHECK_SHEETS/JDE`, `CHECK_SHEETS/UPLIFTS`) and a company file with you as the first Master. Master data can be added later.
 
 The real file lives only on the shared drive. It's git-ignored and must **never** be committed to this public repository.
 
@@ -50,7 +55,7 @@ In JSON every `\` in a Windows path is written twice (`\\`). The demo file is [`
 When someone picks their name, the app checks, in this order:
 
 1. **Computer:** each laptop belongs to one person, and staff can't use another person's laptop.
-   - **First time:** the laptop is registered to them in `users.json`.
+   - **First time:** the laptop is registered to them in the company file.
    - **Afterwards:** only the owner is listed on that laptop. Their name fails on any other laptop until a Master (or a Manager, for Users and Viewers) clicks **Unregister**.
 2. **Path:**
    - the user has a `path` (only a Master or Manager can set a missing one);
@@ -71,7 +76,7 @@ Only from **inside the planner**, after passing the checks on your own laptop:
 - **Your own folder (everyone):** 👤 → **My folder…** → paste the path or **Browse…** → **Save**.
 - **Other users (Master only):** **Options › Users** → **Manage users…** → edit roles and folders, or **Unregister** a laptop (a Master can also add or remove users) → **Save to MASTER_DATA**.
 
-Changes are written straight into `MASTER_DATA/users.json`, so everyone gets them the next time they open the app.
+Changes are written straight into the company file in `MASTER_DATA`, so everyone gets them the next time they open the app.
 
 **↺ Reset** (Master or Manager) clears the planner but keeps the folder link, the users file and the laptop's registration. The app goes back to **Who is planning?**. To read an updated users file, use **🔄 Reload users file** on that window.
 
