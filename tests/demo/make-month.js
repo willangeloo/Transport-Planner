@@ -41,11 +41,11 @@ const DN=['Monday','Tuesday','Wednesday','Thursday','Friday'];
 write('MASTER_DATA/MASTER_DEL_DETAILS.xlsx',[['Ship To','Name','Postal Code','Address','latitude','longitude','BAYS',...DN,'Time Window']]
   .concat(customers.map(c=>[c.id,c.name,c.pc,c.addr,c.lat,c.lng,c.bay,...DN.map((_,i)=>c.days.includes(i)?'Y':''),c.tw])));
 
-// ---- fixed routes (DIPS day pattern: 7 characters, Sunday first) and the users file (fake people)
+// ---- fixed routes (DIPS day pattern: 7 characters, Sunday first) and the company file (v0.13.10: named after the company; fake people)
 const dayStr=days=>'.'+[0,1,2,3,4].map(i=>days.includes(i)?'MTWTF'[i]:'.').join('')+'.';
 write('MASTER_DATA/FIXED_ROUTES_DIPSDATA.xlsx',[['Route Id','Driver','Trip Tag','Vehicle','Day']].concat(reg.map((b,i)=>['FR'+String(i+1).padStart(2,'0'),'Driver '+String(i+1).padStart(2,'0'),b.bay,'TRK-'+String(i+1).padStart(2,'0'),dayStr(b.days)])));
 const P=n=>`C:\\Users\\${n.toLowerCase()}\\OneDrive - Demo Transport\\Transport\\Route_planning`;
-fs.writeFileSync(path.join(OUT,'MASTER_DATA','users.json'),JSON.stringify({company:'Demo Transport Ltd', shareComputers:true, users:[
+fs.writeFileSync(path.join(OUT,'MASTER_DATA','Demo Transport Ltd.json'),JSON.stringify({company:'Demo Transport Ltd', shareComputers:true, users:[
   {name:'Alex',role:'MASTER',path:P('alex')},{name:'Sam',role:'MANAGER',path:P('sam')},{name:'Jordan',role:'USER',path:''},
   {name:'Casey',role:'USER',path:P('casey')},{name:'Warehouse',role:'VIEWER',path:P('warehouse')}]},null,2));
 
