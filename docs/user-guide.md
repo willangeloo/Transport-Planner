@@ -517,3 +517,12 @@ The application is now called **Transport HUB**. What was added after the applic
 - **JDE orders** (*Orders in Products report but not on DIPS Planning*): a wider window; Ship To and name as in the report; a blank shipment when there is none; **›** opens the products of an order; click the **P&W / Check Sheet** tag to swap it; choose the bay and **Add**, or **Ignore**.
 
 **Summary** uses the whole width of the window.
+
+## 23. v0.13.12: units per case, KEGs, dashboards
+
+- **Units per case:** put the list (*Item · Description · Units per case*) in **MASTER_DATA** as `UNITS_PER_CASE.xlsx`, or drop it on any upload button (Upload Checking shows it as **📏 Units per case** and saves it in MASTER_DATA). In the HUB, singles of a product are then shown as cases + singles (10 EA of a 6-bottle case = 1 CS 4 EA). The **Manifest** (print and Excel) keeps the original amounts.
+- **KEGs:** a product with **LP** in **Sls Cd5** is always a KEG. Upload Checking says how many KEG lines the Products report has; if it says *no Sls Cd5 column*, KEGs can't be identified from that file. Load the Products reports again after updating to this version.
+- **Planning:** the products of each customer are in the **Products** column, next to Kg.
+- **Dashboards** start blank: a Master adds the company's own in **Options › Dashboards**.
+- **New route** is only for the day it is made for.
+- **Uplift Not done → Try again** only changes the status and the history; the uplift is matched again when a new planning day has a delivery to that customer.

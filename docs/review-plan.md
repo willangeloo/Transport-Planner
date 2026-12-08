@@ -80,7 +80,7 @@ These need decisions from you; each one has a first version that can be built in
 | Planning: one checkbox per bay; no Move / Defer on each customer line | ✅ | The map balloon still has its own Move / Defer. |
 | **13.11:** Excel-like sort / filter headings (POD, Uplift Control) | ✅ | v0.13.11. Not on the other tables (Summary keeps its own sortable headings). |
 | **13.11:** POD customer groups (Staff Cash, Sponsorship): own filter box, comment per order | ✅ | Groups and Ship To numbers are set in Options (company file), not in the code. |
-| **13.11:** Products CS / EA / KEG per customer and per bay; KEG = Sls Cd5 LP | 🟡 | EA → CS needs the units per case: read from the Products report if it has such a column. ❓ 10 |
+| **13.11:** Products CS / EA / KEG per customer and per bay; KEG = Sls Cd5 LP | ✅ | v0.13.12: units per case from MASTER_DATA (inside the HUB only); KEG rule fixed. Not yet tried on the real Products report. |
 | **13.11:** EMO and Deferred in balloons; merge suggestion on the bay lines; no warning sections; 3 looks of the day buttons; JDE window | ✅ | v0.13.11. |
 
 ## 3. Questions
@@ -95,4 +95,4 @@ These need decisions from you; each one has a first version that can be built in
 8. **Identification:** the real Products and Uplift reports: which column names do they have in common? The rule now is: *quantity + unit and no Next Status / Extended Amount = Products*.
 9. **Search boxes:** Home, Resources and Options have no search box yet. For Resources I propose to **highlight** the matching cells instead of hiding rows. "…as selecting tab to open screen" was not clear to me: should the filters be cleared every time a tab is opened?
 10. **POD / Uplift grouped lines:** a status or comment set on a customer line goes to all its orders. If you need a different status per order, open the (i) history… or tell me and I add a per-order status in the product toggle.
-10. **Products conversion (13.11):** the spec says *Rule of conversion — sheet attached*, but no sheet came with it. Please send it: is it a list of products with the units per case? Should it be a file in MASTER_DATA, or a column of the Products report?
+10. **Products conversion (13.11):** ✅ answered — the units-per-case sheet is master data (`MASTER_DATA/UNITS_PER_CASE.xlsx`), used inside the HUB only; printing keeps the original amounts (v0.13.12).

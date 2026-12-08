@@ -4,6 +4,22 @@ What changed in each version, grouped as **Features**, **Bug fixes** and **Edits
 
 > Versions before 0.9.1 were built before this repository existed. They contained company data, so they aren't published or documented here.
 
+## v0.13.12 — 2026-12-08
+
+Follow-up of task 13.11.
+
+### Features
+- **Units per case** (new master data): a list *Item · Description · Units per case* (e.g. `MASTER_DATA/UNITS_PER_CASE.xlsx`) is read from MASTER_DATA automatically, or uploaded (Upload Checking recognises it as **📏 Units per case** and saves it in MASTER_DATA for everyone). **Inside the HUB only**, singles (EA) of a product are shown as cases + singles (10 EA of a 6-bottle case = 1 CS 4 EA). **Printing** (Manifest print and Excel) keeps the **original** CS / EA amounts; only the KEG rule applies there.
+
+### Bug fixes
+- **KEG:** every product with **LP** in **Sls Cd5** is a KEG (never CS or EA), whatever its UOM. The column is found even when it is written differently (*Sls Cd 5*, *Sales Code 5*…); the product is remembered as a KEG. Upload Checking now says how many KEG lines a Products report has, or warns when it has **no Sls Cd5 column**. Products loaded before this version must be loaded again.
+- **New route:** a route made by hand belongs to that day only; its bay is no longer listed in Options › Customize.
+
+### Edits
+- **Products in Planning:** no purple. Each customer line has a **Products** column in the same format as Kg; the bay line shows its CS / EA / KEG like drops, orders, kg.
+- **Dashboards:** no predefined dashboards (no Delivery Shortages, no standard list): the list starts blank and the company adds its own in Options › Dashboards. A Delivery Shortages link saved before is kept as one dashboard of the list.
+- **Uplift Not done → Try again** no longer opens the Allocate window: the status and the history change, and the uplift can be matched with a new planning day.
+
 ## v0.13.11 — 2026-12-08
 
 Task 13.11: rules, the Products report and Planning.
