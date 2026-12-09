@@ -6,7 +6,7 @@
 ## 1. Overview
 - **Purpose:** **Transport HUB** is a single-file HTML app for a transport department, no backend, runs in Chrome/Edge. Planners load daily planning and RESOURCES Excel files, see drops on a map by bay, move/defer/insert/split orders, produce a change report, organise JDE check-sheet PDFs (Printing), plan uplifts, follow POD and daily processes.
 - **Repo:** https://github.com/willangeloo/Transport-Planner (**public**). The app is one file, `Route Planner.html`. The app is called Transport HUB, but the file name, the plan id `app:'route-planner'` and the check-sheet PDF marker `Route Planner Check Sheets` deliberately stay.
-- **Status:** BETA. The version is `APP_VERSION` in the file (v0.13.10 on `main` when this was written; the README's version line can lag, the file is the truth).
+- **Status:** BETA. The version is `APP_VERSION` in the file (v0.13.12 on branch `claude/determined-mendel-r62mvo`, v0.13.10 on `main`, when this was written; the README's version line can lag, the file is the truth).
 - **Roles:** Dev (above Master), Master, Manager, User, Viewer, read from the **company file** `MASTER_DATA/<Company name>.json` (an old `users.json` is still read and renamed on the first Master save; `docs/users-config.md`). If the folder has none, the start window says *Company not found* (Change Repo / Check Again / Create new Company).
 
 ## 2. Repository map
@@ -22,7 +22,7 @@
 Run from `tests/`:
 - Test setup: `npm i --no-save leaflet xlsx pdfjs-dist pdf-lib` (the checks run offline against local packages). Delete any local `playwright` afterwards: use the one preinstalled in the container (`export NODE_PATH=/opt/node22/lib/node_modules`), and never run `playwright install`.
 - All checks: `export NODE_PATH=/opt/node22/lib/node_modules && node run.js` (**about 15 min**). Or run `folder.js`, `features.js` and `demo/walkthrough.js` separately. Run long suites in the background.
-- Last known results: all pass (483 checks at v0.13.05). **v0.13.10 was merged without a test run on `main`**: run the suite before building on it, and expect checks that mention the old screens (Load day, Change report) to need updating.
+- Last known results: all pass (524 checks at v0.13.12, 2026-12-08).
 - `npm run screenshots` regenerates `docs/img` (it also runs the walkthrough). `npm run demo` rebuilds the demo month.
 - To try the app by hand: open `Route Planner.html` in Chrome/Edge and pick `demo/Route_planning` (see `demo/README.md`).
 
@@ -84,7 +84,19 @@ Run from `tests/`:
   - **Navigation:** Overview (Home, POD, Dashboards) · Planning (Planning, Uplift, Resources, Printing) · Ops Data (Customers; Crew and Vehicle greyed) · **Summary** · Options. Headings open their sub-headings without changing the screen. Use these names in docs and UI text.
   - **Company file** also keeps `dashboards` and `bayColours`. Plan files are named `yyyy-mm-dd_HH.MM.json` (user, app version and tags inside) and saved in the week of the **last day open**. Uplift and POD reports are dated by upload day. Uplift *not done* asks Try again / Cancel (Restore in Uplift Control).
   - The version button (top left, `BETA v0.13.10 ▾`) opens a panel with the latest file of each type.
-  - **Not done yet:** Products math rules (kegs and singles summed as cases), waiting on the user's product sheet.
+  - **Not done yet (then):** Products math rules — done in v0.13.11/v0.13.12.
+- **v0.13.11** (spec 13.11, details in `docs/CHANGELOG.md`):
+  - **Excel-like headings** (`xfHead` / `xfApply` / `XF[id]`, ids `pod`, `upl`, `upld`): sort (▲/▼/off) and multi-select column filters; the page ✕ deletes `XF[id]`.
+  - **POD customer groups** live in the **company file** (`podGroups:[{name, ships:[…]}]`, Options › POD customer groups). Ship To numbers are company data: never put them in code or tests.
+  - **Products:** `prodOrderTot(o)` / `prodTot(uids)` give CS/EA/KEG per order/line/bay (see v0.13.12 for the units per case and KEG rules).
+  - **Plan JSON:** new optional keys `S.mergeNo` (dismissed merge suggestions) and `S.prod.upc`; old plans still open.
+  - Deferring to a day not open now **opens it** (`S.days`), so the orders show at once; a fixed route (`FX-<bay>`) with no Resources bay is a pseudo route (`load.fx`) in `dayView`.
+  - Planning balloons `#pKemo` / `#pKdin` set `P.flt` (`'emo'|'din'`), cleared by ✕ and by changing day. No warning banners except JDE orders.
+- **v0.13.12** (follow-up of 13.11):
+  - **Units per case** = master data kind `upc` (`MASTER_DATA/UNITS_PER_CASE.xlsx`, columns Item / Units per case; `parseUpc`, `UPC` in localStorage `UPCKEY`, not in the plan). EA → CS only **inside** the app (`prodOrderTot(o)`); printing (Manifest) uses `prodOrderTot(o,true)` = original amounts, KEG rule only. The user's real sheet (396 items) is company data: scratchpad only.
+  - **KEG** = `Sls Cd5` LP, header matched without spaces/punctuation; `S.prod.keg[code]` remembers KEG products (`prodUom`). Plans loaded before v0.13.12 need the Products report again.
+  - **Dashboards:** `DASH_DEFAULT=[]`, `dashOwn()`; an old `deliveryShortagesUrl` shows as one dashboard until the list is saved.
+  - Manual routes (`S.routes`) stay out of `allBays()` (Customize). Uplift *Try again* = `uplNotDone` + history line, no Allocate window.
 
 ## 10. Test pitfalls
 - The app is wrapped in an IIFE: nothing is global except `__rpUpl`, `__rpRepo`, `__rpPrint`, `__rpMaps`, `__rpGate`.
@@ -116,6 +128,11 @@ Run from `tests/`:
 | 2 | `npx playwright install` fails, or a second Playwright can't find the browser | Container already has Chromium + Playwright | Don't install; use `NODE_PATH=/opt/node22/lib/node_modules` | 2026-12-08 |
 | 3 | A calendar check fails on a different day | The tests assume the week of 2026-11-12 | The harness fixes the clock after login; use `page.clock.setFixedTime` for other dates | 2026-12-04 |
 | 4 | `gh pr` / MCP GitHub tools refuse | Only REST via `gh api` works here | Use `gh api` (see section 4) | 2026-12-04 |
+| 5 | Test results mixed old and new code | The suite was running while `Route Planner.html` was being edited (each context reloads the file) | Don't edit the HTML while a suite runs; wait or work on docs | 2026-12-08 |
+| 6 | `pgrep -f tests/features.js` finds nothing | run from `tests/`, the command line is `node features.js …` | Match `node features.js` | 2026-12-08 |
+| 7 | A test that opens Options breaks a later `waitForSelector('[data-act=add]')` | Options stays in the DOM (hidden) with its “+ Add user” button | Visit Options at the end of a test block, or use a more specific selector | 2026-12-08 |
+| 8 | New route: *Add route* stays disabled after `fill` in a long test run | the window's check listens to `input`; a fill can be missed | Dispatch an `input` event after each fill (see the v0.13.12 check) | 2026-12-08 |
+| 9 | Inserted `// comment` broke the script | the line it was put on continued with more code | Use `/* … */` when adding a comment in the middle of a line | 2026-12-08 |
 
 ## 14. Post-implementation checklist
 - [ ] Own branch on GitHub, pushed, not `main`

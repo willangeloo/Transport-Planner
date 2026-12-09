@@ -4,6 +4,48 @@ What changed in each version, grouped as **Features**, **Bug fixes** and **Edits
 
 > Versions before 0.9.1 were built before this repository existed. They contained company data, so they aren't published or documented here.
 
+## v0.13.12 — 2026-12-08
+
+Follow-up of task 13.11.
+
+### Features
+- **Units per case** (new master data): a list *Item · Description · Units per case* (e.g. `MASTER_DATA/UNITS_PER_CASE.xlsx`) is read from MASTER_DATA automatically, or uploaded (Upload Checking recognises it as **📏 Units per case** and saves it in MASTER_DATA for everyone). **Inside the HUB only**, singles (EA) of a product are shown as cases + singles (10 EA of a 6-bottle case = 1 CS 4 EA). **Printing** (Manifest print and Excel) keeps the **original** CS / EA amounts; only the KEG rule applies there.
+
+### Bug fixes
+- **KEG:** every product with **LP** in **Sls Cd5** is a KEG (never CS or EA), whatever its UOM. The column is found even when it is written differently (*Sls Cd 5*, *Sales Code 5*…); the product is remembered as a KEG. Upload Checking now says how many KEG lines a Products report has, or warns when it has **no Sls Cd5 column**. Products loaded before this version must be loaded again.
+- **New route:** a route made by hand belongs to that day only; its bay is no longer listed in Options › Customize.
+
+### Edits
+- **Products in Planning:** no purple. Each customer line has a **Products** column in the same format as Kg; the bay line shows its CS / EA / KEG like drops, orders, kg.
+- **Dashboards:** no predefined dashboards (no Delivery Shortages, no standard list): the list starts blank and the company adds its own in Options › Dashboards. A Delivery Shortages link saved before is kept as one dashboard of the list.
+- **Uplift Not done → Try again** no longer opens the Allocate window: the status and the history change, and the uplift can be matched with a new planning day.
+
+## v0.13.11 — 2026-12-08
+
+Task 13.11: rules, the Products report and Planning.
+
+### Features
+- **Excel-like headings in POD and Uplift Control** (Uplift summary and Planned days): click a heading to sort by that column (▲ ascending, ▼ descending, a third click takes the sort off — the arrow shows on that column only). The funnel beside each heading opens the values of that column: tick the ones to keep (search, Select all, Sort ascending / descending, Clear filter). Several columns can be filtered at once. The ✕ of the page clears them.
+- **POD customer groups** (Options › POD customer groups, Master; kept in the company file): a name and its Ship To numbers (e.g. *Staff Cash*, *Sponsorship*). Their orders stay grouped on one line, but **each order has its own comment box** (and its own history); each group has **its own filter box** on top of POD.
+- **Products per customer: CS / EA / KEG.** Each customer line of Planning shows its products (a split line has its own; the totals follow the orders). **KEG** = a line with **Sls Cd5 = LP**. Singles (**EA**) become cases when the report gives the units per case of the product (10 EA of a 6-bottle case = **1 CS 4 EA**). Home and the Manifest use the same totals.
+- **EMO balloon** (Planning, beside routes / drops / kg): the EMO orders of the day; press it to list (and map) only them.
+- **Deferred in balloon** (Planning): the orders deferred in, with routes, drops, kg and EMO; press it to list only them.
+- **Merge suggestion on the bay lines:** two bays with the same driver get a green **⇄ Merge with …** button on both lines; **✕** dismisses that suggestion only (kept in the plan).
+- **Planning day buttons, three looks:** DIPS plan loaded (as before) · no DIPS plan but orders deferred / added to the day (the same button without the green background) · nothing yet (grey).
+
+### Edits
+- **Summary** uses the whole width of the window and adapts to it (wide tables scroll inside their card).
+- **Uplifts:** an uplift still outstanding but marked **Done** is not matched with other orders any more. *Not done* → **Try again** can be matched on the planned days again; → **Cancel** is not matched any more (as before).
+- **POD:** an order **deferred to yesterday or before** is red (like CHECK), to be checked again; deferred to today or later stays as it is.
+- **Deferring** to a day that is not open, or has no DIPS plan: the day is opened and the orders show there at once — **unassigned**, or on the **fixed route** chosen (marked *fixed route* until the day's Resources give that bay a load).
+- **No warning sections** in Planning for the unassigned orders (the Unassigned line is enough) or for the same driver on two bays (the green button on the lines).
+- **Products toggle:** a click anywhere on a customer line opens / closes its products; the › at the right of the line is only a signal (like the bays), and **Show on map** is the right-most button, left of it.
+- **Bay line:** bay, loading, driver, helper and truck as before; drops, orders, kg, pallets, km, time and the **CS / EA / KEG** totals of the bay beside them.
+- **JDE orders window:** wider; sub-title *Orders in Products report but not on DIPS Planning*; no shipment is shown blank (no tag); Ship To and name can't be changed; the products of each order open under it (toggle); the docket is a tag that swaps on click; the bay as before.
+
+### Not done yet
+- **Products conversion sheet:** the spec mentions a sheet with the conversion rule, but it was not attached. Today the units per case are read from the Products report when it has a column such as *Units Per Case* / *Pack Size* / *Conversion*; without it, singles stay singles.
+
 ## v0.13.10 — 2026-12-07
 
 Task 13.10: bugs, rules and the visual / structure rework.
