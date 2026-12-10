@@ -324,7 +324,12 @@ let fails=0, n=0; const ok=(c,m)=>{ console.log((c?'PASS ':'FAIL ')+m); if(!c){ 
   const snapName=Object.keys(plans).find(f=>f.endsWith('.html')); const snapFile=path.join(require('os').tmpdir(),'rp-snap-'+Date.now()+'.html'); fs.writeFileSync(snapFile,plans[snapName].text);
   { const c2=await b.newContext(); await c2.route('**/*',r=>{ const u=r.request().url(); if(u.startsWith('file:')) return r.continue(); const k=Object.keys(libs).find(k=>u.endsWith('/'+k)); return k?r.fulfill({path:libs[k]}):r.abort(); });
     const s2=await c2.newPage(); await s2.goto('file://'+snapFile); await s2.waitForTimeout(500);
-    ok((await s2.textContent('#userBtn')).includes('view only') && (await s2.textContent('#cBay')).includes('All bays (59)') && !(await s2.isVisible('#modal [data-act=link]')),'snapshot opens on a fresh browser: view-only, with its customers'); await c2.close(); }
+    ok((await s2.textContent('#userBtn')).includes('view only') && (await s2.textContent('#cBay')).includes('All bays (59)') && !(await s2.isVisible('#modal [data-act=link]')),'snapshot opens on a fresh browser: view-only, with its customers'); await c2.close();
+    // v0.13.13: a snapshot saved before the new date format ("day":"Thu 12.11") still opens on its day
+    const RX=/"day":"(\d\d)\.(\d\d) - (Mon|Tue|Wed|Thu|Fri|Sat|Sun)"/, sm=plans[snapName].text.match(RX); ok(!!sm,'the snapshot keeps the day it was viewing ('+(sm?sm[0]:'none')+')');
+    if(sm){ const oldF=snapFile.replace('.html','-old.html'); fs.writeFileSync(oldF,plans[snapName].text.replace(RX,`"day":"${sm[3]} ${sm[1]}.${sm[2]}"`)); const c3=await b.newContext(); await c3.route('**/*',r=>{ const u=r.request().url(); if(u.startsWith('file:')) return r.continue(); const k=Object.keys(libs).find(k=>u.endsWith('/'+k)); return k?r.fulfill({path:libs[k]}):r.abort(); });
+      const s3=await c3.newPage(); const e3=[]; s3.on('pageerror',e=>e3.push(e.message)); await s3.goto('file://'+oldF); await s3.waitForTimeout(500); const want=`${sm[1]}.${sm[2]} - ${sm[3]}`;
+      const shown=await s3.$eval('#pDay',e=>e.selectedOptions[0]?e.selectedOptions[0].textContent:''); ok(shown.includes(want) && !e3.length,`an old snapshot (day “${sm[3]} ${sm[1]}.${sm[2]}”) opens on that day, shown as ${want}: ${shown.trim()}`); await c3.close(); } }
 
   // 15. ONE LAPTOP PER PERSON (the company setting): a laptop is registered to its owner the first time
   { const tree=JSON.parse(JSON.stringify(TREE)); const uj=JSON.parse(Buffer.from(tree.MASTER_DATA['users.json'].b64,'base64').toString()); delete uj.shareComputers; uj.users.forEach(u=>{ if(!u.path) u.path='C:\\Users\\x\\Route_planning'; });

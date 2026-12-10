@@ -2584,7 +2584,8 @@ function mcGrid(m, sel, marks, only){
     h+=`<button type="button" class="mc-d${has?' has':''}${on?' on':''}${d===t?' today':''}" data-mcd="${d}" title="${esc(dayLbl(d))}${has?' · has data':''}" aria-pressed="${on}" ${only&&!has&&!on?'disabled':''}>${i}</button>`; }
   return `<div class="mc-nav"><button type="button" class="mc-mv" data-mcm="-1" title="Previous month" aria-label="Previous month">‹</button><b>${MONTHS[+m.slice(5,7)-1]} ${m.slice(0,4)}</b><button type="button" class="mc-mv" data-mcm="1" title="Next month" aria-label="Next month">›</button></div>
     <div class="mc-grid" role="group" aria-label="${MONTHS[+m.slice(5,7)-1]} ${m.slice(0,4)}">${DOW.map(d=>`<span class="mc-dw">${d.slice(0,2)}</span>`).join('')}${'<span></span>'.repeat(lead)}${h}</div>`; }
-function mcClose(){ const p=$('mcPop'); if(p) p.remove(); }
+function mcClose(back){ const p=$('mcPop'); if(p){ p.remove(); if(back) mcBack(p); } }
+const mcBack = p => { const o=p&&p._opener; if(o&&o.isConnected) o.focus(); };   // keyboard: back to the button that opened the calendar
 function miniCal(btn, opt){
   const id=opt.id||'mcPop'; { const o=$(id); if(o) o.remove(); } mcClose();
   const sel=new Set(opt.sel||[]), marks=new Set(opt.marks||[]);
@@ -2596,12 +2597,12 @@ function miniCal(btn, opt){
   const r=btn.getBoundingClientRect(), w=p.offsetWidth, h=p.offsetHeight;
   p.style.left=Math.max(6,Math.min(r.left,innerWidth-w-6))+'px'; p.style.top=Math.max(6,(r.bottom+4+h>innerHeight?r.top-h-4:r.bottom+4))+'px';
   p.addEventListener('click',e=>{ e.stopPropagation();
-    const mv=e.target.closest('[data-mcm]'); if(mv){ m=mcMonth(m,+mv.dataset.mcm); return draw(); }
+    const mv=e.target.closest('[data-mcm]'); if(mv){ const dir=mv.dataset.mcm; m=mcMonth(m,+dir); draw(); const nb=p.querySelector(`[data-mcm="${dir}"]`); if(nb) nb.focus(); return; }
     const d=e.target.closest('[data-mcd]'); if(d){ if(d.disabled) return; const v=d.dataset.mcd;
       if(opt.multi){ if(sel.has(v)) sel.delete(v); else sel.add(v); return draw(); }
-      p.remove(); return opt.onPick&&opt.onPick(v); }
+      p.remove(); mcBack(p); return opt.onPick&&opt.onPick(v); }
     const a=e.target.closest('[data-mca]'); if(a&&opt.onAct) opt.onAct(a.dataset.mca,[...sel].sort(),p); });
-  const f=p.querySelector('.mc-d.on,.mc-d.has,.mc-d:not(:disabled)'); if(f) f.focus();
+  p._opener=btn; const f=p.querySelector('.mc-d.on')||p.querySelector('.mc-d.has')||p.querySelector('.mc-d:not(:disabled)'); if(f) f.focus();
   return p;
 }
 // the filter of a date column of the Excel-like headings: pick one or more days on the mini calendar (days with rows are marked)
@@ -2615,14 +2616,14 @@ function xfCal(id,k,btn,c,R,st){
       if(act==='cancel') return xfClose();
       if(act==='clear'){ delete st.f[k]; xfClose(); return R.rerender(); }
       const bl=p.querySelector('[data-mcblank]'), on=days.concat(bl&&bl.checked?[XF_BLANK]:[]);
-      if(on.length) st.f[k]=on; else delete st.f[k]; xfClose(); R.rerender(); }});
+      if(on.length) st.f[k]=on; else delete st.f[k]; xfClose(); R.rerender(); const fb=document.querySelector(`[data-xff="${id}"][data-xfk="${k}"]`); if(fb) fb.focus(); }});
 }
 document.addEventListener('click',e=>{ if($('mcPop') && !e.target.closest('#mcPop,[data-mcopen]')) mcClose(); });
 document.addEventListener('click',e=>{
   const s=e.target.closest('[data-xfs]'); if(s){ e.preventDefault(); xfClose(); return xfSort(s.dataset.xfs,s.dataset.xfk); }
   const f=e.target.closest('[data-xff]'); if(f){ e.preventDefault(); const p=$('xfPop'); if(p&&p.dataset.for===f.dataset.xff+'|'+f.dataset.xfk) return xfClose(); xfOpen(f.dataset.xff,f.dataset.xfk,f); const n=$('xfPop'); if(n) n.dataset.for=f.dataset.xff+'|'+f.dataset.xfk; return; }
   if(!e.target.closest('#xfPop')) xfClose(); });
-document.addEventListener('keydown',e=>{ if(e.key==='Escape'&&$('mcPop')){ mcClose(); return; } if(e.key==='Escape'&&$('xfPop')){ xfClose(); return; } const s=e.target.closest&&e.target.closest('[data-xfs]'); if(s&&(e.key==='Enter'||e.key===' ')){ e.preventDefault(); xfSort(s.dataset.xfs,s.dataset.xfk); } });
+document.addEventListener('keydown',e=>{ if(e.key==='Escape'&&$('mcPop')){ mcClose(true); return; } if(e.key==='Escape'&&$('xfPop')){ const xp=$('xfPop'); xfClose(); mcBack(xp); return; } const s=e.target.closest&&e.target.closest('[data-xfs]'); if(s&&(e.key==='Enter'||e.key===' ')){ e.preventDefault(); xfSort(s.dataset.xfs,s.dataset.xfk); } });
 const POD_OPTS=['CHECK','Microlise ok','Deferred day','Cancel','P&W','JDE stuck'];
 const isPodName = n => /(^|[^a-z])pod([^a-z]|$)/i.test(String(n).replace(/\.[a-z]+$/i,''));
 function isPodFile(f,wb){ if(!isPodName(f.name)) return false; try{ return wb.SheetNames.some(n=>findHeader(sheetRows(wb.Sheets[n]),['ORDER NUMBER'])); }catch(e){ return false; } }
@@ -2727,7 +2728,7 @@ $('tab-pod').addEventListener('click',e=>{
 });
 $('tab-pod').addEventListener('change',e=>{ const sl=e.target.closest('[data-pods]'); if(!sl) return; const key=sl.dataset.pods, v=sl.value;
   if(v==='__add'){ openModal(`<div class="mh"><h2>New status option</h2><div class="muted small">It is added to the list for everybody (kept in the plan).</div></div><div class="mb"><input type="text" id="poNew" placeholder="e.g. Waiting for customer"></div><div class="mf"><button class="btn" data-act="close">Cancel</button><button class="btn pri" data-act="ok">Add and use</button></div>`,{onAct:a=>{ if(a!=='ok') return; const t=$('poNew').value.trim(); if(!t) return; if(!podOpts().includes(t)) podState().opts.push(t); closeModal(); podSetStatus(key,t); }}); renderPod(); return; }
-  if(v==='Deferred day'){ const u=podList().find(x=>!x.closed&&String(x.no)===String(key)); openModal(`<div class="mh"><h2>Deferred to which day?</h2><div class="muted small">${esc(u?u.name:'')} · order ${esc(key)}</div></div><div class="mb"><input type="date" id="poDay" value="${esc((u&&u.dd)||todayStr())}"></div><div class="mf"><button class="btn" data-act="close">Cancel</button><button class="btn pri" data-act="ok">OK</button></div>`,{onAct:a=>{ if(a!=='ok') return; const d=$('poDay').value; if(!d) return; closeModal(); podSetStatus(key,'Deferred day',d); }}); renderPod(); return; }
+  if(v==='Deferred day'){ const u=podList().find(x=>!x.closed&&String(x.no)===String(key)); openModal(`<div class="mh"><h2>Deferred to which day?</h2><div class="muted small">${esc(u?u.name:'')} · order ${esc(key)}</div></div><div class="mb"><input type="date" id="poDay" value="${esc((u&&u.dd)||todayStr())}"> <span class="muted small" id="poDayL">${esc(dayLbl((u&&u.dd)||todayStr()))}</span></div><div class="mf"><button class="btn" data-act="close">Cancel</button><button class="btn pri" data-act="ok">OK</button></div>`,{onAct:a=>{ if(a!=='ok') return; const d=$('poDay').value; if(!d) return; closeModal(); podSetStatus(key,'Deferred day',d); }}); { const i=$('poDay'); if(i) i.addEventListener('input',()=>{ $('poDayL').textContent=i.value?dayLbl(i.value):''; }); } renderPod(); return; }
   podSetStatus(key,v); });
 // ---------- products (v0.12.0): quantities per order and unit, from the Products report (PROD_<wd>) ----------
 const PROD_UNITS=['CS','EA','KEG'];
@@ -2999,7 +3000,7 @@ function renderUplCtl(){
   { const fd=$('ucFDay'), fs=$('ucFSt'); if(fd) fd.onclick=()=>{ if($('mcPop')) return mcClose(); miniCal(fd,{title:'Day planned', only:true, marks:dayOpts, sel:UC.fd&&UC.fd!=='none'?[UC.fd]:[],
       head:'<div class="muted small" style="margin-bottom:4px">Day planned: pick a day (days with uplifts are in bold).</div>',
       foot:`<div class="xf-btns"><button type="button" class="btn sm${UC.fd===''?' pri':''}" data-mca="">All days</button><button type="button" class="btn sm${UC.fd==='none'?' pri':''}" data-mca="none">No day (not planned)</button></div>`,
-      onPick:d=>{ UC.fd=d; renderUplCtl(); }, onAct:a=>{ mcClose(); UC.fd=a; renderUplCtl(); }}); }; if(fs) fs.onchange=e=>{ UC.fs=e.target.value; renderUplCtl(); }; }
+      onPick:d=>{ UC.fd=d; renderUplCtl(); const b=$('ucFDay'); if(b) b.focus(); }, onAct:a=>{ mcClose(); UC.fd=a; renderUplCtl(); const b=$('ucFDay'); if(b) b.focus(); }}); }; if(fs) fs.onchange=e=>{ UC.fs=e.target.value; renderUplCtl(); }; }
   const qi=$('ucQ'); if(qi) qi.oninput=e=>{ UC.q=e.target.value; const pos=e.target.selectionStart; renderUplCtl(); const n=$('ucQ'); n.focus(); n.setSelectionRange(pos,pos); };
   ucWireDrop();
 }
@@ -4227,7 +4228,8 @@ function guessYear(mm){
 function nameDate(name, week){
   const n=String(name||'').trim();
   // v0.12.3: files saved by the app: "MM.DD - Wed - DIPS Plan - Alex - 16.35" (month first; the weekday confirms it)
-  { const k=n.match(/^(\d{1,2})\.(\d{1,2})\s*-\s*(MON|TUE|WED|THU|FRI|SAT|SUN)\b/i); if(k){ const M=+k[1], D=+k[2], w=DAY_PREFIX[k[3].toUpperCase()];
+  // v0.13.13: only the full kept-file pattern "MM.DD - Ddd - <type> - <user> - HH.MM" is read month first; any other name ("12.03 - Thu RES.xlsx") is DD.MM
+  { const k=n.match(/^(\d{1,2})\.(\d{1,2}) - (MON|TUE|WED|THU|FRI|SAT|SUN) - (DIPS Plan|Resources|Uplifts|Products|POD|Check Sheets|Uplift Dockets|[A-Za-z]+) - .+ - \d{1,2}\.\d{2}(\.[A-Za-z0-9]+)?$/i); if(k){ const M=+k[1], D=+k[2], w=DAY_PREFIX[k[3].toUpperCase()];
     if(M>=1&&M<=12&&D>=1&&D<=31){ const mm=String(M).padStart(2,'0'), date=`${guessYear(mm)}-${mm}-${String(D).padStart(2,'0')}`; if(dateDow(date)===w) return {dow:w, dm:fmtDM(date), date}; } } }
   let dow=DAY_PREFIX[n.slice(0,3).toUpperCase()];
   if(dow==null){ const w=n.toUpperCase().match(/(?:^|[^A-Z])(MON|TUE|WED|THU|FRI|SAT|SUN)(?:[^A-Z]|$)/); if(w) dow=DAY_PREFIX[w[1]]; }
@@ -4250,7 +4252,9 @@ function parseDateCell(v){
   if(typeof v==='number'){ if(v>20000&&v<80000){ const p=XLSX.SSF.parse_date_code(v); if(p) return ymd(p.y,p.m,p.d); } return null; }
   if(v instanceof Date && !isNaN(v)) return ymd(v.getFullYear(),v.getMonth()+1,v.getDate());
   const s=String(v).trim(); let m=s.match(/^(\d{4})-(\d{1,2})-(\d{1,2})/); if(m) return ymd(+m[1],+m[2],+m[3]);
-  m=s.match(/^(\d{1,2})[\/.\-](\d{1,2})[\/.\-](\d{2,4})/); if(m){ let y=+m[3]; if(y<100) y+=2000; return ymd(y,+m[2],+m[1]); }
+  m=s.match(/^(\d{1,2})[\/.\-](\d{1,2})[\/.\-](\d{2,4})/); if(m){ let y=+m[3]; if(y<100) y+=2000; let d=+m[1], mo=+m[2];
+    if(mo>12 && d<=12){ const t=d; d=mo; mo=t; }   /* v0.13.13: 11/30/2026 = month first; an impossible date gives no date */
+    if(mo<1||mo>12||d<1||d>31) return null; return ymd(y,mo,d); }
   return null;
 }
 // v0.13.02: what the file name suggests (PROD → Products, UPLIFT / CU_Rep → Uplifts, POD); only used when the content fits it
@@ -5947,7 +5951,7 @@ async function handlePlanFile(f){
   if(!plan || plan.app!=='route-planner' || !plan.state){ manualAlert('Not a Transport HUB plan','“'+esc(f.name)+'” is not a Transport HUB plan (.json) or snapshot (.html) file.'); return; }
   const inc=planSummary(plan.state,plan.uploads), cur=planSummary(S,UPLOADS);
   openModal(`<div class="mh"><h2>Open plan</h2><div class="muted small">${esc(f.name)}</div></div>
-   <div class="mb"><div class="note info">Saved by <b>${esc(plan.savedBy||'(no name)')}</b> on <b>${esc(fmtTime(plan.savedAt))}</b>${plan.day?` · viewing ${esc(plan.day)}`:''} · v${esc(plan.version||'?')}${plan.history&&plan.history[0]?`<br>Based on: <b>${esc(plan.history[0])}</b>`:''}</div>
+   <div class="mb"><div class="note info">Saved by <b>${esc(plan.savedBy||'(no name)')}</b> on <b>${esc(fmtTime(plan.savedAt))}</b>${plan.day?` · viewing ${esc(oldLbl(plan.day))}`:''} · v${esc(plan.version||'?')}${plan.history&&plan.history[0]?`<br>Based on: <b>${esc(plan.history[0])}</b>`:''}</div>
     ${plan.needsReview||/needs[-_ ]review/i.test(f.name)?'<div class="note warn">⚠ <b>Needs review</b>: this plan was saved while a more recent plan existed. Check it against the other plan.</div>':''}
     <div><label>This file contains</label>${summaryHtml(inc)}</div>
     ${cur.total||cur.days.length?`<div class="note warn">Opening it <b>replaces</b> what is in your planner now (${cur.days.length} uploaded day${cur.days.length!==1?'s':''}, ${cur.total} logged change${cur.total!==1?'s':''}). Save your current plan first if you want to keep it.</div>`:''}</div>
@@ -7042,6 +7046,7 @@ window.__rpPrint={state:JS, replan:jpReplan, loadPdfLibs, selPages:jpSelPages, u
 window.__rpRepo={check:()=>checkRepo(), every:REPO_EVERY, state:()=>({newer:RW.newer, busy:RW.busy})};
 window.__rpUpl={plan:()=>uplPlan(), prop:()=>uplProposals(), matches:()=>uplCalc().matches, tot:(o,raw)=>prodOrderTot(o,raw), upc:()=>UPC, state:()=>S.upl, markers:()=>Object.keys(uMarkers), prod:()=>S.prod};
 window.__rpNav={show:t=>showTab(t)};
+window.__rpDates={nameDate:(n,w)=>nameDate(n,w), parseDateCell:v=>parseDateCell(v), dayLbl:d=>dayLbl(d), oldLbl:t=>oldLbl(t)};   /* v0.13.13: test hook for the date helpers */
 
 // ---------- boot ----------
 indexDays(); normalizeState(); save();
