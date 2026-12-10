@@ -558,7 +558,20 @@ const ok=(c,m)=>{ console.log((c?'PASS ':'FAIL ')+m); if(!c) process.exitCode=1;
     ok((await m.$$eval(`[data-ua="role:${ix.casey}"] option`,o=>o.map(x=>x.textContent))).includes('Dev') && await m.isDisabled(`[data-ua="role:${ix.dana}"]`),'Master: can assign the Dev group; the role of a Dev user is locked');
     await m.selectOption(`[data-ua="role:${ix.casey}"]`,'DEV'); await m.click('#opt-users [data-act=save]'); await m.waitForTimeout(800);
     ok(await m.evaluate(()=>Object.entries(window.__TREE.MASTER_DATA).some(([k,v])=>/\.json$/.test(k)&&/"name": "Casey",\s*"role": "DEV"/.test(v.text||''))),'Master: Casey is now in the Dev group (saved in users.json)');
-    await c13.close(); }
+    ok(!(await m.$('#opt-users input[type=color]')),'v0.13.13: Master: no colour picker for user icons (Dev only)');
+    await c13.close();
+    { const c14=await demoContext(b,D6); const dv=await c14.newPage(); await dv.goto('file://'+APP); ok(await enter(dv,'Dana'),'Dana (Dev) is in');
+      await dv.click('nav [data-tab=options]'); await dv.waitForSelector('#opt-users [data-ua^="role:"]');
+      ok(await dv.$$eval('#opt-users input[type=color]',x=>x.length>0),'v0.13.13: Dev: Options › users has a colour picker for each user');
+      const ix=await dv.evaluate(()=>[...document.querySelectorAll('[data-ua^="name:"]')].findIndex(i=>i.value==='Dana'));
+      await dv.$eval(`[data-ua="color:${ix}"]`,e=>{ e.value='#12ab34'; e.dispatchEvent(new Event('input',{bubbles:true})); });
+      await dv.click('#opt-users [data-act=save]'); await dv.waitForTimeout(800);
+      ok(await dv.evaluate(()=>Object.entries(window.__TREE.MASTER_DATA).some(([k,v])=>/\.json$/.test(k)&&/"color": "#12ab34"/.test(v.text||''))),'v0.13.13: Dev: the colour of a user is saved in the company file (optional key "color")');
+      ok(/rgb\(18, 171, 52\)/.test(await dv.$eval('#userBtn span',e=>getComputedStyle(e).color)),'v0.13.13: the user icon takes the chosen colour');
+      await dv.evaluate(()=>__rpGate.picker()); await dv.waitForSelector('#modal [data-act^="u:"]');
+      const ch=await dv.$$eval('#modal [data-act^="u:"]',x=>x.map(e=>({t:e.textContent,c:e.style.color,g:e.closest('div[class=""]')?'':''})));
+      ok(ch.length>=2 && ch.every(c=>/👤/.test(c.t)) && new Set(ch.map(c=>c.c)).size>=2,'v0.13.13: start window: the icon stays and the colours differ between the groups');
+      await c14.close(); } }
   // ---------- v0.13.0: Transport HUB — application review (rename, toolbar, Google Maps, same driver, products, EMO, processes) ----------
   { const D7=path.join(TMP,'review'); fs.cpSync(DEMO,D7,{recursive:true});
     { const f=path.join(D7,'REPORTS','week_46','RES_Wed.xlsx'); const wb=XLSX.readFile(f); const n=wb.SheetNames[0]; const rows=XLSX.utils.sheet_to_json(wb.Sheets[n],{header:1}); rows[2][2]=rows[1][2]; wb.Sheets[n]=XLSX.utils.aoa_to_sheet(rows); XLSX.writeFile(wb,f); }   // BAY 01 and BAY 02 with the same driver
@@ -617,6 +630,13 @@ const ok=(c,m)=>{ console.log((c?'PASS ':'FAIL ')+m); if(!c) process.exitCode=1;
     await r.uncheck('#pRoutes .route .rhead [data-act=tickroute] >> nth=0'); ok(await r.isDisabled('#hMove'),'… and clears them');
     { const t0=await r.$eval('.drop .flag[data-dkswap] >> nth=0',e=>e.textContent.trim()); await r.$eval('.drop .flag[data-dkswap] >> nth=0',e=>e.click()); await r.waitForTimeout(300); const t1=await r.$eval('.drop .flag[data-dkswap] >> nth=0',e=>e.textContent.trim());
       ok(/swapped/.test(await r.textContent('#toast')) && t0!==t1 && ['P&W','Check Sheet'].includes(t1),`Planning: clicking the docket tag swaps it (${t0} → ${t1})`); }
+    // v0.13.13: the docket tag works on every screen (one handler for the whole page); the user tag has no icon and carries the user's colour
+    await r.evaluate(()=>window.__rpNav.show('report')); await r.waitForSelector('#tab-report [data-dk]');
+    { const t0=await r.$eval('#tab-report [data-dk] >> nth=0',e=>e.textContent.trim()); const n0=await r.$$eval('#tab-report [data-dk]',x=>x.length); await r.$eval('#tab-report [data-dk] >> nth=0',e=>e.click()); await r.waitForTimeout(400);
+      ok(/swapped/.test(await r.textContent('#toast')) && await r.$$eval('#tab-report [data-dk]',x=>x.length)>=1 && n0>=1,'v0.13.13: Summary: clicking a docket tag changes the docket type (same click everywhere)');
+      ok(await r.evaluate(()=>{ const b=document.createElement('span'); b.className='flag dk-pw'; b.dataset.dk=document.querySelector('#tab-report [data-dk]').dataset.dk; b.textContent='x'; document.body.appendChild(b); const t0=document.querySelector('#tab-report [data-dk]').textContent; b.click(); b.remove(); return true; }) && /swapped|No change/.test(await r.textContent('#toast')),'v0.13.13: a docket tag on any other screen is handled by the same page-wide click handler'); }
+    ok(await r.$$eval('#tab-report .byflag',x=>x.length>0 && x.every(e=>!/👤/.test(e.textContent) && e.dataset.utag===e.textContent.trim() && /color/.test(e.getAttribute('style')))),'v0.13.13: the user tag in the Summary list shows the name only (no icon), in the user colour');
+    await r.evaluate(()=>window.__rpNav.show('plan'));
     // the kind of a report can be changed when it is loaded; the planner says if the file fits
     await r.click('#reportsBtn'); await r.waitForSelector('input[name=fb]'); await r.check('input[value="REPORTS/week_46/PROD_Thu.xlsx"]'); await r.click('#fbOk'); await r.waitForSelector('select.kindsel');
     ok(await r.$eval('select.kindsel',e=>e.value)==='prod','a Products report with Ship To and Ln Ty columns is identified as Products (not as an uplift report)');

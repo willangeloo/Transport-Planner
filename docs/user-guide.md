@@ -249,7 +249,9 @@ You can change it in the **Change report**:
 - **Any order:** type the order number in the 🧾 **Docket type** box at the top and click **Change…**.
 - **Orders in the tables:** click its tag (**Check Sheet** / **P&W**).
 
-Each change is listed under **Docket type changed** and can be undone. The plan shows the tag on every line.
+Each change is listed under **Docket type changed** and can be undone. The plan shows the tag on every line. **Wherever the tag P&W / Check Sheet is shown, clicking it changes the docket type** (Viewers can't).
+
+**User tags and colours.** A user's name tag in lists (for example *By* in the Summary) shows only the name, in the colour of that user. On the start window (*Who is planning?*) the 👤 icon stays and every group has its own colour. A Dev user can change the colour of any user in **Options › Users › Colour**.
 
 ## 12. Change report and exporting changes
 

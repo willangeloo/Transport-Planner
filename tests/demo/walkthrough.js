@@ -202,7 +202,7 @@ let fails=0, n=0; const ok=(c,m)=>{ console.log((c?'PASS ':'FAIL ')+m); if(!c){ 
   // sort by customer (click the heading)
   await p.click('[data-sec=move] th[data-sort="move:1"]'); const names=await p.$$eval('[data-sec=move] tbody tr td:nth-child(2) b',x=>x.map(e=>e.textContent));
   ok(names.join('|')===[...names].sort((a,b)=>a.localeCompare(b,'en',{sensitivity:'base'})).join('|'),'clicking a heading sorts the section A→Z');
-  ok(await p.$$eval('#rBody table:not([data-tbl=pend]):not([data-tbl=uplr]) tbody tr',rs=>rs.length>0 && rs.every(r=>/👤 Alex/.test(r.textContent))),'every change in the report shows who made it (👤 Alex) in the Logged column');
+  ok(await p.$$eval('#rBody table:not([data-tbl=pend]):not([data-tbl=uplr]) tbody tr',rs=>rs.length>0 && rs.every(r=>/Alex/.test(r.textContent) && !/👤/.test(r.textContent))),'every change in the report shows who made it (Alex tag, no icon) in the Logged column');
   await shot('report-after');
   const [dl]=await Promise.all([p.waitForEvent('download'), p.click('#xlsBtn')]); ok(/Route changes .*\.xlsx$/.test(dl.suggestedFilename()),'full report exported to Excel: '+dl.suggestedFilename());
 
@@ -280,7 +280,7 @@ let fails=0, n=0; const ok=(c,m)=>{ console.log((c?'PASS ':'FAIL ')+m); if(!c){ 
   ok(saved.includes('2026-11-06_16.05.json'),'v0.13.10: Save wrote the plan into PLANS/week_47 (the week of the last day open, Mon 16.11) as yyyy-mm-dd_HH.MM.json: '+saved.join(', '));
   ok(/Saved: "2026-11-06_16\.05/.test(await p.textContent('#lineage')) && !(await p.textContent('#lineage')).includes('Previous'),'header shows only the current file');
   await at('2026-11-06T16:07:00'); await p.click('#saveBtn');
-  ok(!(await p.isVisible('#shName')) && (await modalText()).includes('👤 Alex'),'Save as / share: “saved by” is the user who is in, not editable');
+  ok(!(await p.isVisible('#shName')) && /Saved by\s*Alex/.test(await modalText()),'Save as / share: “saved by” is the user who is in, not editable');
   await p.click('[data-act=snap]'); await p.waitForTimeout(500); await closeModal();
   // Save as: only the folder is chosen (here the company folder itself); the name stays version_date_time_user
   await p.click('#saveBtn'); await p.click('[data-act=jsonas]'); await p.waitForTimeout(500); await closeModal();
