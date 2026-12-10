@@ -39,11 +39,18 @@
 
 Don't reuse a branch after its PR is merged. Start a new one from `main`.
 
+### Testing features together: `staging`
+
+- `staging` is a throw-away branch for testing several features **together**. It is rebuilt at any time from `main` plus the feature branches you pick (`git checkout -B staging origin/main`, then `git merge` each chosen branch).
+- `staging` is **never** merged into `main`. Each approved feature goes into `main` through **its own PR**, so a feature that isn't approved can't slip in with the others.
+- Flow: build on the feature branch → test it alone → add it to `staging` → test the chosen features together → open a PR for each approved one.
+
 ## Versions
 
 - There is one file, `Route Planner.html`; old file names like `v0.9.0.html` are no longer used.
 - `APP_VERSION` in the file and the header tag must match the release.
 - After merging a release, tag `main` as `vX.Y.Z` (for example `v0.9.2`). Older versions can then be downloaded from the tags page.
+- Feature and fix branches **don't change `APP_VERSION`**: they add their lines under `## Unreleased` in `docs/CHANGELOG.md`. The version is set when the approved features go into `main`, so parallel branches don't conflict on it.
 - Version numbers: **Z** for small fixes, **Y** for new features. **X** moves to `1` when the app leaves BETA.
 
 ## Data never goes in the repo

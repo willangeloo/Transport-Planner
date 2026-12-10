@@ -6,7 +6,7 @@
 ## 1. Overview
 - **Purpose:** **Transport HUB** is a single-file HTML app for a transport department, no backend, runs in Chrome/Edge. Planners load daily planning and RESOURCES Excel files, see drops on a map by bay, move/defer/insert/split orders, produce a change report, organise JDE check-sheet PDFs (Printing), plan uplifts, follow POD and daily processes.
 - **Repo:** https://github.com/willangeloo/Transport-Planner (**public**). The app is one file, `Route Planner.html`. The app is called Transport HUB, but the file name, the plan id `app:'route-planner'` and the check-sheet PDF marker `Route Planner Check Sheets` deliberately stay.
-- **Status:** BETA. The version is `APP_VERSION` in the file (v0.13.12 on `main` when this was written, merged in PR #27 on 2026-12-09; the README's version line can lag, the file is the truth). After that merge every other branch was deleted: GitHub holds only `main`.
+- **Status:** BETA. The version is `APP_VERSION` in the file (v0.13.12 on `main` when this was written, merged in PR #27 on 2026-12-09; the README's version line can lag, the file is the truth). After that merge every other branch was deleted; since 2026-12-10 GitHub also holds `staging` and the spec 13.13 feature/fix branches.
 - **Roles:** Dev (above Master), Master, Manager, User, Viewer, read from the **company file** `MASTER_DATA/<Company name>.json` (an old `users.json` is still read and renamed on the first Master save; `docs/users-config.md`). If the folder has none, the start window says *Company not found* (Change Repo / Check Again / Create new Company).
 
 ## 2. Repository map
@@ -34,10 +34,13 @@ Run from `tests/`:
 - **Conflict to settle with the user:** the 4 Dec session was told "work on the feature branch, do not create any other branch, save it for any session of this project" (`claude/gifted-pasteur-t9zmjr`, since merged in PR #21). The later instruction is one branch per feature (above). Follow the **latest** instruction, and if a session was explicitly told to stay on one branch, stay on it and say so in the summary.
 - Commits made by Claude end with the `Co-Authored-By` and `Claude-Session` lines the harness asks for.
 - Push with `git push -u origin <branch>`; a push sometimes needs a retry. Update a branch with `git merge main`; never force-push. Another session may have pushed to the same branch: fetch, merge, keep both.
+- **`staging`** (agreed 2026-12-10, spec 13.13): a throw-away branch to test chosen features together, rebuilt from `main` + those feature branches. Never merge `staging` into `main`; each approved feature gets **its own PR** into `main`. The user allowed sessions to create and push `fix/…`, `feature/…`, `improve/…`, `docs/…` and `staging`.
+- The whole app is one file: build features **one after another** (two at once only if they touch clearly separate screens), or the merges conflict.
 - **Don't open a PR unless the user asks.** "Open a PR into main and merge" means do both. Finish a feature with "Tell me when to open the PR into main".
 - PRs and merges use `gh api` REST only (`POST repos/willangeloo/Transport-Planner/pulls --input file.json`, then `PUT …/pulls/N/merge -f merge_method=merge`); the GitHub MCP tools and `gh pr` are not available. Sessions cannot push tags: the user tags from GitHub Releases. Say which versions are untagged.
 
 ## 5. Versions
+- Feature/fix branches **don't bump `APP_VERSION`**; they add to `## Unreleased` in `docs/CHANGELOG.md`. The version is set when approved features go into `main` (spec 13.13 → `0.13.13`).
 - `APP_VERSION` in the file and the header tag must match. **Z** for small fixes, **Y** for new features; X becomes 1 when the app leaves BETA. Version names follow the user's spec title (spec 12.7.1 → `0.12.71`; "v0.13.02" as written).
 - Every release gets an entry in `docs/CHANGELOG.md` (**Features**, **Bug fixes**, **Edits**; newest first) and a commit message like `Transport HUB v0.13.05: <what changed>`.
 
@@ -59,6 +62,13 @@ Run from `tests/`:
 7. **Ask before** adding dependencies, deleting files, or changing the saved plan `.json` structure: old plans must still open.
 8. **When corrected, add the lesson to "Common hurdles".**
 9. Keep wording simple and consistent with the existing UI text.
+
+## 7b. Agents (agreed 2026-12-10, spec 13.13)
+- The main session (Opus) plans, splits the spec into branches, builds the mid and big items itself, and merges.
+- Size → model: **small → Sonnet sub-agent, medium effort** (in its own git worktree, one branch); **mid → Opus, medium**; **big → Opus, high**.
+- One **Opus reviewer** reads each feature before its PR. No separate docs or demo-data agents: docs go with each feature.
+- Brief a builder fully (CLAUDE.md sections to read, branch name, diagnosis, test to add, log file in the scratchpad, no version bump, no PR). Two suites can run at once in separate worktrees; expect more timing flakes.
+- Honest assessment given to the user: the setup saves cost and adds a second check; it does not make the work faster, because one file means features go one after another and the user's hand testing is the bottleneck.
 
 ## 8. Data safety (this repository is PUBLIC)
 - **Never commit real customer, order, driver, route or plan data**, or company names, logos and brands. `.gitignore` blocks spreadsheets and the data folders (`MASTER_DATA/`, `REPORTS/`, `PLANS/`, `CHECK_SHEETS/`, `PROMPTS/`, `_ARCHIVE/`), but check the file list of every commit and PR anyway.
@@ -97,6 +107,15 @@ Run from `tests/`:
   - **KEG** = `Sls Cd5` LP, header matched without spaces/punctuation; `S.prod.keg[code]` remembers KEG products (`prodUom`). Plans loaded before v0.13.12 need the Products report again.
   - **Dashboards:** `DASH_DEFAULT=[]`, `dashOwn()`; an old `deliveryShortagesUrl` shows as one dashboard until the list is saved.
   - Manual routes (`S.routes`) stay out of `allBays()` (Customize). Uplift *Try again* = `uplNotDone` + history line, no Allocate window.
+
+- **Spec 13.13 decisions** (discussion of 2026-12-10, before coding):
+  - **Conflicts:** a conflict only if both plans changed the same thing from the shared starting point and ended on different values (A→B vs A→C). Same end value = no conflict; A→B vs B→C (plan 2 loaded from plan 1) = keep C. Solve it with the **log**, not a new parent-plan key: a plan loaded from another copies its log entries (same `id`/`ts`/`by`), so if plan 2's log holds plan 1's last entry for an order, plan 2 descends from it. Undo must leave an "undone" record instead of deleting the entry, so reverts are seen (build with the Undo rules). Plans in MAIN and TESTS never conflict.
+  - **Upload Checking:** a day opened only by deferrals (manual `D<date>` day) shows *New · keeps N deferred-in orders*, not *Replaces loaded day*.
+  - **Printing warnings:** "Shipment differs" is not a warning when the order prints in its planned route; uplifts aren't checked against the PDF shipment. Extra tags: Deferred Out, Inserted, Split, JDE, Uplift.
+  - **Dates:** DD.MM – Week Day everywhere; date filters open a mini calendar, except the day selectors of Planning, Uplift, Resources, Printing and Summary.
+  - **SOP** already loads from the company folder; Options › Dashboards will show its path and accept HTML file paths or embed links.
+  - **Traffic light** lamps call the existing Save / Load plan / refresh code; loading a newer plan runs the same conflict check.
+  - Open: EA → CS totals differ on the real Products report (KEG now OK); needs the report + an example order (scratchpad only).
 
 ## 10. Test pitfalls
 - The app is wrapped in an IIFE: nothing is global except `__rpUpl`, `__rpRepo`, `__rpPrint`, `__rpMaps`, `__rpGate`.
