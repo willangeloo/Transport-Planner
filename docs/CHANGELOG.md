@@ -4,6 +4,15 @@ What changed in each version, grouped as **Features**, **Bug fixes** and **Edits
 
 > Versions before 0.9.1 were built before this repository existed. They contained company data, so they aren't published or documented here.
 
+## Unreleased
+
+### Features
+- **Reports balloon:** click the **company name** in the header to see the last reports uploaded (master files first, then the plan, DIPS Plan, Products, Uplifts, Resources, PODs). It is shorter and fits without scrolling; the tag option is gone.
+- **Dashboards as HTML files:** in **Options › Dashboards** a Master can add a dashboard as an **HTML file** of the company folder (or MASTER_DATA), opened inside the HUB, or as an **embed link**. Options also shows where the SOP page is loaded from (or that it is missing). Saved in the company file (`dashboards` entries get an optional `type: "file"` and `path`); old entries are links and still work. The HTML pages themselves are never stored in the repository.
+
+### Edits
+- The version button now shows only version things (version, user, company file); the reports list moved to the company name.
+
 ## v0.13.12 — 2026-12-08
 
 Follow-up of task 13.11.

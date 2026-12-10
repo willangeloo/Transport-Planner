@@ -7,7 +7,7 @@ How to do each task in the Transport HUB (v0.13.10; the file is still `Route Pla
 > - **Uploading:** every upload button (click it or drop files on it) opens **Upload Checking**: check or change the **type** and **date** of each file (✓ fits / ⚠ does not fit), add more files, then **Confirm and upload**. Nothing is saved in the company folder before you confirm.
 > - **Company file:** `MASTER_DATA/<Company name>.json` replaces `users.json`. With no company file, the start offers **Change Repo**, **Check Again** or **Create new Company**.
 > - **Plans** are saved as `yyyy-mm-dd_HH.MM.json` in the week of the last day open; the Reports window shows who saved them and with which version.
-> - **The version button** (top left) lists the latest file of each type.
+> - **The version button** (top left) shows the version, user and company file. **Click the company name** next to it to see the last reports uploaded (master files, plan, DIPS Plan, Products, Uplifts, Resources, PODs).
 > - **Options:** Users configuration on the page, Dashboards, Files uploaded by type, Customize (honeycomb colour picker, saved for everyone), Themes. Sections fold.
 > - **Uplift not done:** choose **Try again** or **Cancel the uplift**.
 
@@ -523,6 +523,6 @@ The application is now called **Transport HUB**. What was added after the applic
 - **Units per case:** put the list (*Item · Description · Units per case*) in **MASTER_DATA** as `UNITS_PER_CASE.xlsx`, or drop it on any upload button (Upload Checking shows it as **📏 Units per case** and saves it in MASTER_DATA). In the HUB, singles of a product are then shown as cases + singles (10 EA of a 6-bottle case = 1 CS 4 EA). The **Manifest** (print and Excel) keeps the original amounts.
 - **KEGs:** a product with **LP** in **Sls Cd5** is always a KEG. Upload Checking says how many KEG lines the Products report has; if it says *no Sls Cd5 column*, KEGs can't be identified from that file. Load the Products reports again after updating to this version.
 - **Planning:** the products of each customer are in the **Products** column, next to Kg.
-- **Dashboards** start blank: a Master adds the company's own in **Options › Dashboards**.
+- **Dashboards** start blank: a Master adds the company's own in **Options › Dashboards**, either as an **HTML file** (the file name; the file sits in the company folder or in MASTER_DATA and opens inside the HUB) or as an **embed link**. The same section shows where the SOP page is loaded from, or that it is missing.
 - **New route** is only for the day it is made for.
 - **Uplift Not done → Try again** only changes the status and the history; the uplift is matched again when a new planning day has a delivery to that customer.
