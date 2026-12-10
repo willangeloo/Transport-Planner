@@ -98,6 +98,18 @@ select,input[type=text],textarea{border:1px solid var(--line);border-radius:6px;
 .fblist{max-height:220px}
 #userBtn span{display:inline}
 @media print{ .rep .card h2 .chev2,.rep .card h2 .secf{display:none} }
+/* v0.13.13 Summary: filter boxes beside the days, Not saved / Saved parts */
+.rep-top{display:flex;gap:16px;align-items:flex-start;flex-wrap:wrap;margin:0 0 14px}.rep-top .rs-daybar{margin:0;flex:0 1 auto}
+.rflt{display:flex;flex-wrap:wrap;gap:8px;flex:1 1 420px;align-content:flex-start}
+.rfb{background:var(--card,#fff);border:1px solid var(--line);border-radius:8px;padding:6px 9px;min-width:92px}.rfb .rfh{cursor:pointer;display:flex;flex-direction:column;font-size:11px;color:var(--muted)}.rfb .rfh b{font-size:18px;color:var(--ink)}
+.rfb.on{background:var(--accent-soft);border-color:var(--accent)}.rfb.part{border-color:var(--accent)}.rfb.info .rfh{cursor:default}.rfb.info{background:var(--soft,#fafbfc)}
+.rfss{display:flex;gap:4px;margin-top:5px;flex-wrap:wrap}.rfs{cursor:pointer;border:1px solid var(--line);border-radius:6px;padding:2px 6px;font-size:11px;color:var(--muted);background:var(--card,#fff)}.rfs b{color:var(--ink)}.rfs.on{background:var(--accent-soft);border-color:var(--accent);color:var(--ink)}
+.rpart{display:flex;align-items:center;gap:8px;margin:2px 0 10px;font-size:13px;font-weight:700;text-transform:uppercase;letter-spacing:.04em}.rpart .dot{width:11px;height:11px;border-radius:50%;flex:none}.rpart.new .dot{background:#eab308}.rpart.saved .dot{background:#16a34a}.rpart .rpart-t{color:var(--muted);font-size:12px;font-weight:400;text-transform:none;letter-spacing:0}
+.rpart-line{border:0;border-top:3px solid var(--line);margin:22px 0 16px}
+.rep .rsub{font-size:12px;font-weight:700;padding:8px 16px;background:var(--soft,#fafbfc);border-bottom:1px solid var(--line);display:flex;gap:8px;align-items:center}
+.rep .dkfind{display:flex;gap:8px;align-items:center;flex-wrap:wrap;padding:10px 16px;border-bottom:1px solid var(--line)}.rep .dkfind input{width:240px}
+.rep tr.uplp td{background:var(--soft,#fafbfc);font-size:12px}.rep td.det{white-space:nowrap}
+@media print{ .rep .card.collapsed .secbody{display:block} .rep-top .rflt{flex-basis:100%} }
 input[type=search]{border:1px solid var(--line);border-radius:6px;padding:7px 9px;background:#fff;width:100%}
 .list{flex:1;overflow:auto}
 .crow{padding:8px 16px;border-bottom:1px solid var(--line);cursor:pointer;display:flex;gap:10px;align-items:flex-start}
@@ -789,9 +801,7 @@ html[data-theme=dark] .hball.none{background:#0a1016;color:#6b7c8c;border-color:
         <div class="spacer"></div>
         <div class="no-print" style="width:250px"><input type="search" id="rSearch" placeholder="Search order, customer, bay, driver, truck…"></div><select id="rDay" class="sr-only" tabindex="-1" aria-hidden="true"></select><button class="btn no-print" id="xlsBtn">⤓ Export Excel</button><button class="btn pri no-print" id="printBtn">Print / Save as PDF</button>
       </div>
-      <div class="rs-daybar no-print" id="dbRep"></div>
-      <div class="kpis" id="rKpis"></div>
-      <div class="card no-print" id="dkTool" style="padding:10px 14px;margin-bottom:12px;display:flex;gap:8px;align-items:center;flex-wrap:wrap"><b>🧾 Docket type</b><span class="muted small">Find any order and change its docket (planning-file orders are Check Sheet). In the tables below, click an order's tag to change it.</span><span class="spacer"></span><input type="search" id="dkFind" placeholder="Order number…" style="width:170px"><button class="btn sm" id="dkGo">Change…</button></div>
+      <div class="rep-top"><div class="rs-daybar no-print" id="dbRep"></div><div class="rflt" id="rKpis"></div></div>
       <div id="rBody"></div>
       <div class="print-only small" style="margin-top:24px">Planner: ______________________ &nbsp;&nbsp;&nbsp; Checked by: ______________________ &nbsp;&nbsp;&nbsp; Date: ____________</div>
     </div>
@@ -3145,7 +3155,7 @@ function showTab(t){
   document.querySelectorAll('.tab').forEach(s=>s.classList.toggle('on',s.id==='tab-'+t));
   if(t==='customers'){ initCMap(); if(cMap) setTimeout(()=>{ cMap.invalidateSize(); if(!cFitted){ cFitted=true; renderCustomers(true); } },0); }
   if(t==='plan'){ initPMap(); if(pMap) setTimeout(()=>{pMap.invalidateSize(); if(!pFitted){fitRoutes(); pFitted=true;}},0); }
-  if(t==='report') renderReport();
+  if(t==='report'){ R.fsig=null; renderReport(); }
   if(t==='options') renderOptions();
   if(t==='shortages') renderShortages();
   if(t==='dash') renderDash();
@@ -4688,17 +4698,36 @@ function afterDataChange(){
   if(curTab==='upl') renderUplCtl();
 }
 
-// ================= REPORT (v0.9.0: sections, filters, per-section export, clickable boxes) =================
-const R={sel:new Set(), day:'', q:'', only:'', pw:false, col:new Set(PREFS.repCollapsed||[]), f:{}};
+// ================= REPORT / SUMMARY (v0.9.0 sections; v0.13.13: "Not saved" and "Saved" parts, filter boxes beside the days, sections in a fixed order, all collapsed) =================
+const R={sel:new Set(), day:'', q:'', flt:new Set(), open:new Set(), fsig:null, uplOpen:new Set(), f:{}};
+// the order here is the order on screen. upl = a list (the uplifts planned), not changes; cust = Dev users only
 const SECTIONS=[
-  {id:'defer', title:'Deferred orders', icon:'⏭', kpi:'drops deferred', types:['defer']},
-  {id:'pend', title:'Deferred — not on a bay yet', icon:'ℹ', kpi:'awaiting a bay'},
-  {id:'move', title:'Reallocated between bays', icon:'⇄', kpi:'drops reallocated', types:['move','allocate']},
-  {id:'add', title:'Inserted orders', icon:'＋', kpi:'orders inserted', types:['add']},
-  {id:'route', title:'New routes', icon:'🚚', kpi:'routes added', types:['route']},
-  {id:'dock', title:'Docket type changed', icon:'🧾', kpi:'docket changes', types:['dock']},
-  {id:'cust', title:'Customer details changed', icon:'✎', kpi:'customer edits', types:['cust']},
+  {id:'route', title:'New routes', icon:'🚚', types:['route']},
+  {id:'move', title:'Reallocations between bays', icon:'⇄', types:['move','allocate']},
+  {id:'defer', title:'Deferrals', icon:'⏭', types:['defer']},
+  {id:'add', title:'Inserted orders', icon:'＋', types:['add']},
+  {id:'upl', title:'Uplifts planned', icon:'↩'},
+  {id:'dock', title:'Docket type', icon:'🧾', types:['dock']},
+  {id:'cust', title:'Customer details changed', icon:'✎', types:['cust']},
 ];
+// v0.13.13: the filter boxes, right of the day selection. Clicking a box selects all its sub-boxes; a sub-box can be selected on its own.
+// "P&W orders" keeps only the rows with Pink & White orders (in every section shown); "Orders" = the orders of the day selected, information only.
+const RFB=[
+  {k:'defer', lbl:'Deferrals', subs:[{k:'defer.in',lbl:'In'},{k:'defer.out',lbl:'Out'}]},
+  {k:'alloc', lbl:'Allocations', subs:[{k:'alloc.pend',lbl:'Not allocated (awaiting a bay)'},{k:'alloc.move',lbl:'Reallocated'}]},
+  {k:'route', lbl:'Routes added'}, {k:'add', lbl:'Orders inserted'}, {k:'dock', lbl:'Docket changes'}, {k:'pw', lbl:'P&W orders'}, {k:'orders', lbl:'Orders', info:true}, {k:'upl', lbl:'Uplifts planned'}];
+const rfbLeaves = b => b.subs ? b.subs.map(s=>s.k) : [b.k];
+const SEC_LEAVES={route:['route'], move:['alloc.move'], defer:['defer.in','defer.out','alloc.pend'], add:['add'], upl:['upl'], dock:['dock'], cust:[]};
+const secPicked = () => [...R.flt].some(k=>k!=='pw');          // a box that picks sections is on
+const secOn = id => !secPicked() || SEC_LEAVES[id].some(k=>R.flt.has(k));
+const defPartOn = pt => !secPicked() || (pt==='out' ? R.flt.has('defer.out') : pt==='inb' ? R.flt.has('defer.in') : R.flt.has('defer.in')||R.flt.has('alloc.pend'));
+const repDev = () => { try{ return can('dev'); }catch(e){ return false; } };
+// v0.13.13: which changes are saved. SAVED.seq = the log counter (S.seq) when the plan was last saved or opened: entries from then on are not saved
+// (older baselines without seq: compared by time). When the light is not yellow (nothing to save) every change is saved.
+function savedTest(){ let sv=null, dirty=true; try{ sv=SAVED; dirty=savedDirty(); }catch(e){ return ()=>true; }
+  if(!dirty) return ()=>true; if(!sv) return ()=>false;
+  if(sv.seq!=null) return e=>e.id<sv.seq;
+  return e=>!!sv.at && String(e.ts||'')<=String(sv.at); }
 const TYPE_LBL={load:'File loaded',dock:'Docket type',defer:'Deferred',move:'Reallocated',allocate:'Allocated (deferred)',add:'Inserted order',cust:'Customer edit',route:'New route',resupd:'Route details (RESOURCES)'};
 function logDays(e){ return [e.day, e.toDay].filter(Boolean); }
 function buildReportDaySel(){
@@ -4750,20 +4779,31 @@ function reportLogs(){
 // does a change involve a Pink & White (P&W) docket order?
 const logHasPW = e => e.type==='dock' ? !!(e.to&&e.to.dk==='PW') : (e.uids||[]).some(u=>ORD[u]&&dockOf(u)==='PW');
 function sectionData(){
-  const L0=reportLogs().filter(e=>!R.q || logText(e).includes(R.q));
-  const pwN=new Set(L0.filter(e=>e.uids).flatMap(e=>e.uids).filter(u=>ORD[u]&&dockOf(u)==='PW')).size;
-  const L_=R.pw?L0.filter(logHasPW):L0;
-  const sortByDay=(a,b)=>(dateOfKey(a.day)||'').localeCompare(dateOfKey(b.day)||'')||a.id-b.id;
+  const pw=R.flt.has('pw'), isPW=u=>ORD[u]&&dockOf(u)==='PW', dev=repDev();
+  const L0=reportLogs().filter(e=>(e.type!=='cust'||dev) && (!R.q || logText(e).includes(R.q)));
+  const pend0=pendingGroups().filter(p=>(!R.day||p.day===R.day) && (!R.q||pendText(p).includes(R.q)));
+  const pwN=new Set(L0.filter(e=>e.uids).flatMap(e=>e.uids).concat(pend0.flatMap(p=>p.uids)).filter(isPW)).size;
+  const L_=pw?L0.filter(logHasPW):L0;
+  const sortByDay=(a,b)=>(dateOfKey(a.day)||'').localeCompare(dateOfKey(b.day)||'')||((a.e||a).id||0)-((b.e||b).id||0);
+  const secF=(id,rows,txt)=>{ const f=(R.f[id]||'').toLowerCase(); return f?rows.filter(x=>txt(x).includes(f)):rows; };
   const out={};
-  SECTIONS.forEach(sec=>{
-    let rows = sec.id==='pend' ? pendingGroups().filter(p=>(!R.day||p.day===R.day) && (!R.q||pendText(p).includes(R.q)) && (!R.pw||p.uids.some(u=>ORD[u]&&dockOf(u)==='PW')))
-      : L_.filter(e=>sec.types.includes(e.type)).sort(sec.id==='cust'?(a,b)=>a.id-b.id:sortByDay);
-    const total=rows.length;
-    const f=(R.f[sec.id]||'').toLowerCase();
-    if(f) rows=rows.filter(x=>(sec.id==='pend'?pendText(x):logText(x)).includes(f));
-    out[sec.id]={rows,total};
-  });
-  out._ordersAff=new Set(L_.filter(e=>e.uids).flatMap(e=>e.uids)).size; out._pw=pwN;
+  ['route','move','add','dock','cust'].forEach(id=>{ const sec=SECTIONS.find(s=>s.id===id);
+    const rows=L_.filter(e=>sec.types.includes(e.type)).sort(id==='cust'?(a,b)=>String(a.ship).localeCompare(String(b.ship))||a.id-b.id:sortByDay);
+    out[id]={total:rows.length, rows:secF(id,rows,logText)}; });
+  // Deferrals: Deferred In (on a bay / awaiting a bay) and Deferred Out. With a day selected: In = rescheduled to that day, Out = taken off that day.
+  // With "All days" a deferral is listed in both.
+  const dayOk=k=>!R.day||k===R.day, defs=L_.filter(e=>e.type==='defer');
+  const inb=[], outR=[];
+  defs.forEach(e=>{ const fins=finOf(e).filter(f=>f.load && dayOk(f.day)); if(fins.length) inb.push({kind:'inb', e, fins, day:fins[0].day});
+    if(dayOk(e.day)) outR.push({kind:'out', e, day:e.day}); });
+  const allDefs=S.log.filter(e=>e.type==='defer' && !CH.absorbed.has(e.id) && e.uids);
+  const inp=pend0.filter(p=>!pw||p.uids.some(isPW))
+    .map(p=>({kind:'inp', p, day:p.day, e:allDefs.filter(e=>e.uids.some(u=>p.uids.includes(u))).sort((a,b)=>b.id-a.id)[0]||null}));
+  const dTxt=r=>(r.p?pendText(r.p)+' ':'')+(r.e?logText(r.e):'');
+  const D=out.defer={inb:secF('defer',inb.sort(sortByDay),dTxt), inp:secF('defer',inp,dTxt), out:secF('defer',outR.sort(sortByDay),dTxt), nInb:inb.length, nInp:inp.length, nOut:outR.length};
+  D.total=inb.length+inp.length+outR.length; D.rows=D.inb.concat(D.inp,D.out);
+  const ups=pw?[]:reportUplifts(); out.upl={total:ups.length, rows:ups};
+  out._pw=pwN; out._orders=Object.values(ORD).filter(o=>!R.day||curOf(o.uid).day===R.day).length;
   return out;
 }
 function exportRow(e){
@@ -4831,119 +4871,146 @@ function writeXlsx(rows, fname, cols){
 const repTag = () => R.day?dayLabel(R.day).replace(/[^\w.\- ]/g,''):todayStr();
 function renderReport(){
   updateNav(); buildReportDaySel();
-  const D=sectionData();
-  $('rKpis').innerHTML=SECTIONS.filter(sec=>!sec.info).map(sec=>`<div class="kpi click ${R.only===sec.id?'on2':''}" data-kpi="${sec.id}" title="Show only “${esc(sec.title)}” — click again to show all"><b>${D[sec.id].total}</b><span>${sec.kpi}</span></div>`).join('')
-    +`<div class="kpi click ${R.pw?'on2':''}" data-pw="1" title="Show only the changes of Pink &amp; White orders — click again to show all"><b>${D._pw}</b><span>P&amp;W orders${R.pw?' · filtered':''}</span></div>`
-    +`<div class="kpi"><b>${D._ordersAff}</b><span>orders affected</span></div>`;
+  const D=sectionData(), isS=savedTest(), dev=repDev(); let dirty=true; try{ dirty=savedDirty(); }catch(e){}
+  const rowSaved=r=>{ const e=r.kind?r.e:r; if(!e) return true; return [e].concat(CH.byOwner[e.id]||[]).every(isS); };
+  // the filter boxes (v0.13.13): the counts follow the day, the search and P&W — not the other boxes; "Orders" never changes with a filter
+  const cnt={'defer.in':D.defer.nInb+D.defer.nInp,'defer.out':D.defer.nOut,'alloc.pend':D.defer.nInp,'alloc.move':D.move.total,route:D.route.total,add:D.add.total,dock:D.dock.total,pw:D._pw,orders:D._orders,upl:D.upl.total};
+  $('rKpis').innerHTML=RFB.map(b=>{ const lv=rfbLeaves(b), nOn=b.info?0:lv.filter(k=>R.flt.has(k)).length, n=b.subs?b.subs.reduce((t,s)=>t+cnt[s.k],0):cnt[b.k];
+    const tip=b.info?`Orders of ${R.day?esc(dayLabel(R.day)):'all the loaded days'} — information only, it does not change with the filters`:`Show only “${esc(b.lbl)}” — click again to show all`;
+    return `<div class="rfb ${b.info?'info':''} ${nOn&&nOn===lv.length?'on':nOn?'part':''}" data-fb="${b.k}"><div class="rfh" data-fk="${b.k}" title="${tip}"><b>${n}</b><span>${esc(b.lbl)}</span></div>${b.subs?`<div class="rfss">${b.subs.map(s=>`<span class="rfs ${R.flt.has(s.k)?'on':''}" data-fk="${s.k}" title="Show only “${esc(b.lbl+' · '+s.lbl)}” — click again to show all"><b>${cnt[s.k]}</b> ${esc(s.lbl)}</span>`).join('')}</div>`:''}</div>`; }).join('');
   $('rSub').textContent='Planning changes vs. loaded files'+(R.day?' · '+dayLabel(R.day):'')+' · '+DATA.days.length+' day'+(DATA.days.length!==1?'s':'')+' loaded';
   const files=[...new Set(DATA.days.flatMap(d=>{const u=uploadOf(d.date); return u?u.files:[];}))];
   $('printMeta').textContent='Generated '+new Date().toLocaleString('en-IE')+(R.day?' · Day: '+dayLabel(R.day):'')+(R.q?' · Search: '+R.q:'')+' · Source files: '+files.concat(MASTER?[MASTER.file]:[]).join(', ');
-  // v0.12.0: the uplifts planned for the day (all days when none is chosen) — a list, not changes
-  const uRows=reportUplifts(), uHtml=reportUplHtml(uRows);
-  $('rKpis').insertAdjacentHTML('beforeend',`<div class="kpi" title="Uplifts planned (see the Uplifts section)"><b style="color:#d11a2a">${uRows.length}</b><span>uplifts planned</span></div>`);
-  const anyAtAll=S.log.length||pendingGroups().length;
-  if(!anyAtAll || !S.log.some(isChange) && !pendingGroups().length){ $('rBody').innerHTML=uHtml+`<div class="card"><div class="empty">No changes yet.<br>Go to <b>Planning</b> to move, defer, split or insert orders, or edit a customer from the <b>Customers</b> map — every change is logged here with the order numbers staff need to update in other systems.</div></div>`; return; }
+  // all sections start collapsed; a filter (a box or the search) opens the sections with rows to show, clearing it collapses them all again
+  const vis=id=>id==='defer'?(defPartOn('inb')?D.defer.inb.length:0)+(defPartOn('inp')?D.defer.inp.length:0)+(defPartOn('out')?D.defer.out.length:0):D[id].rows.length+(id==='dock'&&R.flt.has('dock')?1:0);   // the Docket changes box also opens the order finder
+  const act=R.flt.size>0||!!R.q, sig=JSON.stringify([[...R.flt].sort(),R.q,act?R.day:'']);
+  if(sig!==R.fsig){ R.fsig=sig; R.open=new Set(act?SECTIONS.filter(s=>secOn(s.id)&&(s.id!=='cust'||dev)&&vis(s.id)>0).map(s=>s.id):[]); }
+  R.sel=new Set([...R.sel].filter(k=>D.defer.inp.some(r=>r.p.key===k)));
   const undoBtn=(e,lbl)=>`<button class="btn sm no-print" data-undo="${e.id}" ${canUndo(e)?'':'disabled title="Later changes affect this — undo those first"'}>${lbl||'Undo'}</button>`;
-  const dayTd=k=>`<td data-s="${esc(dateOfKey(k)||'')}">${esc(dayLabel(k))}</td>`, kgTd=w=>`<td data-s="${w||0}">${kg(w)}</td>`, tsTd=e=>`<td class="muted" data-s="${esc(e.ts)}">${fmtTime(e.ts)}${e.by?`<div><span class="flag dk-off byflag" title="Changed by ${esc(e.by)}">👤 ${esc(e.by)}</span></div>`:''}</td>`;
+  const dayTd=k=>`<td data-s="${esc(dateOfKey(k)||'')}">${esc(dayLabel(k))}</td>`, tsTd=e=>`<td class="muted" data-s="${esc(e.ts)}">${fmtTime(e.ts)}${e.by?`<div><span class="flag dk-off byflag" title="Changed by ${esc(e.by)}">👤 ${esc(e.by)}</span></div>`:''}</td>`;
   const cust=e=>`<td><b>${esc(e.name)}</b><div class="muted">${esc(e.ship)}</div></td>`;
-  const why=e=>`<td>${esc(e.reason||'')}${e.note?`<div class="muted">${esc(e.note)}</div>`:''}</td>`;
-  const ords=e=>`<td class="ords">${e.orders.map((o,i)=>esc(o)+(e.uids&&e.uids[i]&&ORD[e.uids[i]]?' '+dockBadge(e.uids[i],true):'')).join('<br>')}</td>`;
-  const TBL={
-    defer:{head:['Planned day','Customer','Orders','Kg','Removed from','Rescheduled to','Reason','Logged',''],
-      row:e=>{ const ups=CH.byOwner[e.id]||[], lastUp=ups[ups.length-1];
-        const to=finOf(e).map(f=>`<b>${esc(dayLabel(f.day))}</b><div class="muted">${f.load?esc(routeName(f.day,f.load))+' · '+esc(loadTxt(f.load)):'no bay yet'}</div>`).join('');
-        const upd=lastUp?`<div class="muted small">updated ${esc(fmtTime(lastUp.ts))} · ${esc(lastUp.type==='defer'?'rescheduled':lastUp.type==='move'?'moved':'allocated')}${lastUp.reason?' · '+esc(lastUp.reason):''}</div>`:'';
-        return `<tr>${dayTd(e.day)}${cust(e)}${ords(e)}${kgTd(e.kg)}<td>${esc(e.from.bay)}<div class="muted">${e.from.load?esc(loadTxt(e.from.load)):''} ${esc(e.from.driver)}</div></td><td data-s="${esc(dateOfKey(finOf(e)[0].day)||'')}">${to}${upd}</td>${why(e)}${tsTd(e)}<td>${lastUp?undoBtn(lastUp,'Undo update'):undoBtn(e)}</td></tr>`; }},
-    move:{head:['Day','Customer','Orders','Kg','From','To','Reason','Logged',''],
-      row:e=>`<tr>${dayTd(e.day)}${cust(e)}${ords(e)}${kgTd(e.kg)}<td>${esc(e.from.bay)}<div class="muted">${e.type==='allocate'?'deferred from '+esc(e.from.origin||''):esc(loadTxt(e.from.load))+' · '+esc(e.from.driver)}</div></td><td><b>${esc(e.to.bay)}</b><div class="muted">${esc(loadTxt(e.to.load))} · ${esc(e.to.driver)}</div></td>${why(e)}${tsTd(e)}<td>${undoBtn(e)}</td></tr>`},
-    add:{head:['Day','Customer','Order','Kg','Inserted on','Note','Logged',''],
-      row:e=>`<tr>${dayTd(e.day)}${cust(e)}${ords(e)}${kgTd(e.kg)}<td><b>${esc(e.to.bay)}</b><div class="muted">${esc(loadTxt(e.to.load))} · ${esc(e.to.driver)}</div></td><td>${esc(e.note||'—')}</td>${tsTd(e)}<td>${undoBtn(e)}</td></tr>`},
-    route:{head:['Day','Bay','Loading no.','Driver','Helper','Truck','Other details','Note','Logged',''],
-      row:e=>`<tr>${dayTd(e.day)}<td><b>${esc(e.bay)}</b></td><td class="ords">${esc(e.load)}</td><td>${esc(e.driver)}</td><td>${esc(e.helper)}</td><td>${esc(e.truck)}</td><td>${[e.pallets!=null&&e.pallets+' pallets',e.km!=null&&e.km+' km',e.area].filter(Boolean).map(esc).join('<br>')||'—'}</td><td>${esc(e.note||'—')}</td>${tsTd(e)}<td>${undoBtn(e)}</td></tr>`},
-    res:{head:['Day','Bay','Loading no.','What changed','File','Logged'],
-      row:e=>`<tr>${dayTd(e.day)}<td><b>${esc(e.bay)}</b></td><td class="ords">${esc(e.load||'')}</td><td class="chg">${e.created?'<b>Day created from RESOURCES</b> (no orders yet)':e.added?'<b>New route</b>':e.changes.map(c=>`<div><b>${esc(c.f)}:</b> <s>${esc(c.from)}</s> → ${esc(c.to)}</div>`).join('')}</td><td class="muted">${esc(e.file||'')}</td>${tsTd(e)}</tr>`},
-    load:{head:['Day','What','File','Details','Logged'],
-      row:e=>`<tr>${dayTd(e.day)}<td><b>${esc({day:'Planning day',res:'RESOURCES',master:'Customer master',fixed:'Fixed routes',upl:'Uplifts outstanding',prod:'Products',pod:'POD outstanding'}[e.kind]||e.kind)}</b>${e.replaced?'<div class="muted">replaced the loaded version</div>':''}</td><td class="muted">${(e.files||[]).map(esc).join('<br>')}</td><td>${esc(e.summary||'')}</td>${tsTd(e)}</tr>`},
-    dock:{head:['Day','Customer','Orders','Kg','Docket now','Reason','Logged',''],
-      row:e=>`<tr>${dayTd(e.day)}${cust(e)}${ords(e)}${kgTd(e.kg)}<td><b>${esc(DOCK[e.to.dk]||e.to.dk)}</b>${e.from&&e.from.dk?`<div class="muted">was ${esc(DOCK[e.from.dk]||e.from.dk)}</div>`:''}</td>${why(e)}${tsTd(e)}<td>${undoBtn(e)}</td></tr>`},
-    cust:{head:['Customer','Changes','Note','Logged',''],
-      row:e=>`<tr>${cust(e)}<td class="chg">${e.created?'<b>New customer added</b><br>':''}${e.changes.map(c=>`<div><b>${esc(c.f)}:</b> ${e.created?'':`<s>${esc(c.from)}</s> → `}${esc(c.to)}</div>`).join('')}</td><td>${esc(e.note||'—')}</td>${tsTd(e)}<td>${undoBtn(e)}</td></tr>`}
+  const why=e=>`<td>${esc(e&&e.reason||'')}${e&&e.note?`<div class="muted">${esc(e.note)}</div>`:''}</td>`;
+  const ordsU=(orders,uids)=>`<td class="ords">${orders.map((o,i)=>esc(o)+(uids&&uids[i]&&ORD[uids[i]]?' '+dockBadge(uids[i],true):'')).join('<br>')}</td>`, ords=e=>ordsU(e.orders,e.uids);
+  const detTd=(uids,w)=>{ const t=prodTot(uids||[]); return `<td class="det" data-s="${w||0}">${t?`<div class="muted">${PROD_UNITS.map(k=>`${k} <b>${t[k]}</b>`).join(' · ')}</div>`:''}<div>KGS <b>${kg(w)}</b></div></td>`; };
+  const bayLoad=(bay,load,more)=>`<b>${esc(bay||'—')}</b>${load?`<div class="muted">${esc(loadTxt(load))}</div>`:''}${more||''}`;
+  const tbl=(id,head,rows,rowFn,sortable)=>`<table data-tbl="${id}"><thead><tr>${head.map((h,i)=>h&&sortable!==false?`<th class="sortable" data-sort="${id}:${i}">${h}${sortMark(id,i)}</th>`:`<th>${h}</th>`).join('')}</tr></thead><tbody>${rows.map(rowFn).join('')}</tbody></table>`;
+  const sub=(title,n,extra)=>`<div class="rsub">${title} <span class="muted" style="font-weight:400">(${n})</span><span class="spacer"></span>${extra||''}</div>`;
+  const card=(sec,pt,n,body,extra)=>`<div class="card rsec ${R.open.has(sec.id)?'':'collapsed'}" data-sec="${sec.id}" data-part="${pt}"><h2 data-tog="${sec.id}"><span class="chev2">▾</span>${sec.icon} ${esc(sec.title)} <span class="muted" style="font-weight:400">(${n}${R.f[sec.id]?' · filtered':''})</span><span class="spacer"></span>
+      ${sec.id==='upl'?'':`<input type="search" class="secf no-print" data-secf="${sec.id}" data-part="${pt}" placeholder="Filter this section…" value="${esc(R.f[sec.id]||'')}"><button type="button" class="sclr no-print" data-secclr="${sec.id}" title="Clear this section's filter" aria-label="Clear filter">✕</button>`}${extra||''}<button class="btn sm no-print" ${sec.id==='upl'?'data-uplx="1"':`data-secx="${sec.id}"`} title="Export this section to Excel">⤓ Export</button></h2><div class="secbody">${body}</div></div>`;
+  const DEFH=['Day','Customer','Orders','Details','Removed from','Rescheduled to','Reason','Logged',''];
+  const fromTd=(e,p)=>e?`<td><b>${esc(dayLabel(e.day))}</b><div>${esc(e.from.bay)}</div>${e.from.load?`<div class="muted">${esc(loadTxt(e.from.load))}</div>`:''}</td>`:`<td><b>${esc(p.from)}</b></td>`;
+  const updTxt=e=>{ const ups=CH.byOwner[e.id]||[], u=ups[ups.length-1]; return u?`<div class="muted small">updated ${esc(fmtTime(u.ts))} · ${esc(u.type==='defer'?'rescheduled':u.type==='move'?'moved':'allocated')}${u.reason?' · '+esc(u.reason):''}</div>`:''; };
+  const defUndo=e=>{ const ups=CH.byOwner[e.id]||[], u=ups[ups.length-1]; return u?undoBtn(u,'Undo update'):undoBtn(e); };
+  const finCell=(fs,e)=>`<td data-s="${esc(dateOfKey(fs[0]&&fs[0].day)||'')}">${fs.map(f=>`<b>${esc(dayLabel(f.day))}</b><div>${f.load?esc(routeName(f.day,f.load)):'no bay yet'}</div>${f.load?`<div class="muted">${esc(loadTxt(f.load))}</div>`:''}`).join('')}${e?updTxt(e):''}</td>`;
+  const defRow=r=>{ const e=r.e; return `<tr>${dayTd(r.day)}${cust(e)}${ords(e)}${detTd(e.uids,e.kg)}${fromTd(e)}${finCell(r.kind==='inb'?r.fins:finOf(e),e)}${why(e)}${tsTd(e)}<td>${defUndo(e)}</td></tr>`; };
+  const pendRow=r=>{ const p=r.p, e=r.e, c=custMap[p.ship];
+    return `<tr><td class="no-print"><input type="checkbox" data-pa="tick" data-k="${esc(p.key)}" ${R.sel.has(p.key)?'checked':''}></td>${dayTd(p.day)}<td><b>${esc(p.name)}</b><div class="muted">${esc(p.ship)}${c&&c.bay?' · '+esc(c.bay):''}</div></td>${ordsU(p.orders,p.uids)}${detTd(p.uids,p.kg)}${fromTd(e,p)}<td data-s="${esc(dateOfKey(p.day)||'')}"><b>${esc(dayLabel(p.day))}</b><div class="muted">no bay yet</div>${c&&c.days&&c.days.length?`<div class="muted small">usual days: ${esc(daysTxt(c.days))}</div>`:''}</td>${why(e)}${e?tsTd(e):'<td></td>'}<td class="no-print"><button class="btn sm" data-pa="one" data-k="${esc(p.key)}">Allocate…</button>${e?' '+defUndo(e):''}</td></tr>`; };
+  const ROW={
+    route:{head:['Day','Route / Bay','Driver','Truck','Notes','Logged',''],
+      row:e=>`<tr>${dayTd(e.day)}<td>${bayLoad(e.bay,e.load)}</td><td>${esc(e.driver||'—')}${e.helper?`<div class="muted">+ ${esc(e.helper)}</div>`:''}</td><td>${esc(e.truck||'—')}</td><td>${[e.pallets!=null&&e.pallets+' pallets',e.km!=null&&e.km+' km',e.area,e.note].filter(Boolean).map(esc).join('<br>')||'—'}</td>${tsTd(e)}<td>${undoBtn(e)}</td></tr>`},
+    move:{head:['Day','Customer','Orders','Details','From','To','Reason','Logged',''],
+      row:e=>`<tr>${dayTd(e.day)}${cust(e)}${ords(e)}${detTd(e.uids,e.kg)}<td>${e.type==='allocate'?`<b>${esc(e.from.bay)}</b><div class="muted">deferred from ${esc(e.from.origin||'')}</div>`:bayLoad(e.from.bay,e.from.load)}</td><td>${bayLoad(e.to.bay,e.to.load)}</td>${why(e)}${tsTd(e)}<td>${undoBtn(e)}</td></tr>`},
+    add:{head:['Day','Customer','Order','Details','Inserted on','Note','Logged',''],
+      row:e=>`<tr>${dayTd(e.day)}${cust(e)}${ords(e)}${detTd(e.uids,e.kg)}<td>${bayLoad(e.to.bay,e.to.load)}</td><td>${esc(e.note||'—')}</td>${tsTd(e)}<td>${undoBtn(e)}</td></tr>`},
+    dock:{head:['Day','Customer','Orders','Details','Docket now','Reason','Logged',''],
+      row:e=>`<tr>${dayTd(e.day)}${cust(e)}${ords(e)}${detTd(e.uids,e.kg)}<td><b>${esc(DOCK[e.to.dk]||e.to.dk)}</b>${e.from&&e.from.dk?`<div class="muted">was ${esc(DOCK[e.from.dk]||e.from.dk)}</div>`:''}</td>${why(e)}${tsTd(e)}<td>${undoBtn(e)}</td></tr>`}
   };
-  R.sel=new Set([...R.sel].filter(k=>D.pend.rows.some(p=>p.key===k)));
-  let html='';
-  SECTIONS.forEach(sec=>{
-    const d=D[sec.id]; if(!d.total) return;
-    if(R.only && R.only!==sec.id) return;
-    const col=R.col.has(sec.id), fv=R.f[sec.id]||'';
-    const cnt = sec.info ? `<span class="flag" style="background:#eef1f4;color:#4b5563" title="Information only — not counted as a planning change">${d.rows.length===d.total?d.total:d.rows.length+' of '+d.total} file${d.total!==1?'s':''} · info</span>`
-      : d.rows.length===d.total ? `(${d.total})` : `(${d.rows.length} of ${d.total})`;
-    const extra = sec.id==='pend' ? `<button class="btn sm no-print" data-pa="bulk" ${R.sel.size?'':'disabled'}>Allocate selected${R.sel.size?' ('+R.sel.size+')':''}</button>` : '';
-    let body;
-    if(!d.rows.length) body='<div class="empty small">No rows match this filter.</div>';
-    else if(sec.id==='pend') body=`<table data-tbl="pend"><thead><tr><th class="no-print" style="width:28px"><input type="checkbox" data-pa="all" ${R.sel.size&&R.sel.size===d.rows.length?'checked':''}></th>${['Due on','Customer','Orders','Kg','Deferred from','Usual days'].map((h,i)=>`<th class="sortable" data-sort="pend:${i+1}">${h}${sortMark('pend',i+1)}</th>`).join('')}<th class="no-print"></th></tr></thead><tbody>${d.rows.map(p=>{const c=custMap[p.ship];
-      return `<tr><td class="no-print"><input type="checkbox" data-pa="tick" data-k="${esc(p.key)}" ${R.sel.has(p.key)?'checked':''}></td><td><b>${esc(dayLabel(p.day))}</b></td><td><b>${esc(p.name)}</b><div class="muted">${esc(p.ship)}${c&&c.bay?' · '+esc(c.bay):''}</div></td><td class="ords">${p.orders.map(esc).join('<br>')}</td><td>${kg(p.kg)}</td><td>${esc(p.from)}</td><td>${daysTxt(c&&c.days)}</td><td class="no-print"><button class="btn sm" data-pa="one" data-k="${esc(p.key)}">Allocate…</button></td></tr>`;}).join('')}</tbody></table>`;
-    else body=`<table data-tbl="${sec.id}"><thead><tr>${TBL[sec.id].head.map((h,i)=>h?`<th class="sortable" data-sort="${sec.id}:${i}">${h}${sortMark(sec.id,i)}</th>`:'<th></th>').join('')}</tr></thead><tbody>${d.rows.map(TBL[sec.id].row).join('')}</tbody></table>`;
-    html+=`<div class="card rsec ${col?'collapsed':''}" data-sec="${sec.id}"><h2 data-tog="${sec.id}"><span class="chev2">▾</span>${sec.icon} ${sec.title} <span class="muted" style="font-weight:400">${cnt}</span><span class="spacer"></span>
-      <input type="search" class="secf no-print" data-secf="${sec.id}" placeholder="Filter this section…" value="${esc(fv)}"><button type="button" class="sclr no-print" data-secclr="${sec.id}" title="Clear this section's filter" aria-label="Clear filter">✕</button>${extra}<button class="btn sm no-print" data-secx="${sec.id}" title="Export only this section to Excel">⤓ Export</button></h2><div class="secbody">${body}</div></div>`;
-  });
-  const filt=[R.pw?'only <b>P&amp;W</b> orders':'', R.only?`showing only <b>${esc(SECTIONS.find(x=>x.id===R.only).title)}</b>`:'', R.q?`search “<b>${esc(R.q)}</b>”`:''].filter(Boolean);
+  // Customer details changed (Dev only): grouped by customer (Ship To) — Before / After
+  const custRows=rows=>{ const g=[]; rows.forEach(e=>{ const l=g[g.length-1]; if(l&&l.ship===e.ship) l.es.push(e); else g.push({ship:e.ship, es:[e]}); });
+    return g.map(x=>x.es.map((e,i)=>`<tr class="${i?'':'cgrp'}">${i?'':`<td rowspan="${x.es.length}"><b>${esc(e.name)}</b><div class="muted">${esc(e.ship)}</div>${x.es.length>1?`<div class="muted small">${x.es.length} changes</div>`:''}</td>`}<td class="chg">${e.created?'<i>New customer</i>':e.changes.map(c=>`<div><b>${esc(c.f)}:</b> ${esc(c.from)}</div>`).join('')}</td><td class="chg">${e.changes.map(c=>`<div><b>${esc(c.f)}:</b> ${esc(c.to)}</div>`).join('')}</td><td>${esc(e.note||'—')}</td>${tsTd(e)}<td>${undoBtn(e)}</td></tr>`).join('')).join(''); };
+  // Uplifts planned: Day, Uplift, Customer, Route, Crew, Planned (Auto / Manual), Attempt — the products open and close per uplift
+  const uplRow=x=>{ const li=x.load?loadInfo(x.day,x.load):null, ls=x.u.lines||[], op=R.uplOpen.has(String(x.no));
+    return `<tr><td data-s="${esc(x.date)}">${esc(dayLabel(x.day))}</td><td><span class="upl-no">${esc(x.no)}</span></td><td><b>${esc(x.u.name)}</b><div class="muted">${esc(x.u.ship)}</div></td><td><b>${esc(uplRouteTxt(x))}</b>${x.load?`<div class="muted">${esc(loadTxt(x.load))}</div>`:''}</td><td>${li?`${esc([li.driver,li.helper].filter(Boolean).join(' + ')||'—')}<div class="muted">${esc(li.truck||'')}</div>`:'—'}</td><td>${ucTag(x)}</td><td>${ordinal(uplAttNo(x.u))}</td><td class="no-print">${ls.length?`<button class="btn sm" data-uplp="${esc(x.no)}" aria-expanded="${op}">${op?'▾':'▸'} Products (${ls.length})</button>`:'<span class="muted">—</span>'}</td></tr>`
+      +(op&&ls.length?`<tr class="uplp"><td colspan="8">${ls.map(l=>`<div><b>${esc(l.qty!=null?l.qty+' ×':'')}</b> ${esc(l.product||'')}${l.desc&&l.desc!==l.product?' · '+esc(l.desc):''}</div>`).join('')}</td></tr>`:''); };
+  // Docket type: find ANY order of the day selected (listed in the Summary or not) and change its docket type
+  const dkTool=()=>`<div id="dkTool" class="dkfind no-print"><input type="search" id="dkFind" list="dkList" placeholder="Order number, customer or Ship To…"><datalist id="dkList">${R.open.has('dock')?Object.values(ORD).filter(o=>!R.day||curOf(o.uid).day===R.day).slice(0,1500).map(o=>`<option value="${esc(o.o)}">${esc(o.n)} · ${esc(o.s)}</option>`).join(''):''}</datalist><button class="btn sm" id="dkGo">Change…</button><span class="muted small">Find any order of ${R.day?'<b>'+esc(dayLabel(R.day))+'</b>':'the loaded days'} — listed in this Summary or not — and change its docket type. In the tables, click an order's tag to change it.</span></div>`;
+  R.pendKeys={};
+  const part=pt=>{ let h='', n=0, nr=0; const inPt=r=>(pt==='saved')===rowSaved(r);
+    SECTIONS.forEach(sec=>{ const id=sec.id; if(!secOn(id) || (id==='cust'&&!dev)) return;
+      if(id==='upl'){ if(pt!=='saved' || (!D.upl.rows.length && !uplOpenList().length)) return; n++;
+        h+=card(sec,pt,D.upl.rows.length, D.upl.rows.length?tbl('uplr',['Day','Uplift','Customer','Route','Crew','Planned','Attempt','Products'],D.upl.rows,uplRow,false):`<div class="empty small">No uplifts planned ${R.day?'for '+esc(dayLabel(R.day)):'on the loaded days'}.</div>`); return; }
+      if(id==='defer'){ const sp={inb:D.defer.inb.filter(inPt), inp:D.defer.inp.filter(inPt), out:D.defer.out.filter(inPt)}; let b='', k=0;
+        R.pendKeys[pt]=sp.inp.map(r=>r.p.key);
+        if(defPartOn('inb')&&sp.inb.length){ k+=sp.inb.length; b+=sub('Deferred In · on a bay',sp.inb.length)+tbl('defin',DEFH,sp.inb,defRow); }
+        if(defPartOn('inp')&&sp.inp.length){ k+=sp.inp.length; const selN=sp.inp.filter(r=>R.sel.has(r.p.key)).length;
+          b+=sub('Deferred In · not allocated (awaiting a bay)',sp.inp.length,`<button class="btn sm no-print" data-pa="bulk" ${R.sel.size?'':'disabled'}>Allocate selected${R.sel.size?' ('+R.sel.size+')':''}</button>`)
+           +`<table data-tbl="pend"><thead><tr><th class="no-print" style="width:28px"><input type="checkbox" data-pa="all" data-part="${pt}" ${selN&&selN===sp.inp.length?'checked':''}></th>${DEFH.slice(0,-1).map((x,i)=>`<th class="sortable" data-sort="pend:${i+1}">${x}${sortMark('pend',i+1)}</th>`).join('')}<th class="no-print"></th></tr></thead><tbody>${sp.inp.map(pendRow).join('')}</tbody></table>`; }
+        if(defPartOn('out')&&sp.out.length){ k+=sp.out.length; b+=sub('Deferred Out',sp.out.length)+tbl('defout',DEFH,sp.out,defRow); }
+        if(!k) return; n++; nr+=k; h+=card(sec,pt,k,b); return; }
+      const rows=D[id].rows.filter(inPt); nr+=rows.length;
+      if(id==='dock' && pt==='saved'){ n++; h+=card(sec,pt,rows.length, dkTool()+(rows.length?tbl('dock',ROW.dock.head,rows,ROW.dock.row):'')); return; }
+      if(!rows.length) return; n++;
+      h+=card(sec,pt,rows.length, id==='cust'?`<table data-tbl="cust"><thead><tr>${['Customer','Before','After','Note','Logged',''].map(x=>`<th>${x}</th>`).join('')}</tr></thead><tbody>${custRows(rows)}</tbody></table>`:tbl(id,ROW[id].head,rows,ROW[id].row));
+    });
+    return {h,n,nr}; };
+  const anyAtAll=S.log.some(isChange)||pendingGroups().length;
+  const pn=part('new'), ps=part('saved');
+  const flts=RFB.filter(b=>!b.info).flatMap(b=>b.subs?(rfbLeaves(b).every(k=>R.flt.has(k))?[b.lbl]:b.subs.filter(s=>R.flt.has(s.k)).map(s=>b.lbl+' · '+s.lbl)):(R.flt.has(b.k)?[b.lbl]:[]));
+  const filt=flts.map(x=>`<b>${esc(x)}</b>`).concat(R.q?[`search “<b>${esc(R.q)}</b>”`]:[]);
+  const head=(pt,title,txt)=>`<div class="rpart ${pt}" data-rpart="${pt}"><span class="dot"></span>${title}<span class="rpart-t">${txt}</span></div>`;
+  const savedName=(()=>{ try{ return SAVED&&SAVED.name; }catch(e){ return ''; } })();
   $('rBody').innerHTML=(filt.length?`<div class="note info no-print" style="margin-bottom:12px">Filtered: ${filt.join(' · ')} — <a href="#" data-clear="1">show everything</a></div>`:'')
-    +(html||'<div class="card"><div class="empty small">No changes match this selection.</div></div>')+(R.only?'':uHtml);
+    +head('new','Not saved','changes made since the plan was last saved or opened — 💾 Save to keep them')
+    +(pn.n?pn.h:`<div class="card"><div class="empty small">${filt.length?'No change that is not saved matches this selection.':dirty&&anyAtAll?'No change listed here is waiting to be saved (other edits — files loaded, uplifts, resources — are: 💾 Save).':'Nothing to save — every change is saved.'}</div></div>`)
+    +'<hr class="rpart-line">'
+    +head('saved','Saved',savedName?`changes already in the plan “${esc(savedName)}”`:'no plan saved or opened yet')
+    +(!anyAtAll?`<div class="card"><div class="empty">No changes yet.<br>Go to <b>Planning</b> to move, defer, split or insert orders, or edit a customer from the <b>Customers</b> map — every change is logged here with the order numbers staff need to update in other systems.</div></div>`
+      : ps.nr?'':`<div class="card"><div class="empty small">${filt.length?'No saved change matches this selection.':'No saved changes yet.'}</div></div>`)
+    +ps.h;
   applySorts();
 }
 function reportUplifts(){ const pl=uplPlan(); const q=R.q; const d=R.day&&dayMap[R.day];
   return Object.values(pl).filter(x=>x.day && (!d || x.date===d.date)).map(x=>Object.assign({u:S.upl.items[x.no]},x)).filter(x=>x.u)
     .filter(x=>!q || [x.no,x.u.name,x.u.ship,uplProducts(x.u),uplRouteTxt(x),x.load&&loadInfo(x.day,x.load).driver].some(v=>String(v||'').toLowerCase().includes(q)))
     .sort((a,b)=>a.date.localeCompare(b.date)||uplRouteTxt(a).localeCompare(uplRouteTxt(b))||a.u.name.localeCompare(b.u.name)); }
-function reportUplHtml(rows){
-  if(!rows.length && !uplOpenList().length) return '';
-  const col=R.col.has('upl');
-  const body=rows.length?`<table data-tbl="uplr"><thead><tr><th>Day</th><th>Uplift</th><th>Customer</th><th>Products</th><th>Reason</th><th>Route</th><th>Driver · truck</th><th>Planned</th><th>Attempt</th></tr></thead><tbody>${rows.map(x=>{ const li=x.load?loadInfo(x.day,x.load):null;
-      return `<tr><td data-s="${esc(x.date)}">${esc(dayLabel(x.day))}</td><td><span class="upl-no">${esc(x.no)}</span></td><td><b>${esc(x.u.name)}</b><div class="muted">${esc(x.u.ship)}</div></td><td>${esc(uplProducts(x.u))}</td><td>${esc(x.u.reason||'—')}</td><td><b>${esc(uplRouteTxt(x))}</b>${x.load?`<div class="muted">${esc(loadTxt(x.load))}</div>`:''}</td><td>${li?esc([li.driver,li.truck].filter(Boolean).join(' · ')||'—'):'—'}</td><td>${x.manual?'by hand'+(x.by?`<div class="muted">${esc(x.by)}</div>`:''):'with the delivery'}</td><td>${ordinal(uplAttNo(x.u))}</td></tr>`; }).join('')}</tbody></table>`
-    : `<div class="empty small">No uplifts planned ${R.day?'for '+esc(dayLabel(R.day)):'on the loaded days'}.</div>`;
-  return `<div class="card rsec ${col?'collapsed':''}" data-sec="upl"><h2 data-tog="upl"><span class="chev2">▾</span>↩ Uplifts planned <span class="muted" style="font-weight:400">(${rows.length})</span><span class="spacer"></span><button class="btn sm no-print" data-uplx="1" title="Export the uplifts planned to Excel">⤓ Export</button></h2><div class="secbody">${body}</div></div>`;
-}
-$('rBody').addEventListener('click',e=>{ if(!e.target.closest('[data-uplx]')) return; writeXlsx(reportUplifts().map(x=>{ const li=x.load?loadInfo(x.day,x.load):{}; return {'Day':dayLabel(x.day),'Uplift Number':x.no,'Ship To':x.u.ship,'Customer':x.u.name,'Products':uplProducts(x.u),'Reason':x.u.reason||'','Route':uplRouteTxt(x),'Load':x.load||'','Driver':li.driver||'','Truck':li.truck||'','Planned':x.manual?'by hand':'with the delivery','Attempt':ordinal(uplAttNo(x.u))}; }),`Uplifts_planned_${repTag()}.xlsx`,[12,12,10,28,24,14,16,10,14,10,14,9]); });
+$('rBody').addEventListener('click',e=>{ if(!e.target.closest('[data-uplx]')) return; writeXlsx(reportUplifts().map(x=>{ const li=x.load?loadInfo(x.day,x.load):{}; return {'Day':dayLabel(x.day),'Uplift Number':x.no,'Ship To':x.u.ship,'Customer':x.u.name,'Products':uplProducts(x.u),'Reason':x.u.reason||'','Route':uplRouteTxt(x),'Load':x.load||'','Driver':li.driver||'','Helper':li.helper||'','Truck':li.truck||'','Planned':x.manual?'Manual':'Auto','Attempt':ordinal(uplAttNo(x.u))}; }),`Uplifts_planned_${repTag()}.xlsx`,[12,12,10,28,24,14,16,10,14,14,10,14,9]); });
 // sort a section's rows by the clicked column (text A→Z, numbers and dates in order)
 R.sort={};
 const sortMark=(id,i)=>{ const o=R.sort[id]; return o&&o.col===i?(o.dir>0?' ▲':' ▼'):''; };
 function applySorts(){
-  Object.entries(R.sort).forEach(([id,o])=>{ const t=$('rBody').querySelector(`table[data-tbl="${id}"]`); if(!t) return;
+  Object.entries(R.sort).forEach(([id,o])=>{ $('rBody').querySelectorAll(`table[data-tbl="${id}"]`).forEach(t=>{
     const tb=t.tBodies[0]; const key=tr=>{ const td=tr.cells[o.col]; return td?(td.dataset.s!=null?td.dataset.s:td.textContent.trim()):''; };
     const rows=[...tb.rows].sort((a,b)=>{ const x=key(a), y=key(b); const nx=Number(x), ny=Number(y);
       const c=(x!==''&&y!==''&&isFinite(nx)&&isFinite(ny)) ? nx-ny : x.localeCompare(y,'en',{numeric:true,sensitivity:'base'}); return c*o.dir; });
-    rows.forEach(r=>tb.appendChild(r)); });
+    rows.forEach(r=>tb.appendChild(r)); }); });
 }
-$('rKpis').addEventListener('click',e=>{ if(e.target.closest('[data-pw]')){ R.pw=!R.pw; renderReport(); return; } const k=e.target.closest('[data-kpi]'); if(!k) return; R.only = R.only===k.dataset.kpi ? '' : k.dataset.kpi; if(R.only) R.col.delete(R.only); renderReport(); });
-function clearRepFilters(){ R.only=''; R.pw=false; R.day=''; R.q=''; $('rSearch').value=''; R.f={}; renderReport(); }
+$('rKpis').addEventListener('click',e=>{ const s=e.target.closest('[data-fk]'); if(!s) return; const k=s.dataset.fk, b=RFB.find(x=>x.k===k); if(b&&b.info) return;
+  const lv=b?rfbLeaves(b):[k], all=lv.every(x=>R.flt.has(x)); lv.forEach(x=>all?R.flt.delete(x):R.flt.add(x)); renderReport(); });
+function clearRepFilters(){ R.flt=new Set(); R.day=''; R.q=''; $('rSearch').value=''; R.f={}; renderReport(); }
 $('rBody').addEventListener('input',e=>{
   const f=e.target.closest('[data-secf]'); if(!f) return;
-  const id=f.dataset.secf, pos=f.selectionStart; R.f[id]=f.value; renderReport();
-  const nf=$('rBody').querySelector(`[data-secf="${id}"]`); if(nf){ nf.focus(); try{ nf.setSelectionRange(pos,pos); }catch(_){} }
+  const id=f.dataset.secf, pt=f.dataset.part, pos=f.selectionStart; R.f[id]=f.value; renderReport();
+  const nf=$('rBody').querySelector(`[data-secf="${id}"][data-part="${pt}"]`)||$('rBody').querySelector(`[data-secf="${id}"]`); if(nf){ nf.focus(); try{ nf.setSelectionRange(pos,pos); }catch(_){} }
 });
+$('rBody').addEventListener('keydown',e=>{ if(e.key==='Enter' && e.target.id==='dkFind') dkLookup(); });
 $('rBody').addEventListener('click',e=>{
   if(e.target.closest('[data-clear]')){ e.preventDefault(); clearRepFilters(); return; }
   { const sc=e.target.closest('[data-secclr]'); if(sc){ delete R.f[sc.dataset.secclr]; renderReport(); return; } }
+  if(e.target.closest('#dkGo')) return dkLookup();
   const b=e.target.closest('[data-undo]'); if(b) return undo(+b.dataset.undo);
   const dkb=e.target.closest('[data-dk]'); if(dkb){ const u=dkb.dataset.dk; const o=ORD[u]; if(!o) return; const c=curOf(u); const same=Object.values(ORD).filter(x=>x.s===o.s && curOf(x.uid).day===c.day && (S.grp[x.uid]||'')===(S.grp[u]||'')).map(x=>x.uid); return swapDock(e.shiftKey?same:[u]); }
+  const up=e.target.closest('[data-uplp]'); if(up){ const k=up.dataset.uplp; R.uplOpen.has(k)?R.uplOpen.delete(k):R.uplOpen.add(k); renderReport(); return; }
   const x=e.target.closest('[data-secx]');
-  if(x){ const id=x.dataset.secx, sec=SECTIONS.find(s=>s.id===id), rows=sectionData()[id].rows;
-    writeXlsx(id==='pend'?rows.map(pendExportRow):rows.slice().sort((a,b)=>a.id-b.id).map(exportRow), `${sec.title} ${repTag()}.xlsx`, id==='pend'?[12,10,30,22,8,14,14]:[14,12,10,30,22,8,34,40,26,26,12]); return; }
-  if(e.target.closest('.secf')) return;
+  if(x){ const id=x.dataset.secx, sec=SECTIONS.find(s=>s.id===id), d=sectionData()[id];
+    const rows = id==='defer' ? [...new Map(d.rows.filter(r=>r.e).map(r=>[r.e.id,r.e])).values()].sort((a,b)=>a.id-b.id).map(exportRow).concat(d.inp.filter(r=>!r.e).map(r=>pendExportRow(r.p)))
+      : d.rows.slice().sort((a,b)=>a.id-b.id).map(exportRow);
+    writeXlsx(rows, `${sec.title} ${repTag()}.xlsx`, [14,12,10,30,22,8,34,40,26,26,12]); return; }
+  if(e.target.closest('.secf') || e.target.closest('#dkTool')) return;
   const so=e.target.closest('[data-sort]');
   if(so){ const [id,i]=so.dataset.sort.split(':'); const col=+i; const o=R.sort[id]; R.sort[id] = o&&o.col===col ? {col, dir:-o.dir} : {col, dir:1}; renderReport(); return; }
   const tg=e.target.closest('[data-tog]');
-  if(tg && !e.target.closest('button') && !e.target.closest('input')){ const id=tg.dataset.tog; R.col.has(id)?R.col.delete(id):R.col.add(id); PREFS.repCollapsed=[...R.col]; savePrefs(); tg.parentElement.classList.toggle('collapsed'); return; }
+  if(tg && !e.target.closest('button') && !e.target.closest('input')){ const id=tg.dataset.tog; R.open.has(id)?R.open.delete(id):R.open.add(id);
+    if(id==='dock') renderReport(); else $('rBody').querySelectorAll(`[data-sec="${id}"]`).forEach(c=>c.classList.toggle('collapsed',!R.open.has(id))); return; }
   const a=e.target.closest('[data-pa]'); if(!a) return;
   const t=a.dataset.pa;
   if(t==='tick'){ a.checked?R.sel.add(a.dataset.k):R.sel.delete(a.dataset.k); renderReport(); }
-  if(t==='all'){ R.sel = a.checked ? new Set(sectionData().pend.rows.map(p=>p.key)) : new Set(); renderReport(); }
+  if(t==='all'){ const ks=(R.pendKeys&&R.pendKeys[a.dataset.part])||[]; ks.forEach(k=>a.checked?R.sel.add(k):R.sel.delete(k)); renderReport(); }
   if(t==='one') openAllocate([a.dataset.k]);
   if(t==='bulk') openAllocate([...R.sel]);
 });
 $('xlsBtn').onclick=()=>{
-  const D=sectionData(); const rows=SECTIONS.filter(s=>s.id!=='pend' && (!R.only||R.only===s.id)).flatMap(s=>D[s.id].rows).sort((a,b)=>a.id-b.id).map(exportRow);
-  writeXlsx(rows, `Route changes ${repTag()}.xlsx`, [14,12,10,30,22,8,34,40,26,26,12]);
+  const D=sectionData(), m=new Map(); SECTIONS.filter(s=>s.id!=='upl' && secOn(s.id)).forEach(s=>D[s.id].rows.forEach(r=>{ const e=r.kind?r.e:r; if(e) m.set(e.id,e); }));
+  writeXlsx([...m.values()].sort((a,b)=>a.id-b.id).map(exportRow), `Route changes ${repTag()}.xlsx`, [14,12,10,30,22,8,34,40,26,26,12]);
 };
 
 // ---------- allocate deferred drops (from the report) ----------
@@ -5015,9 +5082,15 @@ function applyAllocate(groups,toDay,toLoad,reason,note){
   toast(`${groups.length} drop${groups.length>1?'s':''} ${toLoad?'allocated to '+routeName(toDay,toLoad)+' on '+dayLabel(toDay):'rescheduled to '+dayLabel(toDay)}`);
 }
 $('printBtn').onclick=()=>{ renderReport(); window.print(); };
-function dkLookup(){ const q=$('dkFind').value.trim(); if(!q) return; const hits=Object.values(ORD).filter(o=>String(o.o)===q);
-  if(!hits.length) return toast(`Order ${q} is not in the loaded days`); openDockEdit(hits.map(o=>o.uid)); }
-$('dkGo').onclick=dkLookup; $('dkFind').addEventListener('keydown',e=>{ if(e.key==='Enter') dkLookup(); });
+// v0.13.13: Summary › Docket type — any order of the day selected (all loaded days when none): by order number, or by customer name / Ship To
+function dkLookup(){ const inp=$('dkFind'), q=inp?inp.value.trim():''; if(!q) return toast('Type an order number, a customer or a Ship To');
+  const onDay=o=>!R.day||curOf(o.uid).day===R.day, all=Object.values(ORD);
+  let hits=all.filter(o=>String(o.o)===q);
+  if(hits.length){ const h=hits.filter(onDay); if(!h.length) return toast(`Order ${q} is not on ${dayLabel(R.day)} — it is on ${[...new Set(hits.map(o=>dayLabel(curOf(o.uid).day)))].join(', ')}`); return openDockEdit(h.map(o=>o.uid)); }
+  const ql=q.toLowerCase(); hits=all.filter(o=>onDay(o) && (String(o.s)===q || String(o.n||'').toLowerCase().includes(ql)));
+  if(!hits.length) return toast(`No order “${q}” ${R.day?'on '+dayLabel(R.day):'in the loaded days'}`);
+  const ships=[...new Set(hits.map(o=>o.s))]; if(ships.length>1) return toast(`${ships.length} customers match “${q}” — type the order number or the Ship To`);
+  openDockEdit(hits.map(o=>o.uid)); }
 
 // ================= USERS, COMPUTER + PATH CHECK & ACCESS (v0.10.2) =================
 // The tool is LOCKED until a user from the company's users file (MASTER_DATA/users*.json) passes, in this order:
@@ -5837,7 +5910,7 @@ async function savePlanFile(saveAs, confirmed){
   const prev=lineage(); let plan=null;
   const r=await saveFile(defaultFileName(), name=>{ plan=planObject(name); if(review){ plan.needsReview=true; plan.tags=['needs review']; } return JSON.stringify(plan); }, 'application/json', '.json', 'Transport HUB plan', saveAs);
   if(!r){ toast('Save cancelled'); return; }
-  setLineage('Saved', r.name, plan.history); SAVED={sig:planSig(), name:r.name, at:new Date().toISOString(), mod:Date.now(), repo:/^TESTS\//.test(r.path||'')?'test':'main', info:planInfoOf(plan)}; RW.newer=null; store(SAVEDKEY,SAVED); updateSaveState();
+  setLineage('Saved', r.name, plan.history); SAVED={sig:planSig(), seq:S.seq, name:r.name, at:new Date().toISOString(), mod:Date.now(), repo:/^TESTS\//.test(r.path||'')?'test':'main', info:planInfoOf(plan)}; RW.newer=null; store(SAVEDKEY,SAVED); updateSaveState();
   toast(r.folder ? `Saved to 📁 ${r.path}: “${r.name}.json”` : r.picked ? `Saved “${r.name}.json”` : `“${r.name}.json” saved to your Downloads folder — move it to the SharePoint folder`);
 }
 async function saveSnapshot(saveAs){
@@ -7001,7 +7074,7 @@ function clearPlanFilters(){ P.q=''; P.flt=''; $('pSearch').value=''; P.hidden.c
 addSearchClear('cSearch',clearCustFilters); addSearchClear('pSearch',clearPlanFilters); addSearchClear('rSearch',clearRepFilters);
 addSearchClear('jpSearch',()=>{ JS.q=''; JS.tf=''; JS.issueFilter='all'; $('jpSearch').value=''; renderPrint(); });
 addSearchClear('jpQuery',()=>{ $('jpQuery').value=''; JS.rpLoad=''; jpRenderReprint(); });
-if(SAVED&&SAVED.pending){ SAVED={sig:SAVED.dirty?'merged-unsaved':planSig(), name:SAVED.name||'', at:new Date().toISOString(), mod:SAVED.mod, repo:SAVED.repo, info:SAVED.info||null}; store(SAVEDKEY,SAVED); }
+if(SAVED&&SAVED.pending){ SAVED={sig:SAVED.dirty?'merged-unsaved':planSig(), seq:SAVED.dirty?undefined:S.seq, name:SAVED.name||'', at:new Date().toISOString(), mod:SAVED.mod, repo:SAVED.repo, info:SAVED.info||null}; store(SAVEDKEY,SAVED); }
 startRepoWatch();
 updateSaveState();
 { const hd=document.querySelector('header'); const setH=()=>document.documentElement.style.setProperty('--hh',hd.offsetHeight+'px'); setH(); if(window.ResizeObserver) new ResizeObserver(setH).observe(hd); window.addEventListener('resize',setH); }

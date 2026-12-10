@@ -386,6 +386,9 @@ const ok=(c,m)=>{ console.log((c?'PASS ':'FAIL ')+m); if(!c) process.exitCode=1;
     const tags=await r.$$eval('#jpRoutes .flag.upl',x=>x.map(e=>e.textContent)); ok(tags.length>=5 && tags.every(t=>/^UPLIFT 77\d+/.test(t)) && /tagged UPLIFT/.test(await r.textContent('#jpExportHint')),'Printing › Delivery: orders of a customer with an uplift that day are tagged UPLIFT ('+tags.length+')');
     // CHANGE REPORT: the uplifts planned for the day
     await r.click('nav [data-tab=report]'); await r.click('#dbRep [data-dbday="D2026-11-11"]'); ok(await r.$$eval('table[data-tbl=uplr] tbody tr',x=>x.length)===5 && /Uplifts planned/.test(await r.textContent('#rBody')),'Change report: Uplifts section lists the uplifts planned for the day (5 on Wed)');
+    ok((await r.$$eval('table[data-tbl=uplr] thead th',x=>x.map(e=>e.textContent.trim()))).join('|')==='Day|Uplift|Customer|Route|Crew|Planned|Attempt|Products' && await r.$$eval('table[data-tbl=uplr] tbody tr',x=>x.every(t=>/Auto|Manual/.test(t.cells[5].textContent) && /1st|2nd|3rd|\dth/.test(t.cells[6].textContent))),'Summary › Uplifts planned: Day, Uplift, Customer, Route, Crew, Planned (Auto / Manual), Attempt, Products');
+    await r.click('#rKpis [data-fk=upl]'); await r.click('table[data-tbl=uplr] [data-uplp] >> nth=0'); ok(await r.$$eval('table[data-tbl=uplr] tr.uplp',x=>x.length)===1 && await r.isVisible('table[data-tbl=uplr] tr.uplp'),'… the Products button opens the products of an uplift');
+    await r.click('table[data-tbl=uplr] [data-uplp] >> nth=0'); ok(!(await r.$('table[data-tbl=uplr] tr.uplp')),'… and closes them'); await r.click('#rKpis [data-fk=upl]');
     // the next report (Wed 15:00): the uplifts collected on Wednesday are completed
     await r.clock.setFixedTime(new Date('2026-11-11T15:00:00'));
     await r.click('#reportsBtn'); await r.waitForSelector('input[name=fb]'); await r.click('#modal [data-act="m:delivery"]'); await r.check('input[value="REPORTS/week_46/UPLIFTS_Wed_PM.xlsx"]'); await r.click('#fbOk'); await r.waitForSelector('[data-act=add]'); await r.click('[data-act=add]'); await r.waitForTimeout(600);
@@ -766,6 +769,62 @@ const ok=(c,m)=>{ console.log((c?'PASS ':'FAIL ')+m); if(!c) process.exitCode=1;
     await q.evaluate(()=>window.__rpNav.show('res')); await q.click('#rsDays [data-rsday=\"D2026-11-09\"]'); const resTxt2=await q.textContent('#rsGrid'); ok(!/DONEGAL/i.test(resTxt2) && !resTxt2.includes('Driver 99'),'… and out of Resources');
     await q.evaluate(()=>window.__rpNav.show('res')); await q.evaluate(()=>window.__rpNav.show('customers')); await q.waitForTimeout(300); ok(/DONEGAL 01/.test(await q.textContent('#cBay')),'… but still on the Customers tab');
     await q.click('nav [data-tab=report]'); ok(!/DONEGAL/i.test(await q.textContent('#rBody')),'… and out of the change report'); ok(!e2.length,'no script errors (Donegal copy)'+(e2.length?': '+e2.join(' | '):'')); await c2.close(); }
+  // ---------- v0.13.13: Summary — Not saved / Saved parts, filter boxes beside the days, sections in order and collapsed, Dev-only customer section, docket finder ----------
+  { const D7=path.join(TMP,'summary'); fs.cpSync(DEMO,D7,{recursive:true}); const uf=path.join(D7,'MASTER_DATA','users.json'); const uj=JSON.parse(fs.readFileSync(uf,'utf8'));
+    uj.users.push({name:'Dana',role:'DEV',path:uj.users[0].path}); fs.writeFileSync(uf,JSON.stringify(uj,null,2));
+    const c13=await demoContext(b,D7); const r=await c13.newPage(); const e13=[]; r.on('pageerror',e=>e13.push(e.message)); await r.goto('file://'+APP); ok(await enter(r,'Dana'),'Dana (Dev) is in (Summary)');
+    await r.click('#reportsBtn'); await r.waitForSelector('input[name=fb]'); for(const wd of ['Mon','Tue','Wed']) for(const k of ['DIPS_Plan','RES','PROD']) await r.check(`input[value="REPORTS/week_46/${k}_${wd}.xlsx"]`);
+    await r.click('#fbOk'); await r.waitForSelector('[data-act=add]'); await r.click('[data-act=add]'); await r.waitForTimeout(1200);
+    await r.evaluate(()=>window.__rpNav.show('plan'));
+    const defer=async(to,bay)=>{ await r.selectOption('#pDay','D2026-11-09'); await r.click('#expAll'); const dk=await r.$eval('.route:not(.deferred) .drop:not(.dh)',e=>e.dataset.k);
+      await r.check(`.drop[data-k="${dk}"] [data-act=tick]`); await r.click('#hDefer'); await r.waitForSelector('#dCal'); await r.click(`#dCal [data-d="${to}"]`); if(bay) await r.selectOption('#dBay',{index:1}); await r.click('#dOk'); await r.waitForTimeout(300); };
+    await defer('2026-11-10',true); await defer('2026-11-10',false);
+    await r.click('#saveBtn'); await r.click('#modal [data-act=json]'); await r.waitForSelector('#repoMain'); await r.click('#repoMain'); await r.waitForTimeout(1200); await r.evaluate(()=>{ const m=document.getElementById('scrim'); m.classList.remove('on'); });
+    ok(/ok/.test(await r.getAttribute('#saveSt','class')),'Summary set-up: two deferrals saved (green light)');
+    await defer('2026-11-11',false);
+    await r.evaluate(()=>window.__rpNav.show('customers')); await r.click('#cK3box'); await r.click('.crow >> nth=0'); await r.waitForSelector('#eTw'); await r.fill('#eTw','09:00-13:00'); await r.dispatchEvent('#eTw','input'); await r.click('#modal [data-act=ok]'); await r.waitForTimeout(300);
+    ok(/warn/.test(await r.getAttribute('#saveSt','class')),'… then a deferral and a customer edit not saved (yellow light)');
+    await r.click('nav [data-tab=report]'); await r.waitForTimeout(300);
+    const lay=async()=>r.$$eval('#rBody [data-rpart], #rBody hr.rpart-line, #rBody [data-sec]',x=>x.map(e=>e.dataset.rpart?'#'+e.dataset.rpart:e.tagName==='HR'?'--':e.dataset.part+':'+e.dataset.sec+(e.classList.contains('collapsed')?'':'+')));
+    const L1=await lay(); ok(L1[0]==='#new' && L1.includes('--') && L1.indexOf('--')<L1.indexOf('#saved') && L1.indexOf('new:defer')>0 && L1.indexOf('new:defer')<L1.indexOf('--') && L1.indexOf('saved:defer')>L1.indexOf('#saved'),'Summary: a “Not saved” part above a line and the “Saved” part ('+L1.join(' ')+')');
+    ok(L1.filter(x=>/:/.test(x)).every(x=>!x.endsWith('+')),'Summary: every section starts collapsed');
+    { const ord=['route','move','defer','add','upl','dock','cust']; const sv=L1.filter(x=>x.startsWith('saved:')).map(x=>x.split(':')[1]), nw=L1.filter(x=>x.startsWith('new:')).map(x=>x.split(':')[1]);
+      const inOrder=a=>a.every((x,i)=>!i||ord.indexOf(a[i-1])<ord.indexOf(x)); ok(inOrder(sv) && inOrder(nw) && sv.includes('dock') && sv.includes('defer') && nw.includes('cust'),'Summary: the sections follow the order New routes, Reallocations, Deferrals, Inserted, Uplifts planned, Docket type, Customer details ('+sv.join(', ')+')'); }
+    ok(L1.includes('new:cust') && !L1.includes('saved:cust'),'Summary: the customer edit (not saved) is in “Customer details changed”, shown to a Dev user');
+    { const nd=await r.$$eval('#rBody [data-part=new][data-sec=defer] tbody tr',x=>x.length), sd=await r.$$eval('#rBody [data-part=saved][data-sec=defer] tbody tr',x=>x.length);
+      ok(nd===2 && sd===4,`Summary: the deferral not saved is under Not saved (In + Out = ${nd} rows), the two saved ones under Saved (${sd} rows)`); }
+    // filter boxes: to the right of the days, with sub-boxes
+    ok(await r.evaluate(()=>{ const d=document.getElementById('dbRep').getBoundingClientRect(), k=document.getElementById('rKpis').getBoundingClientRect(); return k.left>=d.right-2 && Math.abs(k.top-d.top)<40; }),'Summary: the filter boxes are on the right of the day selection');
+    ok((await r.$$eval('#rKpis .rfb',x=>x.map(e=>e.dataset.fb))).join()==='defer,alloc,route,add,dock,pw,orders,upl' && (await r.$$eval('#rKpis [data-fb=defer] .rfs',x=>x.map(e=>e.dataset.fk))).join()==='defer.in,defer.out' && (await r.$$eval('#rKpis [data-fb=alloc] .rfs',x=>x.map(e=>e.dataset.fk))).join()==='alloc.pend,alloc.move','Summary: boxes Deferrals (In, Out), Allocations (Not allocated, Reallocated), Routes added, Orders inserted, Docket changes, P&W orders, Orders, Uplifts planned');
+    const nOrd=async()=>+(await r.textContent('#rKpis [data-fb=orders] b')); const o0=await nOrd(); ok(o0>0,'Summary: the Orders box counts the orders of the days ('+o0+')');
+    await r.click('#rKpis [data-fk="defer.in"]'); await r.waitForTimeout(200); const L2=await lay();
+    ok(L2.filter(x=>/:/.test(x)).every(x=>/:defer\+$/.test(x)) && L2.some(x=>/:defer\+$/.test(x)) && /\bon\b/.test(await r.getAttribute('#rKpis [data-fk="defer.in"]','class')) && /\bpart\b/.test(await r.getAttribute('#rKpis [data-fb=defer]','class')),'Deferrals › In: only the Deferrals sections, opened ('+L2.join(' ')+')');
+    ok(!/Deferred Out/.test(await r.textContent('#rBody')) && /Deferred In · on a bay/.test(await r.textContent('#rBody')) && /Deferred In · not allocated/.test(await r.textContent('#rBody')),'… showing Deferred In (on a bay / awaiting a bay), not Deferred Out');
+    ok(await nOrd()===o0,'… the Orders box does not change with a filter');
+    await r.click('#rKpis [data-fk="defer.in"]'); await r.waitForTimeout(200); const L3=await lay(); ok(L3.filter(x=>/:/.test(x)).length>=L1.filter(x=>/:/.test(x)).length && L3.filter(x=>/:/.test(x)).every(x=>!x.endsWith('+')),'unselecting the filter shows every section again, all collapsed');
+    await r.click('#rKpis [data-fk=defer]'); ok(/\bon\b/.test(await r.getAttribute('#rKpis [data-fb=defer]','class')) && /Deferred Out/.test(await r.textContent('#rBody')),'clicking the Deferrals box selects In and Out'); await r.click('#rKpis [data-fk=defer]');
+    await r.click('#rKpis [data-fk="alloc.pend"]'); await r.waitForTimeout(200); { const t=await r.textContent('#rBody'); ok(/not allocated \(awaiting a bay\)/.test(t) && !/on a bay/.test(t.replace(/awaiting a bay/g,'')) && !/Deferred Out/.test(t),'Allocations › Not allocated: only the orders awaiting a bay'); } await r.click('#rKpis [data-fk="alloc.pend"]');
+    // columns
+    await r.click('#rBody [data-tog=defer] >> nth=0');
+    { const heads=await r.$$eval('#rBody table[data-tbl=defout] th',x=>x.map(e=>e.textContent.trim()).filter(Boolean)); ok(heads.slice(0,8).join('|')==='Day|Customer|Orders|Details|Removed from|Rescheduled to|Reason|Logged','Deferrals: Day, Customer, Orders, Details, Removed from, Rescheduled to, Reason, Logged, Undo');
+      const row=(await r.textContent('#rBody table[data-tbl=defout] tbody tr')).replace(/\s+/g,' '); ok(/CS \d/.test(row) && /KGS \d/.test(row) && /Check Sheet|P&W/.test(row),'… Details shows CS / EA / KEG and KGS, the orders their docket tag'); ok(await r.$('#rBody table[data-tbl=defout] [data-undo]'),'… with an Undo button'); }
+    await r.click('#rBody [data-tog=cust] >> nth=0'); { const heads=await r.$$eval('#rBody table[data-tbl=cust] th',x=>x.map(e=>e.textContent.trim()).filter(Boolean)); const t=(await r.textContent('#rBody table[data-tbl=cust] tbody')).replace(/\s+/g,' ');
+      ok(heads.join('|')==='Customer|Before|After|Note|Logged' && /09:00-13:00/.test(t),'Customer details changed: Customer, Before, After, Note, Logged (+ Undo)'); }
+    // a day: Deferred In (saved, Tue) / nothing deferred out of Tue
+    await r.click('#dbRep [data-dbday="D2026-11-10"]'); await r.waitForTimeout(200); await r.click('#rKpis [data-fk=defer]'); { const t=await r.textContent('#rBody'); ok(/Deferred In · on a bay/.test(t) && /Deferred In · not allocated/.test(t) && !/Deferred Out/.test(t) && +(await r.textContent('#rKpis [data-fk="defer.out"] b'))===0,'Tue 10.11: the two orders deferred in (on a bay and awaiting a bay), none deferred out'); } await r.click('#rKpis [data-fk=defer]');
+    // Docket type: any order of the day selected
+    await r.click('#rKpis [data-fk=dock]'); await r.waitForTimeout(200); ok(await r.isVisible('#dkFind'),'the Docket changes box opens the Docket type section with its order finder');
+    const tueOrd=await r.$$eval('#dkList option',x=>x.map(o=>o.value)); ok(tueOrd.length>3,'… the finder lists the orders of the day selected ('+tueOrd.length+')');
+    await r.fill('#dkFind',tueOrd[tueOrd.length-1]); await r.click('#dkGo'); await r.waitForSelector('#dkNew'); await r.click('#dkNew [data-dkv=PW]'); await r.click('#dkOk'); await r.waitForTimeout(300);
+    ok((await r.textContent('#rBody [data-part=new][data-sec=dock]')).includes(tueOrd[tueOrd.length-1]),'… an order not listed in the Summary changes to P&W, and the change shows under Not saved');
+    await r.click('#dbRep [data-dbday="D2026-11-09"]'); await r.waitForTimeout(200); const monOrd=(await r.$$eval('#dkList option',x=>x.map(o=>o.value))).find(o=>!tueOrd.includes(o));
+    await r.click('#dbRep [data-dbday="D2026-11-10"]'); await r.waitForTimeout(200); await r.fill('#dkFind',monOrd); await r.click('#dkGo'); await r.waitForTimeout(200); ok(/is not on/.test(await r.textContent('#toast')) && !(await r.isVisible('#dkNew')),'… an order of another day: a message says which day it is on');
+    await r.click('#rKpis [data-fk=dock]');
+    // after saving, everything is under Saved
+    await r.click('#saveBtn'); await r.click('#modal [data-act=json]'); await r.waitForSelector('#repoMain'); await r.click('#repoMain'); await r.waitForTimeout(1200); await r.evaluate(()=>{ const m=document.getElementById('scrim'); m.classList.remove('on'); });
+    await r.evaluate(()=>window.__rpNav.show('plan')); await r.click('nav [data-tab=report]'); await r.click('#dbRep [data-dball]'); await r.waitForTimeout(200);
+    { const L=await lay(); ok(!L.some(x=>x.startsWith('new:')) && /Nothing to save/.test(await r.textContent('#rBody')) && L.includes('saved:cust'),'after Save: nothing under Not saved, every change under Saved'); }
+    ok(!e13.length,'no script errors (Summary)'+(e13.length?': '+e13.join(' | '):'')); await c13.close(); }
   ok(!errs.length,'no script errors'+(errs.length?': '+errs.join(' | '):''));
   await b.close();
 })().catch(e=>{ console.error(e); process.exitCode=1; });

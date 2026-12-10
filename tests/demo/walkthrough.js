@@ -185,11 +185,16 @@ let fails=0, n=0; const ok=(c,m)=>{ console.log((c?'PASS ':'FAIL ')+m); if(!c){ 
   await p.waitForSelector('#scrim.on',{state:'hidden',timeout:4000}).catch(()=>{}); await closeModal(); await p.waitForFunction(()=>document.getElementById('cBay').textContent.includes('All bays (59)'),null,{timeout:4000}).catch(()=>{}); ok((await p.textContent('#cBay')).includes('All bays (59)'),'new customer added (59)');
 
   // 10. CHANGE REPORT — the deferred group is allocated later: it stays one line in "Deferred orders"
-  await p.click('nav [data-tab=report]'); await p.waitForSelector('[data-pa=one]'); await shot('report');
-  { const secs=await p.$$eval('#rBody [data-sec]',x=>x.map(e=>e.dataset.sec)); ok(secs.length>0 && secs.every(x=>['defer','pend','move','add','route','dock','cust','upl'].includes(x)),'change report shows only deferred, reallocated, inserted, new routes, docket and customer changes (and the uplifts planned): '+secs.join(', '));
-    const n0=await p.$$eval('#rBody tbody tr',x=>x.length); await p.click('[data-pw]'); const n1=await p.$$eval('#rBody tbody tr',x=>x.length);
-    ok(n1>0 && n1<n0 && !(await p.$('[data-sec=route]')) && /P&W/.test(await p.textContent('[data-pw]')),`P&W balloon filters the report to Pink & White orders (${n0} → ${n1} rows)`); await shot('report-pw'); await p.click('[data-pw]'); ok(await p.$$eval('#rBody tbody tr',x=>x.length)===n0,'clicking the P&W balloon again shows everything'); }
-  await p.click('[data-pa=all]'); await p.click('[data-pa=bulk]'); await p.waitForSelector('#aDay');
+  // v0.13.13: the Summary opens with every section collapsed; a filter box opens the sections with rows to show
+  const openSec=async id=>{ if(await p.$eval(`#rBody [data-sec=${id}]`,e=>e.classList.contains('collapsed'))) await p.click(`#rBody [data-tog=${id}] >> nth=0`); };
+  await p.click('nav [data-tab=report]'); await p.waitForSelector('[data-pa=one]',{state:'attached'});
+  ok(await p.$$eval('#rBody [data-sec]',x=>x.length>0 && x.every(e=>e.classList.contains('collapsed'))),'Summary: every section starts collapsed');
+  await openSec('defer'); await shot('report');
+  ok(!(await p.$('#rBody [data-sec=cust]')),'Summary: “Customer details changed” is for the Dev group only (a Master does not see it)');
+  { const secs=await p.$$eval('#rBody [data-sec]',x=>x.map(e=>e.dataset.sec)); ok(secs.length>0 && secs.every(x=>['defer','move','add','route','dock','cust','upl'].includes(x)),'change report shows only deferred, reallocated, inserted, new routes, docket and customer changes (and the uplifts planned): '+secs.join(', '));
+    const n0=await p.$$eval('#rBody tbody tr',x=>x.length); await p.click('#rKpis [data-fk=pw]'); const n1=await p.$$eval('#rBody tbody tr',x=>x.length);
+    ok(n1>0 && n1<n0 && !(await p.$('[data-sec=route]')) && /P&W/.test(await p.textContent('#rKpis [data-fb=pw]')),`P&W box filters the report to Pink & White orders (${n0} → ${n1} rows)`); await shot('report-pw'); await p.click('#rKpis [data-fk=pw]'); ok(await p.$$eval('#rBody tbody tr',x=>x.length)===n0,'clicking the P&W box again shows everything'); }
+  await openSec('defer'); await p.click('[data-pa=all] >> nth=0'); await p.click('[data-pa=bulk] >> nth=0'); await p.waitForSelector('#aDay');
   if(!(await p.inputValue('#aBay'))) await p.selectOption('#aBay',{index:1}); await shot('allocate'); await p.click('#aOk'); await p.waitForTimeout(300);
   const defSec=(await p.textContent('[data-sec=defer]')).replace(/\s+/g,' '), movSec=(await p.textContent('[data-sec=move]').catch(()=>'')).replace(/\s+/g,' ');
   ok(grp.every(g=>defSec.includes(g.name)) && /Wed 11\.11\s*BAY/.test(defSec) && defSec.includes('allocated'),'deferred line updated with the bay it was allocated to');
@@ -197,10 +202,10 @@ let fails=0, n=0; const ok=(c,m)=>{ console.log((c?'PASS ':'FAIL ')+m); if(!c){ 
   ok(!movRows.some(r=>r.startsWith('Wed 11.11') && grp.some(g=>r.includes(g.name))),'allocated deferral not listed again under "Reallocated between bays"');
   // docket type of any order, from the report
   const monOrder=await p.evaluate(()=>{ const t=document.querySelector('[data-sec=move] .ords'); return t?t.textContent.trim().split(/\s/)[0]:''; });
-  await p.fill('#dkFind',monOrder); await p.click('#dkGo'); await p.click('#dkNew [data-dkv=PW]'); await p.click('#dkOk');
+  await openSec('dock'); await p.fill('#dkFind',monOrder); await p.click('#dkGo'); await p.click('#dkNew [data-dkv=PW]'); await p.click('#dkOk');
   ok((await p.textContent('[data-sec=dock]')).includes(monOrder),`docket of order ${monOrder} changed to Pink & White from the report`);
   // sort by customer (click the heading)
-  await p.click('[data-sec=move] th[data-sort="move:1"]'); const names=await p.$$eval('[data-sec=move] tbody tr td:nth-child(2) b',x=>x.map(e=>e.textContent));
+  await openSec('move'); await p.click('[data-sec=move] th[data-sort="move:1"]'); const names=await p.$$eval('[data-sec=move] tbody tr td:nth-child(2) b',x=>x.map(e=>e.textContent));
   ok(names.join('|')===[...names].sort((a,b)=>a.localeCompare(b,'en',{sensitivity:'base'})).join('|'),'clicking a heading sorts the section A→Z');
   ok(await p.$$eval('#rBody table:not([data-tbl=pend]):not([data-tbl=uplr]) tbody tr',rs=>rs.length>0 && rs.every(r=>/👤 Alex/.test(r.textContent))),'every change in the report shows who made it (👤 Alex) in the Logged column');
   await shot('report-after');
@@ -268,7 +273,7 @@ let fails=0, n=0; const ok=(c,m)=>{ console.log((c?'PASS ':'FAIL ')+m); if(!c){ 
   ok((await p.$$eval('#jpUpFiles tbody tr',x=>x.length))===7,'Printing › Uplift: the uplift dockets PDF (CHECK_SHEETS › UPLIFTS) is matched with the report, docket by docket'); await shot('uplift-dockets');
   await p.click('#jpUpGo'); await p.waitForSelector('#jpUpOut:not([hidden])',{timeout:60000}); await p.waitForTimeout(1500);
   ok(/5 covers and 5 dockets \(5 JDE pages\)/.test(await p.textContent('#jpUpInfo')),'Printing › Uplift: the uplift dockets of Wednesday, a cover per route, the JDE pages in plan order'); await shot('print-uplift');
-  await p.click('[data-jpmode=organise]'); await p.click('nav [data-tab=report]'); await p.click('#dbRep [data-dbwk="2026-11-09"]'); await p.click('#dbRep [data-dbday="D2026-11-11"]'); await p.evaluate(()=>document.querySelector('[data-sec=upl]').scrollIntoView()); await shot('report-uplifts');
+  await p.click('[data-jpmode=organise]'); await p.click('nav [data-tab=report]'); await p.click('#dbRep [data-dbwk="2026-11-09"]'); await p.click('#dbRep [data-dbday="D2026-11-11"]'); await p.click('#rKpis [data-fk=upl]'); await p.evaluate(()=>document.querySelector('[data-sec=upl]').scrollIntoView()); await shot('report-uplifts'); await p.click('#rKpis [data-fk=upl]');
   await p.click('#dbRep [data-dball]'); await p.evaluate(()=>window.__rpNav.show('plan'));
 
   // 12. SAVE — straight into PLANS/week_46; then one plan per day of the week
@@ -311,7 +316,7 @@ let fails=0, n=0; const ok=(c,m)=>{ console.log((c?'PASS ':'FAIL ')+m); if(!c){ 
   ok((await p.textContent('#coName')).includes('Demo Transport Group') && await p.evaluate(()=>(()=>{const m=window.__TREE.MASTER_DATA;const k=Object.keys(m).find(k=>/\.json$/i.test(k)&&/"users"\s*:\s*\[/.test(m[k].text||''));return JSON.parse(m[k].text);})().company==='Demo Transport Group') && await p.evaluate(()=>!!window.__TREE.MASTER_DATA['Demo Transport Group.json'] && !window.__TREE.MASTER_DATA['users.json'] && !window.__TREE.MASTER_DATA['Demo Transport Ltd.json']),'Master changed the company name: saved in the company file, renamed Demo Transport Group.json');
   ok(await p.evaluate(()=>(()=>{const m=window.__TREE.MASTER_DATA;const k=Object.keys(m).find(k=>/\.json$/i.test(k)&&/"users"\s*:\s*\[/.test(m[k].text||''));return JSON.parse(m[k].text);})().users.find(u=>u.name==='Jordan').path.endsWith('Route_planning')),"Master saved Jordan's folder into the company file");
   await switchTo('Jordan');
-  await p.click('nav [data-tab=report]'); ok(!(await p.isVisible('[data-undo] >> nth=0')) && await p.isVisible('#rBody'),'User: no undo (cannot remove changes)');
+  await p.click('nav [data-tab=report]'); await p.click('#rBody [data-tog] >> nth=0'); ok(await p.$$eval('#rBody .rsec:not(.collapsed) [data-undo]',x=>x.length>0 && x.every(e=>!e.offsetParent)) && await p.isVisible('#rBody'),'User: no undo (cannot remove changes)');
   await p.click('nav [data-tab=options]'); ok((await p.textContent('#opt-files')).includes('DIPS_Plan_Fri.xlsx'),'Options › Files loaded lists every report loaded, incl. the replaced Friday'); await p.click('nav [data-tab=report]');
   { const nav=+(await p.textContent('#navCount')); const real=await p.evaluate(()=>JSON.parse(localStorage.getItem('routePlannerBeta.v082.state')).log.filter(e=>e.type!=='load'&&e.type!=='resupd').length);
     ok(nav===real && !(await p.$('[data-sec=load]')) && !(await p.$('[data-sec=res]')),'files loaded (now in Options) and resources edits are not in the change report or its count'); }
