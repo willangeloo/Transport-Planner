@@ -4,6 +4,11 @@ What changed in each version, grouped as **Features**, **Bug fixes** and **Edits
 
 > Versions before 0.9.1 were built before this repository existed. They contained company data, so they aren't published or documented here.
 
+## Unreleased
+
+### Bug fixes
+- **Upload Checking:** a day that only exists because orders were deferred into it (no planning loaded yet) no longer says *Replaces loaded day*. It shows **New · keeps N deferred-in orders**; the deferred orders stay on that day after the planning is loaded. A day with a real planning upload still says *Replaces loaded day*.
+
 ## v0.13.12 — 2026-12-08
 
 Follow-up of task 13.11.
