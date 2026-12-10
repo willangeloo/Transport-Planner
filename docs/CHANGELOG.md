@@ -4,6 +4,15 @@ What changed in each version, grouped as **Features**, **Bug fixes** and **Edits
 
 > Versions before 0.9.1 were built before this repository existed. They contained company data, so they aren't published or documented here.
 
+## Unreleased
+
+### Features
+- **Mini calendar for date filters:** every date filter opens a small calendar to pick the day: the funnel of a date column in POD (*Schedule pick*, *Planning*) and Uplift Control (*Day Planned*, *First seen*, *Last seen*), and the **day planned** filter of the uplift summary. Days with rows are in bold; ‹ › change the month; in the column filters you can pick several days (also in different months). The day buttons of Planning, Uplift, Resources, Printing and Summary stay as they are.
+
+### Edits
+- **Dates:** every date in the HUB is shown as **DD.MM - Ddd** (e.g. `12.11 - Thu`), with the time after it where there is one (`12.11 - Thu 16:35`): day buttons, lists, histories, reports, the version panel, Upload Checking, the check-sheet PDF stamp. File names on disk keep their format (`RES_Thu 12.11.xlsx`, plan files `yyyy-mm-dd_HH.MM.json`); exported Excel cells show the new format.
+- **Sorting by date** follows the day order everywhere (POD and Uplift Control headings, Summary tables, including *Due on* and *Deferred from* of the orders waiting for a bay), never the alphabetical order of the text: `30.11` comes before `01.12`.
+
 ## v0.13.12 — 2026-12-08
 
 Follow-up of task 13.11.
