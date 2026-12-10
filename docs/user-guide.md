@@ -244,24 +244,31 @@ Every order has a docket:
 
 The buttons: **P&W** has a pink outline and turns solid pink when chosen; **Check Sheet** has a grey outline and turns solid grey.
 
-You can change it in the **Change report**:
+You can change it in the **Summary**:
 
-- **Any order:** type the order number in the 🧾 **Docket type** box at the top and click **Change…**.
+- **Any order of the day selected** (listed in the Summary or not): open the 🧾 **Docket type** section (or press the **Docket changes** box), type the order number — or pick it from the list, or type the customer name or Ship To — and click **Change…**. An order of another day gives a message saying which day it is on.
 - **Orders in the tables:** click its tag (**Check Sheet** / **P&W**).
 
-Each change is listed under **Docket type changed** and can be undone. The plan shows the tag on every line.
+Each change is listed in the **Docket type** section and can be undone. The plan shows the tag on every line.
 
 ## 12. Change report and exporting changes
 
-The **Change report** tab lists every change, with the order numbers staff need in order to update the other systems.
+The **Summary** (was *Change report*) lists every change, with the order numbers staff need in order to update the other systems.
 
-- **Sections (only these):** Deferred orders (with the ones still waiting for a bay), Reallocated orders, Inserted orders, New routes, Docket type changes and Customer details changed. Resources edits and files loaded are not logged here (files loaded are in Options).
-- **Boxes at the top** show only that section (click again to show everything). The **P&W orders** box filters the whole report to Pink & White orders.
-- **Search** looks across everything, including driver, helper and truck. **Filter this section** works within one section.
+- **Not saved / Saved.** Changes made since the plan was last saved (or opened) are in the **Not saved** part at the top (yellow dot, the same as the yellow light beside 💾 Save); below a line, the **Saved** part has the changes already in the saved plan. After 💾 Save everything moves to **Saved**.
+- **Sections, always in this order:** New routes · Reallocations between bays · Deferrals · Inserted orders · Uplifts planned · Docket type · Customer details changed. Every section starts **collapsed**: click its heading to open or close it. Resources edits and files loaded are not logged here (files loaded are in Options).
+  - **New routes:** Day, Route / Bay (and loading number), Driver (and helper), Truck, Notes, Logged, Undo.
+  - **Reallocations between bays:** Day, Customer (Ship To), Orders (with the docket tag), Details (CS / EA / KEG and KGS), From (bay, loading), To (bay, loading), Reason, Logged, Undo.
+  - **Deferrals:** the same columns, with **Removed from** and **Rescheduled to** (day, route / bay, loading). It has three parts: **Deferred In · on a bay**, **Deferred In · not allocated (awaiting a bay)** (tick them and **Allocate selected**, or **Allocate…** one) and **Deferred Out**. With a day selected, *In* = orders rescheduled to that day and *Out* = orders taken off it; with **All days** a deferral shows in both.
+  - **Uplifts planned:** Day, Uplift, Customer, Route (loading), Crew (driver + helper, truck), Planned (**Auto** / **Manual**), Attempt, and a **Products** button that opens and closes the uplift's products.
+  - **Docket type:** find any order of the day and change its docket (see [section 11](#11-docket-type-pw--check-sheet)), and the docket changes made.
+  - **Customer details changed** (**Dev** users only): grouped by customer (Ship To), with **Before**, **After**, Note, Logged and Undo.
+- **Filter boxes** (right of the day buttons): **Deferrals** (In, Out), **Allocations** (Not allocated – awaiting a bay, Reallocated), **Routes added**, **Orders inserted**, **Docket changes**, **P&W orders**, **Orders** and **Uplifts planned**. Click a box to select it with all its sub-boxes, or click one sub-box. The sections with rows to show open; unselect the filter (or ✕) and every section closes again. **P&W orders** keeps only the rows with Pink & White orders. **Orders** is the number of orders of the day selected: information only, it never changes with a filter.
+- **Search** looks across everything, including driver, helper and truck (it opens the sections with hits, like a filter). **Filter this section** works within one section.
 - **Click a column heading** to sort that section (click again to reverse).
 - **Logged** shows when and **who** made each change (👤 user tag); the Excel export has a **By** column.
 - **Undo** removes a change. If something happened to those orders later, undo that first.
-- **↩ Uplifts planned** (last section) lists the uplifts planned for the day (or for all days): uplift number in red, customer, products, reason, route, driver and truck, and whether it goes with the delivery or was allocated by hand. It is a list, not a change, and has its own **⤓ Export**.
+- **↩ Uplifts planned** lists the uplifts planned for the day (or for all days). It is a list, not a change: it is always in the **Saved** part and has its own **⤓ Export**.
 - **⤓ Export** on a section, or the export button at the top for everything, creates an Excel file. **Print** prints the report with a signature line.
 
 | Report | P&W filter | After allocating and sorting |
@@ -446,7 +453,7 @@ Click a triangle for the details, **Confirm with this delivery**, **Allocate to 
 
 **Reprint a Docket** also finds the uplift dockets: type the order number, the customer number or part of the name; uplift dockets are tagged **UPLIFT**.
 
-**Change report › Uplifts planned** lists the uplifts planned for the chosen day (see [section 12](#12-change-report-and-exporting-changes)).
+**Summary › Uplifts planned** lists the uplifts planned for the chosen day (see [section 12](#12-change-report-and-exporting-changes)).
 
 | Uplift Control › Planned days: confirm the matches | Planning: UPLIFT column and triangles | Uplift Control › summary |
 |---|---|---|

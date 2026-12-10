@@ -4,6 +4,19 @@ What changed in each version, grouped as **Features**, **Bug fixes** and **Edits
 
 > Versions before 0.9.1 were built before this repository existed. They contained company data, so they aren't published or documented here.
 
+## Unreleased
+
+### Features
+- **Summary: Not saved / Saved.** The changes not saved yet (yellow light) are listed in a **Not saved** part at the top; below a line, the **Saved** part holds the changes already in the saved plan.
+- **Summary: filter boxes** beside the day buttons, with sub-boxes: Deferrals (In, Out), Allocations (Not allocated – awaiting a bay, Reallocated), Routes added, Orders inserted, Docket changes, P&W orders, Orders (the orders of the day, never changed by a filter) and Uplifts planned. A filter opens the sections with rows to show; clearing it closes them all.
+- **Summary › Docket type:** find any order of the day selected (by order number, customer or Ship To, with a list of the day's orders) and change its docket type.
+- **Summary › Uplifts planned:** Crew (driver + helper, truck), Planned **Auto / Manual** and a Products button that opens and closes each uplift's products.
+
+### Edits
+- **Summary sections** are always in this order and start collapsed: New routes · Reallocations between bays · Deferrals (Deferred In on a bay / awaiting a bay, Deferred Out) · Inserted orders · Uplifts planned · Docket type · Customer details changed. The order tables show a **Details** column (CS / EA / KEG and KGS); From / To show the bay and loading.
+- **Customer details changed** is shown to **Dev** users only, grouped by customer, with **Before** and **After** columns.
+- "Deferred — not on a bay yet" is now the *awaiting a bay* part of **Deferrals**; the docket finder moved from the top of the Summary into the **Docket type** section.
+
 ## v0.13.12 — 2026-12-08
 
 Follow-up of task 13.11.
