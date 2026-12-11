@@ -186,7 +186,7 @@ let fails=0, n=0; const ok=(c,m)=>{ console.log((c?'PASS ':'FAIL ')+m); if(!c){ 
 
   // 10. CHANGE REPORT — the deferred group is allocated later: it stays one line in "Deferred orders"
   // v0.13.13: the Summary opens with every section collapsed; a filter box opens the sections with rows to show
-  const openSec=async id=>{ if(await p.$eval(`#rBody [data-sec=${id}]`,e=>e.classList.contains('collapsed'))) await p.click(`#rBody [data-tog=${id}] >> nth=0`); };
+  const openSec=async(id,pt)=>{ const sel=`#rBody [data-sec=${id}]${pt?`[data-part=${pt}]`:''}`; if(await p.$eval(sel,e=>e.classList.contains('collapsed'))) await p.click(`${sel} h2`); };
   await p.click('nav [data-tab=report]'); await p.waitForSelector('[data-pa=one]',{state:'attached'});
   ok(await p.$$eval('#rBody [data-sec]',x=>x.length>0 && x.every(e=>e.classList.contains('collapsed'))),'Summary: every section starts collapsed');
   await openSec('defer'); await shot('report');
@@ -202,7 +202,7 @@ let fails=0, n=0; const ok=(c,m)=>{ console.log((c?'PASS ':'FAIL ')+m); if(!c){ 
   ok(!movRows.some(r=>r.startsWith('Wed 11.11') && grp.some(g=>r.includes(g.name))),'allocated deferral not listed again under "Reallocated between bays"');
   // docket type of any order, from the report
   const monOrder=await p.evaluate(()=>{ const t=document.querySelector('[data-sec=move] .ords'); return t?t.textContent.trim().split(/\s/)[0]:''; });
-  await openSec('dock'); await p.fill('#dkFind',monOrder); await p.click('#dkGo'); await p.click('#dkNew [data-dkv=PW]'); await p.click('#dkOk');
+  await openSec('dock','saved'); await p.fill('#dkFind',monOrder); await p.click('#dkGo'); await p.click('#dkNew [data-dkv=PW]'); await p.click('#dkOk');
   ok((await p.textContent('[data-sec=dock]')).includes(monOrder),`docket of order ${monOrder} changed to Pink & White from the report`);
   // sort by customer (click the heading)
   await openSec('move'); await p.click('[data-sec=move] th[data-sort="move:1"]'); const names=await p.$$eval('[data-sec=move] tbody tr td:nth-child(2) b',x=>x.map(e=>e.textContent));
@@ -318,7 +318,7 @@ let fails=0, n=0; const ok=(c,m)=>{ console.log((c?'PASS ':'FAIL ')+m); if(!c){ 
   await switchTo('Jordan');
   await p.click('nav [data-tab=report]'); await p.click('#rBody [data-tog] >> nth=0'); ok(await p.$$eval('#rBody .rsec:not(.collapsed) [data-undo]',x=>x.length>0 && x.every(e=>!e.offsetParent)) && await p.isVisible('#rBody'),'User: no undo (cannot remove changes)');
   await p.click('nav [data-tab=options]'); ok((await p.textContent('#opt-files')).includes('DIPS_Plan_Fri.xlsx'),'Options › Files loaded lists every report loaded, incl. the replaced Friday'); await p.click('nav [data-tab=report]');
-  { const nav=+(await p.textContent('#navCount')); const real=await p.evaluate(()=>JSON.parse(localStorage.getItem('routePlannerBeta.v082.state')).log.filter(e=>e.type!=='load'&&e.type!=='resupd').length);
+  { const nav=+(await p.textContent('#navCount')); const real=await p.evaluate(()=>JSON.parse(localStorage.getItem('routePlannerBeta.v082.state')).log.filter(e=>e.type!=='load'&&e.type!=='resupd'&&e.type!=='cust').length);   // customer edits count for Dev users only
     ok(nav===real && !(await p.$('[data-sec=load]')) && !(await p.$('[data-sec=res]')),'files loaded (now in Options) and resources edits are not in the change report or its count'); }
   await switchTo('Sam');
   await p.click('nav [data-tab=options]'); ok(!(await p.$('#opt-users')) && !(await p.$('#opt-users [data-ua]')) && await p.isVisible('#opt-customize'),'Manager: no user control (Master only)'); await p.click('#userBtn'); ok(!(await p.$('#modal [data-act=admin]')),'Manager: no “Manage users” in the user menu'); await p.keyboard.press('Escape'); await p.waitForTimeout(200);

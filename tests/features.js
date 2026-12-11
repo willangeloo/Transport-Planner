@@ -790,6 +790,8 @@ const ok=(c,m)=>{ console.log((c?'PASS ':'FAIL ')+m); if(!c) process.exitCode=1;
     ok(L1.filter(x=>/:/.test(x)).every(x=>!x.endsWith('+')),'Summary: every section starts collapsed');
     { const ord=['route','move','defer','add','upl','dock','cust']; const sv=L1.filter(x=>x.startsWith('saved:')).map(x=>x.split(':')[1]), nw=L1.filter(x=>x.startsWith('new:')).map(x=>x.split(':')[1]);
       const inOrder=a=>a.every((x,i)=>!i||ord.indexOf(a[i-1])<ord.indexOf(x)); ok(inOrder(sv) && inOrder(nw) && sv.includes('dock') && sv.includes('defer') && nw.includes('cust'),'Summary: the sections follow the order New routes, Reallocations, Deferrals, Inserted, Uplifts planned, Docket type, Customer details ('+sv.join(', ')+')'); }
+    ok(+(await r.textContent('#rKpis [data-fb=defer] .rfh b'))===3 && +(await r.textContent('#rKpis [data-fk="defer.in"] b'))===3 && +(await r.textContent('#rKpis [data-fk="defer.out"] b'))===3 && /\(3\)/.test(await r.textContent('#rBody [data-part=saved][data-sec=defer] h2'))===false && /\(2\)/.test(await r.textContent('#rBody [data-part=saved][data-sec=defer] h2')),'All days: each deferral counts once (box 3, In 3, Out 3; Saved › Deferrals (2) although listed under In and Out)');
+    await r.click('#rBody [data-part=new][data-sec=defer] h2'); ok(!(await r.getAttribute('#rBody [data-part=new][data-sec=defer]','class')).includes('collapsed') && (await r.getAttribute('#rBody [data-part=saved][data-sec=defer]','class')).includes('collapsed'),'Not saved › Deferrals opens on its own (Saved › Deferrals stays closed)'); await r.click('#rBody [data-part=new][data-sec=defer] h2');
     ok(L1.includes('new:cust') && !L1.includes('saved:cust'),'Summary: the customer edit (not saved) is in “Customer details changed”, shown to a Dev user');
     { const nd=await r.$$eval('#rBody [data-part=new][data-sec=defer] tbody tr',x=>x.length), sd=await r.$$eval('#rBody [data-part=saved][data-sec=defer] tbody tr',x=>x.length);
       ok(nd===2 && sd===4,`Summary: the deferral not saved is under Not saved (In + Out = ${nd} rows), the two saved ones under Saved (${sd} rows)`); }
@@ -822,8 +824,17 @@ const ok=(c,m)=>{ console.log((c?'PASS ':'FAIL ')+m); if(!c) process.exitCode=1;
     await r.click('#rKpis [data-fk=dock]');
     // after saving, everything is under Saved
     await r.click('#saveBtn'); await r.click('#modal [data-act=json]'); await r.waitForSelector('#repoMain'); await r.click('#repoMain'); await r.waitForTimeout(1200); await r.evaluate(()=>{ const m=document.getElementById('scrim'); m.classList.remove('on'); });
-    await r.evaluate(()=>window.__rpNav.show('plan')); await r.click('nav [data-tab=report]'); await r.click('#dbRep [data-dball]'); await r.waitForTimeout(200);
-    { const L=await lay(); ok(!L.some(x=>x.startsWith('new:')) && /Nothing to save/.test(await r.textContent('#rBody')) && L.includes('saved:cust'),'after Save: nothing under Not saved, every change under Saved'); }
+    await r.waitForTimeout(400);
+    { const L=await lay(); ok(!L.some(x=>x.startsWith('new:')) && /Nothing to save/.test(await r.textContent('#rBody')) && L.includes('saved:cust'),'after Save (Summary open, no click): nothing under Not saved, every change under Saved'); }
+    // a more recent plan is loaded on top of a change not saved (conflict merge): that change stays under Not saved
+    { await r.click('#dbRep [data-dball]'); const saved=await r.evaluate(()=>{ const w=window.__TREE.PLANS.week_46; const k=Object.keys(w).filter(k=>/\.json$/.test(k)).sort().pop(); return w[k].text; });
+      await r.clock.setFixedTime(new Date('2026-11-12T10:00:00')); await r.evaluate(()=>window.__rpNav.show('plan')); await defer('2026-11-11',false);
+      await r.evaluate(t=>{ window.__TREE.PLANS.week_46['2026-11-12_10.30.json']={text:t, mod:Date.now()+600000}; },saved); await r.evaluate(()=>__rpRepo.check()); await r.waitForTimeout(1300);
+      ok(/both/.test(await r.getAttribute('#saveSt','class')),'merge set-up: a more recent plan and a change not saved (red + yellow)');
+      await r.click('#saveSt'); await r.waitForSelector('#modal [data-act=load]'); await r.click('#modal [data-act=load]'); await r.waitForSelector('#modal [data-act=ok]');
+      await Promise.all([r.waitForEvent('load',{timeout:15000}).catch(()=>null), r.click('#modal [data-act=ok]')]); await enter(r,'Dana');
+      await r.click('nav [data-tab=report]'); await r.waitForTimeout(300); const L=await lay();
+      ok(/warn|both/.test(await r.getAttribute('#saveSt','class')) && L.includes('new:defer') && L.includes('saved:defer') && await r.$$eval('#rBody [data-part=new][data-sec=defer] tbody tr',x=>x.length)===2,'after the merge: my change not saved is under Not saved (In + Out), the changes of the plan under Saved ('+L.join(' ')+')'); }
     ok(!e13.length,'no script errors (Summary)'+(e13.length?': '+e13.join(' | '):'')); await c13.close(); }
   ok(!errs.length,'no script errors'+(errs.length?': '+errs.join(' | '):''));
   await b.close();
