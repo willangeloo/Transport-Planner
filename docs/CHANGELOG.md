@@ -21,6 +21,15 @@ What changed in each version, grouped as **Features**, **Bug fixes** and **Edits
 - **Dates:** every date in the HUB is shown as **DD.MM - Ddd** (e.g. `12.11 - Thu`), with the time after it where there is one (`12.11 - Thu 16:35`): day buttons, lists, histories, reports, the version panel, Upload Checking, the check-sheet PDF stamp. File names on disk keep their format (`RES_Thu 12.11.xlsx`, plan files `yyyy-mm-dd_HH.MM.json`); the text Day columns in exports (Summary, uplifts planned) show the new format; date cells stay real dates.
 - **Dates in POD “Deferred to which day?”** show the day as DD.MM - Ddd beside the date box, like Upload Checking.
 - **Sorting by date** follows the day order everywhere (POD and Uplift Control headings, Summary tables, including *Due on* and *Deferred from* of the orders waiting for a bay), never the alphabetical order of the text: `30.11` comes before `01.12`.
+- **Summary: Not saved / Saved.** The changes not saved yet (yellow light) are listed in a **Not saved** part at the top; below a line, the **Saved** part holds the changes already in the saved plan.
+- **Summary: filter boxes** beside the day buttons, with sub-boxes: Deferrals (In, Out), Allocations (Not allocated – awaiting a bay, Reallocated), Routes added, Orders inserted, Docket changes, P&W orders, Orders (the orders of the day, never changed by a filter) and Uplifts planned. A filter opens the sections with rows to show; clearing it closes them all.
+- **Summary › Docket type:** find any order of the day selected (by order number, customer or Ship To, with a list of the day's orders) and change its docket type.
+- **Summary › Uplifts planned:** Crew (driver + helper, truck), Planned **Auto / Manual** and a Products button that opens and closes each uplift's products.
+- **Summary sections** are always in this order and start collapsed: New routes · Reallocations between bays · Deferrals (Deferred In on a bay / awaiting a bay, Deferred Out) · Inserted orders · Uplifts planned · Docket type · Customer details changed. The order tables show a **Details** column (CS / EA / KEG and KGS); From / To show the bay and loading.
+- **Customer details changed** is shown to **Dev** users only, grouped by customer, with **Before** and **After** columns.
+- **Summary exports** follow the filters (Deferred In / Out too) and add a **Saved** yes / no column; orders awaiting a bay are exported too.
+- The **Summary** counter in the menu counts customer edits only for **Dev** users (the only ones who see them).
+- "Deferred — not on a bay yet" is now the *awaiting a bay* part of **Deferrals**; the docket finder moved from the top of the Summary into the **Docket type** section.
 
 ## v0.13.12 — 2026-12-08
 
