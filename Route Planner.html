@@ -2286,7 +2286,7 @@ function normalizeState(){
   });
   Object.keys(S.grp).forEach(u=>{ if(!ORD[u]) delete S.grp[u]; });
   Object.keys(S.dock).forEach(u=>{ if(!ORD[u]) delete S.dock[u]; });
-  S.log = S.log.filter(e=>!e.uids || e.uids.every(u=>ORD[u]));
+  S.log = S.log.filter(e=>e.undone || !e.uids || e.uids.every(u=>ORD[u]));   // v0.13.13: undone entries stay (history)
   S.log.forEach(e=>{
     if(e.toDay) e.toDay=fixDay(e.toDay);
     if(e.type!=='cust' && e.day) e.day=fixDay(e.day);
@@ -2360,11 +2360,45 @@ function uplProposals(){ return uplCalc().prop; }
 // v0.12.8: DONE ≠ COMPLETE. Done = the planner ticked a planned uplift as collected, but it is not credited to the customer yet (the warehouse has to confirm it): it stays in the report.
 // Complete = collected AND confirmed by the warehouse: the uplift is gone from the report (the archive).
 // v0.12.82: Done and Not done are checkboxes, kept in the plan. Before each change the previous status is kept, so ↶ Undo goes back to it (it leaves no line in the historic: the line of the change it undoes is taken out too)
-function uplSnap(u, act){ (u.stk=u.stk||[]).push({act, done:S.upl.done[u.no]?JSON.parse(JSON.stringify(S.upl.done[u.no])):null, conf:S.upl.conf[u.no]?JSON.parse(JSON.stringify(S.upl.conf[u.no])):null, man:S.upl.man[u.no]?JSON.parse(JSON.stringify(S.upl.man[u.no])):null, att:JSON.parse(JSON.stringify(u.att||[])), hlen:(u.hist||[]).length}); if(u.stk.length>20) u.stk.shift(); }
-function uplUndo(no){
-  if(!guard('edit','undo uplift status changes')) return; const u=S.upl.items[no]; if(!u||!u.stk||!u.stk.length) return; const z=u.stk.pop();
-  ['done','conf','man'].forEach(k=>{ if(z[k]) S.upl[k][no]=z[k]; else delete S.upl[k][no]; }); u.att=z.att; if(u.hist) u.hist.length=Math.min(u.hist.length,z.hlen);
-  if(!u.stk.length) delete u.stk; uplChanged(); toast(`Uplift ${no}: back to the previous status`); }
+// v0.13.13: every status step is kept (done / not done, confirm / unconfirm, by hand / back to automatic, cancel / restore): u.stk (last 20 steps) and
+// u.base = the status as it came from the report, taken at the first step and never dropped. The history lines a step writes carry its id (h.step):
+// ↶ Undo removes only those lines (comments and report lines stay).
+let UPL_STEP=null;
+function uplNow(u){ const c=x=>x==null?null:JSON.parse(JSON.stringify(x)), no=u.no; return {done:c(S.upl.done[no]), conf:c(S.upl.conf[no]), man:c(S.upl.man[no]), canc:c(S.upl.canc[no]), att:c(u.att||[]), cx:c(u.cx)}; }
+function uplSnap(u, act){
+  if((!u.stk||!u.stk.length) && !u.base) u.base=uplNow(u);
+  const z=Object.assign({act, id:'u'+Date.now().toString(36)+Math.random().toString(36).slice(2,6)}, uplNow(u), {hlen:(u.hist||[]).length});
+  (u.stk=u.stk||[]).push(z); if(u.stk.length>20) u.stk.shift();
+  UPL_STEP={no:u.no, id:z.id}; setTimeout(()=>{ UPL_STEP=null; },0);   // the history lines written by this step (same click) carry its id
+}
+const UPL_STEPK=['done','conf','man','canc','att','cx'];
+const uplNz = v => v==null||(Array.isArray(v)&&!v.length) ? '' : JSON.stringify(v,(k,x)=>k==='ts'||k==='by'?undefined:x);
+const uplSame = (a,b) => UPL_STEPK.every(k=>!(k in a)||!(k in b)||uplNz(a[k])===uplNz(b[k]));
+const uplStepTxt = z => ({nd:'Marked as not done', conf:'Allocation confirmed', unconf:'Confirmation removed', man:'Allocated by hand', auto:'Back to automatic', canc:'Auto allocation cancelled', rest:'Cancelled allocation restored', uncx:'Cancellation removed'})[z.act] || (z.done ? 'Done mark removed' : 'Marked as done');
+// ↶ Undo asks: previous status (the last step) or original status (as it came from the report: every step, listed) — nothing is asked when both are the same.
+// simple = unticking “Not done”: back to the previous status, no question
+function uplUndo(no, simple){
+  if(!guard('edit','undo uplift status changes')) return; const u=S.upl.items[no]; if(!u||!u.stk||!u.stk.length) return;
+  const top=u.stk[u.stk.length-1], B=u.base||u.stk[0];
+  if(simple || u.stk.length===1&&!u.base || uplSame(top,B)) return uplUndoTo(no,false);
+  const steps=u.stk.slice().reverse(), opt='style="display:block;width:100%;text-align:left;white-space:normal;margin-top:8px;padding:8px 10px"'; let did=false;
+  const li=l=>l.map(z=>`<li>${esc(uplStepTxt(z))}</li>`).join('');
+  openModal(`<div class="mh"><h2>Undo uplift ${esc(no)}</h2><div class="muted small">${esc([u.name,u.ship].filter(Boolean).join(' · '))} · ${steps.length} status change${steps.length>1?'s':''}</div></div>
+   <div class="mb"><div>Go back to which status?</div>
+    <button type="button" class="btn" ${opt} data-act="prev" id="undoPrev"><b>Go back to the previous status</b><div class="muted small">Undoes the last change only:</div><ul id="undoChainPrev" class="small" style="margin:4px 0 0 18px">${li(steps.slice(0,1))}</ul></button>
+    <button type="button" class="btn" ${opt} data-act="orig" id="undoOrig"><b>Go back to the original status</b><div class="muted small">As it came from the report — these changes are undone:</div><ul id="undoChainOrig" class="small" style="margin:4px 0 0 18px">${li(steps)}${u.base&&!uplSame(u.base,u.stk[0])?'<li>… and older changes</li>':''}</ul></button></div>
+   <div class="mf"><button class="btn" data-act="close">Cancel</button></div>`,
+   {onAct:a=>{ if(a!=='prev'&&a!=='orig') return; did=true; closeModal(); uplUndoTo(no,a==='orig'); }, onClose:()=>{ if(!did && curTab==='upl') renderUplCtl(); }});
+}
+function uplUndoTo(no, orig){
+  const u=S.upl.items[no]; if(!u||!u.stk||!u.stk.length) return;
+  const steps=orig?u.stk.splice(0):[u.stk.pop()], z=orig?(u.base||steps[0]):steps[0];
+  ['done','conf','man','canc'].forEach(k=>{ if(!(k in z)) return; if(z[k]!=null && !(Array.isArray(z[k])&&!z[k].length)) S.upl[k][no]=JSON.parse(JSON.stringify(z[k])); else delete S.upl[k][no]; });
+  u.att=JSON.parse(JSON.stringify(z.att||[])); if('cx' in z){ if(z.cx) u.cx=z.cx; else delete u.cx; }
+  if(u.hist){ const ids=new Set(steps.map(x=>x.id).filter(Boolean)), old=steps.filter(x=>!x.id);   // plans before v0.13.13: no ids, the history is cut where the step began
+    if(old.length) u.hist.length=Math.min(u.hist.length,...old.map(x=>x.hlen)); u.hist=u.hist.filter(h=>!h.step||!ids.has(h.step)); }
+  if(!u.stk.length){ delete u.stk; if(!u.base||uplSame(uplNow(u),u.base)) delete u.base; }
+  uplChanged(); toast(`Uplift ${no}: back to the ${orig?'original status (as it came from the report)':'previous status'}`); }
 function uplNotDone(no){
   if(!guard('edit','mark uplifts as not done')) return; const u=S.upl.items[no]; if(!u||u.closed) return; const x=uplCalc().plan[no];
   if(!x){ toast('Only a planned uplift can be marked as not done'); return; }
@@ -2378,7 +2412,7 @@ function uplNotDoneAsk(no){
    <div class="mf"><button class="btn" data-act="close" style="margin-right:auto">Back</button><button class="btn warn" data-act="cx" title="Not done, and the uplift is cancelled: it is not proposed or planned any more (kept in the historic; it can be restored)">Cancel the uplift</button><button class="btn pri" data-act="again" title="Not done: the uplift stays outstanding and can be matched with a new planning day">Try again</button></div>`,
    {onAct:a=>{ if(a==='again'){ closeModal(); uplNotDone(no); const v=S.upl.items[no]; if(v){ uplHist(v,'Try again — it can be matched with a new planning day'); uplChanged(); } }   /* v0.13.12: no Allocate window: only the status and the history change */ if(a==='cx'){ closeModal(); uplNotDone(no); const v=S.upl.items[no]; if(v){ v.cx={by:FOLDER.user||'', ts:new Date().toISOString()}; uplHist(v,'Uplift cancelled after not done — not planned any more'); uplChanged(); } } }});
 }
-function uplUncancel(no){ if(!guard('edit','restore uplifts')) return; const u=S.upl.items[no]; if(!u||!u.cx) return; delete u.cx; uplHist(u,'Cancellation removed — the uplift can be planned again'); uplChanged(); toast(`Uplift ${no} can be planned again`); }
+function uplUncancel(no){ if(!guard('edit','restore uplifts')) return; const u=S.upl.items[no]; if(!u||!u.cx) return; uplSnap(u,'uncx'); delete u.cx; uplHist(u,'Cancellation removed — the uplift can be planned again'); uplChanged(); toast(`Uplift ${no} can be planned again`); }
 function uplDone(no, on){
   if(!guard('edit','mark uplifts as done')) return; const u=S.upl.items[no]; if(!u||u.closed) return; const x=uplCalc().plan[no];
   if(on){ if(!x){ toast('Only a planned uplift (confirmed or by hand) can be marked as done'); return uplChanged(); } uplSnap(u,'done'); S.upl.done[no]={date:x.date, by:FOLDER.user||'', ts:new Date().toISOString()}; uplHist(u,'Marked as done — collected, not credited yet (the warehouse must confirm it)',{date:x.date, route:x.day&&x.load?uplBayTxt(x):uplRouteTxt(x)}); }
@@ -2388,7 +2422,7 @@ const ordinal = n => n===1?'1st':n===2?'2nd':n===3?'3rd':n+'th';
 const uplAttNo = u => ((u&&u.att)||[]).length+1;
 function uplMiss(u, x, why){ delete S.upl.done[u.no]; const route=x.day&&x.load?uplBayTxt(x):(x.route||''); (u.att=u.att||[]).push({date:x.date, load:x.load||'', route, manual:!!x.manual, by:x.by||'', ts:new Date().toISOString(), why});
   uplHist(u,`Not done on ${dayLbl(x.date)} (${ordinal(u.att.length)} attempt) — ${why}`,{date:x.date, route}); }
-function uplHist(u, what, extra){ (u.hist=u.hist||[]).push(Object.assign({ts:new Date().toISOString(), by:FOLDER.user||'', what}, extra||{})); if(u.hist.length>300) u.hist.splice(0,u.hist.length-300); }
+function uplHist(u, what, extra){ (u.hist=u.hist||[]).push(Object.assign({ts:new Date().toISOString(), by:FOLDER.user||'', what}, extra||{}, UPL_STEP&&UPL_STEP.no===u.no?{step:UPL_STEP.id}:{})); if(u.hist.length>300) u.hist.splice(0,u.hist.length-300); }
 // v0.12.8: an uplift is matched with a delivery ONLY by the same Ship To (address number) — never by the customer's address (some addresses are not accurate)
 // v0.12.6: the 1st and the 2nd attempt can never be on the same day. A “not done” mark on the very day the uplift is (again) planned or completed was a mistake of v0.12.4
 // (a report of that afternoon): the mark is removed — the history keeps both lines — and the day is not duplicated in Planned days.
@@ -2421,18 +2455,18 @@ function uplCalc(){
 function uplConfirm(nos, on, date){
   if(!guard('edit','confirm uplifts')) return 0; const cc=uplCalc(), pr=cc.prop, pl=cc.plan; let n=0;
   nos.forEach(no=>{ const u=S.upl.items[no]; if(!u||u.closed) return;
-    if(on){ const x=date?(cc.matches[no]||[]).find(m=>m.date===date):pr[no]; if(!x) return; if((u.att||[]).some(a=>a.date===x.date)) return; const old=pl[no]; if(old && old.date!==x.date){ uplMiss(u,old,'moved to another day'); delete S.upl.man[no]; } S.upl.canc[no]=(S.upl.canc[no]||[]).filter(d=>d!==x.date); if(!S.upl.canc[no].length) delete S.upl.canc[no]; S.upl.conf[no]={date:x.date, by:FOLDER.user||'', ts:new Date().toISOString()}; uplHist(u,'Allocation confirmed (auto)',{date:x.date, route:x.day&&x.load?uplBayTxt(x):''}); n++; }
-    else { if(!S.upl.conf[no]) return; const x=pl[no]; delete S.upl.conf[no]; delete S.upl.done[no]; uplHist(u,'Confirmation removed',{date:x?x.date:'', route:x&&x.day&&x.load?uplBayTxt(x):''}); n++; } });
+    if(on){ const x=date?(cc.matches[no]||[]).find(m=>m.date===date):pr[no]; if(!x) return; if((u.att||[]).some(a=>a.date===x.date)) return; uplSnap(u,'conf'); const old=pl[no]; if(old && old.date!==x.date){ uplMiss(u,old,'moved to another day'); delete S.upl.man[no]; } S.upl.canc[no]=(S.upl.canc[no]||[]).filter(d=>d!==x.date); if(!S.upl.canc[no].length) delete S.upl.canc[no]; S.upl.conf[no]={date:x.date, by:FOLDER.user||'', ts:new Date().toISOString()}; uplHist(u,'Allocation confirmed (auto)',{date:x.date, route:x.day&&x.load?uplBayTxt(x):''}); n++; }
+    else { if(!S.upl.conf[no]) return; uplSnap(u,'unconf'); const x=pl[no]; delete S.upl.conf[no]; delete S.upl.done[no]; uplHist(u,'Confirmation removed',{date:x?x.date:'', route:x&&x.day&&x.load?uplBayTxt(x):''}); n++; } });
   if(n) uplChanged(); return n;
 }
 // v0.12.7: the planner cancels an automatic match instead of confirming it: it is not proposed again for that day, and the cancellation stays in the historic
 function uplCancel(nos, date){
   if(!guard('edit','cancel uplift allocations')) return 0; const cc=uplCalc(); let n=0;
   nos.forEach(no=>{ const u=S.upl.items[no]; if(!u||u.closed) return; const x=date?(cc.matches[no]||[]).find(m=>m.date===date&&!m.cancelled):cc.prop[no]; if(!x||cc.plan[no]&&cc.plan[no].date===x.date) return;
-    (S.upl.canc[no]=S.upl.canc[no]||[]).push(x.date); uplHist(u,'Auto allocation cancelled',{date:x.date, route:x.day&&x.load?uplBayTxt(x):uplRouteTxt(x)}); n++; });
+    uplSnap(u,'canc'); (S.upl.canc[no]=S.upl.canc[no]||[]).push(x.date); uplHist(u,'Auto allocation cancelled',{date:x.date, route:x.day&&x.load?uplBayTxt(x):uplRouteTxt(x)}); n++; });
   if(n) uplChanged(); return n; }
 function uplRestore(no, date){ if(!guard('edit','restore uplift allocations')) return; const u=S.upl.items[no]; if(!u||!(S.upl.canc[no]||[]).includes(date)) return;
-  S.upl.canc[no]=S.upl.canc[no].filter(d=>d!==date); if(!S.upl.canc[no].length) delete S.upl.canc[no]; uplHist(u,'Cancellation removed — the match is to confirm again',{date}); uplChanged(); }
+  uplSnap(u,'rest'); S.upl.canc[no]=S.upl.canc[no].filter(d=>d!==date); if(!S.upl.canc[no].length) delete S.upl.canc[no]; uplHist(u,'Cancellation removed — the match is to confirm again',{date}); uplChanged(); }
 function uplOnDay(dk, plan){ const d=dayMap[dk]; if(!d) return []; const pl=plan||uplPlan(); return Object.values(pl).filter(x=>x.date===d.date && S.upl.items[x.no]).map(x=>Object.assign({u:S.upl.items[x.no]},x)); }
 const uplProducts = u => (u.lines||[]).map(l=>`${l.product||l.desc||'?'}${l.qty!=null?' ×'+l.qty:''}`).join(', ');
 const money = v => v==null||v==='' ? '' : (+v).toLocaleString('en-IE',{minimumFractionDigits:2,maximumFractionDigits:2});
@@ -3009,7 +3043,7 @@ function renderUplCtl(){
   const dayOpts=[...new Set(all.map(u=>u.closed?u.closed.date:(pl[u.no]?pl[u.no].date:'')).filter(Boolean))].sort(), stOpts=[...new Set(all.map(u=>u.status==null?'':String(u.status)).filter(Boolean))].sort((a,b)=>a-b);
   const filt=`<button type="button" id="ucFDay" class="secf mc-btn" data-mcopen="1" data-v="${esc(UC.fd)}" title="Filter by the day planned: opens a calendar" aria-haspopup="dialog">📅 ${esc(UC.fd==='none'?'No day (not planned)':UC.fd?dayLbl(UC.fd):'All days')} ▾</button><select id="ucFSt" class="secf" title="Filter by the status of the report (Next Status)"><option value="">All statuses</option>${stOpts.map(t=>`<option value="${esc(t)}" ${UC.fs===t?'selected':''}>Status ${esc(t)}</option>`).join('')}</select>`;
   const kpi=(f,n,t)=>`<div class="kpi click ${UC.f===f?'on2':''}" data-ucf="${f}"><b>${n}</b><span>${t}</span></div>`; const cnt=f=>all.filter(F[f]).length;
-  const undoBtn=u=>(!ro&&!u.closed&&u.stk&&u.stk.length)?` <button class="btn sm" data-uundo="${esc(u.no)}" title="Go back to the previous status (done / not done)">↶ Undo</button>`:'';
+  const undoBtn=u=>(!ro&&!u.closed&&u.stk&&u.stk.length)?` <button class="btn sm" data-uundo="${esc(u.no)}" title="Undo the last change of this uplift, or go back to its status as it came from the report">↶ Undo</button>`:'';
   const tr=u=>{ const x=pl[u.no], p=pr[u.no], cl=u.closed; let route, day;
     if(cl){ route=cl.route?`${esc(cl.route)}${cl.driver?`<div class="muted">${esc(cl.driver)}</div>`:''}`:'<span class="muted">—</span>'; day=`${cl.date?esc(dayLbl(cl.date)):'—'}<div><span class="flag">complete</span></div>`; }
     else if(x){ const li=x.day&&x.load?loadInfo(x.day,x.load):null; route=`<b>${esc(uplRouteTxt(x))}</b>${li?`<div class="muted">${esc([li.driver,li.helper].filter(Boolean).join(' + ')||'no driver')}</div>`:''}`;
@@ -3054,7 +3088,7 @@ function ucDaysHtml(cc, ro){
     const att=st==='miss'?`<b>${ordinal(n)}</b>`:`<b>${ordinal((u.att||[]).length+1)}</b>`;
     const lastMiss=st==='miss'&&n===(u.att||[]).length&&u.stk&&u.stk.length&&u.stk[u.stk.length-1].act==='nd';
     const ndc=st==='comp'?'':(st==='auto'||st==='man')?`<input type="checkbox" data-undone="${esc(u.no)}" ${ro?'disabled':''} title="Not collected on this day: it goes to the historic and can be planned again (next attempt)">`:st==='miss'?`<input type="checkbox" data-undone="${esc(u.no)}" checked ${ro||!lastMiss?'disabled':''} title="Not done — untick to go back to the previous status">`:'';
-    const undoB=(!ro&&u.stk&&u.stk.length&&(st==='auto'||st==='man'||lastMiss))?` <button class="btn sm" data-uundo="${esc(u.no)}" title="Go back to the previous status (done / not done)">↶ Undo</button>`:'';
+    const undoB=(!ro&&u.stk&&u.stk.length&&(st==='auto'||st==='man'||lastMiss))?` <button class="btn sm" data-uundo="${esc(u.no)}" title="Undo the last change of this uplift, or go back to its status as it came from the report">↶ Undo</button>`:'';
     const dnc=st==='comp'?'<span title="Complete: confirmed by the warehouse">✓</span>':(st==='auto'||st==='man')?`<input type="checkbox" data-udone="${esc(u.no)}" ${dn?'checked':''} ${ro?'disabled':''} title="Collected, not credited yet — the warehouse must confirm it">`:'';
     const act=ro||st==='comp'||st==='miss'?'':st==='canc'?`<button class="btn sm" data-ucr="${esc(u.no)}" title="Put the match back to confirm">Restore</button>`:st==='prop'?`<button class="btn sm pri" data-ucc="${esc(u.no)}">Confirm</button> <button class="btn sm" data-ucx="${esc(u.no)}" title="Cancel this automatic allocation: it is not proposed again for this day (kept in the historic)">Cancel</button>`:(st==='auto'?`<button class="btn sm" data-ucu="${esc(u.no)}">Unconfirm</button>`:`<button class="btn sm" data-uact="alloc" data-no="${esc(u.no)}">Allocate</button>`)+``;
     return `<tr class="${st==='miss'?'uc-miss':''}"><td>${st==='prop'&&!ro?`<input type="checkbox" data-ucs="${esc(u.no)}" ${UC.sel.has(u.no)?'checked':''}>`:''}</td><td><span class="upl-no">${esc(u.no)}</span>${ucToggle(u)}</td><td>${ucCust(u)}</td>
@@ -3089,7 +3123,7 @@ function openUplHist(no){
 $('tab-upl').addEventListener('click',e=>{
   const v=e.target.closest('[data-ucv]'); if(v){ UC.view=v.dataset.ucv; return renderUplCtl(); }
   const tg=e.target.closest('[data-uctg]'); if(tg){ const no=tg.dataset.uctg; UC.open.has(no)?UC.open.delete(no):UC.open.add(no); return renderUplCtl(); }
-  const ndx=e.target.closest('[data-undone]'); if(ndx){ if(ndx.checked){ ndx.checked=false; uplNotDoneAsk(ndx.dataset.undone); } else uplUndo(ndx.dataset.undone); return; }
+  const ndx=e.target.closest('[data-undone]'); if(ndx){ if(ndx.checked){ ndx.checked=false; uplNotDoneAsk(ndx.dataset.undone); } else uplUndo(ndx.dataset.undone,true); return; }
   const ucx=e.target.closest('[data-ucxr]'); if(ucx){ uplUncancel(ucx.dataset.ucxr); return; }
   const udx=e.target.closest('[data-uundo]'); if(udx){ uplUndo(udx.dataset.uundo); return; }
   const dnx=e.target.closest('[data-udone]'); if(dnx){ uplDone(dnx.dataset.udone, dnx.checked); return; }
@@ -3683,13 +3717,13 @@ function openUplAlloc(no){
      <div class="mf">${x&&x.manual?'<button class="btn" data-act="auto" style="margin-right:auto">Back to automatic</button>':''}<button class="btn" data-act="close">Cancel</button><button class="btn pri" data-act="ok" ${v.routes.some(r=>!r.deferred)?'':'disabled'}>Allocate</button></div>`,
      {onAct:a=>{ if(a==='auto'){ uplSetAuto(no); closeModal(); return; } if(a!=='ok') return; const ld=$('uaLoad').value; if(!ld) return;
        if((u.att||[]).some(a=>a.date===dayMap[dk].date)){ toast(`Uplift ${no} was not done on ${dayMap[dk].label}: choose another day (1st and 2nd attempt can't be on the same day)`); return; }
-       if(x && x.date!==dayMap[dk].date){ uplMiss(u,x,'allocated to another day'); delete S.upl.conf[no]; }
-       S.upl.man[no]={date:dayMap[dk].date, load:ld, by:FOLDER.user||'', ts:new Date().toISOString()}; (u.hist=u.hist||[]).push({ts:new Date().toISOString(), by:FOLDER.user||'', what:`Allocated by hand to ${dayMap[dk].label} · ${routeName(dk,ld)}`});
+       uplSnap(u,'man'); if(x && x.date!==dayMap[dk].date){ uplMiss(u,x,'allocated to another day'); delete S.upl.conf[no]; }
+       S.upl.man[no]={date:dayMap[dk].date, load:ld, by:FOLDER.user||'', ts:new Date().toISOString()}; uplHist(u,`Allocated by hand to ${dayMap[dk].label} · ${routeName(dk,ld)}`);
        closeModal(); uplChanged(); toast(`Uplift ${no} allocated to ${dayMap[dk].label} · ${routeName(dk,ld)}`); }});
     $('uaDay').onchange=e=>{ dk=e.target.value; draw(); }; };
   draw();
 }
-function uplSetAuto(no){ if(!guard('edit','change uplifts')) return; const u=S.upl.items[no]; if(!u||!S.upl.man[no]) return; delete S.upl.man[no]; delete S.upl.done[no]; (u.hist=u.hist||[]).push({ts:new Date().toISOString(), by:FOLDER.user||'', what:'Back to automatic'}); uplChanged(); toast(`Uplift ${no}: allocation by hand removed — its match with a delivery is to confirm in Uplift Control › Planned days`); }
+function uplSetAuto(no){ if(!guard('edit','change uplifts')) return; const u=S.upl.items[no]; if(!u||!S.upl.man[no]) return; uplSnap(u,'auto'); delete S.upl.man[no]; delete S.upl.done[no]; uplHist(u,'Back to automatic'); uplChanged(); toast(`Uplift ${no}: allocation by hand removed — its match with a delivery is to confirm in Uplift Control › Planned days`); }
 function uplChanged(){ save(); if(pInit) renderPlan(); if(curTab==='upl') renderUplCtl(); if(curTab==='report') renderReport(); if(curTab==='home') renderHome(); if(curTab==='print') renderPrint(); }
 document.addEventListener('click',e=>{ const b=e.target.closest('[data-uact]'); if(!b) return; const no=b.dataset.no, a=b.dataset.uact; if(pMap) pMap.closePopup();
   if(a==='alloc') return openUplAlloc(no);
@@ -3937,14 +3971,14 @@ function applyMove(keys,toLoad,reason,note){
 }
 function applyDefer(keys,date,toLoad,reason,note){
   const ts=new Date().toISOString();
-  if(!dayKeyForDate(date)){ if(!S.days.includes(date)) S.days.push(date); indexDays(); normalizeState(); buildDaySel(); }   // v0.13.11: any day not open yet is opened, so the orders show there at once
+  let opened=''; if(!dayKeyForDate(date)){ if(!S.days.includes(date)){ S.days.push(date); opened=date; } indexDays(); normalizeState(); buildDaySel(); }   /* v0.13.13: opened = undoing it closes the day again if nothing is left */   // v0.13.11: any day not open yet is opened, so the orders show there at once
   const dk=dayKeyForDate(date), toDay=dk||('@'+date);
   keys.forEach(k=>{
     const d=view.drops[k]; const prev=snapshot(d.uids); const fi=loadInfo(d.day,d.load);
     d.uids.forEach(u=>setCur(u,{day:toDay,load:dk?toLoad:null}));
     const ti=toLoad&&dk?loadInfo(dk,toLoad):null;
     logPush({id:S.seq++, ts, type:'defer', day:d.day, toDay, ship:d.ship, name:d.name, uids:d.uids.slice(), orders:d.uids.map(u=>ORD[u].o), kg:d.kg,
-      from:{bay:d.load?routeName(d.day,d.load):'Unassigned', load:fi.id, driver:fi.driver}, to: ti?{bay:routeName(dk,toLoad), load:ti.id, driver:ti.driver}:null, reason, note, prev, next:snapshot(d.uids)});
+      from:{bay:d.load?routeName(d.day,d.load):'Unassigned', load:fi.id, driver:fi.driver}, to: ti?{bay:routeName(dk,toLoad), load:ti.id, driver:ti.driver}:null, reason, note, prev, next:snapshot(d.uids), ...(opened?{opened}:{})});
   });
   P.sel.clear(); save(); renderPlan();
   toast(`${keys.length} drop${keys.length>1?'s':''} deferred to ${dayLbl(date)}${toLoad&&dk?' · '+routeName(dk,toLoad):''}`);
@@ -3962,7 +3996,9 @@ function openSplit(k){
    <div class="mf"><button class="btn" data-act="close">Cancel</button><button class="btn pri" data-act="ok" id="spOk" disabled>Split</button></div>`,
    {onAct:a=>{ if(a!=='ok'||$('spOk').disabled) return; const picked=[...$('modal').querySelectorAll('.olist input:checked')].map(i=>i.value); if(!picked.length||picked.length===d.uids.length) return;
       const rest=d.uids.filter(u=>!picked.includes(u)); const dn=$('spDkNew').dataset.v, dr=$('spDkOld').dataset.v; if(!dn||!dr) return;
-      const tag='s'+(S.seq++); picked.forEach(u=>S.grp[u]=tag); setDock(picked,dn,'Split — docket for the new line'); setDock(rest,dr,'Split — docket for the remaining line');
+      const tag='s'+(S.seq++), prevGrp={}, nextGrp={}; picked.forEach(u=>{ prevGrp[u]=S.grp[u]||null; S.grp[u]=tag; nextGrp[u]=tag; });
+      const sid=S.seq++; logPush({id:sid, ts:new Date().toISOString(), type:'split', day:d.day, ship:d.ship, name:d.name, uids:picked.slice(), orders:picked.map(u=>ORD[u].o), kg:picked.reduce((s,u)=>s+ORD[u].w,0), tag, rest:rest.slice(), prevGrp, nextGrp, prev:snapshot(picked), next:snapshot(picked), reason:'Split onto a separate line', note:''});   /* v0.13.13: logged, so it can be undone */
+      const n0=S.log.length; setDock(picked,dn,'Split — docket for the new line'); setDock(rest,dr,'Split — docket for the remaining line'); S.log.slice(n0).forEach(x=>{ x.part=sid; });   /* its docket lines are undone with it */
       save(); closeModal(); P.sel.clear(); renderPlan(); updateNav(); toast(`${picked.length} order${picked.length>1?'s':''} split onto a separate line · ${DOCK[dn]} / ${DOCK[dr]}`); }});
   const spChk=()=>{ const n=$('modal').querySelectorAll('.olist input:checked').length; $('spOk').disabled=!n||n===d.uids.length||!$('spDkNew').dataset.v||!$('spDkOld').dataset.v; };
   wireDock('spDkNew',spChk); wireDock('spDkOld',spChk);
@@ -3973,7 +4009,9 @@ function openSplit(k){
 function mergeDrop(k){
   if(!guard('edit','merge lines')) return;
   const d=view.drops[k]; if(!d||!d.grp) return;
-  d.uids.forEach(u=>delete S.grp[u]); save(); P.sel.clear(); renderPlan();
+  const sp=S.log.slice().reverse().find(x=>x.type==='split' && x.tag===d.grp && canUndo(x));   // v0.13.13: merging a split line = undoing that split (previous status, its docket lines too)
+  if(sp){ P.sel.clear(); undo(sp.id,{prev:true, edit:true, title:'Merge the lines back?', msg:'Orders merged back onto one line (the split is undone)'}); return; }
+  d.uids.forEach(u=>delete S.grp[u]); save(); P.sel.clear(); renderPlan();   /* a split of an old plan (not logged) */
   toast('Orders merged back onto one line'+(view.drops[(d.load||'')+'|'+d.ship+'|']?'':' (no other line on this bay — it stays on its own)'));
 }
 
@@ -4185,32 +4223,122 @@ function saveCustEdit(id,st){
 function afterCustChange(){ buildBaySel(); if(cInit) renderCustomers(false); if(pInit) renderPlan(); updateNav(); if(curTab==='report') renderReport(); }
 
 // ---------- undo ----------
-function canUndo(e){
-  if(e.type==='resupd') return false;
-  if(e.type==='cust') return JSON.stringify(S.cust[e.ship]||null)===JSON.stringify(e.nextOv||null);
-  if(e.type==='load') return false;
-  if(e.type==='dock') return e.uids.every(u=>ORD[u] && (S.dock[u]||null)===(e.nextDock[u]||null));
-  if(e.type==='route'){ const k=dayKeyForDate(e.date); return !k || !Object.values(ORD).some(o=>{ const c=curOf(o.uid); return c.day===k && c.load===e.load; }); }
-  return e.uids.every(u=>{ if(!ORD[u]) return false; const c=curOf(u), n=e.next[u]; return n && c.day===n.day && (c.load||null)===(n.load||null); });
+// v0.13.13: every Undo asks “original status” (as imported) or “previous status” (just before the change); no question when both are the same.
+// A change in the middle of a chain also undoes the later changes that depend on it (a later change to the same orders, a split of a moved line,
+// the orders put on a new route, …): they are listed inside the window before anything is done. Undone entries are NOT deleted: they stay in the log
+// marked e.undone={ts, by, mode:'prev'|'orig', ref:<id of the change the user undid>}, so a plan merge can see that a change was reverted.
+// The Summary, the counters and isNet() ignore undone entries. Old plans (no such marks) open as before.
+// An Undo on a split's docket line undoes the whole split; Planning › Merge of a split line = Undo of that split (previous status).
+// What an order's status is made of: o:<uid> = its place (day / bay) and its line (split), d:<uid> = its docket, c:<ship> = customer details, r:<day>|<load> = a new route.
+const UNDO_TYPES=['move','allocate','defer','add','dock','cust','route','split'], UNDO_O=['move','allocate','defer','add','split'];
+function canUndo(e){ if(!e||e.undone||!UNDO_TYPES.includes(e.type)) return false; if(e.type==='cust'||e.type==='route') return true; return !!(e.uids&&e.uids.length&&e.uids.every(u=>ORD[u])); }
+function undoKeys(e){
+  const own=new Set(), need=new Set(), U=e.uids||[];
+  if(UNDO_O.includes(e.type)) U.forEach(u=>own.add('o:'+u));
+  if(e.type==='dock'||e.type==='add') U.forEach(u=>own.add('d:'+u));
+  if(e.type==='cust') own.add('c:'+e.ship);
+  if(e.type==='route') own.add('r:'+e.day+'|'+e.load);
+  if(['move','allocate','defer','add'].includes(e.type)) ['prev','next'].forEach(p=>Object.values(e[p]||{}).forEach(n=>{ if(n&&n.load) need.add('r:'+n.day+'|'+n.load); }));
+  return {own, need};
 }
-function undo(id){
-  if(!guard('del','undo (remove) changes')) return;
-  const e=S.log.find(x=>x.id===id); if(!e||!canUndo(e)) return;
-  if(e.type==='cust'){ if(e.prevOv) S.cust[e.ship]=clone(e.prevOv); else delete S.cust[e.ship]; applyCust(e.ship); }
-  else if(e.type==='route'){ S.routes=S.routes.filter(r=>!(r.date===e.date && r.id===e.load)); S.log=S.log.filter(x=>x.id!==id); save(); afterDataChange(); renderReport(); toast('New route removed'); return; }
-  else if(e.type==='dock'){ e.uids.forEach(u=>{ if(e.prevDock[u]) S.dock[u]=e.prevDock[u]; else delete S.dock[u]; }); }
-  else if(e.type==='add'){ e.uids.forEach(u=>{ delete ORD[u]; delete S.cur[u]; delete S.grp[u]; delete S.dock[u]; }); S.added=S.added.filter(a=>!e.uids.includes(a.uid)); }
-  else e.uids.forEach(u=>setCur(u,e.prev[u]));
-  S.log=S.log.filter(x=>x.id!==id); save();
-  if(e.type==='cust') afterCustChange(); else { if(pInit) renderPlan(); }
-  renderReport(); updateNav(); toast('Change undone');
+const undoMeet=(a,b)=>{ for(const k of a) if(b.has(k)) return true; return false; };
+// the changes undone together with e (e included), oldest first. orig: also the earlier changes to the same things (an insert stays: its original is where it was inserted)
+function undoSet(e, orig){
+  const act=S.log.filter(canUndo).sort((a,b)=>a.id-b.id), K=new Map(act.map(x=>[x.id,undoKeys(x)])); if(!K.has(e.id)) K.set(e.id,undoKeys(e));
+  const set=new Map([[e.id,e]]), k0=K.get(e.id);
+  if(orig) act.forEach(x=>{ if(x.id<e.id && x.type!=='add' && undoMeet(K.get(x.id).own,k0.own)) set.set(x.id,x); });
+  act.forEach(x=>{ if(set.has(x.id)) return; const kx=K.get(x.id);
+    if([...set.values()].some(y=>y.id<x.id && (x.part===y.id || undoMeet(kx.own,K.get(y.id).own) || undoMeet(kx.need,K.get(y.id).own)))) set.set(x.id,x); });
+  return [...set.values()].sort((a,b)=>a.id-b.id);
+}
+// is the status just before e the original one (as imported)? then Undo asks nothing
+function undoPrevIsOrig(e){
+  const U=(e.uids||[]).filter(u=>ORD[u]);
+  if(e.type==='add'||e.type==='route') return true;
+  if(e.type==='cust') return !e.prevOv;
+  if(e.type==='dock') return U.every(u=>!(e.prevDock&&e.prevDock[u]));
+  const atBase=U.every(u=>{ const o=ORD[u], p=e.prev&&e.prev[u]; return !p || (p.day===o.day0 && String(p.load||'')===String(o.load0||'')); });
+  if(e.type==='split') return atBase && U.every(u=>!(e.prevGrp&&e.prevGrp[u]));
+  const k=undoKeys(e).own;   // a move of a line that was split before: the line is not the original one
+  return atBase && !S.log.some(x=>x.id<e.id && x.type==='split' && canUndo(x) && undoMeet(undoKeys(x).own,k));
+}
+function undoLine(x){
+  const who=x.type==='route'?`${x.bay||''} (load ${x.load})`:[x.name,x.ship].filter(Boolean).join(' · ');
+  const ords=(x.orders||[]).length?` · order${x.orders.length>1?'s':''} ${x.orders.join(', ')}`:'';
+  const to=x.type==='defer'?' → '+dayLabel(x.toDay):(x.type==='move'||x.type==='allocate'||x.type==='add')&&x.to?' → '+(x.to.bay||''):x.type==='dock'&&x.to?' → '+(DOCK[x.to.dk]||x.to.dk):x.type==='split'?' → own line':'';
+  return `${TYPE_LBL[x.type]||x.type} · ${who}${ords}${x.type==='cust'?'':' · '+dayLabel(x.day)}${to} · ${fmtTime(x.ts)}${x.by?' · '+x.by:''}`;
+}
+function undoStateTxt(e, orig){
+  const U=(e.uids||[]).filter(u=>ORD[u]), uniq=a=>[...new Set(a)].join(' | ')||'—', pos=(d,l)=>dayLabel(d)+' · '+(l?routeName(d,l):'no bay');
+  if(['move','allocate','defer'].includes(e.type)) return uniq(U.map(u=>{ if(orig) return pos(ORD[u].day0,ORD[u].load0); const p=e.prev&&e.prev[u]; return p?pos(p.day,p.load):'—'; }));
+  if(e.type==='split') return orig ? uniq(U.map(u=>pos(ORD[u].day0,ORD[u].load0)))+' · one line with the other orders'
+    : (e.prevGrp&&U.some(u=>e.prevGrp[u]) ? 'back on the split line they came from' : 'one line with the other orders');
+  if(e.type==='dock') return uniq(U.map(u=>DOCK[orig?dockBase(u):((e.prevDock&&e.prevDock[u])||dockBase(u))]));
+  if(e.type==='cust') return !orig&&e.prevOv?'the details before this edit':BASECUST[e.ship]?'the details of the customer master file':'not in the customer master';
+  return e.type==='add'?'order not inserted':e.type==='route'?'route not added':'—';
+}
+function undoMoreTxt(e, list){ const more=list.filter(x=>x.id!==e.id), nL=more.filter(x=>x.id>e.id).length, nE=more.length-nL;
+  return [nL?`${nL} later change${nL>1?'s depend':' depends'} on it and ${nL>1?'are':'is'} undone too`:'', nE?`${nE} earlier change${nE>1?'s':''} to the same ${e.type==='cust'?'customer':'orders'} ${nE>1?'are':'is'} undone too`:''].filter(Boolean).join('; '); }
+const undoListHtml=(e,list,id)=>`<ul id="${id}" class="small" style="margin:6px 0 0 18px;line-height:1.6">${list.filter(x=>x.id!==e.id).map(x=>`<li data-id="${x.id}">${esc(undoLine(x))}${x.id<e.id?' <span class="muted">(earlier)</span>':''}</li>`).join('')}</ul>`;
+// opts: {prev:true} = no question, go back to the previous status (Merge); edit:true = the Merge permission; title, msg = the window title and the message after
+function undo(id, opts){
+  opts=opts||{};
+  if(!guard(opts.edit?'edit':'del', opts.edit?'merge lines':'undo (remove) changes')) return;
+  let e=S.log.find(x=>x.id===id); if(!e) return;
+  if(e.part!=null && !e.undone){ const sp=S.log.find(x=>x.id===e.part && x.type==='split'); if(canUndo(sp)) e=sp; }   // a split's docket line: the whole split is undone
+  if(!canUndo(e)){ toast(e.undone?'This change was already undone':'This change can\'t be undone'); return; }
+  const lp=undoSet(e,false);
+  if(opts.prev || undoPrevIsOrig(e)){
+    if(lp.length===1) return undoRun(e,false,lp,opts.msg);
+    openModal(`<div class="mh"><h2>${esc(opts.title||`Undo ${lp.length} changes?`)}</h2><div class="muted small">${esc(undoLine(e))}</div></div>
+     <div class="mb"><div class="note warn">This change is in the middle: ${esc(undoMoreTxt(e,lp))}.</div>${undoListHtml(e,lp,'undoChain')}</div>
+     <div class="mf"><button class="btn" data-act="close">Cancel</button><button class="btn warn" data-act="go" id="undoGo">Undo ${lp.length} changes</button></div>`,
+     {onAct:a=>{ if(a!=='go') return; closeModal(); undoRun(e,false,lp,opts.msg); }});
+    return;
+  }
+  const lo=undoSet(e,true), opt='style="display:block;width:100%;text-align:left;white-space:normal;margin-top:8px;padding:8px 10px"';
+  const more=(l,id)=>l.length>1?`<div class="small" style="color:#b45309;margin-top:4px">${esc(undoMoreTxt(e,l))}:</div>${undoListHtml(e,l,id)}`:'';
+  openModal(`<div class="mh"><h2>Undo change</h2><div class="muted small">${esc(undoLine(e))}</div></div>
+   <div class="mb"><div>Go back to which status?</div>
+    <button type="button" class="btn" ${opt} data-act="prev" id="undoPrev"><b>Go back to the previous status</b><div class="muted small">Just before this change: ${esc(undoStateTxt(e,false))}</div>${more(lp,'undoChainPrev')}</button>
+    <button type="button" class="btn" ${opt} data-act="orig" id="undoOrig"><b>Go back to the original status</b><div class="muted small">As imported: ${esc(undoStateTxt(e,true))}</div>${more(lo,'undoChainOrig')}</button></div>
+   <div class="mf"><button class="btn" data-act="close">Cancel</button></div>`,
+   {onAct:a=>{ if(a!=='prev'&&a!=='orig') return; closeModal(); if(a==='orig') undoRun(e,true,lo); else undoRun(e,false,lp); }});
+}
+function undoApply(x){
+  const t=x.type;
+  if(t==='cust'){ if(x.prevOv) S.cust[x.ship]=clone(x.prevOv); else delete S.cust[x.ship]; applyCust(x.ship); }
+  else if(t==='route') S.routes=S.routes.filter(r=>!(r.date===x.date && r.id===x.load));
+  else if(t==='dock') x.uids.forEach(u=>{ if(!ORD[u]) return; if(x.prevDock&&x.prevDock[u]) S.dock[u]=x.prevDock[u]; else delete S.dock[u]; });
+  else if(t==='split') x.uids.forEach(u=>{ const g=x.prevGrp&&x.prevGrp[u]; if(g) S.grp[u]=g; else delete S.grp[u]; });
+  else if(t==='add'){ x.uids.forEach(u=>{ delete ORD[u]; delete S.cur[u]; delete S.grp[u]; delete S.dock[u]; }); S.added=S.added.filter(a=>!x.uids.includes(a.uid)); }
+  else x.uids.forEach(u=>{ if(ORD[u] && x.prev && x.prev[u]) setCur(u,x.prev[u]); });
+}
+// POD: an undone planning change is written to the order's POD history too (like the change itself, podPlanNote)
+function podUndoNote(x){ const P=S.pod; if(!P||!P.items||!x.orders) return; if(!['move','defer','allocate','add','dock','split'].includes(x.type)) return;
+  x.orders.forEach(o=>{ const it=P.items[String(o)]; if(!it) return; const to=x.to||{}; podHist(it,`Planning: undone ${x.type}${to.bay?' → '+to.bay:''}${x.toDay?' → '+x.toDay:''}`,{day:x.day||''}); }); }
+function undoRun(e, orig, list, msg){
+  const ts=new Date().toISOString(), by=(typeof FOLDER!=='undefined'&&FOLDER.user)||'';
+  list.slice().sort((a,b)=>b.id-a.id).forEach(x=>{ undoApply(x); x.undone={ts, by, mode:orig?'orig':'prev', ref:e.id}; try{ podUndoNote(x); }catch(_){} });   // newest first: each one puts back the status it found
+  if(orig) undoKeys(e).own.forEach(k=>{ const m=k[0], v=k.slice(2);   // what was not logged (old plans): the original status of those orders / that customer
+    if(m==='o'&&ORD[v]){ delete S.cur[v]; delete S.grp[v]; } else if(m==='d'&&ORD[v]) delete S.dock[v]; else if(m==='c'&&S.cust[v]){ delete S.cust[v]; applyCust(v); } });
+  // a day opened only by a deferral (no file, no route) is closed again when nothing is left on it
+  let dayGone=false; [...new Set(list.map(x=>x.opened).filter(Boolean))].forEach(dt=>{ if(!S.days.includes(dt) || uploadOf(dt) || S.routes.some(r=>r.date===dt)) return; const k=dayKeyForDate(dt);
+    if(k && Object.values(ORD).some(o=>curOf(o.uid).day===k)) return; S.days=S.days.filter(d=>d!==dt); dayGone=true; });
+  save();
+  const ty=new Set(list.map(x=>x.type));
+  if(ty.has('route')||dayGone) afterDataChange(); else if(pInit) renderPlan();
+  if(ty.has('cust')) afterCustChange();
+  renderReport(); updateNav();
+  toast(msg || (list.length>1?`${list.length} changes undone`:e.type==='route'?'New route removed':'Change undone')+(orig?' — back to the original status':''));
 }
 // v0.10.4: "Files loaded" entries are information, not planning changes — they don't count in the tab or the boxes
 // v0.13.03: the log keeps every step (history), but the Change report / counters only show what still DIFFERS from the original as imported:
 // a docket swapped and swapped back, an order moved back to its own bay / day, a customer edit reverted — they disappear from the report.
 function isNet(e){
-  if(e.undone) return false;   // v0.13.13: an undone record is history, not a change
-  if(e.type==='dock'){ if(!e.uids||!e.uids.every(u=>ORD[u])) return false; if(S.log.some(x=>x.type==='dock' && x.id>e.id && x.uids && x.uids.some(u=>e.uids.includes(u)))) return false;   // only the latest step of the same orders
+  if(e.undone) return false;   // v0.13.13: an undone change is history only
+  if(e.type==='split') return (e.uids||[]).some(u=>S.grp[u]===e.tag);
+  if(e.type==='dock'){ if(!e.uids||!e.uids.every(u=>ORD[u])) return false; if(S.log.some(x=>x.type==='dock' && !x.undone && x.id>e.id && x.uids && x.uids.some(u=>e.uids.includes(u)))) return false;   // only the latest step of the same orders
     return e.uids.some(u=>dockOf(u)!==dockBase(u)); }
   if(e.type==='move'||e.type==='allocate'||e.type==='defer'){ if(!e.uids) return true; return e.uids.some(u=>{ const o=ORD[u]; if(!o) return false; if(o.added) return true; const c=curOf(u); return c.day!==o.day0 || String(c.load||'')!==String(o.load0||''); }); }
   if(e.type==='cust') return !!S.cust[e.ship];
@@ -4814,6 +4942,7 @@ const SECTIONS=[
   {id:'add', title:'Inserted orders', icon:'＋', types:['add']},
   {id:'upl', title:'Uplifts planned', icon:'↩'},
   {id:'dock', title:'Docket type', icon:'🧾', types:['dock']},
+  {id:'split', title:'Split lines', icon:'✂', types:['split']},   // v0.13.13: a split is a change of its own (it can be undone even when no docket changed)
   {id:'cust', title:'Customer details changed', icon:'✎', types:['cust']},
 ];
 // v0.13.13: the filter boxes, right of the day selection. Clicking a box selects all its sub-boxes; a sub-box can be selected on its own.
@@ -4823,7 +4952,7 @@ const RFB=[
   {k:'alloc', lbl:'Allocations', subs:[{k:'alloc.pend',lbl:'Not allocated (awaiting a bay)'},{k:'alloc.move',lbl:'Reallocated'}]},
   {k:'route', lbl:'Routes added'}, {k:'add', lbl:'Orders inserted'}, {k:'dock', lbl:'Docket changes'}, {k:'pw', lbl:'P&W orders'}, {k:'orders', lbl:'Orders', info:true}, {k:'upl', lbl:'Uplifts planned'}];
 const rfbLeaves = b => b.subs ? b.subs.map(s=>s.k) : [b.k];
-const SEC_LEAVES={route:['route'], move:['alloc.move'], defer:['defer.in','defer.out','alloc.pend'], add:['add'], upl:['upl'], dock:['dock'], cust:[]};
+const SEC_LEAVES={route:['route'], move:['alloc.move'], defer:['defer.in','defer.out','alloc.pend'], add:['add'], upl:['upl'], dock:['dock'], split:['dock'], cust:[]};
 const secPicked = () => [...R.flt].some(k=>k!=='pw');          // a box that picks sections is on
 const secOn = id => !secPicked() || SEC_LEAVES[id].some(k=>R.flt.has(k));
 const defPartOn = pt => !secPicked() || (pt==='out' ? R.flt.has('defer.out') : pt==='inb' ? R.flt.has('defer.in') : R.flt.has('defer.in')||R.flt.has('alloc.pend'));
@@ -4834,10 +4963,10 @@ function savedTest(){ let sv=null, dirty=true; try{ if(EMB) return ()=>true; sv=
   if(!dirty) return ()=>true; if(!sv) return ()=>false;
   if(sv.seq!=null) return e=>e.id<sv.seq;
   return e=>!!sv.at && String(e.ts||'')<=String(sv.at); }
-const TYPE_LBL={load:'File loaded',dock:'Docket type',defer:'Deferred',move:'Reallocated',allocate:'Allocated (deferred)',add:'Inserted order',cust:'Customer edit',route:'New route',resupd:'Route details (RESOURCES)'};
+const TYPE_LBL={load:'File loaded',dock:'Docket type',defer:'Deferred',move:'Reallocated',allocate:'Allocated (deferred)',add:'Inserted order',cust:'Customer edit',route:'New route',resupd:'Route details (RESOURCES)',split:'Split line'};
 function logDays(e){ return [e.day, e.toDay].filter(Boolean); }
 function buildReportDaySel(){
-  const ks=[...new Set(S.log.filter(e=>e.type!=='cust').flatMap(logDays))].sort((a,b)=>(dateOfKey(a)||'').localeCompare(dateOfKey(b)||''));
+  const ks=[...new Set(S.log.filter(e=>e.type!=='cust'&&!e.undone).flatMap(logDays))].sort((a,b)=>(dateOfKey(a)||'').localeCompare(dateOfKey(b)||''));
   const all=[...new Set(ks.concat(DATA.days.map(d=>d.key)))].sort((a,b)=>(dateOfKey(a)||'').localeCompare(dateOfKey(b)||''));
   if(R.day && !dayMap[R.day] && !ks.includes(R.day)) R.day='';
   $('rDay').innerHTML=`<option value="">All days</option>`+all.map(k=>`<option value="${esc(k)}" ${k===R.day?'selected':''}>${esc(dayLabel(k))}</option>`).join('');
@@ -4862,7 +4991,7 @@ let CH={absorbed:new Set(), byOwner:{}, fin:new Map()};
 function deferChains(){
   const owner={}, lastU={}, absorbed=new Set(), byOwner={};
   S.log.slice().sort((a,b)=>a.id-b.id).forEach(e=>{
-    if(!e.uids || !e.uids.length || !['defer','allocate','move'].includes(e.type)) return;
+    if(e.undone || !e.uids || !e.uids.length || !['defer','allocate','move'].includes(e.type)) return;
     const o=owner[e.uids[0]];
     const follow = o!=null && e.uids.every(u=>owner[u]===o) && (e.type!=='defer' || (e.from && e.from.bay==='Unassigned'));
     if(follow){ absorbed.add(e.id); (byOwner[o]=byOwner[o]||[]).push(e); e.uids.forEach(u=>lastU[u]=e); return; }
@@ -4870,7 +4999,7 @@ function deferChains(){
     else e.uids.forEach(u=>{ delete owner[u]; delete lastU[u]; });   // moved on its own day: no longer part of a deferral
   });
   const fin=new Map();
-  S.log.forEach(e=>{ if(e.type!=='defer' || absorbed.has(e.id)) return;
+  S.log.forEach(e=>{ if(e.type!=='defer' || e.undone || absorbed.has(e.id)) return;
     const st={}; e.uids.forEach(u=>{ const src=(lastU[u] && byOwner[e.id] && byOwner[e.id].includes(lastU[u])) ? lastU[u] : e; const n=src.next&&src.next[u]; if(n) st[(n.day||'')+'|'+(n.load||'')]={day:n.day, load:n.load}; });
     fin.set(e.id, Object.values(st)); });
   CH={absorbed, byOwner, fin};
@@ -4894,7 +5023,7 @@ function sectionData(){
   const sortByDay=(a,b)=>(dateOfKey(a.day)||'').localeCompare(dateOfKey(b.day)||'')||((a.e||a).id||0)-((b.e||b).id||0);
   const secF=(id,rows,txt)=>{ const f=(R.f[id]||'').toLowerCase(); return f?rows.filter(x=>txt(x).includes(f)):rows; };
   const out={};
-  ['route','move','add','dock','cust'].forEach(id=>{ const sec=SECTIONS.find(s=>s.id===id);
+  ['route','move','add','dock','split','cust'].forEach(id=>{ const sec=SECTIONS.find(s=>s.id===id);
     const rows=L_.filter(e=>sec.types.includes(e.type)).sort(id==='cust'?(a,b)=>String(a.ship).localeCompare(String(b.ship))||a.id-b.id:sortByDay);
     out[id]={total:rows.length, rows:secF(id,rows,logText)}; });
   // Deferrals: Deferred In (on a bay / awaiting a bay) and Deferred Out. With a day selected: In = rescheduled to that day, Out = taken off that day.
@@ -4993,7 +5122,7 @@ function renderReport(){
   const act=R.flt.size>0||!!R.q, sig=JSON.stringify([[...R.flt].sort(),R.q,act?R.day:'']);
   if(sig!==R.fsig){ R.fsig=sig; R.open=new Set(act?SECTIONS.filter(s=>secOn(s.id)&&(s.id!=='cust'||dev)&&vis(s.id)>0).flatMap(s=>['new:'+s.id,'saved:'+s.id]):[]); }
   R.sel=new Set([...R.sel].filter(k=>D.defer.inp.some(r=>r.p.key===k)));
-  const undoBtn=(e,lbl)=>`<button class="btn sm no-print" data-undo="${e.id}" ${canUndo(e)?'':'disabled title="Later changes affect this — undo those first"'}>${lbl||'Undo'}</button>`;
+  const undoBtn=(e,lbl)=>`<button class="btn sm no-print" data-undo="${e.id}" ${canUndo(e)?'':'disabled'} title="Undo this change: back to the previous or the original status (later changes that depend on it are listed first)">${lbl||'Undo'}</button>`;
   const dayTd=k=>`<td data-s="${esc(dateOfKey(k)||'')}">${esc(dayLabel(k))}</td>`, tsTd=e=>`<td class="muted" data-s="${esc(e.ts)}">${fmtTime(e.ts)}${e.by?`<div>${userTag(e.by,'byflag')}</div>`:''}</td>`;
   const cust=e=>`<td><b>${esc(e.name)}</b><div class="muted">${esc(e.ship)}</div></td>`;
   const why=e=>`<td>${esc(e&&e.reason||'')}${e&&e.note?`<div class="muted">${esc(e.note)}</div>`:''}</td>`;
@@ -5019,6 +5148,8 @@ function renderReport(){
       row:e=>`<tr>${dayTd(e.day)}${cust(e)}${ords(e)}${detTd(e.uids,e.kg)}<td>${e.type==='allocate'?`<b>${esc(e.from.bay)}</b><div class="muted">deferred from ${esc(e.from.origin||'')}</div>`:bayLoad(e.from.bay,e.from.load)}</td><td>${bayLoad(e.to.bay,e.to.load)}</td>${why(e)}${tsTd(e)}<td>${undoBtn(e)}</td></tr>`},
     add:{head:['Day','Customer','Order','Details','Inserted on','Note','Logged',''],
       row:e=>`<tr>${dayTd(e.day)}${cust(e)}${ords(e)}${detTd(e.uids,e.kg)}<td>${bayLoad(e.to.bay,e.to.load)}</td><td>${esc(e.note||'—')}</td>${tsTd(e)}<td>${undoBtn(e)}</td></tr>`},
+    split:{head:['Day','Customer','Orders on the new line','Details','Line','Reason','Logged',''],
+      row:e=>`<tr>${dayTd(e.day)}${cust(e)}${ords(e)}${detTd(e.uids,e.kg)}<td>${(e.uids||[]).filter(u=>ORD[u]).slice(0,1).map(u=>{ const c=curOf(u); return '<b>'+esc(routeName(c.day,c.load))+'</b>'; }).join('')}<div class="muted">${(e.rest||[]).length} order${(e.rest||[]).length!==1?'s':''} stay on the first line</div></td>${why(e)}${tsTd(e)}<td>${undoBtn(e)}</td></tr>`},
     dock:{head:['Day','Customer','Orders','Details','Docket now','Reason','Logged',''],
       row:e=>`<tr>${dayTd(e.day)}${cust(e)}${ords(e)}${detTd(e.uids,e.kg)}<td><b>${esc(DOCK[e.to.dk]||e.to.dk)}</b>${e.from&&e.from.dk?`<div class="muted">was ${esc(DOCK[e.from.dk]||e.from.dk)}</div>`:''}</td>${why(e)}${tsTd(e)}<td>${undoBtn(e)}</td></tr>`}
   };
@@ -5871,7 +6002,7 @@ function download(name, content, type){
   document.body.appendChild(a); a.click(); setTimeout(()=>{ URL.revokeObjectURL(a.href); a.remove(); },1500);
 }
 function planSummary(st, ups){
-  const lg=((st&&st.log)||[]).filter(e=>e.type!=='load' && e.type!=='resupd'); const n=t=>lg.filter(e=>e.type===t).length;
+  const lg=((st&&st.log)||[]).filter(e=>e.type!=='load' && e.type!=='resupd' && !e.undone); const n=t=>lg.filter(e=>e.type===t).length;
   return {days:(ups||[]).map(u=>u.date?dayLbl(u.date):oldLbl(u.label)), changes:lg.filter(e=>e.type!=='cust'&&e.type!=='route').length, cust:n('cust'), routes:n('route'), total:lg.length};
 }
 function summaryHtml(sm){
@@ -7214,6 +7345,7 @@ window.__rpRepo={check:()=>checkRepo(), every:REPO_EVERY, state:()=>({newer:RW.n
 window.__rpUpl={plan:()=>uplPlan(), prop:()=>uplProposals(), matches:()=>uplCalc().matches, tot:(o,raw)=>prodOrderTot(o,raw), upc:()=>UPC, state:()=>S.upl, markers:()=>Object.keys(uMarkers), prod:()=>S.prod};
 window.__rpNav={show:t=>showTab(t)};
 window.__rpDates={nameDate:(n,w)=>nameDate(n,w), parseDateCell:v=>parseDateCell(v), dayLbl:d=>dayLbl(d), oldLbl:t=>oldLbl(t)};   /* v0.13.13: test hook for the date helpers */
+window.__rpUndo={log:()=>S.log, grp:()=>S.grp, cur:()=>S.cur, dock:()=>S.dock, days:()=>S.days, undo:id=>undo(id), editCust:id=>openCustEdit(id), pod:()=>S.pod};
 
 // ---------- boot ----------
 indexDays(); normalizeState(); save();

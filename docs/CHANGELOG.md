@@ -40,6 +40,15 @@ What changed in each version, grouped as **Features**, **Bug fixes** and **Edits
 - **User colours:** a Dev user can choose the colour of each user in Options › Users (new *Colour* column). It is saved in the company file (optional `color` key; old company files still open).
 - **Docket type tag:** one page-wide handler now covers every docket tag (any screen that shows one), so clicking it changes the docket type (same rules as before: Viewers can't, and the change is logged).
 - **User colours:** a colour equal to the group colour is not stored, so it follows role changes; Dev has a *Reset* button per user to go back to the group colour. Renaming a user keeps the colour.
+- **Undo asks where to go back to:** every Undo offers **Go back to the previous status** (just before the change) or **Go back to the original status** (as imported). When both are the same, nothing is asked. Both choices are in one window, and each one lists the other changes it also undoes.
+- **Undoing a change in the middle:** when later changes depend on the one being undone (a later move, split or docket change of the same orders, a deferral allocated on its new day, orders put on a new route, a later edit of the same customer), they are listed before anything is done and undone with it. Undo is no longer blocked by later changes.
+- **Uplift ↶ Undo** keeps every status change of an uplift (done / not done, confirm / unconfirm, allocated by hand / back to automatic, cancel / restore) and asks **previous status** (the last change) or **original status** (as it came from the report), unless both are the same. Unticking *Not done* still simply goes back one step.
+- **Summary › Split lines:** a split is a change of its own, listed with an Undo button (even when no docket changed).
+- **Undone changes stay in the plan's history:** they are marked as undone instead of being deleted, so a later plan merge can see the change was reverted. The Summary and its counters do not list them, and a docket change that was undone no longer hides the earlier one. Plans saved before open as before.
+- **Split:** Undo on a split's docket line undoes the whole split. **Merge** of a split line in Planning undoes that split (its docket lines go back too). A split from a plan saved before this version merges as before.
+- **Uplift history:** ↶ Undo removes only the history lines written by the changes it undoes; comments and report lines stay.
+- **POD:** an undone planning change is written to the order's POD history (*Planning: undone …*).
+- **Deferral to a day that was not open:** undoing it closes that day again when nothing is left on it (no file, no route).
 
 ## v0.13.12 — 2026-12-08
 
