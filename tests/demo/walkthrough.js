@@ -313,7 +313,7 @@ let fails=0, n=0; const ok=(c,m)=>{ console.log((c?'PASS ':'FAIL ')+m); if(!c){ 
   await switchTo('Jordan');
   await p.click('nav [data-tab=report]'); ok(!(await p.isVisible('[data-undo] >> nth=0')) && await p.isVisible('#rBody'),'User: no undo (cannot remove changes)');
   await p.click('nav [data-tab=options]'); ok((await p.textContent('#opt-files')).includes('DIPS_Plan_Fri.xlsx'),'Options › Files loaded lists every report loaded, incl. the replaced Friday'); await p.click('nav [data-tab=report]');
-  { const nav=+(await p.textContent('#navCount')); const real=await p.evaluate(()=>JSON.parse(localStorage.getItem('routePlannerBeta.v082.state')).log.filter(e=>e.type!=='load'&&e.type!=='resupd'&&e.type!=='split'&&!e.undone).length);   /* v0.13.13: a split is logged (shown through its docket lines); undone changes stay in the log */
+  { const nav=+(await p.textContent('#navCount')); const real=await p.evaluate(()=>JSON.parse(localStorage.getItem('routePlannerBeta.v082.state')).log.filter(e=>e.type!=='load'&&e.type!=='resupd'&&!e.undone).length);   /* v0.13.13: undone changes stay in the log */
     ok(nav===real && !(await p.$('[data-sec=load]')) && !(await p.$('[data-sec=res]')),'files loaded (now in Options) and resources edits are not in the change report or its count'); }
   await switchTo('Sam');
   await p.click('nav [data-tab=options]'); ok(!(await p.$('#opt-users')) && !(await p.$('#opt-users [data-ua]')) && await p.isVisible('#opt-customize'),'Manager: no user control (Master only)'); await p.click('#userBtn'); ok(!(await p.$('#modal [data-act=admin]')),'Manager: no “Manage users” in the user menu'); await p.keyboard.press('Escape'); await p.waitForTimeout(200);

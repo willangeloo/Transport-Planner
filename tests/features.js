@@ -417,17 +417,24 @@ const ok=(c,m)=>{ console.log((c?'PASS ':'FAIL ')+m); if(!c) process.exitCode=1;
         ok(await r.evaluate(n=>(__rpUpl.matches()[n]||[]).length===0 && !!__rpUpl.plan()[n],no2),'v0.13.11: an uplift marked done is not matched with other orders any more (it stays planned)');
         await r.click('[data-ucdf=dn]'); ok(await r.$$eval('table[data-tbl=upld] > tbody > tr:not(.uc-lines)',x=>x.length)===1,'box filter: done (1)'); await r.click('[data-ucdf=dn]');
         await r.click(`table[data-tbl=upld] [data-uact=hist][data-no="${no2}"]`); ok(/Marked as done — collected, not credited yet/.test(await r.textContent('#modal')),'the done mark is in the historic'); await r.click('#modal [data-act=close]');
-        // ↶ Undo: back to the previous status, and it leaves no line in the historic
-        await r.click(`table[data-tbl=upld] [data-uundo="${no2}"]`); await r.waitForTimeout(250);
+        // ↶ Undo: back to the previous status, and it leaves no line in the historic (v0.13.13: the uplift was confirmed after the report, so ↶ Undo asks first)
+        await r.click(`table[data-tbl=upld] [data-uundo="${no2}"]`); await r.waitForSelector('#undoPrev');
+        ok(await r.$$eval('#undoChainOrig li',x=>x.length)>=2 && /Marked as done/.test(await r.textContent('#undoChainPrev')),'v0.13.13: uplift ↶ Undo asks previous or original status (the confirmation and the done mark are both listed under original)');
+        await r.click('#undoPrev'); await r.waitForTimeout(250);
         ok(await r.evaluate(n=>!__rpUpl.state().done[n] && !(__rpUpl.state().items[n].hist||[]).some(h=>/Marked as done|Undo/.test(h.what)),no2),'↶ Undo goes back to the previous status and leaves nothing in the historic');
-        // v0.13.13: with two steps kept, ↶ Undo asks: previous status or original status (as it came from the report — every step is listed)
-        { const sel=`table[data-tbl=upld] [data-udone="${no2}"]`, ub=`table[data-tbl=upld] [data-uundo="${no2}"]`;
-          await r.check(sel); await r.waitForTimeout(250); await r.uncheck(sel); await r.waitForTimeout(250);
-          await r.click(ub); await r.waitForSelector('#undoOrig');
-          ok(!!(await r.$('#undoPrev')) && await r.$$eval('#undoChain li',x=>x.length)===2,'v0.13.13: uplift ↶ Undo with two steps asks previous or original status (both steps listed)');
-          await r.click('#undoPrev'); await r.waitForTimeout(250); ok(await r.evaluate(n=>!!__rpUpl.state().done[n] && __rpUpl.state().items[n].stk.length===1,no2),'… previous status: only the last step is undone (done again)');
-          await r.uncheck(sel); await r.waitForTimeout(250); await r.click(ub); await r.waitForSelector('#undoOrig'); await r.click('#undoOrig'); await r.waitForTimeout(250);
-          ok(await r.evaluate(n=>!__rpUpl.state().done[n] && !__rpUpl.state().items[n].stk && !(__rpUpl.state().items[n].hist||[]).some(h=>/Marked as done|Done mark removed/.test(h.what)),no2),'… original status: back to the status from the report, every step undone'); }
+        // v0.13.13: every status step is kept; “original” = as it came from the report; a step's history lines go with it, the others stay
+        { const sel=`table[data-tbl=upld] [data-udone="${no2}"]`, ub=`table[data-tbl=upld] [data-uundo="${no2}"]`, uu=`table[data-tbl=upld] [data-ucu="${no2}"]`, uc=`table[data-tbl=upld] [data-ucc="${no2}"]`;
+          const st=()=>r.evaluate(n=>{ const S=__rpUpl.state(), u=S.items[n]; return {conf:!!S.conf[n], done:!!S.done[n], stk:(u.stk||[]).length, base:!!u.base, free:(u.hist||[]).filter(h=>!h.step).length, tagged:(u.hist||[]).filter(h=>h.step).length}; },no2);
+          const free0=(await st()).free;
+          await r.click(uu); await r.waitForTimeout(250); await r.click(uc); await r.waitForTimeout(250); const n3=(await st()).stk;
+          await r.click(ub); await r.waitForTimeout(250); const s3=await st();
+          ok(n3>=3 && !(await r.evaluate(()=>document.getElementById('scrim').classList.contains('on'))) && !s3.conf && s3.stk===n3-1,'v0.13.13: uplift with 3+ steps where the previous status IS the original one: ↶ Undo asks nothing');
+          await r.click(uc); await r.waitForTimeout(250); await r.check(sel); await r.waitForTimeout(250);
+          await r.click(ub); await r.waitForSelector('#undoOrig'); ok(await r.$$eval('#undoChainPrev li',x=>x.length)===1 && await r.$$eval('#undoChainOrig li',x=>x.length)>=4,'… otherwise it asks: previous (the last change) or original (every change listed)');
+          await r.click('#undoPrev'); await r.waitForTimeout(250); ok(await r.evaluate(n=>!__rpUpl.state().done[n] && !!__rpUpl.state().conf[n],no2),'… previous status: only the done mark is undone (still confirmed)');
+          await r.check(sel); await r.waitForTimeout(250); await r.click(ub); await r.waitForSelector('#undoOrig'); await r.click('#undoOrig'); await r.waitForTimeout(250); const so=await st();
+          ok(!so.conf && !so.done && !so.stk && !so.base && so.tagged===0 && so.free===free0,'… original status: back to the status from the report; only the lines of the undone steps left the historic ('+so.free+' kept)');
+          await r.click(uc); await r.waitForTimeout(250); }
         await r.check(`table[data-tbl=upld] [data-udone="${no2}"]`); await r.waitForTimeout(250);
         await r.click('[data-ucv=sum]'); ok(/done/.test(await r.textContent(`#tab-upl table[data-tbl=upl] tbody tr:has([data-no="${no2}"])`)) && await r.$$eval('table[data-tbl=upl] [data-udone]',x=>x.length)===6,'the summary shows the done flag and a Done checkbox on each planned uplift');
         { const nos=async()=>r.$$eval('#tab-upl table[data-tbl=upl] > tbody > tr:not(.uc-lines) td:first-child .upl-no',x=>x.map(e=>e.textContent.trim())); const n0=(await nos()).length;
@@ -518,7 +525,7 @@ const ok=(c,m)=>{ console.log((c?'PASS ':'FAIL ')+m); if(!c) process.exitCode=1;
     // v0.12.82: Done / Not done are saved with the plan: ticking makes the icon red, ↶ Undo goes back (green again)
     await r.click('[data-ucc] >> nth=0'); await r.waitForTimeout(400); await r.check('[data-udone] >> nth=0'); await r.waitForTimeout(500);
     ok(/warn/.test(await r.getAttribute('#saveSt','class')),'ticking Done is a change to save: yellow icon');
-    await r.click('[data-uundo] >> nth=0'); await r.waitForTimeout(500); await r.click('[data-ucu] >> nth=0'); await r.waitForTimeout(500);
+    await r.click('[data-uundo] >> nth=0'); await r.waitForTimeout(500); if(await r.$('#undoPrev')){ await r.click('#undoPrev'); await r.waitForTimeout(400); } await r.click('[data-ucu] >> nth=0'); await r.waitForTimeout(500);
     ok(/ok/.test(await r.getAttribute('#saveSt','class')),'↶ Undo goes back to the previous status: green again');
     // v0.12.91: every 5 minutes the repository is looked at again; a more recent plan = red
     ok(await r.evaluate(()=>__rpRepo.every)===300000,'the repository is refreshed every 5 minutes');
@@ -824,58 +831,99 @@ const ok=(c,m)=>{ console.log((c?'PASS ':'FAIL ')+m); if(!c) process.exitCode=1;
     ok(!eA.length,'no script errors (upload from this computer)'+(eA.length?': '+eA.join(' | '):'')); await cA.close(); }
   // ---------- v0.13.13: Undo asks original / previous status; a change in the middle of a chain is undone with the later ones (listed first); undone entries stay in the log ----------
   { const cU=await demoContext(b,DEMO); const r=await cU.newPage(); const eU=[]; r.on('pageerror',e=>eU.push(e.message)); await r.goto('file://'+APP); ok(await enter(r,'Alex'),'Alex is in (undo)');
-    await r.evaluate(()=>window.__rpNav.show('plan')); await r.click('#uploadBtn'); await r.waitForSelector('input[name=fb]'); for(const k of ['DIPS_Plan','RES']) await r.check(`input[value="REPORTS/week_46/${k}_Mon.xlsx"]`);
-    await r.click('#fbOk'); await r.waitForSelector('[data-act=add]'); await r.click('[data-act=add]'); await r.waitForTimeout(500);
+    await r.evaluate(()=>window.__rpNav.show('plan')); await r.click('#uploadBtn'); await r.waitForSelector('input[name=fb]'); for(const wd of ['Mon','Fri']) for(const k of ['DIPS_Plan','RES']) await r.check(`input[value="REPORTS/week_46/${k}_${wd}.xlsx"]`);
+    await r.click('#fbOk'); await r.waitForSelector('[data-act=add]'); await r.click('[data-act=add]'); await r.waitForTimeout(600);
     await r.selectOption('#pDay','D2026-11-09'); await r.click('#expAll');
     // a customer with 2+ orders on one line
     const A=await r.evaluate(()=>{ const d=[...document.querySelectorAll('.route:not(.deferred) .drop:not(.dh)')].find(e=>/,/.test((e.querySelector('.c-ord')||{}).textContent||'')); const [load,ship]=d.dataset.k.split('|'); return {load,ship}; });
     const LOG=()=>r.evaluate(()=>JSON.parse(JSON.stringify(__rpUndo.log().filter(e=>e.type!=='load'))));
     const last=async()=>(await LOG()).slice(-1)[0];
     const modalOn=()=>r.evaluate(()=>document.getElementById('scrim').classList.contains('on'));
+    const plan=async()=>{ await r.evaluate(()=>window.__rpNav.show('plan')); await r.selectOption('#pDay','D2026-11-09'); await r.click('#expAll'); };
     const keyA=()=>r.$eval(`.drop[data-k$="|${A.ship}|"]`,e=>e.dataset.k);
-    const moveA=async()=>{ await r.click('#expAll'); const k=await keyA(); await r.check(`.drop[data-k="${k}"] [data-act=tick]`); await r.click('#hMove'); await r.waitForSelector('#mTo');
-      const to=await r.$eval('#mTo',(s,cur)=>[...s.options].find(o=>o.value&&!o.disabled&&o.value!==cur).value,k.split('|')[0]); await r.selectOption('#mTo',to); await r.click('#mOk'); await r.waitForTimeout(300); return (await last()).id; };
+    const tickA=async()=>{ await r.click('#expAll'); const k=await keyA(); await r.check(`.drop[data-k="${k}"] [data-act=tick]`); return k; };
+    const moveA=async(to0)=>{ const k=await tickA(); await r.click('#hMove'); await r.waitForSelector('#mTo');
+      const to=to0||await r.$eval('#mTo',(s,cur)=>[...s.options].find(o=>o.value&&!o.disabled&&o.value!==cur).value,k.split('|')[0]); await r.selectOption('#mTo',to); await r.click('#mOk'); await r.waitForTimeout(300); return (await last()).id; };
+    const splitA=async(dn,dr)=>{ await tickA(); await r.click('#hSplit'); await r.waitForSelector('#spOk'); await r.check('#modal .olist input >> nth=0'); await r.click(`#spDkNew [data-dkv=${dn}]`); await r.click(`#spDkOld [data-dkv=${dr}]`); await r.click('#spOk'); await r.waitForTimeout(300);
+      return (await LOG()).filter(e=>e.type==='split').slice(-1)[0]; };
     const undo=async id=>{ await r.evaluate(id=>__rpUndo.undo(id),id); await r.waitForTimeout(250); };
     const atBase=uids=>r.evaluate(u=>u.every(x=>!__rpUndo.cur()[x] && !__rpUndo.grp()[x]),uids);
     const navN=async()=>(await r.textContent('#navCount')).trim();
+    const summary=async()=>{ await r.click('nav [data-tab=report]'); await r.waitForTimeout(200); };
+    const ids=sel=>r.$$eval(sel,x=>x.map(e=>+e.dataset.id));
     // 1. previous = original: no question
     const m1=await moveA(); const U=(await last()).uids;
     await undo(m1); const e1=(await LOG()).find(e=>e.id===m1);
     ok(!(await modalOn()) && await atBase(U),'v0.13.13: Undo when the previous status IS the original one: nothing is asked, the orders are back');
     ok(e1 && e1.undone && e1.undone.mode==='prev' && e1.undone.ref===m1 && e1.undone.by==='Alex' && !!e1.undone.ts,'… the change is not deleted: it stays in the log marked undone {ts, by, mode, ref}');
-    await r.click('nav [data-tab=report]'); await r.waitForTimeout(200);
-    ok(await navN()==='0' && /No changes yet/.test(await r.textContent('#rBody')),'… and the Summary does not list it (no changes, count 0)');
-    await r.evaluate(()=>window.__rpNav.show('plan'));
-    // 2. two moves: Undo asks; Cancel keeps everything; previous = the bay of the first move
+    await summary(); ok(await navN()==='0' && /No changes yet/.test(await r.textContent('#rBody')),'… and the Summary does not list it (no changes, count 0)');
+    await plan();
+    // 2. two moves: Undo asks in ONE window; the earlier move is listed inside “original”; Cancel keeps everything
     const m2=await moveA(); const k2=await keyA(); const m3=await moveA();
-    await undo(m3); ok(await modalOn() && !!(await r.$('#undoPrev')) && !!(await r.$('#undoOrig')) && /also undoes 1 earlier change/.test(await r.textContent('#modal')),'a second move: Undo asks “Go back to the original status” or “Go back to the previous status”');
+    await undo(m3); ok(await modalOn() && !!(await r.$('#undoPrev')) && !!(await r.$('#undoOrig')) && (await ids('#undoOrig #undoChainOrig li')).join()===String(m2) && !(await r.$('#undoChainPrev')),'a second move: Undo asks “previous” or “original” status; the earlier move is listed inside the original option');
     await r.click('#modal [data-act=close]'); ok(!(await LOG()).some(e=>e.undone && e.id>m1),'… Cancel undoes nothing');
     await undo(m3); await r.click('#undoPrev'); await r.waitForTimeout(300);
     { const L=await LOG(); ok(!(await modalOn()) && (await keyA())===k2 && L.find(e=>e.id===m3).undone && !L.find(e=>e.id===m2).undone && await navN()==='1','… previous status: back to the bay of the first move (that move stays)'); }
-    // 3. original: the earlier change is listed and undone too
-    const m4=await moveA(); await undo(m4); await r.click('#undoOrig'); await r.waitForSelector('#undoGo');
-    ok(await r.$$eval('#undoChain li',x=>x.map(e=>+e.dataset.id).join())===String(m2) && /earlier/.test(await r.textContent('#undoChain')),'… original status: the earlier move of the same orders is listed before anything is undone');
-    await r.click('#undoGo'); await r.waitForTimeout(300);
-    { const L=await LOG(); ok(await atBase(U) && [m2,m4].every(id=>{ const e=L.find(x=>x.id===id); return e.undone && e.undone.mode==='orig' && e.undone.ref===m4; }) && await navN()==='0','… confirmed: the orders are back where they were imported, both moves marked undone (mode orig)'); }
+    // 3. original: one click undoes both moves
+    const m4=await moveA(); await undo(m4); await r.click('#undoOrig'); await r.waitForTimeout(300);
+    { const L=await LOG(); ok(!(await modalOn()) && await atBase(U) && [m2,m4].every(id=>{ const e=L.find(x=>x.id===id); return e.undone && e.undone.mode==='orig' && e.undone.ref===m4; }) && await navN()==='0','… original status: the orders are back where they were imported, both moves marked undone (mode orig)'); }
     // 4. a change in the middle of a chain: move, then split the moved line → undoing the move also undoes the split (listed first)
-    const m5=await moveA(); await r.click('#expAll'); const k5=await keyA(); await r.check(`.drop[data-k="${k5}"] [data-act=tick]`); await r.click('#hSplit'); await r.waitForSelector('#spOk');
-    await r.check('#modal .olist input >> nth=0'); await r.click('#spDkNew [data-dkv=PW]'); await r.click('#spDkOld [data-dkv=OFF]'); await r.click('#spOk'); await r.waitForTimeout(300);
-    { const L=await LOG(); const sp=L.find(e=>e.type==='split' && e.id>m5);
-      ok(!!sp && sp.uids.length===1 && await r.evaluate(u=>!!__rpUndo.grp()[u],sp.uids[0]) && L.some(e=>e.type==='dock' && e.part===sp.id),'a split is logged (with its docket line)');
+    const m5=await moveA(); const sp=await splitA('PW','OFF');
+    { const L=await LOG();
+      ok(!!sp && sp.id>m5 && sp.uids.length===1 && await r.evaluate(u=>!!__rpUndo.grp()[u],sp.uids[0]) && L.some(e=>e.type==='dock' && e.part===sp.id),'a split is logged (with its docket line)');
       await undo(m5); await r.waitForSelector('#undoGo');
-      ok(!(await r.$('#undoOrig')) && /in the middle/.test(await r.textContent('#modal')) && /Split line/.test(await r.textContent('#undoChain')) && (await r.$$eval('#undoChain li',x=>x.map(e=>+e.dataset.id))).includes(sp.id),'undoing the move asks no question (previous = original) but alerts: the later split is listed and undone too');
+      ok(!(await r.$('#undoOrig')) && /in the middle/.test(await r.textContent('#modal')) && /Split line/.test(await r.textContent('#undoChain')) && (await ids('#undoChain li')).includes(sp.id),'undoing the move asks no question (previous = original) but alerts: the later split is listed and undone too');
       await r.click('#undoGo'); await r.waitForTimeout(300);
       const L2=await LOG(); ok(await atBase(U) && await r.evaluate(u=>u.every(x=>!__rpUndo.dock()[x]),U) && L2.filter(e=>e.id>=m5).every(e=>e.undone && e.undone.ref===m5),'… confirmed: the move, the split and its docket are undone (the orders are on one line, where they were imported)'); }
+    // 4b. Undo on a split's docket line undoes the whole split
+    { await plan(); const s2=await splitA('PW','OFF'); const d2=(await LOG()).find(e=>e.type==='dock' && e.part===s2.id);
+      await undo(d2.id); await r.waitForSelector('#undoGo'); ok((await ids('#undoChain li')).join()===String(d2.id),'Undo on the docket line of a split: the whole split is undone (its docket line listed)');
+      await r.click('#undoGo'); await r.waitForTimeout(300); const L=await LOG(); ok([s2.id,d2.id].every(id=>L.find(e=>e.id===id).undone) && await atBase(U),'… the orders are on one line again'); }
+    // 4c. Planning › Merge of a split line = Undo of that split
+    { await plan(); const s3=await splitA('PW','OFF'); await r.click('#expAll'); const ks=await r.$eval(`.drop[data-k$="|${A.ship}|${s3.tag}"]`,e=>e.dataset.k); await r.check(`.drop[data-k="${ks}"] [data-act=tick]`); await r.click('#hMerge'); await r.waitForSelector('#undoGo');
+      ok(/Merge the lines back/.test(await r.textContent('#modal')),'Merge of a split line asks to undo that split (its docket line listed)'); await r.click('#undoGo'); await r.waitForTimeout(300);
+      ok((await LOG()).find(e=>e.id===s3.id).undone && await atBase(U),'… merged: the split is marked undone'); }
+    // 4d. a split with no docket change is a Summary line of its own; the real Summary Undo button undoes it
+    { await plan(); const s4=await splitA('OFF','OFF'); ok(!(await LOG()).some(e=>e.part===s4.id),'a split that changes no docket logs no docket line…');
+      await summary(); ok(await navN()==='1' && !!(await r.$(`[data-sec=split] [data-undo="${s4.id}"]`)),'… it is listed in the Summary (Split lines) with its Undo button');
+      await r.$eval(`#rBody [data-undo="${s4.id}"]`,e=>e.click()); await r.waitForTimeout(300);
+      ok(!(await modalOn()) && (await LOG()).find(e=>e.id===s4.id).undone && await navN()==='0' && await atBase(U),'… clicking the Summary Undo button undoes it (no question: previous = original)'); }
     // 5. a new route with orders on it: undoing the route also moves its orders back (listed first)
-    await r.evaluate(()=>window.__rpNav.show('plan')); await r.click('#newRouteBtn'); await r.waitForSelector('#nBay');
+    await plan(); await r.click('#newRouteBtn'); await r.waitForSelector('#nBay');
     for(const [id,v] of [['nLoad','74699977'],['nBay','BAY 99'],['nDriver','Undo Driver'],['nTruck','TRK-99']]){ await r.fill('#'+id,v); await r.dispatchEvent('#'+id,'input'); }
-    await r.click('#nOk'); await r.waitForTimeout(300); const rt=(await last()).id;
-    await r.click('#expAll'); const k6=await keyA(); await r.check(`.drop[data-k="${k6}"] [data-act=tick]`); await r.click('#hMove'); await r.waitForSelector('#mTo'); await r.selectOption('#mTo','74699977'); await r.click('#mOk'); await r.waitForTimeout(300); const m6=(await last()).id;
-    await undo(rt); await r.waitForSelector('#undoGo'); ok((await r.$$eval('#undoChain li',x=>x.map(e=>+e.dataset.id))).join()===String(m6) && (await last()).type==='move','a new route with orders on it: Undo lists the move onto it first');
+    await r.click('#nOk'); await r.waitForTimeout(300); const rt=(await last()).id; const m6=await moveA('74699977');
+    await undo(rt); await r.waitForSelector('#undoGo'); ok((await ids('#undoChain li')).join()===String(m6),'a new route with orders on it: Undo lists the move onto it first');
     await r.click('#undoGo'); await r.waitForTimeout(400);
     { const L=await LOG(); ok(await atBase(U) && [rt,m6].every(id=>L.find(e=>e.id===id).undone) && !(await r.$('#pRoutes .route:has-text("BAY 99")')),'… confirmed: the orders go back and the route is removed'); }
-    await r.click('nav [data-tab=report]'); await r.waitForTimeout(200);
-    { const L=await LOG(); ok(L.length>=9 && L.every(e=>e.undone) && await navN()==='0' && /No changes yet/.test(await r.textContent('#rBody')),'the log keeps every undone change ('+L.length+'); the Summary lists none of them'); }
+    // 6. docket changed twice: undo the last with “previous” → the first change shows again in the Summary
+    { await plan(); const sw=async()=>{ await r.click('#expAll'); const k=await keyA(); await r.$eval(`.drop[data-k="${k}"] [data-dkswap]`,e=>e.click()); await r.waitForTimeout(250); return (await last()).id; };
+      const d1=await sw(), d3=await sw(); await summary(); ok(await navN()==='0','docket changed twice (back to its type): no change in the Summary');
+      await undo(d3); ok(!!(await r.$('#undoPrev')),'… Undo of the second docket change asks previous or original'); await r.click('#undoPrev'); await r.waitForTimeout(300);
+      ok(await navN()==='1' && !!(await r.$(`[data-sec=dock] [data-undo="${d1}"]`)),'… previous status: the first docket change counts and shows again (the undone one is skipped)');
+      await r.$eval(`#rBody [data-undo="${d1}"]`,e=>e.click()); await r.waitForTimeout(300); ok(!(await modalOn()) && await navN()==='0','… the Summary Undo button of the first change: no question, back to the original docket'); }
+    // 7. customer edited twice
+    { const edit=async nm=>{ await r.evaluate(s=>__rpUndo.editCust(s),A.ship); await r.waitForSelector('#eName'); await r.fill('#eName',nm); await r.dispatchEvent('#eName','input'); await r.click('#modal [data-act=ok]'); await r.waitForTimeout(300); return (await last()).id; };
+      const c1=await edit('UNDO TEST NAME A'), c2=await edit('UNDO TEST NAME B');
+      await undo(c2); ok(!!(await r.$('#undoPrev')) && /the details before this edit/.test(await r.textContent('#undoPrev')),'customer edited twice: Undo of the second edit asks previous or original'); await r.click('#undoPrev'); await r.waitForTimeout(300);
+      await summary(); ok(/UNDO TEST NAME A/.test(await r.textContent('[data-sec=cust]')) && await navN()==='1','… previous status: the first edit stays');
+      await undo(c1); ok(!(await modalOn()) && await navN()==='0' && !(await r.$('[data-sec=cust]')),'… undoing the first edit: no question, back to the master file'); }
+    // 8. defer then allocate on the other day: undoing the deferral also undoes the allocation (listed first)
+    { await plan(); await tickA(); await r.click('#hDefer'); await r.waitForSelector('#dCal'); await r.click('#dCal [data-d="2026-11-13"]'); await r.click('#dOk'); await r.waitForTimeout(300); const df=(await last()).id;
+      await r.selectOption('#pDay','D2026-11-13'); await r.click('#expAll'); const kd=await r.$eval(`.route.deferred .drop[data-k$="|${A.ship}|"]`,e=>e.dataset.k); await r.check(`.drop[data-k="${kd}"] [data-act=tick]`); await r.click('#hMove'); await r.waitForSelector('#mTo');
+      await r.selectOption('#mTo',await r.$eval('#mTo',s=>[...s.options].find(o=>o.value&&!o.disabled).value)); await r.click('#mOk'); await r.waitForTimeout(300); const al=await last();
+      ok(al.type==='allocate','… the deferred orders are allocated on Friday');
+      await undo(df); await r.waitForSelector('#undoGo'); ok((await ids('#undoChain li')).join()===String(al.id),'undoing the deferral lists the allocation that depends on it');
+      await r.click('#undoGo'); await r.waitForTimeout(300); ok(await atBase(U),'… both undone: the orders are back on Monday'); }
+    // 9. a deferral that opened a day: undoing it closes the day again
+    { await plan(); await tickA(); await r.click('#hDefer'); await r.waitForSelector('#dCal'); await r.click('#dCal [data-d="2026-11-17"]'); await r.click('#dOk'); await r.waitForTimeout(300); const dg=await last();
+      ok(dg.opened==='2026-11-17' && (await r.evaluate(()=>__rpUndo.days())).includes('2026-11-17'),'a deferral to a day not open opens it (the change says so)');
+      await undo(dg.id); await r.waitForTimeout(300); ok(!(await r.evaluate(()=>__rpUndo.days())).includes('2026-11-17') && await atBase(U),'… undoing it closes that day again (nothing left on it, no file)'); }
+    await summary();
+    { const L=await LOG(); ok(L.length>=20 && L.every(e=>e.undone) && await navN()==='0' && /No changes yet/.test(await r.textContent('#rBody')),'the log keeps every undone change ('+L.length+'); the Summary lists none of them'); }
+    // 10. an old plan: a split line with no split in the log (before v0.13.13) still merges back
+    { await plan(); await r.evaluate(u=>{ __rpUndo.grp()[u]='s99999'; },U[0]); await plan();
+      const ko=await r.$eval(`.drop[data-k$="|${A.ship}|s99999"]`,e=>e.dataset.k); await r.check(`.drop[data-k="${ko}"] [data-act=tick]`); await r.click('#hMerge'); await r.waitForTimeout(300);
+      ok(!(await modalOn()) && await atBase(U),'an old plan (split not in the log): Merge still puts the orders back on one line'); }
     ok(!eU.length,'no script errors (undo)'+(eU.length?': '+eU.join(' | '):'')); await cU.close(); }
   // ---------- DONEGAL is only on the Customers tab ----------
   { const D2=path.join(TMP,'donegal'); fs.cpSync(DEMO,D2,{recursive:true});
