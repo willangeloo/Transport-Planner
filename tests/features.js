@@ -420,6 +420,14 @@ const ok=(c,m)=>{ console.log((c?'PASS ':'FAIL ')+m); if(!c) process.exitCode=1;
         // ↶ Undo: back to the previous status, and it leaves no line in the historic
         await r.click(`table[data-tbl=upld] [data-uundo="${no2}"]`); await r.waitForTimeout(250);
         ok(await r.evaluate(n=>!__rpUpl.state().done[n] && !(__rpUpl.state().items[n].hist||[]).some(h=>/Marked as done|Undo/.test(h.what)),no2),'↶ Undo goes back to the previous status and leaves nothing in the historic');
+        // v0.13.13: with two steps kept, ↶ Undo asks: previous status or original status (as it came from the report — every step is listed)
+        { const sel=`table[data-tbl=upld] [data-udone="${no2}"]`, ub=`table[data-tbl=upld] [data-uundo="${no2}"]`;
+          await r.check(sel); await r.waitForTimeout(250); await r.uncheck(sel); await r.waitForTimeout(250);
+          await r.click(ub); await r.waitForSelector('#undoOrig');
+          ok(!!(await r.$('#undoPrev')) && await r.$$eval('#undoChain li',x=>x.length)===2,'v0.13.13: uplift ↶ Undo with two steps asks previous or original status (both steps listed)');
+          await r.click('#undoPrev'); await r.waitForTimeout(250); ok(await r.evaluate(n=>!!__rpUpl.state().done[n] && __rpUpl.state().items[n].stk.length===1,no2),'… previous status: only the last step is undone (done again)');
+          await r.uncheck(sel); await r.waitForTimeout(250); await r.click(ub); await r.waitForSelector('#undoOrig'); await r.click('#undoOrig'); await r.waitForTimeout(250);
+          ok(await r.evaluate(n=>!__rpUpl.state().done[n] && !__rpUpl.state().items[n].stk && !(__rpUpl.state().items[n].hist||[]).some(h=>/Marked as done|Done mark removed/.test(h.what)),no2),'… original status: back to the status from the report, every step undone'); }
         await r.check(`table[data-tbl=upld] [data-udone="${no2}"]`); await r.waitForTimeout(250);
         await r.click('[data-ucv=sum]'); ok(/done/.test(await r.textContent(`#tab-upl table[data-tbl=upl] tbody tr:has([data-no="${no2}"])`)) && await r.$$eval('table[data-tbl=upl] [data-udone]',x=>x.length)===6,'the summary shows the done flag and a Done checkbox on each planned uplift');
         { const nos=async()=>r.$$eval('#tab-upl table[data-tbl=upl] > tbody > tr:not(.uc-lines) td:first-child .upl-no',x=>x.map(e=>e.textContent.trim())); const n0=(await nos()).length;
@@ -752,6 +760,61 @@ const ok=(c,m)=>{ console.log((c?'PASS ':'FAIL ')+m); if(!c) process.exitCode=1;
       return m.top>=k.bottom && m.left>=k.left-1 && s.top>=d.bottom && Math.abs(s.width-d.width)<4 && l.top>=m.bottom && l.top>=s.bottom; }),'Planning: Show on map is under the KPIs, the search box under the day buttons and as wide, then Routes & orders');
     ok(await q.evaluate(()=>{ const sd=document.querySelector('#tab-plan .side'); return getComputedStyle(document.querySelector('#tab-plan .list')).overflowY==='visible' && sd.scrollHeight>sd.clientHeight; }),'… and the whole left side scrolls as one page');
     ok(!eA.length,'no script errors (upload from this computer)'+(eA.length?': '+eA.join(' | '):'')); await cA.close(); }
+  // ---------- v0.13.13: Undo asks original / previous status; a change in the middle of a chain is undone with the later ones (listed first); undone entries stay in the log ----------
+  { const cU=await demoContext(b,DEMO); const r=await cU.newPage(); const eU=[]; r.on('pageerror',e=>eU.push(e.message)); await r.goto('file://'+APP); ok(await enter(r,'Alex'),'Alex is in (undo)');
+    await r.evaluate(()=>window.__rpNav.show('plan')); await r.click('#uploadBtn'); await r.waitForSelector('input[name=fb]'); for(const k of ['DIPS_Plan','RES']) await r.check(`input[value="REPORTS/week_46/${k}_Mon.xlsx"]`);
+    await r.click('#fbOk'); await r.waitForSelector('[data-act=add]'); await r.click('[data-act=add]'); await r.waitForTimeout(500);
+    await r.selectOption('#pDay','D2026-11-09'); await r.click('#expAll');
+    // a customer with 2+ orders on one line
+    const A=await r.evaluate(()=>{ const d=[...document.querySelectorAll('.route:not(.deferred) .drop:not(.dh)')].find(e=>/,/.test((e.querySelector('.c-ord')||{}).textContent||'')); const [load,ship]=d.dataset.k.split('|'); return {load,ship}; });
+    const LOG=()=>r.evaluate(()=>JSON.parse(JSON.stringify(__rpUndo.log().filter(e=>e.type!=='load'))));
+    const last=async()=>(await LOG()).slice(-1)[0];
+    const modalOn=()=>r.evaluate(()=>document.getElementById('scrim').classList.contains('on'));
+    const keyA=()=>r.$eval(`.drop[data-k$="|${A.ship}|"]`,e=>e.dataset.k);
+    const moveA=async()=>{ await r.click('#expAll'); const k=await keyA(); await r.check(`.drop[data-k="${k}"] [data-act=tick]`); await r.click('#hMove'); await r.waitForSelector('#mTo');
+      const to=await r.$eval('#mTo',(s,cur)=>[...s.options].find(o=>o.value&&!o.disabled&&o.value!==cur).value,k.split('|')[0]); await r.selectOption('#mTo',to); await r.click('#mOk'); await r.waitForTimeout(300); return (await last()).id; };
+    const undo=async id=>{ await r.evaluate(id=>__rpUndo.undo(id),id); await r.waitForTimeout(250); };
+    const atBase=uids=>r.evaluate(u=>u.every(x=>!__rpUndo.cur()[x] && !__rpUndo.grp()[x]),uids);
+    const navN=async()=>(await r.textContent('#navCount')).trim();
+    // 1. previous = original: no question
+    const m1=await moveA(); const U=(await last()).uids;
+    await undo(m1); const e1=(await LOG()).find(e=>e.id===m1);
+    ok(!(await modalOn()) && await atBase(U),'v0.13.13: Undo when the previous status IS the original one: nothing is asked, the orders are back');
+    ok(e1 && e1.undone && e1.undone.mode==='prev' && e1.undone.ref===m1 && e1.undone.by==='Alex' && !!e1.undone.ts,'… the change is not deleted: it stays in the log marked undone {ts, by, mode, ref}');
+    await r.click('nav [data-tab=report]'); await r.waitForTimeout(200);
+    ok(await navN()==='0' && /No changes yet/.test(await r.textContent('#rBody')),'… and the Summary does not list it (no changes, count 0)');
+    await r.evaluate(()=>window.__rpNav.show('plan'));
+    // 2. two moves: Undo asks; Cancel keeps everything; previous = the bay of the first move
+    const m2=await moveA(); const k2=await keyA(); const m3=await moveA();
+    await undo(m3); ok(await modalOn() && !!(await r.$('#undoPrev')) && !!(await r.$('#undoOrig')) && /also undoes 1 earlier change/.test(await r.textContent('#modal')),'a second move: Undo asks “Go back to the original status” or “Go back to the previous status”');
+    await r.click('#modal [data-act=close]'); ok(!(await LOG()).some(e=>e.undone && e.id>m1),'… Cancel undoes nothing');
+    await undo(m3); await r.click('#undoPrev'); await r.waitForTimeout(300);
+    { const L=await LOG(); ok(!(await modalOn()) && (await keyA())===k2 && L.find(e=>e.id===m3).undone && !L.find(e=>e.id===m2).undone && await navN()==='1','… previous status: back to the bay of the first move (that move stays)'); }
+    // 3. original: the earlier change is listed and undone too
+    const m4=await moveA(); await undo(m4); await r.click('#undoOrig'); await r.waitForSelector('#undoGo');
+    ok(await r.$$eval('#undoChain li',x=>x.map(e=>+e.dataset.id).join())===String(m2) && /earlier/.test(await r.textContent('#undoChain')),'… original status: the earlier move of the same orders is listed before anything is undone');
+    await r.click('#undoGo'); await r.waitForTimeout(300);
+    { const L=await LOG(); ok(await atBase(U) && [m2,m4].every(id=>{ const e=L.find(x=>x.id===id); return e.undone && e.undone.mode==='orig' && e.undone.ref===m4; }) && await navN()==='0','… confirmed: the orders are back where they were imported, both moves marked undone (mode orig)'); }
+    // 4. a change in the middle of a chain: move, then split the moved line → undoing the move also undoes the split (listed first)
+    const m5=await moveA(); await r.click('#expAll'); const k5=await keyA(); await r.check(`.drop[data-k="${k5}"] [data-act=tick]`); await r.click('#hSplit'); await r.waitForSelector('#spOk');
+    await r.check('#modal .olist input >> nth=0'); await r.click('#spDkNew [data-dkv=PW]'); await r.click('#spDkOld [data-dkv=OFF]'); await r.click('#spOk'); await r.waitForTimeout(300);
+    { const L=await LOG(); const sp=L.find(e=>e.type==='split' && e.id>m5);
+      ok(!!sp && sp.uids.length===1 && await r.evaluate(u=>!!__rpUndo.grp()[u],sp.uids[0]) && L.some(e=>e.type==='dock' && e.part===sp.id),'a split is logged (with its docket line)');
+      await undo(m5); await r.waitForSelector('#undoGo');
+      ok(!(await r.$('#undoOrig')) && /in the middle/.test(await r.textContent('#modal')) && /Split line/.test(await r.textContent('#undoChain')) && (await r.$$eval('#undoChain li',x=>x.map(e=>+e.dataset.id))).includes(sp.id),'undoing the move asks no question (previous = original) but alerts: the later split is listed and undone too');
+      await r.click('#undoGo'); await r.waitForTimeout(300);
+      const L2=await LOG(); ok(await atBase(U) && await r.evaluate(u=>u.every(x=>!__rpUndo.dock()[x]),U) && L2.filter(e=>e.id>=m5).every(e=>e.undone && e.undone.ref===m5),'… confirmed: the move, the split and its docket are undone (the orders are on one line, where they were imported)'); }
+    // 5. a new route with orders on it: undoing the route also moves its orders back (listed first)
+    await r.evaluate(()=>window.__rpNav.show('plan')); await r.click('#newRouteBtn'); await r.waitForSelector('#nBay');
+    for(const [id,v] of [['nLoad','74699977'],['nBay','BAY 99'],['nDriver','Undo Driver'],['nTruck','TRK-99']]){ await r.fill('#'+id,v); await r.dispatchEvent('#'+id,'input'); }
+    await r.click('#nOk'); await r.waitForTimeout(300); const rt=(await last()).id;
+    await r.click('#expAll'); const k6=await keyA(); await r.check(`.drop[data-k="${k6}"] [data-act=tick]`); await r.click('#hMove'); await r.waitForSelector('#mTo'); await r.selectOption('#mTo','74699977'); await r.click('#mOk'); await r.waitForTimeout(300); const m6=(await last()).id;
+    await undo(rt); await r.waitForSelector('#undoGo'); ok((await r.$$eval('#undoChain li',x=>x.map(e=>+e.dataset.id))).join()===String(m6) && (await last()).type==='move','a new route with orders on it: Undo lists the move onto it first');
+    await r.click('#undoGo'); await r.waitForTimeout(400);
+    { const L=await LOG(); ok(await atBase(U) && [rt,m6].every(id=>L.find(e=>e.id===id).undone) && !(await r.$('#pRoutes .route:has-text("BAY 99")')),'… confirmed: the orders go back and the route is removed'); }
+    await r.click('nav [data-tab=report]'); await r.waitForTimeout(200);
+    { const L=await LOG(); ok(L.length>=9 && L.every(e=>e.undone) && await navN()==='0' && /No changes yet/.test(await r.textContent('#rBody')),'the log keeps every undone change ('+L.length+'); the Summary lists none of them'); }
+    ok(!eU.length,'no script errors (undo)'+(eU.length?': '+eU.join(' | '):'')); await cU.close(); }
   // ---------- DONEGAL is only on the Customers tab ----------
   { const D2=path.join(TMP,'donegal'); fs.cpSync(DEMO,D2,{recursive:true});
     const edit=(rel,fn)=>{ const f=path.join(D2,rel); const wb=XLSX.readFile(f); const n=wb.SheetNames[0]; const rows=XLSX.utils.sheet_to_json(wb.Sheets[n],{header:1}); fn(rows); wb.Sheets[n]=XLSX.utils.aoa_to_sheet(rows); XLSX.writeFile(wb,f); };

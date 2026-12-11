@@ -4,6 +4,16 @@ What changed in each version, grouped as **Features**, **Bug fixes** and **Edits
 
 > Versions before 0.9.1 were built before this repository existed. They contained company data, so they aren't published or documented here.
 
+## Unreleased
+
+### Features
+- **Undo asks where to go back to:** every Undo offers **Go back to the previous status** (just before the change) or **Go back to the original status** (as imported). When both are the same, nothing is asked. Uplift **↶ Undo** does the same when an uplift has more than one change (original = as it came from the report).
+- **Undoing a change in the middle:** when later changes depend on the one being undone (a later move, split or docket change of the same orders, orders put on a new route, a later edit of the same customer), a window lists every change that will be undone with it before anything is done. Undo is no longer blocked by later changes.
+
+### Edits
+- **Undone changes stay in the plan's history:** they are marked as undone instead of being deleted, so a later plan merge can see the change was reverted. The Summary and its counters do not list them. Plans saved before open as before.
+- **Split** is now logged (with the docket of each line), so it can be undone like any other change. It is not listed in the Summary on its own (its docket lines are).
+
 ## v0.13.12 — 2026-12-08
 
 Follow-up of task 13.11.
