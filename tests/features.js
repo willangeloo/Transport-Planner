@@ -960,7 +960,7 @@ const ok=(c,m)=>{ console.log((c?'PASS ':'FAIL ')+m); if(!c) process.exitCode=1;
     // a more recent plan is loaded on top of a change not saved (conflict merge): that change stays under Not saved
     { await r.click('#dbRep [data-dball]'); const saved=await r.evaluate(()=>{ const w=window.__TREE.PLANS.week_46; const k=Object.keys(w).filter(k=>/\.json$/.test(k)).sort().pop(); return w[k].text; });
       await r.clock.setFixedTime(new Date('2026-11-12T10:00:00')); await r.evaluate(()=>window.__rpNav.show('plan')); await defer('2026-11-11',false);
-      await r.evaluate(t=>{ window.__TREE.PLANS.week_46['2026-11-12_10.30.json']={text:t, mod:Date.now()+600000}; },saved); await r.evaluate(()=>__rpRepo.check()); await r.waitForTimeout(1300);
+      await r.evaluate(t=>{ window.__TREE.PLANS.week_46['2026-11-12_10.30.json']={text:t.replace(/"savedAt":"[^"]*"/,'"savedAt":"2026-11-12T10:30:00.000Z"'), mod:Date.now()+600000}; },saved);   /* a copy with the same savedAt is the same plan (header-lights): give it a newer one */ await r.evaluate(()=>__rpRepo.check()); await r.waitForTimeout(1300);
       ok(/both/.test(await r.getAttribute('#saveSt','class')),'merge set-up: a more recent plan and a change not saved (red + yellow)');
       await r.click('#saveSt'); await r.waitForSelector('#modal [data-act=load]'); await r.click('#modal [data-act=load]'); await r.waitForSelector('#modal [data-act=ok]');
       await Promise.all([r.waitForEvent('load',{timeout:15000}).catch(()=>null), r.click('#modal [data-act=ok]')]); await enter(r,'Dana');
