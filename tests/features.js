@@ -533,7 +533,7 @@ const ok=(c,m)=>{ console.log((c?'PASS ':'FAIL ')+m); if(!c) process.exitCode=1;
     ok(await r.evaluate(()=>{ const e=document.getElementById('saveSt'), on=c=>+getComputedStyle(e.querySelector('i.'+c)).opacity===1; return e.querySelectorAll('i').length===3 && on('r') && !on('y') && !on('g'); }),'traffic light: only red on when a more recent plan exists');
     await r.click('[data-ucc] >> nth=0'); await r.waitForTimeout(500);
     ok(await r.evaluate(()=>{ const e=document.getElementById('saveSt'), on=c=>+getComputedStyle(e.querySelector('i.'+c)).opacity===1; return /both/.test(e.className) && on('r') && on('y') && !on('g'); }),'traffic light: yellow and red on = a more recent plan AND changes to save');
-    await r.click('#saveSt'); await r.waitForSelector('#modal [data-act=keep]'); { const t=await r.textContent('#modal'); ok(/Keep doing changes/.test(t) && /Load the most recent plan/.test(t) && /needs review/.test(t),'red + yellow: the window offers the three ways (keep working, load the most recent plan, save as needs review)'); }
+    await r.click('#saveSt'); await r.waitForSelector('#modal [data-act=keep]'); { const t=await r.textContent('#modal'); ok(/Continue/.test(t) && /Load it/.test(t) && /needs review/.test(t),'red + yellow: the window offers the three ways (continue, load it, save as needs review)'); }
     await r.click('#modal [data-act=keep]'); await r.click('[data-ucu] >> nth=0'); await r.waitForTimeout(500);
     await r.click('#openBtn'); await r.waitForSelector('#saveNote'); ok(/more recent plan/.test(await r.textContent('#saveNote')),'the window of plans says which plan is more recent'); await r.click('#modal [data-act=close]');
     ok(!e11.length,'no script errors (v0.12.81)'+(e11.length?': '+e11.join(' | '):'')); await c11.close(); }
@@ -567,6 +567,68 @@ const ok=(c,m)=>{ console.log((c?'PASS ':'FAIL ')+m); if(!c) process.exitCode=1;
     await m.selectOption(`[data-ua="role:${ix.casey}"]`,'DEV'); await m.click('#opt-users [data-act=save]'); await m.waitForTimeout(800);
     ok(await m.evaluate(()=>Object.entries(window.__TREE.MASTER_DATA).some(([k,v])=>/\.json$/.test(k)&&/"name": "Casey",\s*"role": "DEV"/.test(v.text||''))),'Master: Casey is now in the Dev group (saved in users.json)');
     await c13.close(); }
+  // ---------- v0.13.13: conflicts decided with the log (rules, conflict table, needs review, TESTS environment) ----------
+  { const D7=path.join(TMP,'conflicts'); fs.cpSync(DEMO,D7,{recursive:true}); const uf=path.join(D7,'MASTER_DATA','users.json'); const uj=JSON.parse(fs.readFileSync(uf,'utf8'));
+    if(!uj.users.some(u=>u.name==='Dana')) uj.users.push({name:'Dana',role:'DEV',path:uj.users[0].path}); fs.writeFileSync(uf,JSON.stringify(uj,null,2));
+    const cfCases=require('./lib/conflict-cases');
+    // one run: load Thursday, save the plan (in MAIN or TESTS), move two drops, then a colleague's more recent plan arrives that moved one of them elsewhere
+    const run=async(user,repo)=>{ const cx=await demoContext(b,D7); const r=await cx.newPage(); const er=[]; r.on('pageerror',e=>er.push(e.message)); await r.goto('file://'+APP); ok(await enter(r,user),`${user} is in (conflicts, ${repo})`);
+      const plans=()=>r.evaluate(rp=>{ const base=rp==='test'?(window.__TREE.TESTS||{}).PLANS:window.__TREE.PLANS; const out=[]; Object.entries(base||{}).forEach(([w,x])=>Object.keys(x).forEach(f=>{ if(/\.json$/.test(f)) out.push(w+'/'+f); })); return out; },repo);
+      const pickRepo=async()=>{ if(user==='Dana'){ await r.waitForSelector(repo==='test'?'#repoTest':'#repoMain'); await r.click(repo==='test'?'#repoTest':'#repoMain'); } };
+      await r.click('#reportsBtn'); await r.waitForSelector('input[name=fb]'); for(const k of ['DIPS_Plan','RES']) await r.check(`input[value="REPORTS/week_46/${k}_Thu.xlsx"]`); await r.click('#fbOk'); await r.waitForSelector('[data-act=add]'); await r.click('[data-act=add]'); if(user==='Dana') await r.waitForSelector('#repoMain',{timeout:2500}).then(()=>r.click('#repoMain')).catch(()=>{}); await r.waitForTimeout(1200);
+      await r.evaluate(()=>document.getElementById('scrim').classList.remove('on'));
+      await r.click('#saveBtn'); await r.click('#modal [data-act=json]'); await pickRepo(); await r.waitForTimeout(1200); await r.evaluate(()=>document.getElementById('scrim').classList.remove('on'));
+      const p0=await plans(); ok(p0.length===1 && /ok/.test(await r.getAttribute('#saveSt','class')),`${repo}: the plan is saved (${p0.join()}) — green`);
+      // my changes: drop X to route L2, drop Y to route L2
+      await r.evaluate(()=>window.__rpNav.show('plan')); await r.selectOption('#pDay','D2026-11-12'); await r.click('#expAll');
+      const drops=await r.$$eval('.route:not(.deferred) .drop:not(.dh)',x=>x.map(e=>({k:e.dataset.k, r:e.closest('.route').dataset.r})));
+      const X=drops[0], Y=drops.find(d=>d.r!==X.r && d.k!==X.k) || drops[1];
+      await r.check(`.drop[data-k="${X.k}"] [data-act=tick]`); await r.click('#hMove'); await r.waitForSelector('#mTo');
+      const loads=await r.$eval('#mTo',s=>[...s.options].filter(o=>o.value&&!o.disabled).map(o=>o.value)); const L2=loads.find(v=>v!==X.r && v!==Y.r), L3=loads.find(v=>v!==X.r && v!==Y.r && v!==L2);
+      await r.selectOption('#mTo',L2); await r.click('#mOk'); await r.waitForTimeout(300);
+      const yk=await r.$$eval('.route:not(.deferred) .drop:not(.dh)',(x,L2)=>{ const d=x.find(e=>e.closest('.route').dataset.r!==L2); return d&&d.dataset.k; },L2);
+      await r.check(`.drop[data-k="${yk}"] [data-act=tick]`); await r.click('#hMove'); await r.waitForSelector('#mTo'); await r.selectOption('#mTo',L2); await r.click('#mOk'); await r.waitForTimeout(400);
+      const st=()=>r.evaluate(()=>JSON.parse(localStorage.getItem('routePlannerBeta.v082.state')));
+      const S1=await st(), mv=S1.log.filter(e=>e.type==='move'), ux=mv[0].uids[0], uy=mv[1].uids[0];
+      ok(mv.length===2 && S1.cur[ux].load===L2 && S1.cur[uy].load===L2,`${repo}: two drops moved to ${L2} (not saved: yellow)`);
+      // the colleague's plan: loaded from the saved one, moved drop X to L3 and changed the docket of another order; saved later (a real plan JSON, made-up data)
+      const mk=async(name,fn,dt)=>r.evaluate(({repo,name,fn,dt})=>{ const base=repo==='test'?window.__TREE.TESTS.PLANS:window.__TREE.PLANS; const w=Object.keys(base).find(k=>Object.keys(base[k]).some(f=>/\.json$/.test(f)));
+        const f0=Object.keys(base[w]).filter(f=>/\.json$/.test(f)).sort()[0]; const P=JSON.parse(base[w][f0].text); (new Function('P',fn))(P); base[w][name]={text:JSON.stringify(P),mod:Date.now()+dt}; },{repo,name,fn,dt});
+      const uz=['#0','#1','#2','#3'].map(x=>ux.replace(/#\d+$/,'')+x).find(u=>u!==ux&&u!==uy);
+      const theirs=`const S=P.state, seq=S.seq++; const o=${JSON.stringify(mv[0])}; const ts=new Date(Date.parse(o.ts)+60000).toISOString();
+        S.log.push(Object.assign({},o,{id:seq, ts, by:'Sam', next:{'${ux}':{day:'D2026-11-12',load:'${L3}'}}, to:Object.assign({},o.to,{load:'${L3}'})})); S.cur['${ux}']={day:'D2026-11-12',load:'${L3}'};
+        P.savedBy='Sam'; P.savedAt=ts;`;
+      await mk('2026-11-12_10.30.json',theirs+`S.dock=S.dock||{}; S.dock['${uz}']='PW'; S.log.push({id:S.seq++, ts:new Date(Date.parse(ts)+1000).toISOString(), by:'Sam', type:'dock', day:'D2026-11-12', ship:'', name:'', uids:['${uz}'], orders:[], kg:0, from:{dk:'OFF'}, to:{dk:'PW'}, reason:'Docket type changed', note:'', prevDock:{'${uz}':null}, nextDock:{'${uz}':'PW'}});`,600000);
+      if(repo==='test'){ await r.evaluate(()=>{ const w=window.__TREE.PLANS=window.__TREE.PLANS||{}; const k=w.week_46=w.week_46||{}; k['2026-11-12_11.00.json']={text:'{}',mod:Date.now()+900000}; }); await r.evaluate(()=>__rpRepo.check()); await r.waitForTimeout(500);
+        ok(/warn/.test(await r.getAttribute('#saveSt','class')) && !/bad|both/.test(await r.getAttribute('#saveSt','class')) ,'TESTS: a more recent plan in MAIN is not a conflict (the light stays yellow)'); }
+      await r.evaluate(()=>__rpRepo.check()); await r.waitForTimeout(500); ok(/both/.test(await r.getAttribute('#saveSt','class')),`${repo}: a more recent plan in the same repository + my changes = red + yellow`);
+      await r.click('#saveSt'); await r.waitForSelector('#waysLoad'); await r.waitForTimeout(150); { const t=await r.textContent('#modal'); ok(/Continue/.test(t) && /Load it/.test(t) && /needs review/.test(t) && /pri/.test(await r.getAttribute('#waysLoad','class')) && await r.evaluate(()=>document.activeElement&&document.activeElement.id==='waysLoad'),'the window offers Continue, Load it (highlighted, the default) and Save (needs review)'); }
+      await r.click('#waysLoad'); await r.waitForSelector('#cfTbl');
+      const rows=await r.$$eval('#cfTbl tbody tr',x=>x.map(e=>({u:e.dataset.cfu, t:e.textContent, hl:e.querySelectorAll('.cfd').length})));
+      ok(rows.length===1 && rows[0].u==='u:'+ux && rows[0].hl>=2,`${repo}: the conflict table has one line, for the order moved in both plans (${rows.map(x=>x.u).join()}), its differing status highlighted`);
+      ok(/A · Mine/.test(rows[0].t) && /B · Most recent/.test(rows[0].t) && /Original/.test(rows[0].t) && /Docket/.test(rows[0].t) && await r.$('#modal .rep .card h2'),'… each line shows the order with A (mine), B (most recent) and the original status, in the Summary style');
+      await r.click('#cfTbl td.cfo[data-cfv=m]'); ok(await r.isChecked('#cfTbl input[value=m]') && await r.$('#cfTbl td.cfo.on[data-cfv=m]'),'clicking a cell chooses it');
+      await Promise.all([r.waitForEvent('load'), r.click('#cfApply')]); await r.waitForTimeout(1500);
+      const S2=await st(); const sam=S2.log.find(e=>e.by==='Sam'&&e.type==='move');
+      ok(S2.cur[ux].load===L2 && S2.cur[uy].load===L2,`${repo}: after Apply — the conflict follows my choice (A) and my other change is kept`);
+      ok(sam && sam.undone && sam.undone.mode==='merge' && S2.log.filter(e=>e.type==='move').length===3,'… the other plan\'s change stays in the log as history, marked undone by the merge');
+      ok((S2.dock||{})[uz]==='PW','… the other plan\'s docket change is kept (no conflict)');
+      ok(/warn/.test(await r.getAttribute('#saveSt','class')),'… not saved yet: yellow');
+      // saving while a more recent plan exists: tagged needs review
+      await r.clock.setFixedTime(new Date('2026-11-12T09:20:00')); await r.click('#saveBtn'); await r.click('#modal [data-act=json]'); await pickRepo(); await r.waitForTimeout(1200); await r.evaluate(()=>document.getElementById('scrim').classList.remove('on'));
+      ok(/ok/.test(await r.getAttribute('#saveSt','class')),'the merged plan is saved: green');
+      await mk('2026-11-12_12.00.json',`P.savedBy='Sam'; P.state.log.push({id:P.state.seq++, ts:'2026-11-12T08:59:00.000Z', by:'Sam', type:'cust', ship:'ZZ1', name:'Made-up', changes:[], prevOv:null, nextOv:{name:'Made-up'}}); P.state.cust=P.state.cust||{}; P.state.cust.ZZ1={name:'Made-up'};`,600000);
+      await r.evaluate(()=>__rpRepo.check()); await r.waitForTimeout(500);
+      await r.evaluate(()=>window.__rpNav.show('plan')); await r.selectOption('#pDay','D2026-11-12'); await r.click('#expAll'); const k3=await r.$eval('.route:not(.deferred) .drop:not(.dh)',e=>e.dataset.k);
+      await r.check(`.drop[data-k="${k3}"] [data-act=tick]`); await r.click('#hMove'); await r.waitForSelector('#mTo'); await r.selectOption('#mTo',await r.$eval('#mTo',s=>[...s.options].filter(o=>o.value&&!o.disabled).pop().value)); await r.click('#mOk'); await r.waitForTimeout(400);
+      ok(/both/.test(await r.getAttribute('#saveSt','class')),'another more recent plan + a new change: red + yellow again');
+      await r.click('#saveSt'); await r.waitForSelector('#waysLoad'); await r.click('#modal [data-act=save]'); await r.click('#modal [data-act=json]'); await r.waitForSelector('#modal [data-act=go]'); await r.click('#modal [data-act=go]'); await pickRepo(); await r.waitForTimeout(1200);
+      const nr=await r.evaluate(rp=>{ const base=rp==='test'?window.__TREE.TESTS.PLANS:window.__TREE.PLANS; let hit=null; Object.values(base).forEach(w=>Object.entries(w).forEach(([f,x])=>{ if(/\.json$/.test(f)&&x.text&&/"needsReview":true/.test(x.text)) hit=f; })); return hit; },repo);
+      ok(!!nr,`${repo}: Save → the plan is saved tagged needs review (${nr})`);
+      ok(!er.length,`no script errors (conflicts, ${repo})`+(er.length?': '+er.join(' | '):'')); await cx.close(); };
+    { const cx=await demoContext(b,D7); const r=await cx.newPage(); await r.goto('file://'+APP); ok(await enter(r,'Alex'),'Alex is in (conflict rules)');
+      const res=await r.evaluate(`(${cfCases.toString()})(__rpRepo.cf)`); res.forEach(([o,m])=>ok(o,'conflict rule: '+m)); await cx.close(); }
+    await run('Alex','main'); await run('Dana','test'); }
   // ---------- v0.13.0: Transport HUB — application review (rename, toolbar, Google Maps, same driver, products, EMO, processes) ----------
   { const D7=path.join(TMP,'review'); fs.cpSync(DEMO,D7,{recursive:true});
     { const f=path.join(D7,'REPORTS','week_46','RES_Wed.xlsx'); const wb=XLSX.readFile(f); const n=wb.SheetNames[0]; const rows=XLSX.utils.sheet_to_json(wb.Sheets[n],{header:1}); rows[2][2]=rows[1][2]; wb.Sheets[n]=XLSX.utils.aoa_to_sheet(rows); XLSX.writeFile(wb,f); }   // BAY 01 and BAY 02 with the same driver

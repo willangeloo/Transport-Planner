@@ -5974,9 +5974,9 @@ function cfMerge(M, T, ctx, ch, now, by){
   const remap=v=>idmap.has(v)?idmap.get(v):v;
   added.forEach(x=>{ if(x.part!=null) x.part=remap(x.part); if(x.undone&&x.undone.ref!=null) x.undone.ref=remap(x.undone.ref); });
   st.log.forEach(t=>{ if(t.undone&&t.undone._m){ delete t.undone._m; if(t.undone.ref!=null) t.undone.ref=remap(t.undone.ref); } });
-  const byId=new Map(st.log.map(e=>[cfId(e),e])), lost=new Map(), choiceOf=new Map();
+  const byId=new Map(st.log.map(e=>[cfId(e),e])), lost=new Map(), choiceOf=new Map(), cfl=new Set(det.conflicts.map(u=>u.id));
   det.all.forEach(s=>{ if(s.res==='same'){ if(s.na.length&&s.nb.length) s.na.forEach(x=>{ if(x.undo) return; const e=byId.get(x.id); if(!e) return; let l=lost.get(e); if(!l) lost.set(e,l=new Set()); l.add(s.k); }); return; }   // made in both plans the same way: the most recent plan's entry is the record
-    const c=s.res==='conflict'?((ch&&ch[cfUnit(s.k)])||'t'):s.res; choiceOf.set(s.k,c);
+    const c=cfl.has(cfUnit(s.k))?((ch&&ch[cfUnit(s.k)])||'t'):s.res;   // a line in conflict follows the choice for all its parts (what the table shows) choiceOf.set(s.k,c);
     if(c==='m') cfPut(st,s.k,cfRaw(m,s.k)); else if(c==='o') cfPut(st,s.k,s.k[0]==='a'?(cfRaw(m,s.k)||cfRaw(T,s.k)):null);   // original: as imported (an inserted order stays where it was inserted)
     const losers=c==='m'?s.nb:c==='t'?s.na:s.na.concat(s.nb);
     losers.forEach(x=>{ const e=byId.get(x.id.replace(/^U~/,'')); if(!e) return;
@@ -6012,7 +6012,7 @@ function commitMerged(f, plan, merged, nConf){
 function cfRows(cf, T){
   const ctx=cfCtx(T);
   return cf.map(u=>{
-    const it=k=>u.items.find(x=>x.k===k), diff=k=>{ const s=it(k); return !!s && s.res==='conflict'; };
+    const it=k=>u.items.find(x=>x.k===k), diff=k=>{ const s=it(k); return !!s && s.res!=='same'; };
     const val=(k,side)=>{ const s=it(k); if(side==='o'){ if(k[0]==='o'){ const o=ctx.orig(k.slice(2),side==='m'?null:T); return cfPlace(o); } if(k[0]==='a') return s?(s.a||s.b):null; return null; } if(!s) return undefined; return side==='m'?s.a:s.b; };
     if(u.id.startsWith('u:')){
       const uid=u.id.slice(2), o=ORD[uid], ad=(S.added||[]).find(a=>a.uid===uid)||((T.added||[]).find(a=>a.uid===uid)), nm=o?o.n:ad?ad.n:'', sh=o?o.s:ad?ad.s:'', no=o?o.o:ad?ad.o:uid;
@@ -6024,7 +6024,7 @@ function cfRows(cf, T){
         const f=(k,h)=>`<div class="${diff(k)?'cfd':''}">${h}</div>`;
         return f('o:'+uid,pl?`<b>${esc(dayLabel(pl.day))}</b> · ${esc(pl.load?routeName(pl.day,pl.load):'no bay')}${pl.load?` <span class="muted">(load ${esc(pl.load)})</span>`:''}`:'—')
           + f('d:'+uid,`Docket: ${esc(DOCK[dk]||dk)}`) + f('g:'+uid, gl?'On its own line (split)':'One line with the other orders') + (has&&diff('a:'+uid)?f('a:'+uid,'Inserted order'):''); };
-      const what=u.items.filter(s=>s.res==='conflict').map(s=>({o:'Place',d:'Docket',g:'Line',a:'Inserted'})[s.k[0]]).join(', ');
+      const what=u.items.filter(s=>s.res!=='same').map(s=>({o:'Place',d:'Docket',g:'Line',a:'Inserted'})[s.k[0]]).join(', ');
       return {u, head:`<td><b>${esc(nm)}</b><div class="muted">${esc(sh)}</div></td><td class="ords">${esc(no)}</td><td>${esc(what)}</td>`, cell};
     }
     if(u.id.startsWith('c:')){ const ship=u.id.slice(2), c=custMap[ship], s=it(u.id);
@@ -7231,7 +7231,7 @@ function jpWire(){
 // for the browser tests
 window.__rpMaps={cMap:()=>cMap, pMap:()=>pMap, pCount:()=>Object.keys(pMarkers).length, pPoints:()=>Object.values(pMarkers).map(m=>m.getLatLng())};
 window.__rpPrint={state:JS, replan:jpReplan, loadPdfLibs, selPages:jpSelPages, upl:JU};
-window.__rpRepo={check:()=>checkRepo(), every:REPO_EVERY, state:()=>({newer:RW.newer, busy:RW.busy}), cf:{status:cfStatus, index:cfIndex, detect:cfDetect, merge:cfMerge, rekey:cfRekey}};   /* cf: the conflict rules, for the tests */
+window.__rpRepo={check:()=>checkRepo(), every:REPO_EVERY, state:()=>({newer:RW.newer, busy:RW.busy}), cf:{cfStatus, cfIndex, cfDetect, cfMerge, cfRekey}};   /* cf: the conflict rules, for the tests */
 window.__rpUpl={plan:()=>uplPlan(), prop:()=>uplProposals(), matches:()=>uplCalc().matches, tot:(o,raw)=>prodOrderTot(o,raw), upc:()=>UPC, state:()=>S.upl, markers:()=>Object.keys(uMarkers), prod:()=>S.prod};
 window.__rpNav={show:t=>showTab(t)};
 window.__rpUndo={log:()=>S.log, grp:()=>S.grp, cur:()=>S.cur, dock:()=>S.dock, undo:id=>undo(id)};
