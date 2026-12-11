@@ -275,6 +275,44 @@ The **Change report** tab lists every change, with the order numbers staff need 
   - **Snapshot (.html):** a view-only copy anyone can open with a double-click.
 - The line under the app name shows the file you're working on. Click it to see the history (each file remembers the one it was based on).
 
+### When two planners change the same plan (conflicts)
+
+The light beside 💾 Save turns **red + yellow** when a more recent plan is in the repository and you have changes not saved. Click it (or Save) and choose:
+- **Continue** (keep working): nothing changes now.
+- **Load it** (suggested, highlighted): the most recent plan is opened with your changes on top. If some things were changed in both plans differently, a **conflict table** opens first (in the style of the Summary): one line per order, customer or new route, with the order details (day, bay and loading number, docket, line). The parts that differ are highlighted. For each line choose **A · Mine**, **B · Most recent** (the default) or **Original** (as it was uploaded), then **Apply and open**. The result is not saved until you press Save.
+- **Save**: your plan is saved as usual, tagged **⚠ needs review**.
+
+Only plans of the **same repository** are compared: a plan saved in **TESTS** never conflicts with one in **MAIN** (and the other way round).
+
+**What is a conflict?** The app reads the history (log) of both plans. A plan opened from another one carries its history, so the app knows what both plans had in common. A **conflict** is a thing changed in **both** plans after that point, ending on **different** values. Status A is the status both plans had in common:
+
+| Plan 1 (mine) | Plan 2 (most recent) | Result |
+|---|---|---|
+| A → B | A → C | **Conflict**: you choose B, C or the original |
+| B → C (loaded from a plan that had A → B) | A → C | Same end (C): no conflict |
+| A → B | B → C (opened from plan 1) | No conflict: plan 2 continues plan 1, C is kept |
+| A → B → A (changed and moved back, or Undo) | A → C | No conflict: plan 1 changed nothing in the end, C is kept |
+| A → B → C | A → C | Same end: no conflict |
+| A → B, then **Undo** (back to A); plan 2 had A → B too | B → C | **Conflict** (the revert is seen, it is not lost) |
+| A → B, then **Undo**; plan 2 had A → B too | B, untouched | No conflict: the Undo is kept (A) |
+
+How each kind of change is treated:
+
+| Change in both plans | Treated as |
+|---|---|
+| **Move vs defer** of the same order | One thing (the order's day and bay): a conflict if the day / bay differ |
+| **Split vs move** | Different things (the line vs the bay): no conflict, both are kept (the split line goes where the other plan moved the orders) |
+| **Split vs split** of the same orders | A conflict if the lines differ; split lines made in both with the same number are kept apart |
+| **Docket** changed in both | A conflict only if the docket types differ (both P&W = no conflict) |
+| **Customer details** edited in both | A conflict if the details differ: one line per customer |
+| **New route** on the same day with the same loading number, different crews | A conflict (one line per route). Two new routes that only got the same automatic number (NR…) are both kept, yours renumbered |
+| **Order inserted** in both with the same internal number | Both orders are kept (yours renumbered) |
+| **Insert undone** in one plan, the same order **moved** (or its docket changed) in the other | A conflict: choose the order removed (that plan), moved (the other) or **Original** = where it was inserted |
+| **Uplifts, POD, Resources** | Not compared: they come from the most recent plan (as before) |
+| Days open, uploads | Joined: both are kept |
+
+A change that loses (the other plan's value was chosen) stays in the history marked as undone by the plan merge, so the next comparison knows it. Plans saved before this version have no full history of their Undo: for them, a thing changed in both differently is a conflict and a thing changed in one plan only is kept (as before).
+
 **↺ Reset** (Master and Manager) clears the **planner** on this laptop:
 - the plan and loaded days;
 - customer edits;

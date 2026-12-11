@@ -605,9 +605,9 @@ const ok=(c,m)=>{ console.log((c?'PASS ':'FAIL ')+m); if(!c) process.exitCode=1;
       const theirs=`const S=P.state, seq=S.seq++; const o=${JSON.stringify(mv[0])}; const ts=new Date(Date.parse(o.ts)+60000).toISOString();
         S.log.push(Object.assign({},o,{id:seq, ts, by:'Sam', next:{'${ux}':{day:'D2026-11-12',load:'${L3}'}}, to:Object.assign({},o.to,{load:'${L3}'})})); S.cur['${ux}']={day:'D2026-11-12',load:'${L3}'};
         P.savedBy='Sam'; P.savedAt=ts;`;
-      await mk('2026-11-12_10.30.json',theirs+`S.dock=S.dock||{}; S.dock['${uz}']='PW'; S.log.push({id:S.seq++, ts:new Date(Date.parse(ts)+1000).toISOString(), by:'Sam', type:'dock', day:'D2026-11-12', ship:'', name:'', uids:['${uz}'], orders:[], kg:0, from:{dk:'OFF'}, to:{dk:'PW'}, reason:'Docket type changed', note:'', prevDock:{'${uz}':null}, nextDock:{'${uz}':'PW'}});`,600000);
       if(repo==='test'){ await r.evaluate(()=>{ const w=window.__TREE.PLANS=window.__TREE.PLANS||{}; const k=w.week_46=w.week_46||{}; k['2026-11-12_11.00.json']={text:'{}',mod:Date.now()+900000}; }); await r.evaluate(()=>__rpRepo.check()); await r.waitForTimeout(500);
-        ok(/warn/.test(await r.getAttribute('#saveSt','class')) && !/bad|both/.test(await r.getAttribute('#saveSt','class')) ,'TESTS: a more recent plan in MAIN is not a conflict (the light stays yellow)'); }
+      await mk('2026-11-12_10.30.json',theirs+`S.dock=S.dock||{}; S.dock['${uz}']='PW'; S.log.push({id:S.seq++, ts:new Date(Date.parse(ts)+1000).toISOString(), by:'Sam', type:'dock', day:'D2026-11-12', ship:'', name:'', uids:['${uz}'], orders:[], kg:0, from:{dk:'OFF'}, to:{dk:'PW'}, reason:'Docket type changed', note:'', prevDock:{'${uz}':null}, nextDock:{'${uz}':'PW'}});`,600000);
+        { const cl=await r.getAttribute('#saveSt','class'), sv=await r.evaluate(()=>localStorage.getItem('routePlannerBeta.v082.saved')); ok(/warn/.test(cl) && !/bad|both/.test(cl),'TESTS: a more recent plan in MAIN is not a conflict (the light stays yellow)'+(/warn/.test(cl)?'':' — '+cl+' '+sv)); } }
       await r.evaluate(()=>__rpRepo.check()); await r.waitForTimeout(500); ok(/both/.test(await r.getAttribute('#saveSt','class')),`${repo}: a more recent plan in the same repository + my changes = red + yellow`);
       await r.click('#saveSt'); await r.waitForSelector('#waysLoad'); await r.waitForTimeout(150); { const t=await r.textContent('#modal'); ok(/Continue/.test(t) && /Load it/.test(t) && /needs review/.test(t) && /pri/.test(await r.getAttribute('#waysLoad','class')) && await r.evaluate(()=>document.activeElement&&document.activeElement.id==='waysLoad'),'the window offers Continue, Load it (highlighted, the default) and Save (needs review)'); }
       await r.click('#waysLoad'); await r.waitForSelector('#cfTbl');
@@ -615,10 +615,10 @@ const ok=(c,m)=>{ console.log((c?'PASS ':'FAIL ')+m); if(!c) process.exitCode=1;
       ok(rows.length===1 && rows[0].u==='u:'+ux && rows[0].hl>=2,`${repo}: the conflict table has one line, for the order moved in both plans (${rows.map(x=>x.u).join()}), its differing status highlighted`);
       ok(/A · Mine/.test(rows[0].t) && /B · Most recent/.test(rows[0].t) && /Original/.test(rows[0].t) && /Docket/.test(rows[0].t) && await r.$('#modal .rep .card h2'),'… each line shows the order with A (mine), B (most recent) and the original status, in the Summary style');
       await r.click('#cfTbl td.cfo[data-cfv=m]'); ok(await r.isChecked('#cfTbl input[value=m]') && await r.$('#cfTbl td.cfo.on[data-cfv=m]'),'clicking a cell chooses it');
-      await Promise.all([r.waitForEvent('load'), r.click('#cfApply')]); await r.waitForTimeout(1500);
+      await Promise.all([r.waitForEvent('load'), r.click('#cfApply')]); await r.waitForTimeout(1500); ok(await enter(r,user),'… the app reopens with the merged plan');
       const S2=await st(); const sam=S2.log.find(e=>e.by==='Sam'&&e.type==='move');
       ok(S2.cur[ux].load===L2 && S2.cur[uy].load===L2,`${repo}: after Apply — the conflict follows my choice (A) and my other change is kept`);
-      ok(sam && sam.undone && sam.undone.mode==='merge' && S2.log.filter(e=>e.type==='move').length===3,'… the other plan\'s change stays in the log as history, marked undone by the merge');
+      ok(sam && sam.undone && sam.undone.mode==='plan-merge' && S2.log.filter(e=>e.type==='move').length===3,'… the other plan\'s change stays in the log as history, marked undone by the merge');
       ok((S2.dock||{})[uz]==='PW','… the other plan\'s docket change is kept (no conflict)');
       ok(/warn/.test(await r.getAttribute('#saveSt','class')),'… not saved yet: yellow');
       // saving while a more recent plan exists: tagged needs review

@@ -6023,7 +6023,7 @@ function cfMerge(M, T, ctx, ch, now, by){
   // an inserted order that is not kept takes its place, line and docket with it
   det.all.forEach(s=>{ if(s.k[0]!=='a') return; const uid=s.k.slice(2); if(!(st.added||[]).some(a=>a.uid===uid)) ['cur','dock','grp'].forEach(k=>{ if(st[k]) delete st[k][uid]; }); });
   // a change that lost (the other plan's value was kept) stays in the log as history, marked undone by the merge
-  lost.forEach((ks,e)=>{ if(e.undone) return; if(cfKeys(e).every(k=>ks.has(k))) e.undone={ts:now, by:by||'', mode:'merge', ref:e.id}; });
+  lost.forEach((ks,e)=>{ if(e.undone) return; if(cfKeys(e).every(k=>ks.has(k))) e.undone={ts:now, by:by||'', mode:'plan-merge', ref:e.id}; });
   ['days'].forEach(k=>{ const a=m[k]||[], b=st[k]||[]; st[k]=[...new Set(b.concat(a))]; });
   st.seq=seq;
   return {state:st, baseSeq, conflicts:det.conflicts, all:det.all};
@@ -6087,7 +6087,7 @@ function conflictWindow(f, plan){
    <div class="mf"><button class="btn" data-act="close">Cancel</button><button class="btn pri" data-act="ok" id="cfApply">${cf.length?'Apply and open':'Open the most recent plan'}</button></div>`,
    {onAct:a=>{ const set=v=>$('modal').querySelectorAll(`input[type=radio][value="${v}"]`).forEach(r=>{ r.checked=true; cfMark(r); });
      if(a==='allt') return set('t'); if(a==='allm') return set('m'); if(a==='allo') return set('o');
-     if(a!=='ok') return; const ch={}; rows.forEach((r,i)=>{ ch[r.u.id]=(($('modal').querySelector(`input[name=cf${i}]:checked`)||{}).value)||'t'; }); closeModal(); commitMerged(f,plan,mergePlan(plan,cf,ch),cf.length); }});
+     if(a!=='ok') return; const ch={}; rows.forEach((r,i)=>{ ch[r.u.id]=(($('modal').querySelector(`input[name=cf${i}]:checked`)||{}).value)||'t'; }); closeModal(); let mg=null; try{ mg=mergePlan(plan,cf,ch); }catch(e){ console.warn(e); return manualAlert('Plans not merged','Your changes could not be put on top of the most recent plan ('+esc(e&&e.message||e)+'). Nothing was changed: keep working, or save yours (tagged needs review).'); } commitMerged(f,plan,mg,cf.length); }});
   $('modal').classList.add('wide','xwide');
   $('modal').querySelectorAll('.cfo').forEach(td=>td.addEventListener('click',e=>{ const r=td.querySelector('input'); if(r){ r.checked=true; cfMark(r); } }));
 }
