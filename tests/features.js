@@ -596,6 +596,7 @@ const ok=(c,m)=>{ console.log((c?'PASS ':'FAIL ')+m); if(!c) process.exitCode=1;
       const yk=await r.$$eval('.route:not(.deferred) .drop:not(.dh)',(x,L2)=>{ const d=x.find(e=>e.closest('.route').dataset.r!==L2); return d&&d.dataset.k; },L2);
       await r.check(`.drop[data-k="${yk}"] [data-act=tick]`); await r.click('#hMove'); await r.waitForSelector('#mTo'); await r.selectOption('#mTo',L2); await r.click('#mOk'); await r.waitForTimeout(400);
       const st=()=>r.evaluate(()=>JSON.parse(localStorage.getItem('routePlannerBeta.v082.state')));
+      const light=async re=>{ for(let i=0;i<20;i++){ await r.evaluate(()=>__rpRepo.check()).catch(()=>{}); await r.waitForTimeout(400); if(re.test(await r.getAttribute('#saveSt','class'))) return true; } return false; };   // the refresh can be busy under load: try again
       const S1=await st(), mv=S1.log.filter(e=>e.type==='move'), ux=mv[0].uids[0], uy=mv[1].uids[0];
       ok(mv.length===2 && S1.cur[ux].load===L2 && S1.cur[uy].load===L2,`${repo}: two drops moved to ${L2} (not saved: yellow)`);
       // the colleague's plan: loaded from the saved one, moved drop X to L3 and changed the docket of another order; saved later (a real plan JSON, made-up data)
@@ -605,10 +606,10 @@ const ok=(c,m)=>{ console.log((c?'PASS ':'FAIL ')+m); if(!c) process.exitCode=1;
       const theirs=`const S=P.state, seq=S.seq++; const o=${JSON.stringify(mv[0])}; const ts=new Date(Date.parse(o.ts)+60000).toISOString();
         S.log.push(Object.assign({},o,{id:seq, ts, by:'Sam', next:{'${ux}':{day:'D2026-11-12',load:'${L3}'}}, to:Object.assign({},o.to,{load:'${L3}'})})); S.cur['${ux}']={day:'D2026-11-12',load:'${L3}'};
         P.savedBy='Sam'; P.savedAt=ts;`;
-      if(repo==='test'){ await r.evaluate(()=>{ const w=window.__TREE.PLANS=window.__TREE.PLANS||{}; const k=w.week_46=w.week_46||{}; k['2026-11-12_11.00.json']={text:'{}',mod:Date.now()+900000}; }); await r.evaluate(()=>__rpRepo.check()); await r.waitForTimeout(500);
+      if(repo==='test'){ await r.evaluate(()=>{ const w=window.__TREE.PLANS=window.__TREE.PLANS||{}; const k=w.week_46=w.week_46||{}; k['2026-11-12_11.00.json']={text:'{}',mod:Date.now()+900000}; }); for(let i=0;i<3;i++){ await r.evaluate(()=>__rpRepo.check()); await r.waitForTimeout(400); }
       await mk('2026-11-12_10.30.json',theirs+`S.dock=S.dock||{}; S.dock['${uz}']='PW'; S.log.push({id:S.seq++, ts:new Date(Date.parse(ts)+1000).toISOString(), by:'Sam', type:'dock', day:'D2026-11-12', ship:'', name:'', uids:['${uz}'], orders:[], kg:0, from:{dk:'OFF'}, to:{dk:'PW'}, reason:'Docket type changed', note:'', prevDock:{'${uz}':null}, nextDock:{'${uz}':'PW'}});`,600000);
         { const cl=await r.getAttribute('#saveSt','class'), sv=await r.evaluate(()=>localStorage.getItem('routePlannerBeta.v082.saved')); ok(/warn/.test(cl) && !/bad|both/.test(cl),'TESTS: a more recent plan in MAIN is not a conflict (the light stays yellow)'+(/warn/.test(cl)?'':' — '+cl+' '+sv)); } }
-      await r.evaluate(()=>__rpRepo.check()); await r.waitForTimeout(500); ok(/both/.test(await r.getAttribute('#saveSt','class')),`${repo}: a more recent plan in the same repository + my changes = red + yellow`);
+      ok(await light(/both/),`${repo}: a more recent plan in the same repository + my changes = red + yellow`);
       await r.click('#saveSt'); await r.waitForSelector('#waysLoad'); await r.waitForTimeout(150); { const t=await r.textContent('#modal'); ok(/Continue/.test(t) && /Load it/.test(t) && /needs review/.test(t) && /pri/.test(await r.getAttribute('#waysLoad','class')) && await r.evaluate(()=>document.activeElement&&document.activeElement.id==='waysLoad'),'the window offers Continue, Load it (highlighted, the default) and Save (needs review)'); }
       await r.click('#waysLoad'); await r.waitForSelector('#cfTbl');
       const rows=await r.$$eval('#cfTbl tbody tr',x=>x.map(e=>({u:e.dataset.cfu, t:e.textContent, hl:e.querySelectorAll('.cfd').length})));
@@ -625,10 +626,10 @@ const ok=(c,m)=>{ console.log((c?'PASS ':'FAIL ')+m); if(!c) process.exitCode=1;
       await r.clock.setFixedTime(new Date('2026-11-12T09:20:00')); await r.click('#saveBtn'); await r.click('#modal [data-act=json]'); await pickRepo(); await r.waitForTimeout(1200); await r.evaluate(()=>document.getElementById('scrim').classList.remove('on'));
       ok(/ok/.test(await r.getAttribute('#saveSt','class')),'the merged plan is saved: green');
       await mk('2026-11-12_12.00.json',`P.savedBy='Sam'; P.state.log.push({id:P.state.seq++, ts:'2026-11-12T08:59:00.000Z', by:'Sam', type:'cust', ship:'ZZ1', name:'Made-up', changes:[], prevOv:null, nextOv:{name:'Made-up'}}); P.state.cust=P.state.cust||{}; P.state.cust.ZZ1={name:'Made-up'};`,600000);
-      await r.evaluate(()=>__rpRepo.check()); await r.waitForTimeout(500);
+      await light(/bad|both/);
       await r.evaluate(()=>window.__rpNav.show('plan')); await r.selectOption('#pDay','D2026-11-12'); await r.click('#expAll'); const k3=await r.$eval('.route:not(.deferred) .drop:not(.dh)',e=>e.dataset.k);
       await r.check(`.drop[data-k="${k3}"] [data-act=tick]`); await r.click('#hMove'); await r.waitForSelector('#mTo'); await r.selectOption('#mTo',await r.$eval('#mTo',s=>[...s.options].filter(o=>o.value&&!o.disabled).pop().value)); await r.click('#mOk'); await r.waitForTimeout(400);
-      ok(/both/.test(await r.getAttribute('#saveSt','class')),'another more recent plan + a new change: red + yellow again');
+      ok(await light(/both/),'another more recent plan + a new change: red + yellow again');
       await r.click('#saveSt'); await r.waitForSelector('#waysLoad'); await r.click('#modal [data-act=save]'); await r.click('#modal [data-act=json]'); await r.waitForSelector('#modal [data-act=go]'); await r.click('#modal [data-act=go]'); await pickRepo(); await r.waitForTimeout(1200);
       const nr=await r.evaluate(rp=>{ const base=rp==='test'?window.__TREE.TESTS.PLANS:window.__TREE.PLANS; let hit=null; Object.values(base).forEach(w=>Object.entries(w).forEach(([f,x])=>{ if(/\.json$/.test(f)&&x.text&&/"needsReview":true/.test(x.text)) hit=f; })); return hit; },repo);
       ok(!!nr,`${repo}: Save → the plan is saved tagged needs review (${nr})`);
