@@ -418,7 +418,39 @@ body[data-role=VIEWER] .no-viewer,body[data-role=NONE] .no-viewer{display:none!i
 .jp-modes button.on{background:var(--card);box-shadow:0 1px 3px rgba(0,0,0,.12)}
 .jp-layout{display:grid;grid-template-columns:430px minmax(0,1fr);gap:18px;align-items:start}
 /* v0.13.10: top of Printing — features (left) · day (middle) · 1 Import PDF (right) */
-.jp-topgrid{display:grid;grid-template-columns:190px minmax(0,1fr) 430px;gap:18px;align-items:start;margin-bottom:16px}
+.jp-topgrid{display:grid;grid-template-columns:190px auto minmax(0,1fr);gap:18px;align-items:start;margin-bottom:16px}
+/* v0.13.13: summary balloons to the right of the day; balloons (Check Resources, Warnings) on top of the page */
+.jp [hidden]{display:none!important}
+.jp-balcol{position:relative;min-width:0}
+.jp-balcol .jp-tiles{grid-template-columns:repeat(auto-fill,minmax(112px,1fr));gap:8px}
+.jp-balcol .jp-tile{padding:7px 10px}.jp-balcol .jp-tile .v{font-size:20px}
+.jp-tile.bad{border-left-color:var(--danger)}
+.jp-balcol .jp-tiles{align-items:start}.jp-tile.wide{grid-column:span 2}
+.jp-tsub{display:flex;flex-wrap:wrap;gap:0 10px;margin-top:2px}.jp-tsub b{color:var(--ink);font-weight:600}
+.jp-popwrap{position:relative;margin-top:8px}
+.jp-resbtn{width:100%}
+.jp-pop{position:absolute;z-index:1500;background:var(--card,#fff);color:var(--ink);border:1px solid var(--line);border-radius:12px;box-shadow:0 12px 32px rgba(0,0,0,.25);padding:10px 12px;font-size:12.5px;max-height:70vh;overflow:auto}
+.jp-pophead{display:flex;align-items:center;gap:8px;padding-bottom:8px;margin-bottom:8px;border-bottom:1px solid var(--line)}.jp-pophead b{font-size:14px}
+#jpResPop{left:0;top:calc(100% + 4px);width:420px;max-width:90vw}
+#jpWarnPop{right:0;top:calc(100% + 6px);width:min(780px,92vw)}
+.jp-pop .jp-tbl{max-height:none}
+.jp-sub{display:block;color:var(--muted);font-size:11px;font-weight:400}
+.jp-wtbl tr.click{cursor:pointer}.jp-wtbl tr.click:hover td{background:var(--hover)}.jp-wtbl .flag{margin:0 3px 2px 0}
+#jpRea tr.click{cursor:pointer}#jpRea tr.click:hover td{background:var(--hover)}
+.jp tr.focus td{background:var(--accent-soft)}
+.jp-listbar{display:flex;align-items:center;gap:10px;margin-bottom:8px}
+.jp-stag{font-size:10.5px;font-weight:700;text-transform:uppercase;padding:2px 8px;border-radius:99px}
+.jp-stag.ok{background:#e7f5ec;color:var(--ok)}.jp-stag.cancel{background:var(--warn-soft);color:var(--warn)}.jp-stag.bad{background:var(--danger-soft);color:var(--danger)}
+.jp-rcell{min-width:0}.jp-rships b{color:var(--ink)}
+.jp-rlist{display:flex;flex-direction:column;gap:10px}
+.jp-ritem.wide{flex-direction:row;align-items:flex-start;gap:14px}.jp-ritem.wide .jp-rinfo{flex:0 0 230px;display:flex;flex-direction:column;gap:8px}.jp-ritem.wide select{max-width:100%}
+.jp-ctx{display:flex;gap:8px;overflow-x:auto;flex:1;min-width:0}
+.jp-ctx figure{margin:0;width:104px;flex:none;cursor:zoom-in}
+.jp-ctx img{width:100%;aspect-ratio:.707;object-fit:contain;border:1px solid var(--line);border-radius:4px;background:#f0f2f5;display:block}
+.jp-ctx figure.me img{border:2px solid var(--danger)}
+.jp-ctx figcaption{font-size:10.5px;color:var(--muted);text-align:center;margin-top:3px}
+.jp-chkbox summary{cursor:pointer;font-size:12px;margin-top:6px}
+.flag.jde{background:#e0e7ff;color:#3730a3}
 .jp-modes.vert{flex-direction:column;align-items:stretch}.jp-modes.vert button{text-align:left;padding:9px 14px}
 .jp-daycol .rs-daybar{margin:0}.jp-impcol .jp-card{margin:0}
 @media (max-width:1150px){ .jp-topgrid{grid-template-columns:1fr} }
@@ -434,7 +466,7 @@ body[data-role=VIEWER] .no-viewer,body[data-role=NONE] .no-viewer{display:none!i
 .jp-search{flex:1;min-width:140px;max-width:300px;width:auto}
 .jp-selbar{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:10px}.jp-selall{display:flex;gap:6px;align-items:center;font-weight:600;margin:0}
 
-.jp-setup,.jp-results{display:flex;flex-direction:column;gap:14px;min-width:0}
+.jp-setup,.jp-results,.jp-steps{display:flex;flex-direction:column;gap:14px;min-width:0}
 .jp-card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:14px 16px}
 .jp-card h2{font-size:14px;margin:0 0 10px;display:flex;align-items:center;gap:8px}
 .jp-cardhead{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:10px}
@@ -480,7 +512,7 @@ body[data-role=VIEWER] .no-viewer,body[data-role=NONE] .no-viewer{display:none!i
 .jp-route{border:1px solid var(--line);border-radius:8px;margin-bottom:8px;overflow:hidden}
 .jp-rhead{width:100%;display:grid;grid-template-columns:minmax(130px,1.1fr) minmax(0,2fr) auto auto 18px;gap:14px;align-items:center;padding:9px 14px;background:var(--card);border:0;cursor:pointer;text-align:left}
 .jp-rhead:hover{background:var(--hover)}
-.jp-rhead.jp-rcols{grid-template-columns:22px minmax(80px,1.1fr) minmax(70px,1fr) minmax(70px,1fr) 40px 52px minmax(80px,1.2fr) 12px;gap:8px;padding:8px 10px;font-size:12.5px}
+.jp-rhead.jp-rcols{grid-template-columns:22px minmax(0,1fr) 46px 52px 12px;gap:8px;padding:8px 10px;font-size:12.5px}
 .jp-rhead.jp-rcols .jp-rname{font-size:14px}
 .jp-rhead.jp-rcols.hd{padding:4px 10px}
 .jp-rname{font-size:16px;font-weight:700;overflow-wrap:anywhere}
@@ -1180,7 +1212,9 @@ html[data-theme=dark] .hball.none{background:#0a1016;color:#6b7c8c;border-color:
   var REVIEW = 'REVIEW';
 
   function routeKind(name) { return /^BAY\d+$/.test(name) ? 'bay' : 'special'; }
-  var DEFERRED = 'DEFERRED';
+  // v0.13.13: own names, so a user route called "Deferred" or "Deferred in" is never mixed with them
+  var DEFERRED = 'DEFERRED OUT';                       // deferred to another day: do not load
+  var DEFERRED_IN = 'DEFERRED IN - NOT ALLOCATED';     // deferred in from another day, not on a route yet
 
   /**
    * @param {Object} input
@@ -1223,6 +1257,7 @@ html[data-theme=dark] .hball.none{background:#0a1016;color:#6b7c8c;border-color:
     var discarded = [];
     var reviewPages = [];
     var attachments = [];
+    var afterRefs = new Set();     // v0.13.13: pages the user chose to "print after" an order: placed after that order's pages
     var statusBySeq = new Map();
 
     pages.forEach(function (pg) {
@@ -1231,7 +1266,7 @@ html[data-theme=dark] .hball.none{background:#0a1016;color:#6b7c8c;border-color:
       if (ov && ov.action === 'discard') {
         discarded.push({ page: pg, reason: 'Discarded by user' }); statusBySeq.set(pg.seq, 'discarded'); return;
       }
-      if (ov && ov.action === 'attach' && ov.orderKey) { attachments.push({ page: pg, key: ov.orderKey }); return; }
+      if (ov && ov.action === 'attach' && ov.orderKey) { attachments.push({ page: pg, key: ov.orderKey, after: !!ov.after }); return; }
       if (p.status === 'ok') {
         var key = p.shipment + '|' + p.order;
         var o = orders.get(key);
@@ -1259,12 +1294,13 @@ html[data-theme=dark] .hball.none{background:#0a1016;color:#6b7c8c;border-color:
         reviewPages.push(a.page); statusBySeq.set(a.page.seq, 'review'); return;
       }
       o.pages.push(a.page); a.page.attachedByUser = true; statusBySeq.set(a.page.seq, a.key);
+      if (a.after) afterRefs.add(a.page.ref);
     });
 
     var orderList = Array.from(orders.values());
     orderList.forEach(function (o) {
-      o.pages.sort(function (a, b) { return a.seq - b.seq; });
-      o.firstSeq = o.pages[0].seq;
+      o.pages.sort(function (a, b) { return ((afterRefs.has(a.ref) ? 1 : 0) - (afterRefs.has(b.ref) ? 1 : 0)) || (a.seq - b.seq); });
+      o.firstSeq = o.pages.reduce(function (m, pg) { return Math.min(m, pg.seq); }, Infinity);
     });
     orderList.sort(function (a, b) { return a.firstSeq - b.firstSeq; });
 
@@ -1313,7 +1349,7 @@ html[data-theme=dark] .hball.none{background:#0a1016;color:#6b7c8c;border-color:
     });
 
     byOrderNo.forEach(function (list, orderNo) {
-      if (list.length > 1) issue('warning', 'ORDER_MULTI_SHIPMENT', 'Order ' + orderNo + ' appears in more than one shipment: ' + list.map(function (o) { return o.shipment; }).join(', '));
+      if (list.length > 1) issue('warning', 'ORDER_MULTI_SHIPMENT', 'Order ' + orderNo + ' appears in more than one shipment: ' + list.map(function (o) { return o.shipment; }).join(', '), { orderNo: orderNo, orderKey: list[0].key });
     });
 
     // ---- Exceptions
@@ -1323,15 +1359,17 @@ html[data-theme=dark] .hball.none{background:#0a1016;color:#6b7c8c;border-color:
       var candidates = byOrderNo.get(row.order) || [];
       var match = candidates.find(function (o) { return o.shipment === row.shipment; }) || (row.anyShipment && candidates.length === 1 ? candidates[0] : null);
       if (!candidates.length) {
-        issue(row.optional ? 'info' : (row.warn ? 'warning' : 'error'), 'EXCEPTION_NOT_FOUND', rowLabel(row) + ': order ' + row.order + ' (shipment ' + row.shipment + ') is not in ' + (row.warn ? 'any imported PDF (also not in the PDF of its original day)' : 'the PDF') + '. Not applied.' + (row.optional ? ' Print it from the check sheets of its original day.' : ''), { source: 'exceptions', line: row.line });
+        issue(row.optional ? 'info' : (row.warn ? 'warning' : 'error'), 'EXCEPTION_NOT_FOUND', rowLabel(row) + ': order ' + row.order + ' (shipment ' + row.shipment + ') is not in ' + (row.warn ? 'any imported PDF (also not in the PDF of its original day)' : 'the PDF') + '. Not applied.' + (row.optional ? ' Print it from the check sheets of its original day.' : ''), { source: 'exceptions', line: row.line, orderNo: row.order });
         return;
       }
+      // v0.13.13: a different shipment is not a warning when the PDF already puts the order on its planned route
+      if (!match && candidates.length === 1 && shipToRoute.get(candidates[0].shipment) === row.route) match = candidates[0];
       if (!match) {
-        issue('error', 'EXCEPTION_SHIPMENT_MISMATCH', rowLabel(row) + ': order ' + row.order + ' is in shipment ' + candidates.map(function (o) { return o.shipment; }).join(', ') + ', not ' + row.shipment + '. Not applied.', { source: 'exceptions', line: row.line });
+        issue('error', 'EXCEPTION_SHIPMENT_MISMATCH', rowLabel(row) + ': order ' + row.order + ' is in shipment ' + candidates.map(function (o) { return o.shipment; }).join(', ') + ', not ' + row.shipment + '. Not applied.', { source: 'exceptions', line: row.line, orderNo: row.order });
         return;
       }
       exceptionFor.set(match.key, row);
-      if (!routeFirstSeen.has(row.route) && row.route !== DEFERRED && row.route !== UNASSIGNED && exceptionOnlyRoutes.indexOf(row.route) < 0) {
+      if (!routeFirstSeen.has(row.route) && row.route !== DEFERRED && row.route !== DEFERRED_IN && row.route !== UNASSIGNED && exceptionOnlyRoutes.indexOf(row.route) < 0) {
         exceptionOnlyRoutes.push(row.route);
         issue('info', 'ROUTE_FROM_EXCEPTION', 'Route ' + row.route + ' is not in Resources. It was created from the Reallocations.', { source: 'exceptions', line: row.line });
       }
@@ -1357,7 +1395,7 @@ html[data-theme=dark] .hball.none{background:#0a1016;color:#6b7c8c;border-color:
         applied++;
         if (finalRoute === base) issue('info', 'EXCEPTION_NO_EFFECT', rowLabel(exc) + ': order ' + o.order + ' is already in ' + base + '.');
       }
-      var kind = finalRoute === UNASSIGNED ? 'unassigned' : finalRoute === DEFERRED ? 'deferred' : (routeFirstSeen.has(finalRoute) ? (routeOrder ? (routeOrder.indexOf(finalRoute) >= 0 ? 'bay' : 'special') : routeKind(finalRoute)) : 'exception');
+      var kind = finalRoute === UNASSIGNED ? 'unassigned' : finalRoute === DEFERRED ? 'deferred' : finalRoute === DEFERRED_IN ? 'deferin' : (routeFirstSeen.has(finalRoute) ? (routeOrder ? (routeOrder.indexOf(finalRoute) >= 0 ? 'bay' : 'special') : routeKind(finalRoute)) : 'exception');
       getRoute(finalRoute, kind).orders.push(o);
     });
 
@@ -1384,7 +1422,7 @@ html[data-theme=dark] .hball.none{background:#0a1016;color:#6b7c8c;border-color:
     }
 
     // ---- Sort routes and orders
-    var kindRank = { bay: 0, special: 1, exception: 2, deferred: 3, unassigned: 4, review: 5 };
+    var kindRank = { bay: 0, special: 1, exception: 2, deferin: 3, deferred: 4, unassigned: 5, review: 6 };
     var routeList = Array.from(routes.values());
     routeList.forEach(function (r) {
       if (r.kind !== 'review') {
@@ -1408,7 +1446,7 @@ html[data-theme=dark] .hball.none{background:#0a1016;color:#6b7c8c;border-color:
       sourcePages: pages.length,
       orders: orderList.length,
       shipments: shipmentsInPdf.size,
-      routes: routeList.filter(function (r) { return r.kind !== 'review' && r.kind !== 'deferred'; }).length,
+      routes: routeList.filter(function (r) { return r.kind !== 'review' && r.kind !== 'deferred' && r.kind !== 'deferin'; }).length,
       orderPages: orderPages,
       discardedPages: discarded.length,
       reviewPages: reviewPages.length,
@@ -1435,7 +1473,7 @@ html[data-theme=dark] .hball.none{background:#0a1016;color:#6b7c8c;border-color:
     return (pg.fileLabel ? pg.fileLabel + ' ' : '') + 'p.' + (pg.pageIndex + 1);
   }
 
-  NS.planner = { buildPlan: buildPlan, UNASSIGNED: UNASSIGNED, REVIEW: REVIEW, DEFERRED: DEFERRED, pageLabel: pageLabel };
+  NS.planner = { buildPlan: buildPlan, UNASSIGNED: UNASSIGNED, REVIEW: REVIEW, DEFERRED: DEFERRED, DEFERRED_IN: DEFERRED_IN, pageLabel: pageLabel };
 })(globalThis.JDEPrint = globalThis.JDEPrint || {});
 
 /* src/core/cover-builder.js */
@@ -1513,14 +1551,24 @@ html[data-theme=dark] .hball.none{background:#0a1016;color:#6b7c8c;border-color:
         { title: 'Reason', w: 237, get: function (o) { return o.reason; } }
       ];
     }
+    // v0.13.13: products as in the order (no EA -> CS conversion), weight, notes = From + Notes tags. The Ship To is not printed.
+    function q(o, k) { return !o.tot ? '-' : (o.tot[k] ? num(o.tot[k]) : ''); }
     return [
-      { title: '#', w: 26, get: function (o, i) { return String(i + 1); } },
-      { title: 'Order Number', w: 74, get: function (o) { return o.order; } },
-      { title: 'Customer Name', w: 233, get: function (o) { return o.customer || '(not found)'; } },
-      { title: 'Shipment', w: 64, get: function (o) { return o.shipment; } },
-      { title: 'Pages', w: 36, align: 'right', get: function (o) { return String(o.pages.length); } },
-      { title: 'Note', w: 82, get: function (o) { return [o.movedFrom ? 'Moved from ' + o.movedFrom : '', o.uplift || ''].filter(Boolean).join(' / '); } }
+      { title: '#', w: 20, get: function (o, i) { return String(i + 1); } },
+      { title: 'Order Number', w: 64, get: function (o) { return o.order; } },
+      { title: 'Customer Name', w: 171, get: function (o) { return o.customer || '(not found)'; } },
+      { title: 'CS', w: 36, align: 'right', get: function (o) { return q(o, 'CS'); } },
+      { title: 'EA', w: 36, align: 'right', get: function (o) { return q(o, 'EA'); } },
+      { title: 'KEG', w: 36, align: 'right', get: function (o) { return q(o, 'KEG'); } },
+      { title: 'Weight', w: 48, align: 'right', get: function (o) { return o.kg == null ? '-' : num(Math.round(o.kg)); } },
+      { title: 'Notes', w: 104, get: function (o) { return o.notes != null ? o.notes : [o.movedFrom ? 'Moved from ' + o.movedFrom : '', o.uplift || ''].filter(Boolean).join(' / '); } }
     ];
+  }
+  function num(n) { return Number(n).toLocaleString('en-IE', { maximumFractionDigits: 2 }); }
+  // Totals of a route: drops (Ship To), CS / EA / KEG (original amounts) and weight. route.drops / route.totals are set by the app.
+  function totalsOf(route) {
+    var t = route.totals || {}, has = !!t.has;
+    return { drops: route.drops != null ? route.drops : '-', cs: has ? num(t.CS) : '-', ea: has ? num(t.EA) : '-', keg: has ? num(t.KEG) : '-', kg: t.kg != null ? num(Math.round(t.kg)) : '-' };
   }
 
   function subtitleFor(route) {
@@ -1528,6 +1576,7 @@ html[data-theme=dark] .hball.none{background:#0a1016;color:#6b7c8c;border-color:
     if (route.kind === 'review') return 'Pages that could not be identified with confidence. Please check them before delivery.';
     if (route.kind === 'exception') return 'Route created from the Reallocations list.';
     if (route.kind === 'deferred') return 'Orders deferred to another day. Do not load them on this day.';
+    if (route.kind === 'deferin') return 'Orders deferred in from another day and not on a route yet. Allocate them in Planning.';
     return route.info || '';
   }
 
@@ -1550,7 +1599,7 @@ html[data-theme=dark] .hball.none{background:#0a1016;color:#6b7c8c;border-color:
         return f;
       });
       var nLines = Math.max.apply(null, cells.map(function (c) { return c.lines.length; }));
-      return { cells: cells, h: Math.max(16, nLines * LH + 6), moved: !!o.movedFrom };
+      return { cells: cells, h: Math.max(16, nLines * LH + 6), moved: !!(o.hl || o.movedFrom) };
     });
 
     var pagesUsed = [];
@@ -1573,17 +1622,19 @@ html[data-theme=dark] .hball.none{background:#0a1016;color:#6b7c8c;border-color:
         var sub = subtitleFor(route);
         if (sub) { page.drawText(safe(sub), { x: M, y: y - 8, size: 9.5, font: reg, color: C.text }); y -= 22; }
 
-        // Summary tiles
+        // Summary tiles. v0.13.13: Drops, Orders and the TOTAL CS / EA / KEG / weight of the route (the shipment numbers are listed below)
+        var T = totalsOf(route);
         var tiles = route.kind === 'review'
           ? [['PAGES TO CHECK', route.pageCount]]
-          : [['ORDERS', route.orders.length], ['ORDER PAGES', route.pageCount], ['SHIPMENTS', route.shipments.length]];
-        var tw = 150, th = 52, gap = 12;
+          : [['DROPS', T.drops], ['ORDERS', route.orders.length], ['TOTAL CS', T.cs], ['TOTAL EA', T.ea], ['TOTAL KEG', T.keg], ['TOTAL KG', T.kg]];
+        var gap = 8, th = 52, tw = route.kind === 'review' ? 150 : (W - M * 2 - gap * (tiles.length - 1)) / tiles.length;
         tiles.forEach(function (t, i) {
-          var tx = M + i * (tw + gap);
+          var tx = M + i * (tw + gap), v = safe(String(t[1])), vs = 20;
+          while (vs > 9 && bold.widthOfTextAtSize(v, vs) > tw - 18) vs -= 1;
           page.drawRectangle({ x: tx, y: y - th, width: tw, height: th, color: C.tile });
           page.drawRectangle({ x: tx, y: y - th, width: 3, height: th, color: C.navy });
-          page.drawText(t[0], { x: tx + 12, y: y - 17, size: 7.5, font: bold, color: C.grey });
-          page.drawText(String(t[1]), { x: tx + 12, y: y - 43, size: 22, font: bold, color: C.navy });
+          page.drawText(t[0], { x: tx + 10, y: y - 17, size: 7.5, font: bold, color: C.grey });
+          page.drawText(v, { x: tx + 10, y: y - 43, size: vs, font: bold, color: C.navy });
         });
         y -= th + 18;
 
@@ -1622,7 +1673,7 @@ html[data-theme=dark] .hball.none{background:#0a1016;color:#6b7c8c;border-color:
       var x = M;
       r.cells.forEach(function (cell, ci) {
         var c = cols[ci];
-        var isNote = c.title === 'Note' && r.moved;
+        var isNote = (c.title === 'Note' || c.title === 'Notes') && r.moved;
         var font = (c.title === 'Order Number' || isNote) ? bold : reg;
         cell.lines.forEach(function (l, li) {
           var lw = font.widthOfTextAtSize(l, cell.size);
@@ -6281,7 +6332,7 @@ function loadPdfLibs(){
   return pdfLibsP;
 }
 const JP=window.JDEPrint;
-const JS={tf:'', exR:new Set(), exO:new Set(), q:'', org:null, plan:null, overrides:{}, issueFilter:'all', open:new Set(), result:null, outRoute:null, reprintKey:null, mode:'organise', day:null, sig:''};
+const JS={tf:'', exR:new Set(), exO:new Set(), q:'', org:null, plan:null, overrides:{}, open:new Set(), result:null, outRoute:null, reprintKey:null, mode:'organise', day:null, sig:'', focus:null, autoMiss:{}};
 function jh(tag, attrs){
   const el=document.createElement(tag);
   if(attrs) Object.keys(attrs).forEach(k=>{ const v=attrs[k]; if(v==null||v===false) return;
@@ -6298,25 +6349,36 @@ function jpDayKey(){ if(JS.day && dayMap[JS.day]) return JS.day; if(P.day && day
 function jpResources(dk){
   const v=dayView(dk); const rows=[], order=[], info={}, people={};
   v.routes.filter(r=>!r.deferred).forEach(r=>{ const l=r.load; if(!l || l.fixed || String(l.id).startsWith('FX-')) return;
-    rows.push({shipment:String(l.id), route:r.name, line:rows.length+1, driver:l.driver||'', truck:l.truck||''});
+    rows.push({shipment:String(l.id), route:r.name, line:rows.length+1, driver:l.driver||'', helper:l.helper||'', truck:l.truck||''});
     if(!order.includes(r.name)) order.push(r.name); people[r.name]={driver:l.driver||'', helper:l.helper||''};
     info[r.name]=[l.driver&&'Driver: '+l.driver, l.helper&&'Helper: '+l.helper, l.truck&&'Truck: '+l.truck].filter(Boolean).join('   ·   '); });
   return {rows, order, info, people};
 }
+// v0.13.13: kind = moved | in (deferred in) | out (deferred out) | ins (inserted); an order deferred in and not on a route goes to its own section (DEFERRED_IN)
 function jpReallocations(dk){
   const out=[], seen=new Set(); const rn=(day,ld)=>ld?routeName(day,ld):JP.planner.UNASSIGNED;
   Object.values(ORD).forEach(o=>{ const c=curOf(o.uid);
     let row=null;
-    if(o.day0===dk && c.day!==dk) row={shipment:String(o.load0), order:String(o.o), route:JP.planner.DEFERRED, why:'Deferred to '+dayLabel(c.day), from:rn(dk,o.load0)};
-    else if(o.day0===dk && String(c.load||'')!==String(o.load0||'')) row={shipment:String(o.load0), order:String(o.o), route:rn(dk,c.load), why:'Moved in Planning', from:rn(dk,o.load0)};
-    else if(o.day0!==dk && c.day===dk) row={shipment:String(o.load0), order:String(o.o), route:rn(dk,c.load), why:'Deferred in from '+dayLabel(o.day0), from:dayLabel(o.day0), optional:true};
-    else if(o.added && o.day0===dk && c.day===dk) row={shipment:String(o.load0), order:String(o.o), route:rn(dk,c.load), why:'Inserted in Planning', from:'Inserted'};
+    if(o.day0===dk && c.day!==dk) row={shipment:String(o.load0), order:String(o.o), route:JP.planner.DEFERRED, why:'Deferred to '+dayLabel(c.day), from:rn(dk,o.load0), kind:'out', toDay:c.day};
+    else if(o.day0===dk && String(c.load||'')!==String(o.load0||'')) row={shipment:String(o.load0), order:String(o.o), route:rn(dk,c.load), why:'Moved in Planning', from:rn(dk,o.load0), kind:'moved'};
+    else if(o.day0!==dk && c.day===dk) row={shipment:String(o.load0), order:String(o.o), route:c.load?rn(dk,c.load):JP.planner.DEFERRED_IN, why:'Deferred in from '+dayLabel(o.day0), from:dayLabel(o.day0), optional:true, kind:'in', fromBay:o.load0?routeName(o.day0,o.load0):''};
+    else if(o.added && o.day0===dk && c.day===dk) row={shipment:String(o.load0), order:String(o.o), route:rn(dk,c.load), why:'Inserted in Planning', from:'Inserted', kind:'ins'};
     if(!row) return;
     if(o.added){ row.anyShipment=true; row.optional=true; if(row.why==='Moved in Planning') { row.why='Inserted, then moved in Planning'; row.from='Inserted on '+rn(dk,o.load0); } } const k=row.shipment+'|'+row.order; if(seen.has(k)) return; seen.add(k);
+    if(row.kind==='moved'||row.kind==='out') row.fromBay=rn(dk,o.load0); row.fromDay=o.day0; row.toLoad=c.day===dk&&c.load&&!String(c.load).startsWith('FX-')?String(c.load):'';
     row.name=o.n; row.ship=o.s; row.line=out.length+1; row.label=`Reallocation ${row.line} (${row.why.toLowerCase()})`; out.push(row); });
   out.sort((a,b)=>a.route.localeCompare(b.route)||a.order.localeCompare(b.order)); out.forEach((r,i)=>{ r.line=i+1; r.label=`Reallocation ${i+1} (${r.why.toLowerCase()})`; });
   return out;
 }
+// the names of the planner's own sections, as shown on screen
+const jpRouteLabel = n => n===JP.planner.DEFERRED_IN?'Not allocated':n===JP.planner.DEFERRED?'Deferred out':n===JP.planner.UNASSIGNED?'Unassigned':n;
+const JP_KIND_TAG={moved:'Moved', in:'Deferred In', out:'Deferred Out', ins:'Inserted'};
+const JP_TAG_CLS={'Moved':'mv','Deferred In':'df','Deferred Out':'nl','Inserted':'ad','Split':'sp','JDE':'jde','Uplift':'upl'};
+const jpTagHtml = t => jh('span',{class:'flag '+(JP_TAG_CLS[t]||''),text:t});
+// Moved, Deferred In, Deferred Out, Inserted, Split, JDE, Uplift
+function jpStatusTags(row, src, upl){ const t=[]; if(row&&JP_KIND_TAG[row.kind]) t.push(JP_KIND_TAG[row.kind]);
+  if(src.some(x=>x.added&&!x.jde)) t.push('Inserted'); if(src.some(x=>S.grp[x.uid])) t.push('Split'); if(src.some(x=>x.jde)) t.push('JDE'); if(upl) t.push('Uplift');
+  return [...new Set(t)]; }
 
 // ---------- plan ----------
 function jpReplan(){
@@ -6332,14 +6394,29 @@ function jpReplan(){
     const inDay=new Set(pages.filter(pg=>pg.parsed&&pg.parsed.status==='ok').map(pg=>String(pg.parsed.order))); const extra=[];
     rea.forEach(r=>{ if(!r.optional || inDay.has(String(r.order))) return; const o=byOrder.get(String(r.order));
       if(o){ o.pages.forEach(pg=>{ if(!pages.includes(pg)&&!extra.includes(pg)) extra.push(pg); }); r.optional=false; r.warn=false; r.fromOther=true; }
-      else { r.optional=false; r.warn=true; } });          // only flagged (as a warning) when no imported PDF has it
+      else { r.optional=false; r.warn=true; const m=JS.autoMiss&&JS.autoMiss[dateOfKey(r.fromDay)]; if(m) r.label+=' ('+m+')'; } });          // only flagged (as a warning) when no imported PDF has it
     if(extra.length) pages=pages.concat(extra).sort((a,b)=>a.seq-b.seq); }
   JS.pages=pages;
   const plan=JP.planner.buildPlan({pages, mapping, exceptions, overrides:JS.overrides, routeOrder:res.order, routeInfo:res.info});
   plan.mapping=mapping; plan.exceptions=exceptions; plan.integrity=JP.integrity.checkPlan(pages, plan); if(!plan.integrity.ok) plan.blocking=true;
   // v0.12.0: an order whose customer has an uplift planned that day is tagged (route list and cover): its uplift docket is printed in the Uplift section
-  { const bySh={}; (dk?uplOnDay(dk):[]).forEach(x=>(bySh[x.u.ship]=bySh[x.u.ship]||[]).push(x.no)); const ships=jpShipMap(); plan.uplTagged=0;
-    plan.routes.forEach(r=>r.orders.forEach(o=>{ const s=ships.get(String(o.order)); const nos=s&&bySh[s]; o.uplift=nos?'UPLIFT '+nos.join(', '):''; if(nos) plan.uplTagged++; })); }
+  // v0.13.13: each order gets its Ship To, products (original amounts: no EA → CS), weight, From / Notes tags; orders of the same customer
+  // (Ship To) are listed and printed one after another (not grouped); each route gets its drops and totals for the front page
+  { const bySh={}; (dk?uplOnDay(dk):[]).forEach(x=>(bySh[x.u.ship]=bySh[x.u.ship]||[]).push(x.no)); plan.uplTagged=0;
+    const ordBy=new Map(); Object.values(ORD).forEach(o=>{ const k=String(o.o); if(!ordBy.has(k)) ordBy.set(k,[]); ordBy.get(k).push(o); });
+    plan.routes.forEach(r=>{ if(r.kind==='review') return;
+      r.orders.forEach(o=>{ const L=ordBy.get(String(o.order))||[], here=L.filter(x=>curOf(x.uid).day===dk), src=here.length?here:L;
+        o.ship=src[0]?String(src[0].s):''; o.kg=src.length?src.reduce((n,x)=>n+(+x.w||0),0):null; o.tot=prodOrderTot(o.order,true);
+        const nos=o.ship&&bySh[o.ship]; o.uplift=nos?'UPLIFT '+nos.join(', '):''; if(nos) plan.uplTagged++;
+        const row=plan.exceptionFor.get(o.key)||null; o.rea=row;
+        o.from=(row ? (row.kind==='in'?[row.fromBay, dayLabel(row.fromDay)] : row.kind==='ins'?['Inserted'] : row.kind==='out'?[] : [row.fromBay||o.movedFrom]) : (o.movedFrom?[o.movedFrom]:[])).filter(Boolean);
+        o.hl=!!o.from.length;
+        o.notes=[o.from.length?'From '+o.from.join(' · '):'', row&&row.kind==='out'?'Deferred to '+dayLabel(row.toDay):'', o.uplift].filter(Boolean).join(' / ');
+        o.tags=jpStatusTags(row, src, !!nos); });
+      const first=new Map(); r.orders.forEach((o,i)=>{ const k=o.ship||('?'+(o.customer||o.key)); if(!first.has(k)) first.set(k,i); o._g=first.get(k); o._i=i; });
+      r.orders.sort((a,b)=>(a._g-b._g)||(a._i-b._i));
+      const t={CS:0,EA:0,KEG:0,kg:0,has:false}; r.orders.forEach(o=>{ if(o.tot){ t.has=true; PROD_UNITS.forEach(k=>t[k]+=o.tot[k]); } t.kg+=o.kg||0; }); PROD_UNITS.forEach(k=>t[k]=prodRound(t[k]));
+      r.drops=first.size; r.totals=t; }); }
   JS.plan=plan; JS.res=res; JS.rea=rea;
   jpRender();
 }
@@ -6351,75 +6428,75 @@ function renderPrint(){
   if(!el.dataset.built){ el.dataset.built='1'; el.innerHTML=jpSkeleton(); jpWire(); }
   const sig=jpSig(); if(sig!==JS.sig){ JS.sig=sig; jpReplan(); } else jpRender();
 }
+// v0.13.13: top = features · day · summary balloons; left = 1 Import PDF (with Check Resources) · 2 Reallocations · 3 Organise; right = results
 function jpSkeleton(){
   return `<div class="jp"><div class="rep-head jp-top"><div><div class="muted small">Check sheets (JDE Offloading Sheet / Delivery Docket PDF) organised by the day's plan</div><h1>Printing</h1></div></div>
    <select id="jpDay" class="sr-only" tabindex="-1" aria-hidden="true"></select>
    <div class="jp-topgrid">
     <div class="jp-modes vert" role="tablist"><button class="on" data-jpmode="organise">Delivery</button><button data-jpmode="uplift">Uplift</button><button data-jpmode="reprint">Reprint a Docket</button></div>
     <div class="jp-daycol"><div class="rs-daybar" id="dbPrint"></div></div>
-    <div class="jp-impcol">
-    <section class="jp-card" id="jpImpDel"><h2><span class="jp-step">1</span>Import PDF</h2>
-     <button class="btn jp-big" id="jpJde" title="Choose the check-sheet PDFs from CHECK_SHEETS › JDE in the company folder">📁 Choose from CHECK_SHEETS › JDE</button>
-     <label class="btn upbtn" id="jpDrop" tabindex="0" title="Click to choose the check-sheet PDF, or drop it here. More than one file is accepted.">⤒ Import PDF <span class="muted small">(or drop here)</span><input type="file" id="jpFile" accept="application/pdf,.pdf" multiple hidden></label>
-     <div class="jp-progress" id="jpReadProgress" hidden><div class="bar"></div><span class="label"></span></div>
-     <ul class="jp-files" id="jpFiles"></ul>
-     <p class="jp-hint" style="margin-top:8px">The PDF is read in this browser only. It is not saved with the plan. The day of a PDF is read from its first pages, not from its file name.</p></section>
-   <section class="jp-card" id="jpImpUpl" hidden><h2><span class="jp-step">1</span>Import PDF · uplift dockets</h2>
-    <p class="jp-hint">The uplift dockets printed by JDE (DELIVERY DOCKET … ***UPLIFT***). Each page is matched with the uplifts report by its <b>Order No</b>, and checked: Load No = shipment, Customer Number = Ship To, Customer PO and products. Their pages are printed under the route where the uplift is collected. Never mixed with the delivery check sheets.</p>
-    <button class="btn jp-big" id="jpUpJde" style="width:auto" title="Choose uplift docket PDFs from CHECK_SHEETS › UPLIFTS in the company folder">📁 Choose from CHECK_SHEETS › UPLIFTS</button>
-    <label class="btn upbtn" id="jpUpDrop" tabindex="0" style="margin-top:8px" title="Click to choose the uplift docket PDF, or drop it here. More than one file is accepted.">⤒ Import PDF <span class="muted small">(or drop here)</span><input type="file" id="jpUpFile" accept="application/pdf,.pdf" multiple hidden></label>
-    <div class="jp-progress" id="jpUpReadProgress" hidden><div class="bar"></div><span class="label"></span></div>
-    <div id="jpUpFiles"></div></section>
-    </div>
+    <div class="jp-balcol"><div class="jp-tiles" id="jpTiles" hidden></div>
+     <div class="jp-pop" id="jpWarnPop" role="dialog" aria-label="Warnings" hidden><div class="jp-pophead"><b>Warnings</b><span class="jp-hint" id="jpWarnInfo"></span><span class="spacer"></span><button class="btn sm" data-jpclose="1" aria-label="Close">✕</button></div><div id="jpWarnList"></div></div></div>
    </div>
-  <div class="jp-layout" id="jpOrganise">
+  <div class="jp-layout" id="jpMain">
    <aside class="jp-setup">
-    <section class="jp-card"><h2><span class="jp-step">2</span>Resources <span class="spacer"></span><button class="btn sm" data-jpgo="res">Edit in Resources</button></h2><div id="jpRes"></div></section>
-    <section class="jp-card"><h2><span class="jp-step">3</span>Reallocations <span class="spacer"></span><button class="btn sm" data-jpgo="plan">Planning</button></h2><p class="jp-hint">Changes made in Planning (moves, deferrals and inserted orders). Check them before you organise.</p><div id="jpRea"></div></section>
-    <section class="jp-card"><h2><span class="jp-step">4</span>Organise</h2>
-     <button class="btn pri jp-big" id="jpExport" disabled>Organise PDFs</button>
-     <p class="jp-hint" id="jpExportHint">Import the check-sheet PDF (step 1) to start.</p>
-     <div class="jp-progress" id="jpExportProgress" hidden><div class="bar"></div><span class="label"></span></div>
-     <ul class="jp-checks" id="jpChecks"></ul></section>
+    <section class="jp-card" id="jpImpDel"><h2><span class="jp-step">1</span>Import PDF</h2>
+     <button class="btn jp-big" id="jpJde" title="Choose the check-sheet PDFs from CHECK_SHEETS › JDE in the company folder">📁 Select Dockets</button>
+     <label class="btn upbtn" id="jpDrop" tabindex="0" title="Click to choose the check-sheet PDF, or drop it here. More than one file is accepted.">⤒ Import PDF <span class="muted small">(or drop here)</span><input type="file" id="jpFile" accept="application/pdf,.pdf" multiple hidden></label>
+     <div class="jp-popwrap"><button class="btn jp-resbtn" id="jpResBtn" aria-haspopup="dialog" aria-expanded="false" title="The routes of the day from Resources: shipment, driver, helper and truck">Check Resources</button>
+      <div class="jp-pop" id="jpResPop" role="dialog" aria-label="Resources" hidden><div class="jp-pophead"><b>Resources</b><span class="jp-hint" id="jpResDay"></span><span class="spacer"></span><button class="btn sm" data-jpgo="res">Edit in Resources</button><button class="btn sm" data-jpclose="1" aria-label="Close">✕</button></div><div id="jpRes"></div></div></div>
+     <div class="jp-progress" id="jpReadProgress" hidden><div class="bar"></div><span class="label"></span></div>
+     <ul class="jp-files" id="jpFiles"></ul></section>
+    <section class="jp-card" id="jpImpUpl" hidden><h2><span class="jp-step">1</span>Import PDF · uplift dockets</h2>
+     <p class="jp-hint">The uplift dockets printed by JDE (DELIVERY DOCKET … ***UPLIFT***). Each page is matched with the uplifts report by its <b>Order No</b>, and checked: Load No = shipment, Customer Number = Ship To, Customer PO and products. Their pages are printed under the route where the uplift is collected. Never mixed with the delivery check sheets.</p>
+     <button class="btn jp-big" id="jpUpJde" style="width:auto" title="Choose uplift docket PDFs from CHECK_SHEETS › UPLIFTS in the company folder">📁 Choose from CHECK_SHEETS › UPLIFTS</button>
+     <label class="btn upbtn" id="jpUpDrop" tabindex="0" style="margin-top:8px" title="Click to choose the uplift docket PDF, or drop it here. More than one file is accepted.">⤒ Import PDF <span class="muted small">(or drop here)</span><input type="file" id="jpUpFile" accept="application/pdf,.pdf" multiple hidden></label>
+     <div class="jp-progress" id="jpUpReadProgress" hidden><div class="bar"></div><span class="label"></span></div>
+     <div id="jpUpFiles"></div></section>
+    <div class="jp-steps" id="jpOrgSteps">
+     <section class="jp-card"><h2><span class="jp-step">2</span>Reallocations <span class="spacer"></span><button class="btn sm" data-jpgo="plan">Planning</button></h2><div id="jpRea"></div></section>
+     <section class="jp-card"><h2><span class="jp-step">3</span>Organise</h2>
+      <button class="btn pri jp-big" id="jpExport" disabled>Organise PDFs</button>
+      <p class="jp-hint" id="jpExportHint" hidden></p>
+      <div class="jp-progress" id="jpExportProgress" hidden><div class="bar"></div><span class="label"></span></div>
+      <details class="jp-chkbox" id="jpChkBox" hidden><summary id="jpChkSum"></summary><ul class="jp-checks" id="jpChecks"></ul></details></section>
+    </div>
+    <div class="jp-steps jp-uplift" id="jpUpSteps" hidden>
+     <section class="jp-card"><h2><span class="jp-step">2</span>Uplifts planned <span class="spacer"></span><button class="btn sm" data-jpgo="upl">Uplift Control</button></h2>
+      <p class="jp-hint">The uplifts planned for the day, by route in the order of the day's plan. They are printed apart from the delivery check sheets (never in the same PDF): a cover per route, then each uplift's docket — the JDE page when it is in an imported PDF, else a docket made by the planner.</p>
+      <div id="jpUpList"></div>
+      <div class="row" style="margin-top:12px;gap:10px"><button class="btn pri jp-big" id="jpUpGo" style="width:auto">Organise uplift PDF</button><span class="jp-hint" id="jpUpHint"></span></div>
+      <div class="jp-progress" id="jpUpProgress" hidden><div class="bar"></div><span class="label"></span></div></section>
+    </div>
+    <div class="jp-steps jp-reprint" id="jpRpSteps" hidden>
+     <section class="jp-card"><h2><span class="jp-step">2</span>Reprint a docket</h2><p class="jp-hint">Type the order number (or part of the customer name or customer number). Delivery check sheets and <b>uplift dockets</b> (from the Uplift section) are both searched. Only the original pages of that docket are printed, without a cover.</p>
+      <input id="jpQuery" type="search" autocomplete="off" placeholder="Order number" aria-label="Order number">
+      <p class="jp-hint" id="jpRpCount" style="margin-top:8px"></p><ul class="jp-rplist" id="jpRpList"></ul></section>
+     <section class="jp-card"><h2><span class="jp-step">3</span>Loadings</h2><p class="jp-hint">The loadings of the imported PDFs, grouped by day. Click one to list its orders.</p><div id="jpRpLoads"></div></section>
+    </div>
    </aside>
    <section class="jp-results">
-    <div class="jp-tiles" id="jpTiles"></div>
-    <section class="jp-card" id="jpIssuesCard" hidden><div class="jp-cardhead"><h2>Checks</h2><div class="jp-filters" id="jpIssueFilters"></div></div><ul class="jp-issues" id="jpIssues"></ul></section>
-    <section class="jp-card" id="jpReviewCard" hidden><div class="jp-cardhead"><h2>Pages to check</h2><span class="jp-hint">Pages that are not part of an identified order.</span></div><div class="jp-rgrid" id="jpReview"></div></section>
-    <section class="jp-card jp-discard" id="jpDiscardCard" hidden><details id="jpDiscardBox"><summary><span class="jp-tag discard">Discarded</span><b><span id="jpDiscardCount">0</span> blank pages</b><span class="jp-hint">Signature-only pages, not printed. Open to check or restore one.</span></summary><div class="jp-rgrid" id="jpDiscard"></div></details></section>
-    <section class="jp-card jp-merged" id="jpOutput">
-     <div class="jp-cardhead"><h2>Routes &amp; Organised PDF</h2><span class="jp-hint" id="jpOutInfo">In the order of the day's plan</span><span class="spacer"></span><input type="search" id="jpSearch" class="jp-search" placeholder="Search order, customer, ship to, loading, bay…" aria-label="Search the routes"><button class="btn sm" id="jpExpand">Expand all</button></div>
-     <div class="jp-selbar" id="jpSelBar" hidden><label class="jp-selall"><input type="checkbox" id="jpSelAll" checked> Select all</label><span class="jp-hint" id="jpSelInfo"></span><span class="spacer"></span><button class="btn pri" id="jpPrintSel">Print Selected</button><button class="btn" id="jpPrintAll">Print all</button><button class="btn" id="jpDownloadAll">Download all</button></div>
-     <div class="jp-mgrid">
-      <div class="jp-mleft" id="jpRoutes"></div>
-      <div class="jp-mright"><p class="jp-hint" id="jpOutEmpty">Press <b>Organise PDFs</b> (step 4) to see the organised pages here.</p>
-       <div id="jpPreviewHead" hidden><div class="jp-outhead"><div><h3 id="jpOutTitle"></h3><span class="jp-hint" id="jpOutRouteInfo"></span></div><span class="spacer"></span><button class="btn" id="jpPrintRoute">Print this route</button><button class="btn" id="jpDownloadRoute">Download this route</button></div></div>
-       <div class="jp-pages" id="jpOutPages"></div></div>
-     </div></section>
-   </section>
-  </div>
-  <div class="jp-layout jp-uplift" id="jpUplift" hidden>
-   <aside class="jp-setup">
-   <section class="jp-card"><h2><span class="jp-step">2</span>Uplifts planned <span class="spacer"></span><button class="btn sm" data-jpgo="upl">Uplift Control</button></h2>
-    <p class="jp-hint">The uplifts planned for the day, by route in the order of the day's plan. They are printed apart from the delivery check sheets (never in the same PDF): a cover per route, then each uplift's docket — the JDE page when it is in an imported PDF, else a docket made by the planner.</p>
-    <div id="jpUpList"></div>
-    <div class="row" style="margin-top:12px;gap:10px"><button class="btn pri jp-big" id="jpUpGo" style="width:auto">Organise uplift PDF</button><span class="jp-hint" id="jpUpHint"></span></div>
-    <div class="jp-progress" id="jpUpProgress" hidden><div class="bar"></div><span class="label"></span></div></section>
-   </aside>
-   <section class="jp-results">
-   <section class="jp-card" id="jpUpOut" hidden><div class="jp-outhead"><div><h3 id="jpUpTitle"></h3><span class="jp-hint" id="jpUpInfo"></span></div><span class="spacer"></span><button class="btn pri" id="jpUpPrint">Print</button><button class="btn" id="jpUpDownload">Download</button></div><div class="jp-pages" id="jpUpPages"></div></section>
-    <p class="jp-hint" id="jpUpOutEmpty">Press <b>Organise uplift PDF</b> (step 2) to see the organised pages here.</p>
-   </section>
-  </div>
-  <div class="jp-layout jp-reprint" id="jpReprint" hidden>
-   <aside class="jp-setup">
-   <section class="jp-card"><h2><span class="jp-step">2</span>Reprint a docket</h2><p class="jp-hint">Type the order number (or part of the customer name or customer number). Delivery check sheets and <b>uplift dockets</b> (from the Uplift section) are both searched. Only the original pages of that docket are printed, without a cover.</p>
-    <input id="jpQuery" type="search" autocomplete="off" placeholder="Order number" aria-label="Order number">
-    <p class="jp-hint" id="jpRpCount" style="margin-top:8px"></p><ul class="jp-rplist" id="jpRpList"></ul></section>
-   <section class="jp-card"><h2><span class="jp-step">3</span>Loadings</h2><p class="jp-hint">The loadings of the imported PDFs, grouped by day. Click one to list its orders.</p><div id="jpRpLoads"></div></section>
-   </aside>
-   <section class="jp-results">
-   <section class="jp-card" id="jpRpPreview" hidden><div class="jp-outhead"><div><h3 id="jpRpTitle"></h3><span class="jp-hint" id="jpRpInfo"></span></div><span class="spacer"></span><button class="btn pri" id="jpRpPrint">Print order</button><button class="btn" id="jpRpDownload">Download</button></div><div class="jp-pages" id="jpRpPages"></div></section>
+    <div class="jp-steps" id="jpOrganise">
+     <section class="jp-card" id="jpReviewCard" hidden><div class="jp-cardhead"><h2>Review pages not matched</h2><span class="jp-hint">Pages that are not part of an identified order. The 2 pages before and after are shown from the original file: click a page to zoom in, then choose what to do.</span></div><div class="jp-rlist" id="jpReview"></div></section>
+     <section class="jp-card jp-discard" id="jpDiscardCard" hidden><details id="jpDiscardBox"><summary><span class="jp-tag discard">Discarded</span><b><span id="jpDiscardCount">0</span> blank pages</b><span class="jp-hint">Signature-only pages, not printed. Open to check or restore one.</span></summary><div class="jp-rgrid" id="jpDiscard"></div></details></section>
+     <section class="jp-card jp-merged" id="jpOutput">
+      <div class="jp-cardhead"><h2>Routes &amp; Organised PDF</h2><span class="jp-stag" id="jpSaveTag" hidden></span><input type="search" id="jpSearch" class="jp-search" placeholder="Search order, customer, ship to, loading, bay…" aria-label="Search the routes"><span class="spacer"></span>
+       <button class="btn pri" id="jpPrintSel" disabled>Print Selected</button><button class="btn" id="jpPrintAll" disabled>Print All</button><button class="btn" id="jpPrintRoute" disabled>Print this route</button><button class="btn" id="jpDownloadRoute" disabled>Download this route</button><button class="btn sm" id="jpDownloadAll" disabled>Download all</button></div>
+      <p class="jp-hint" id="jpOutInfo" hidden></p>
+      <div class="jp-mgrid">
+       <div class="jp-mleft"><div class="jp-listbar"><span class="jp-selbar" id="jpSelBar" hidden><label class="jp-selall"><input type="checkbox" id="jpSelAll" checked> Select all</label></span><span class="spacer"></span><button class="btn sm" id="jpExpand">Expand all</button></div><div id="jpRoutes"></div></div>
+       <div class="jp-mright"><p class="jp-hint" id="jpOutEmpty">Press <b>Organise PDFs</b> to see the organised pages here.</p>
+        <div id="jpPreviewHead" hidden><div class="jp-outhead"><div><h3 id="jpOutTitle"></h3><span class="jp-hint" id="jpOutRouteInfo"></span></div></div></div>
+        <div class="jp-pages" id="jpOutPages"></div></div>
+      </div></section>
+    </div>
+    <div class="jp-steps jp-uplift" id="jpUplift" hidden>
+     <section class="jp-card" id="jpUpOut" hidden><div class="jp-outhead"><div><h3 id="jpUpTitle"></h3><span class="jp-hint" id="jpUpInfo"></span></div><span class="spacer"></span><button class="btn pri" id="jpUpPrint">Print</button><button class="btn" id="jpUpDownload">Download</button></div><div class="jp-pages" id="jpUpPages"></div></section>
+     <p class="jp-hint" id="jpUpOutEmpty">Press <b>Organise uplift PDF</b> (step 2) to see the organised pages here.</p>
+    </div>
+    <div class="jp-steps jp-reprint" id="jpReprint" hidden>
+     <section class="jp-card" id="jpRpPreview" hidden><div class="jp-outhead"><div><h3 id="jpRpTitle"></h3><span class="jp-hint" id="jpRpInfo"></span></div><span class="spacer"></span><button class="btn pri" id="jpRpPrint">Print order</button><button class="btn" id="jpRpDownload">Download</button></div><div class="jp-pages" id="jpRpPages"></div></section>
+    </div>
    </section>
   </div></div>
   <dialog id="jpViewer"><div class="jp-vhead"><h3 id="jpViewerTitle"></h3><button class="btn" id="jpViewerClose">Close</button></div><div class="jp-vbody" id="jpViewerBody"></div></dialog>`;
@@ -6430,42 +6507,81 @@ function jpRender(){
   jpRenderInputs();
   jpRenderFiles();
   const p=JS.plan;
-  if(!p){ $('jpTiles').textContent=''; $('jpIssuesCard').hidden=true; $('jpReviewCard').hidden=true; $('jpDiscardCard').hidden=true;
+  if(!p){ $('jpTiles').textContent=''; $('jpTiles').hidden=true; jpPop(null); $('jpReviewCard').hidden=true; $('jpDiscardCard').hidden=true;
     $('jpRoutes').innerHTML='<p class="jp-empty">Routes will appear here after you import a PDF.</p>'; jpExportState(); if(JS.mode==='reprint') jpRenderReprint(); if(JS.mode==='uplift') jpRenderUplift(); return; }
-  jpTiles(); jpIssues(); jpReview(); jpRoutes(); jpPreview(); jpExportState(); if(JS.mode==='reprint') jpRenderReprint(); if(JS.mode==='uplift') jpRenderUplift();
+  jpTiles(); jpWarnings(); jpReview(); jpRoutes(); jpPreview(); jpExportState(); if(JS.mode==='reprint') jpRenderReprint(); if(JS.mode==='uplift') jpRenderUplift();
 }
+// the balloons (Check Resources, Warnings): one open at a time, on top of the page
+function jpPop(id){ ['jpResPop','jpWarnPop'].forEach(x=>{ const el=$(x); if(el) el.hidden=x!==id; }); const b=$('jpResBtn'); if(b) b.setAttribute('aria-expanded',id==='jpResPop'?'true':'false'); }
 function jpRenderInputs(){
-  const dk=jpDayKey(); const res=dk?jpResources(dk):{rows:[]}, rea=dk?jpReallocations(dk):[];
+  const dk=jpDayKey(); const res=dk?jpResources(dk):{rows:[]}, rea=JS.plan&&JS.rea&&JS.day===dk?JS.rea:(dk?jpReallocations(dk):[]);
   const applied=JS.plan?JS.plan.exceptionFor:null; const issueByLine={};
   if(JS.plan) JS.plan.issues.forEach(i=>{ if(i.source==='exceptions'&&i.line) issueByLine[i.line]=i; });
-  $('jpRes').innerHTML = !dk ? '<p class="jp-empty">Load a planning day first.</p>' : !res.rows.length ? '<div class="note warn">No routes with a shipment number on this day. Fill them in the Resources tab.</div>'
-    : `<div class="jp-hint">${res.rows.length} shipments on ${new Set(res.rows.map(r=>r.route)).size} routes.</div><div class="jp-tbl"><table><thead><tr><th>Shipment</th><th>Route / Bay</th><th>Driver</th></tr></thead><tbody>${res.rows.map(r=>`<tr><td class="ords">${esc(r.shipment)}</td><td><b>${esc(r.route)}</b></td><td>${esc(r.driver)}</td></tr>`).join('')}</tbody></table></div>`;
-  $('jpRea').innerHTML = !rea.length ? '<p class="jp-empty" style="padding:8px">No reallocations: every order is on the route of the planning file.</p>'
-    : `<div class="jp-hint">${rea.length} order${rea.length>1?'s':''}${applied?` · ${applied.size} applied to the PDF`:''}</div><div class="jp-tbl"><table><thead><tr><th>Order</th><th>Customer · Ship To</th><th>From</th><th>To</th></tr></thead><tbody>${rea.map(r=>{ const iss=issueByLine[r.line];
-      return `<tr class="${iss?(iss.level==='error'?'bad':'inf'):''}" title="${esc(iss?iss.message:r.why)}"><td class="ords">${esc(r.order)}</td><td>${esc(r.name||'')}${r.ship?` <span class="jp-hint">· ${esc(r.ship)}</span>`:''}</td><td>${esc(r.from)}</td><td><b>${esc(r.route)}</b></td></tr>`; }).join('')}</tbody></table></div>`;
+  $('jpResDay').textContent=dk?dayLabel(dk):'';
+  $('jpRes').innerHTML = !dk ? '<p class="jp-empty">Load a planning day first.</p>' : !res.rows.length ? '<div class="note warn">No routes with a shipment number on this day. Fill them in Resources.</div>'
+    : `<div class="jp-hint">${res.rows.length} shipments on ${new Set(res.rows.map(r=>r.route)).size} routes.</div><div class="jp-tbl"><table><thead><tr><th>Route / Bay</th><th>Driver</th><th>Truck</th></tr></thead><tbody>${res.rows.map(r=>`<tr><td><b>${esc(r.route)}</b><span class="jp-sub">${esc(r.shipment)}</span></td><td>${esc(r.driver||'—')}${r.helper?`<span class="jp-sub">${esc(r.helper)}</span>`:''}</td><td>${esc(r.truck||'—')}</td></tr>`).join('')}</tbody></table></div>`;
+  // v0.13.13: only the orders printed on the selected day (not those deferred out); after organising, a click opens the order in Routes & Organised PDF
+  const vis=rea.filter(r=>r.kind!=='out'), nApp=applied?vis.filter(r=>[...applied.values()].includes(r)).length:0; const go=!!JS.result;
+  $('jpRea').innerHTML = !vis.length ? '<p class="jp-empty" style="padding:8px">No reallocations: every order is on the route of the planning file.</p>'
+    : `<div class="jp-hint">${vis.length} order${vis.length>1?'s':''}${applied?` · ${nApp} applied to the PDF`:''}${go?' · click an order to open it in the organised PDF':''}</div><div class="jp-tbl"><table><thead><tr><th>Order</th><th>Customer</th><th>From</th><th>To</th></tr></thead><tbody>${vis.map(r=>{ const iss=issueByLine[r.line];
+      return `<tr class="${iss?(iss.level==='error'?'bad':'inf'):''}${go?' click':''}" data-rea="${r.line}" title="${esc(iss?iss.message:r.why)}"><td class="ords">${esc(r.order)}</td><td>${esc(r.name||'')}${r.ship?`<span class="jp-sub">${esc(r.ship)}</span>`:''}</td><td>${esc(r.kind==='ins'?'Inserted':(r.fromBay||r.from))}<span class="jp-sub">${esc(dayLabel(r.fromDay))}</span></td><td><b>${esc(jpRouteLabel(r.route))}</b>${r.toLoad?`<span class="jp-sub">Loading ${esc(r.toLoad)}</span>`:''}</td></tr>`; }).join('')}</tbody></table></div>`;
 }
 function jpRenderFiles(){
   const ul=$('jpFiles'); ul.textContent=''; if(!JS.org) return;
   JS.org.sources.forEach((s,i)=>{ const L={}; s.parsedPages.forEach(p=>{ const k=p.status==='blank'?'Signature-only':(p.status==='review'&&p.layoutId==='generic'?'Not recognised':p.layoutName); L[k]=(L[k]||0)+1; });
-    ul.appendChild(jh('li',null, jh('div',null, jh('div',{class:'name',text:s.name}), jh('div',{class:'meta',text:(s.date?dayLbl(s.date)+'  |  ':'')+s.numPages+' pages  |  '+Object.keys(L).map(k=>k+' '+L[k]).join(', ')}), (s.date&&jpDayKey()&&dayMap[jpDayKey()]&&dayMap[jpDayKey()].date!==s.date)?jh('div',{class:'meta',style:'color:var(--warn)',text:'Another day — not used for the selected day'}):null),
+    ul.appendChild(jh('li',null, jh('div',null, jh('div',{class:'name',text:s.name}), jh('div',{class:'meta',text:(s.date?dayLbl(s.date)+'  |  ':'')+s.numPages+' pages  |  '+Object.keys(L).map(k=>k+' '+L[k]).join(', ')}), (s.date&&jpDayKey()&&dayMap[jpDayKey()]&&dayMap[jpDayKey()].date!==s.date)?jh('div',{class:'meta',style:'color:var(--warn)',text:s.auto?'Another day — only its orders deferred in to the selected day are used':'Another day — not used for the selected day'}):null),
+      s.auto?jh('span',{class:'flag ad',title:'Loaded by Organise from CHECK_SHEETS › JDE: it holds the check sheets of orders deferred in from that day',text:'auto-loaded'}):null,
       jh('button',{class:'remove',title:'Remove file','aria-label':'Remove '+s.name,text:'×',onclick:()=>{ JS.org.removeFile(i); jpFilesChanged(); }}))); });
 }
+// v0.13.13: summary balloons at the top, to the right of the day
 function jpTiles(){
-  const s=JS.plan.stats;
-  const tiles=[{k:'Source pages',v:s.sourcePages,s:JS.org.sources.length+' file(s)'},{k:'Orders',v:s.orders,s:s.orderPages+' order pages'},{k:'Shipments',v:s.shipments},{k:'Routes',v:s.routes,s:JS.plan.routes.length?'one cover each':''},
-    {k:'Reallocations',v:s.exceptionsApplied+' / '+s.exceptionsTotal,s:'applied',cls:s.exceptionsApplied<s.exceptionsTotal?'warn':'',f:'rea'},{k:'Blank discarded',v:s.discardedPages,s:'signature-only pages',cls:'good'},{k:'To check',v:s.reviewPages,s:'printed in REVIEW',cls:s.reviewPages?'warn':'good',f:'check'}];
-  const el=$('jpTiles'); el.textContent='';
-  tiles.forEach(t=>el.appendChild(jh('div',Object.assign({class:'jp-tile '+(t.cls||'')+(t.f?' click':'')+(t.f&&JS.tf===t.f?' on2':'')},t.f?{role:'button',tabindex:'0',title:'Show only these orders in the routes list — click again to show all',onclick:()=>{ JS.tf=JS.tf===t.f?'':t.f; jpTiles(); jpRoutes(); }}:{}), jh('div',{class:'k',text:t.k}), jh('div',{class:'v',text:typeof t.v==='number'?jfmt(t.v):t.v}), t.s?jh('div',{class:'s',text:t.s}):null)));
+  const s=JS.plan.stats, el=$('jpTiles'); el.hidden=JS.mode!=='organise'; el.textContent='';
+  const rea=JS.rea||[], app=new Set(JS.plan.exceptionFor.values()); const ct=k=>{ const L=rea.filter(r=>r.kind===k); return {a:L.filter(r=>app.has(r)).length, n:L.length}; };
+  const subs=[['Moved','moved'],['Deferred In','in'],['Deferred Out','out'],['Inserted','ins']].map(x=>Object.assign({t:x[0]},ct(x[1]))).filter(x=>x.t!=='Inserted'||x.n);
+  const warn=jpWarnRows().length;
+  const tiles=[{k:'Source Pages',v:s.sourcePages,s:JS.org.sources.length+' file(s)'},{k:'Orders',v:s.orders},{k:'Shipments',v:s.shipments},{k:'Routes',v:s.routes},
+    {k:'Reallocations',v:s.exceptionsApplied+' / '+s.exceptionsTotal,sub:subs,cls:'wide '+(s.exceptionsApplied<s.exceptionsTotal?'warn':''),f:'rea'},{k:'To Check',v:s.reviewPages,cls:s.reviewPages?'warn':'good',f:'check'},
+    {k:'Warnings',v:warn,cls:warn?'bad':'good',pop:true}];
+  tiles.forEach(t=>{ const click=t.f||t.pop; const on=t.f?JS.tf===t.f:(t.pop&&!$('jpWarnPop').hidden);
+    el.appendChild(jh('div',Object.assign({class:'jp-tile '+(t.cls||'')+(click?' click':'')+(on?' on2':''),'data-tile':t.k},click?{role:'button',tabindex:'0',title:t.pop?'Show the list of warnings':'Show only these orders in the routes list — click again to show all',
+      onclick:ev=>{ ev.stopPropagation(); if(t.pop){ jpPop($('jpWarnPop').hidden?'jpWarnPop':null); jpTiles(); return; } JS.tf=JS.tf===t.f?'':t.f; jpTiles(); jpRoutes(); }}:{}),
+      jh('div',{class:'k',text:t.k}), jh('div',{class:'v',text:typeof t.v==='number'?jfmt(t.v):t.v}), t.s?jh('div',{class:'s',text:t.s}):null,
+      t.sub?jh('div',{class:'s jp-tsub'}, t.sub.map(x=>jh('div',null, x.t+' ', jh('b',{text:x.a+' / '+x.n})))):null)); });
 }
-function jpIssues(){
-  const issues=JS.plan.issues; $('jpIssuesCard').hidden=!issues.length;
-  const counts={all:issues.length,error:0,warning:0,info:0}; issues.forEach(i=>counts[i.level]++);
-  const f=$('jpIssueFilters'); f.textContent='';
-  [['all','All'],['error','Errors'],['warning','Warnings'],['info','Info']].forEach(x=>{ if(x[0]!=='all'&&!counts[x[0]]) return;
-    f.appendChild(jh('button',{class:'chip'+(JS.issueFilter===x[0]?' on':''),text:x[1]+' '+counts[x[0]],onclick:()=>{ JS.issueFilter=x[0]; jpIssues(); }})); });
-  const ul=$('jpIssues'); ul.textContent='';
-  issues.filter(i=>JS.issueFilter==='all'||i.level===JS.issueFilter).forEach(i=>ul.appendChild(jh('li',null, jh('span',{class:'jp-badge '+(i.blocking?'blocking':i.level),text:i.blocking?'Must fix':i.level}), jh('span',{text:i.message}))));
+// ---------- warnings (v0.13.13) ----------
+// error tags of the organiser's checks; info items are not shown
+const JP_ERR={EXCEPTION_NOT_FOUND:'Not in PDF', SHIPMENT_NOT_IN_PDF:'Not in PDF', EXCEPTION_SHIPMENT_MISMATCH:'Shipment differs', CUSTOMER_DIFFERS:'Customer differs', CUSTOMER_MISSING:'Customer missing', DUPLICATE_PAGE:'Duplicate page',
+  ORDER_SPLIT:'Order split across pages', ORDER_MULTI_SHIPMENT:'Order in more than one shipment', PAGE_COUNT:'Page count', SHIPMENT_UNASSIGNED:'No route', ATTACH_TARGET_MISSING:'No route', PAGE_REVIEW:'To review', MAPPING_INPUT:'Must fix', EXCEPTION_INPUT:'Must fix'};
+function jpWarnRows(){
+  const p=JS.plan; if(!p) return [];
+  const byKey=new Map(p.orders.map(o=>[o.key,o])), reaByLine=new Map((JS.rea||[]).map(r=>[r.line,r])), rows=[];
+  const base=i=>({err:JP_ERR[i.code]||i.code, msg:i.message, level:i.blocking?'blocking':i.level});
+  const ofOrder=(o,i)=>Object.assign({order:o.order, customer:o.customer||'(not found)', ship:o.ship||'', tags:o.tags||[], key:o.key}, base(i));
+  p.issues.forEach(i=>{ if(i.level==='info') return;
+    if(i.code==='SHIPMENT_UNASSIGNED'){ p.routes.filter(r=>r.kind==='unassigned').forEach(r=>r.orders.forEach(o=>{ if(o.originalRoute===JP.planner.UNASSIGNED) rows.push(ofOrder(o,i)); })); return; }
+    const o=i.orderKey&&byKey.get(i.orderKey); if(o) return rows.push(ofOrder(o,i));
+    const r=i.source==='exceptions'&&reaByLine.get(i.line); if(r) return rows.push(Object.assign({order:r.order, customer:r.name||'', ship:r.ship||'', tags:JP_KIND_TAG[r.kind]?[JP_KIND_TAG[r.kind]]:[]}, base(i)));
+    const sh=i.source==='resources'&&JS.res&&JS.res.rows[i.line-1]; if(sh) return rows.push(Object.assign({order:'—', customer:'Shipment '+sh.shipment+' · '+sh.route, ship:'', tags:[]}, base(i)));
+    const pg=i.pageRef&&(JS.pages||[]).find(x=>x.ref===i.pageRef);
+    rows.push(Object.assign({order:(pg&&pg.parsed.order)||'—', customer:pg?'Page '+JP.planner.pageLabel(pg):'', ship:'', tags:[], key:pg?'review:'+pg.ref:''}, base(i))); });
+  return rows;
 }
+function jpWarnings(){
+  const rows=jpWarnRows(), box=$('jpWarnList'); box.textContent=''; $('jpWarnInfo').textContent=rows.length?rows.length+' warning'+(rows.length>1?'s':'')+' · click a line to open the order':'';
+  if(!rows.length){ box.appendChild(jh('p',{class:'jp-empty',text:'No warnings.'})); return; }
+  const tb=jh('tbody');
+  rows.forEach(w=>tb.appendChild(jh('tr',{class:w.key?'click':'',title:w.msg,onclick:()=>{ if(w.key) jpGoOrder(w.key); }},
+    jh('td',{class:'ords',text:w.order||'—'}), jh('td',null, w.customer, w.ship?jh('span',{class:'jp-sub',text:w.ship}):null),
+    jh('td',null, w.tags.map(jpTagHtml)), jh('td',null, jh('span',{class:'jp-badge '+w.level,text:w.err}), jh('span',{class:'jp-sub',text:w.msg})))));
+  box.appendChild(jh('div',{class:'jp-tbl jp-wtbl'}, jh('table',null, jh('thead',null, jh('tr',null, jh('th',{text:'Order'}), jh('th',{text:'Customer'}), jh('th',{text:'Tag'}), jh('th',{text:'Error'}))), tb)));
+}
+// open an order in Routes & Organised PDF: its route opened and selected, the order highlighted
+function jpGoOrder(key){
+  const r=JS.plan&&JS.plan.routes.find(x=>x.orders.some(o=>o.key===key)); if(!r) return toast('This order is not in the routes list');
+  JS.q=''; if($('jpSearch')) $('jpSearch').value=''; JS.tf=''; JS.open.add(r.name); JS.outRoute=r.name; JS.focus=key; jpPop(null); jpTiles(); jpRoutes(); jpPreview();
+  const tr=$('jpRoutes').querySelector('tr.focus'); if(tr) tr.scrollIntoView({block:'center'});
+}
+// v0.13.13: review pages not matched — the 2 pages before and after (same file) to compare, and a decision: Review section / Discard / Print after an order
 function jpReview(){
   const p=JS.plan, org=JS.org; const grid=$('jpReview'); grid.textContent='';
   const discardReason=new Map(p.discarded.map(d=>[d.page.ref,d.reason])), reviewRefs=new Set(p.reviewPages.map(pg=>pg.ref));
@@ -6476,20 +6592,29 @@ function jpReview(){
   const dgrid=$('jpDiscard'); dgrid.textContent=''; JS.discardThumbs=[];
   const orderOptions=p.orders.slice().sort((a,b)=>a.order.localeCompare(b.order));
   items.forEach(it=>{ const pg=it.pg, ov=JS.overrides[pg.ref];
-    const img=jh('img',{class:'thumb',alt:'Page '+(pg.pageIndex+1),onclick:()=>jpViewer('Source '+JP.planner.pageLabel(pg),[pg])});
-    if(it.kind==='discard') JS.discardThumbs.push(()=>{ if(!img.src) jpThumb(img,pg,230); }); else jpThumb(img,pg,230);
     const prevO=jpNeighbour(pg,-1), nextO=jpNeighbour(pg,1);
-    const current=ov?(ov.action==='attach'?'attach:'+ov.orderKey:ov.action):it.defaultKind;
+    const current=ov?(ov.action==='attach'?(ov.after?'after:':'attach:')+ov.orderKey:ov.action):it.defaultKind;
     const sel=jh('select',{'aria-label':'Action for page '+(pg.pageIndex+1),onchange:ev=>jpOverride(pg,ev.target.value,it.defaultKind)});
-    sel.appendChild(jh('option',{value:'review',text:'Print in REVIEW section'})); sel.appendChild(jh('option',{value:'discard',text:'Discard this page'}));
-    const sug=[prevO,nextO].filter(Boolean).filter((o,i,a)=>a.indexOf(o)===i);
-    if(sug.length){ const g1=jh('optgroup',{label:'Join the order next to it'}); sug.forEach(o=>g1.appendChild(jh('option',{value:'attach:'+o.key,text:o.order+'  '+(o.customer||'')}))); sel.appendChild(g1); }
-    const g2=jh('optgroup',{label:'Join another order'}); orderOptions.forEach(o=>{ if(sug.indexOf(o)<0) g2.appendChild(jh('option',{value:'attach:'+o.key,text:o.order+'  '+(o.customer||'')+'  ('+o.shipment+')'})); }); sel.appendChild(g2);
+    sel.appendChild(jh('option',{value:'review',text:'Print in the Review section'})); sel.appendChild(jh('option',{value:'discard',text:'Discard page'}));
+    const sug=[[prevO,'before'],[nextO,'after']].filter(x=>x[0]).filter((x,i,a)=>a.findIndex(y=>y[0]===x[0])===i);
+    if(sug.length){ const g1=jh('optgroup',{label:'Print after'}); sug.forEach(([o,w])=>g1.appendChild(jh('option',{value:'after:'+o.key,text:'Print after order '+o.order+(o.customer?' · '+o.customer:'')+' ('+(w==='before'?'the order before':'the order after')+')'}))); sel.appendChild(g1); }
+    const g2=jh('optgroup',{label:'Join another order'}); orderOptions.forEach(o=>{ if(!sug.some(x=>x[0]===o)) g2.appendChild(jh('option',{value:'attach:'+o.key,text:o.order+'  '+(o.customer||'')+'  ('+o.shipment+')'})); }); sel.appendChild(g2);
+    if(String(current).startsWith('after:') && ![...sel.options].some(x=>x.value===current)){ const k=current.slice(6); sel.appendChild(jh('option',{value:current,text:'Print after order '+k.split('|')[1]})); }
     sel.value=current;
-    const reason=it.kind==='discard'?it.reason:it.kind==='attached'?'Joined to order '+ov.orderKey.split('|')[1]+' by you. Original: '+(pg.parsed.reasons[0]||'not identified'):(pg.parsed.reasons.join('; ')||'Kept for review by you');
-    (it.kind==='discard'?dgrid:grid).appendChild(jh('div',{class:'jp-ritem '+(it.kind==='discard'?'discarded':'')}, img,
-      jh('div',{class:'title'}, jh('span',{class:'jp-tag '+it.kind,text:{review:'Check',discard:'Discarded',attached:'Joined'}[it.kind]}),'Source '+JP.planner.pageLabel(pg)), jh('div',{class:'reason',text:reason}), sel)); });
+    const reason=it.kind==='discard'?it.reason:it.kind==='attached'?(ov.after?'Printed after':'Joined to')+' order '+ov.orderKey.split('|')[1]+' by you. Original: '+(pg.parsed.reasons[0]||'not identified'):(pg.parsed.reasons.join('; ')||'Kept for review by you');
+    const title=jh('div',{class:'title'}, jh('span',{class:'jp-tag '+it.kind,text:{review:'Check',discard:'Discarded',attached:'Joined'}[it.kind]}),'Source '+JP.planner.pageLabel(pg));
+    if(it.kind==='discard'){ const img=jh('img',{class:'thumb',alt:'Page '+(pg.pageIndex+1),onclick:()=>jpViewer('Source '+JP.planner.pageLabel(pg),[pg])});
+      JS.discardThumbs.push(()=>{ if(!img.src) jpThumb(img,pg,230); }); dgrid.appendChild(jh('div',{class:'jp-ritem discarded'}, img, title, jh('div',{class:'reason',text:reason}), sel)); return; }
+    grid.appendChild(jh('div',{class:'jp-ritem wide','data-ref':pg.ref}, jh('div',{class:'jp-rinfo'}, title, jh('div',{class:'reason',text:reason}), sel), jpContext(pg))); });
   if($('jpDiscardBox').open) JS.discardThumbs.forEach(f=>f());
+}
+// the page and the 2 pages before and after it, from the original file; click to zoom in
+function jpContext(pg){
+  const src=JS.org.sources[pg.fileIndex], all=JS.org.pages.filter(x=>x.fileIndex===pg.fileIndex&&Math.abs(x.pageIndex-pg.pageIndex)<=2).sort((a,b)=>a.pageIndex-b.pageIndex);
+  const cap=x=>'p.'+(x.pageIndex+1)+(x===pg?' · this page':(x.parsed.status==='ok'?' · order '+x.parsed.order:(x.parsed.status==='blank'?' · blank':' · not identified')));
+  const items=all.map(x=>({doc:src.doc,index:x.pageIndex,key:x.fileIndex+':'+src.name+':'+x.pageIndex,caption:'Source '+JP.planner.pageLabel(x)+(x===pg?'  |  the page to review':(x.parsed.status==='ok'?'  |  order '+x.parsed.order:''))}));
+  return jh('div',{class:'jp-ctx'}, all.map((x,i)=>{ const img=jh('img',{alt:cap(x)}); jpThumb(img,x,160);
+    return jh('figure',{class:x===pg?'me':'',title:'Click to zoom in',onclick:()=>jpImages('Pages around '+JP.planner.pageLabel(pg),items,i)}, img, jh('figcaption',{text:cap(x)})); }));
 }
 function jpNeighbour(pg,dir){ const pages=JS.org.pages;   // neighbours inside the same file
   for(let s=pg.seq+dir;s>=0&&s<pages.length;s+=dir){ const p=pages[s]; if(p.fileIndex!==pg.fileIndex) return null;
@@ -6497,45 +6622,54 @@ function jpNeighbour(pg,dir){ const pages=JS.org.pages;   // neighbours inside t
   return null; }
 function jpOverride(pg,value,defaultKind){
   if(value===(defaultKind==='review'?'review':'discard')) delete JS.overrides[pg.ref];
+  else if(value.indexOf('after:')===0) JS.overrides[pg.ref]={action:'attach',orderKey:value.slice(6),after:true};
   else if(value.indexOf('attach:')===0) JS.overrides[pg.ref]={action:'attach',orderKey:value.slice(7)};
   else JS.overrides[pg.ref]={action:value};
   jpReplan();
 }
 function jpShipMap(){ const m=new Map(); Object.values(ORD).forEach(o=>{ if(!m.has(String(o.o))) m.set(String(o.o),o.s); }); return m; }
+// v0.13.13: per Route / Bay: tick box, name + all its loadings (bold = a loading also in another route), drops, orders; then its orders
 function jpRoutes(){
   const list=$('jpRoutes'); list.textContent=''; const q=JS.q||''; const ships=jpShipMap(); JS.ships=ships;
   const res=JS.result, st=res?jpSelState():null, people=(JS.res&&JS.res.people)||{};
-  const hit=(r,o)=>!q || [r.name,r.shipments.join(' '),o.order,o.customer,o.shipment,ships.get(String(o.order))].some(x=>x!=null && String(x).toLowerCase().includes(q));
+  const hit=(r,o)=>!q || [r.name,jpRouteLabel(r.name),r.shipments.join(' '),o.order,o.customer,o.shipment,o.ship||ships.get(String(o.order))].some(x=>x!=null && String(x).toLowerCase().includes(q));
   // balloons: Reallocations = the orders that were moved / deferred / inserted; To check = pages to check and orders with a warning
   const reaSet=new Set((JS.rea||[]).map(x=>String(x.order))); const warnK=new Set(JS.plan.issues.filter(i=>i.orderKey&&i.level!=='info').map(i=>i.orderKey));
   const tfOk=(r,o)=>!JS.tf || (JS.tf==='rea' ? (reaSet.has(String(o.order))||!!o.movedFrom) : (r.kind==='review'||warnK.has(o.key)));
   const tfRoutes=JS.plan.routes.map(r=>JS.tf?Object.assign({},r,{orders:r.orders.filter(o=>tfOk(r,o))}):r).filter(r=>!JS.tf||r.orders.length);
-  const routes=tfRoutes.map(r=>{ if(!q) return r; const own=[r.name,r.shipments.join(' '),(people[r.name]||{}).driver,(people[r.name]||{}).helper].some(x=>x&&String(x).toLowerCase().includes(q)); const orders=own?r.orders:r.orders.filter(o=>hit(r,o)); return orders.length?Object.assign({},r,{orders}):null; }).filter(Boolean);
+  const routes=tfRoutes.map(r=>{ if(!q) return r; const own=[r.name,jpRouteLabel(r.name),r.shipments.join(' '),(people[r.name]||{}).driver,(people[r.name]||{}).helper].some(x=>x&&String(x).toLowerCase().includes(q)); const orders=own?r.orders:r.orders.filter(o=>hit(r,o)); return orders.length?Object.assign({},r,{orders}):null; }).filter(Boolean);
   if(JS.tf) list.appendChild(jh('div',{class:'note info',style:'margin-bottom:8px'}, 'Showing only '+(JS.tf==='rea'?'reallocated orders':'orders to check')+' · ', jh('a',{href:'#',text:'show everything',onclick:ev=>{ ev.preventDefault(); JS.tf=''; jpTiles(); jpRoutes(); }})));
   if(!routes.length){ list.appendChild(jh('p',{class:'jp-empty',text:(q||JS.tf)?'Nothing matches.':(JS.org.sources.length?(JS.pages&&!JS.pages.length?'The imported PDFs are for other days — import the PDF of this day, or choose that day.':'No orders were identified in the PDF.'):'Routes will appear here after you import a PDF.')})); return; }
-  const kindLabel={bay:'',special:'',exception:'From reallocations',deferred:'Deferred · do not load',unassigned:'Not in Resources',review:'Pages to check'};
-  list.appendChild(jh('div',{class:'jp-rhead jp-rcols hd'}, jh('span'), jh('span',{text:'Bay'}), jh('span',{text:'Driver'}), jh('span',{text:'Helper'}), jh('span',{class:'n',text:'Drops'}), jh('span',{class:'n',text:'Orders'}), jh('span',{text:'Shipments attached'}), jh('span')));
+  const kindLabel={bay:'',special:'',exception:'From reallocations',deferred:'Deferred out · do not load',deferin:'Deferred in · not on a route yet',unassigned:'Not in Resources',review:'Pages to check'};
+  const shipRoutes={}; JS.plan.routes.forEach(r=>{ if(r.kind!=='review') r.shipments.forEach(s=>{ (shipRoutes[s]=shipRoutes[s]||new Set()).add(r.name); }); });
+  list.appendChild(jh('div',{class:'jp-rhead jp-rcols hd'}, jh('span'), jh('span',{text:'Route / Bay'}), jh('span',{class:'n',text:'Drops'}), jh('span',{class:'n',text:'Orders'}), jh('span')));
   routes.forEach(r=>{
-    const isOpen=JS.open.has(r.name)||!!q; const rr=res?res.routes.find(x=>x.name===r.name):null; const pe=people[r.name]||{};
-    const box=jh('div',{class:'jp-route '+r.kind+(isOpen?' open':'')+(JS.outRoute===r.name?' cur':'')});
+    const isOpen=JS.open.has(r.name)||!!q; const rr=res?res.routes.find(x=>x.name===r.name):null; const full=JS.plan.routes.find(x=>x.name===r.name)||r;
+    const box=jh('div',{class:'jp-route '+r.kind+(isOpen?' open':'')+(JS.outRoute===r.name?' cur':''),'data-route':r.name});
     const body=jh('div',{class:'jp-rbody'});
     const cb=jh('input',{type:'checkbox','aria-label':'Print route '+r.name,disabled:!res,title:res?'':'Organise the PDFs first',onclick:ev=>ev.stopPropagation(),
       onchange:ev=>{ if(ev.target.checked){ JS.exR.delete(r.name); jpRouteKeys(r.name).forEach(k=>JS.exO.delete(k)); } else JS.exR.add(r.name); jpAfterSel(); }}); cb.checked=st?(rr?st.routeOn(rr):true):true;
-    const drops=new Set(r.orders.map(o=>ships.get(String(o.order))||o.customer||o.key)).size;
+    const drops=new Set(r.orders.map(o=>o.ship||ships.get(String(o.order))||o.customer||o.key)).size;
+    const loads=jh('div',{class:'jp-rships'}, full.shipments.length?full.shipments.flatMap((s,i)=>[i?', ':'', (shipRoutes[s]&&shipRoutes[s].size>1)?jh('b',{text:s,title:'This loading is also in another route / bay'}):s]):'—');
     const head=jh('div',{class:'jp-rhead jp-rcols',role:'button',tabindex:'0','aria-expanded':isOpen?'true':'false',onclick:()=>{ if(JS.open.has(r.name)) JS.open.delete(r.name); else JS.open.add(r.name); JS.outRoute=r.name; jpRoutes(); jpPreview(); }},
-      cb, jh('div',{class:'jp-rname'}, kindLabel[r.kind]?jh('small',{text:kindLabel[r.kind]}):null, r.name), jh('span',{text:pe.driver||'—'}), jh('span',{text:pe.helper||'—'}),
-      jh('span',{class:'n',text:r.kind==='review'?'—':drops}), jh('span',{class:'n',text:r.orders.length}), jh('span',{class:'jp-rships',text:r.shipments.join(', ')||'—'}), jh('span',{class:'jp-caret',text:'›'}));
+      cb, jh('div',{class:'jp-rcell'}, jh('div',{class:'jp-rname'}, kindLabel[r.kind]?jh('small',{text:kindLabel[r.kind]}):null, r.name), loads),
+      jh('span',{class:'n',text:r.kind==='review'?'—':drops}), jh('span',{class:'n',text:r.orders.length}), jh('span',{class:'jp-caret',text:'›'}));
     if(isOpen) jpRouteBody(body,r);
     box.appendChild(head); box.appendChild(body); list.appendChild(box); });
   $('jpExpand').textContent=routes.length&&routes.every(r=>JS.open.has(r.name))?'Collapse all':'Expand all';
 }
+// the orders of a route: Order, Customer (+ Ship To), From (bay, day), Notes (uplift; ⚠ = see Warnings)
 function jpRouteBody(body,r){
-  const warnKeys=new Set(JS.plan.issues.filter(i=>i.orderKey).map(i=>i.orderKey)); const res=JS.result;
-  const table=jh('table',null, jh('thead',null, jh('tr',null, jh('th',{text:''}), jh('th',{text:'Order Number'}), jh('th',{text:r.kind==='review'?'Reason':'Customer Name'}), jh('th',{text:'Ship To'}), jh('th',{text:'Shipment'}), jh('th',{text:'Note'}), jh('th',{text:''}))));
+  const res=JS.result; const wr={}; jpWarnRows().forEach(w=>{ if(w.key) (wr[w.key]=wr[w.key]||[]).push(w.err); });
+  const table=jh('table',null, jh('thead',null, jh('tr',null, jh('th',{text:''}), jh('th',{text:'Order'}), jh('th',{text:r.kind==='review'?'Reason':'Customer'}), jh('th',{text:'From'}), jh('th',{text:'Notes'}), jh('th',{text:''}))));
   const tb=jh('tbody');
-  r.orders.forEach(o=>{ const note=jh('span',null, o.movedFrom?jh('span',{class:'jp-moved',text:'Moved from '+o.movedFrom}):(warnKeys.has(o.key)?jh('span',{class:'jp-warn',text:'See Checks'}):''), o.uplift?jh('span',{class:'flag upl',title:'This customer has an uplift planned today: print its docket in the Uplift section',text:o.uplift}):null);
+  r.orders.forEach(o=>{ const ship=o.ship||(JS.ships&&JS.ships.get(String(o.order)))||'';
+    const from=jh('td',null, (o.from||[]).map((t,i)=>jh('span',{class:'flag '+(i===0&&t!=='Inserted'?'mv':(t==='Inserted'?'ad':'df')),text:t})));
+    const notes=jh('td',null, o.uplift?jh('span',{class:'flag upl',title:'This customer has an uplift planned today: print its docket in the Uplift section',text:o.uplift}):null,
+      wr[o.key]?jh('span',{class:'jp-warn',title:'See Warnings',text:'⚠ '+[...new Set(wr[o.key])].join(', ')}):null);
     const cb=jh('input',{type:'checkbox','aria-label':'Print order '+o.order,disabled:!res,onchange:ev=>{ if(ev.target.checked){ JS.exO.delete(o.key); JS.exR.delete(r.name); } else JS.exO.add(o.key); jpAfterSel(); }}); cb.checked=!JS.exO.has(o.key)&&!JS.exR.has(r.name);
-    tb.appendChild(jh('tr',null, jh('td',null,cb), jh('td',{class:'ords',text:o.order||'-'}), jh('td',{text:r.kind==='review'?o.reason:(o.customer||'(not found)')}), jh('td',{text:(JS.ships&&JS.ships.get(String(o.order)))||'-'}), jh('td',{text:o.shipment||'-'}), jh('td',null,note),
+    tb.appendChild(jh('tr',{class:JS.focus===o.key?'focus':'','data-key':o.key}, jh('td',null,cb), jh('td',{class:'ords',text:o.order||'-'}),
+      jh('td',null, r.kind==='review'?o.reason:(o.customer||'(not found)'), r.kind!=='review'&&ship?jh('span',{class:'jp-sub jp-ship',text:ship}):null), from, notes,
       jh('td',null, jh('button',{class:'btn sm',text:'View',onclick:()=>jpViewer((o.order?'Order '+o.order:'Page to check')+(o.customer?'  |  '+o.customer:''),o.pages)})))); });
   table.appendChild(tb); body.appendChild(table);
 }
@@ -6623,8 +6757,8 @@ function renderJde(){
 }
 function jpSetDay(dk){ JS.day=dk; JS.overrides={}; if(pInit) selectDay(dk); else P.day=dk; JS.sig=jpSig(); }
 // ---------- import ----------
-async function jpAddFiles(fileList){
-  const files=Array.from(fileList).filter(f=>/\.pdf$/i.test(f.name)||f.type==='application/pdf'); if(!files.length) return;
+async function jpAddFiles(fileList, opt){
+  opt=opt||{}; const files=Array.from(fileList).filter(f=>/\.pdf$/i.test(f.name)||f.type==='application/pdf'); if(!files.length) return;
   const prog=$('jpReadProgress');
   try{ jpProgress(prog,0,'Loading the PDF reader…'); await loadPdfLibs(); }catch(e){ prog.hidden=true; toast(e.message); return; }
   if(!JS.org) JS.org=new JP.Organiser();
@@ -6636,38 +6770,69 @@ async function jpAddFiles(fileList){
       if(h && JS.org.sources.some(x=>x.hash===h)){ skipped.push(`“${f.name}” is already imported`); continue; }
       // v0.13.0: more than one PDF for the same day is fine (only the same file twice is refused)
       if(!f.rpPath){ const r=await keepUpload(f,'jde',iso||''); if(r) toast('Saved in the company folder: '+r.path); }
-      const bytes=new Uint8Array(await f.arrayBuffer()); const src=await JS.org.addFile({name:f.name,bytes},(d,t)=>jpProgress(prog,d/t,'Reading '+f.name+': page '+d+' of '+t)); src.hash=h; src.path=f.rpPath||''; src.date=iso||''; added.push(iso);
+      const bytes=new Uint8Array(await f.arrayBuffer()); const src=await JS.org.addFile({name:f.name,bytes},(d,t)=>jpProgress(prog,d/t,'Reading '+f.name+': page '+d+' of '+t)); src.hash=h; src.path=f.rpPath||''; src.date=iso||''; if(opt.auto) src.auto=true; added.push(iso);
     }catch(e){ toast('Could not read “'+f.name+'”: '+(e&&e.message||e)); } }
   if(upl.length){ const sk=await upAddFiles(upl,true); toast(upl.map(f=>'“'+f.name+'”').join(', ')+(upl.length>1?' hold':' holds')+' uplift dockets: imported in the Uplift section, not with the deliveries'+(sk&&sk.length?' ('+sk.join(' · ')+')':'')); }
-  if(skipped.length) toast('Not imported: '+skipped.join(' · '));
-  if(!added.length){ prog.hidden=true; return; }
+  if(skipped.length && !opt.auto) toast('Not imported: '+skipped.join(' · '));
+  if(!added.length){ prog.hidden=true; return 0; }
+  if(opt.auto){ prog.hidden=true; JS.sig=jpSig(); jpReplan(); return added.length; }   // the day and the decisions on the pages stay as they are
   // the day of the PDF comes from its own first pages: the Printing day follows it
   try{ const ds=[...new Set(added.filter(Boolean))];
     if(ds.length===1){ const dk=dayKeyForDate(ds[0]); if(dk && dk!==jpDayKey()){ jpSetDay(dk); toast(`Day set to ${dayLbl(ds[0])}, the day found in the PDF`); } else if(!dk) toast(`The PDF is for ${dayLbl(ds[0])}, which is not loaded in the planner`); }
     else if(ds.length>1) toast('The PDFs are for several days: '+ds.map(dayLbl).join(', ')); }catch(e){}
   prog.hidden=true; jpFilesChanged();
 }
-function jpFilesChanged(){ JS.overrides={}; JP.ui.thumbs.clear(); JS.reprintKey=null; if(JS.org&&!JS.org.sources.length){ JS.plan=null; JS.pages=[]; jpClearResult(); jpRender(); return; } JS.sig=jpSig(); jpReplan(); }
+function jpFilesChanged(){ JS.overrides={}; JS.autoMiss={}; JP.ui.thumbs.clear(); JS.reprintKey=null; if(JS.org&&!JS.org.sources.length){ JS.plan=null; JS.pages=[]; jpClearResult(); jpRender(); return; } JS.sig=jpSig(); jpReplan(); }
 // ---------- organise ----------
+// v0.13.13: Organise is just the button; a line of text only when something stops it or needs attention
 function jpExportState(){
   const p=JS.plan, btn=$('jpExport'), hint=$('jpExportHint'); const has=!!(p&&JS.org&&(JS.pages||JS.org.pages).length);
-  btn.disabled=!has||!p||p.blocking||!p.routes.length;
-  if(!has) hint.textContent=JS.org&&JS.org.sources.length?'The imported PDFs are for other days. Import the PDF of this day (step 1) or choose another day.':'Import the check-sheet PDF (step 1) to start.';
-  else if(p.blocking) hint.textContent='Fix the items marked "Must fix" in Checks first.';
-  else if(!p.mapping.rows.length) hint.textContent='Resources is empty. Every order will print as UNASSIGNED.';
-  else { const warn=p.issues.filter(i=>i.level!=='info').length;
-    hint.textContent=p.routes.length+' route(s), each with its cover, and '+jfmt(p.routes.reduce((n,r)=>n+r.pageCount,0))+' original pages.'+(warn?' '+warn+' item(s) in Checks.':'')+(p.uplTagged?' '+p.uplTagged+' order(s) tagged UPLIFT: print their uplift dockets in the Uplift section.':'')+' You will see the result before printing.'; }
+  btn.disabled=!has||!p||p.blocking||!p.routes.length||!!JS.busy;
+  let t='';
+  if(!has) t=JS.org&&JS.org.sources.length?'The imported PDFs are for other days. Import the PDF of this day (step 1) or choose another day.':'';
+  else if(p.blocking) t='Fix the items marked "Must fix" in Warnings first.';
+  else if(!p.mapping.rows.length) t='Resources is empty. Every order will print as UNASSIGNED.';
+  hint.textContent=t; hint.hidden=!t;
 }
 let jpSeq=0;
-function jpClearResult(){ if(JS.result&&JS.result.doc) JS.result.doc.destroy(); JS.result=null; JS.exR=new Set(); JS.exO=new Set(); if($('jpOutput')){ $('jpSelBar').hidden=true; $('jpPreviewHead').hidden=true; $('jpOutPages').textContent=''; $('jpOutEmpty').hidden=false; $('jpOutInfo').textContent='In the order of the day\'s plan'; $('jpChecks').textContent=''; } }
+function jpClearResult(){ if(JS.result&&JS.result.doc) JS.result.doc.destroy(); JS.result=null; JS.exR=new Set(); JS.exO=new Set(); JS.focus=null;
+  if($('jpOutput')){ $('jpSelBar').hidden=true; $('jpPreviewHead').hidden=true; $('jpOutPages').textContent=''; $('jpOutEmpty').hidden=false; $('jpOutInfo').textContent=''; $('jpOutInfo').hidden=true; $('jpChecks').textContent=''; $('jpChkBox').hidden=true; $('jpSaveTag').hidden=true;
+    ['jpPrintSel','jpPrintAll','jpPrintRoute','jpDownloadRoute','jpDownloadAll'].forEach(id=>$(id).disabled=true); } }
+// v0.13.13: before organising, the check sheets of orders deferred IN from another day that no imported PDF has are loaded from
+// CHECK_SHEETS › JDE (the PDFs of that day, found by the date in their first pages). Only when needed; a missing day is said in the warning.
+async function jpAutoLoad(){
+  const need=(JS.rea||[]).filter(r=>r.kind==='in' && r.warn); if(!need.length) return;
+  const byDate={}; need.forEach(r=>{ const d=dateOfKey(r.fromDay); if(d) (byDate[d]=byDate[d]||[]).push(r); });
+  const dates=Object.keys(byDate).sort(); if(!dates.length) return; JS.autoMiss=JS.autoMiss||{};
+  const n=x=>x+' deferred-in order'+(x>1?'s':'');
+  if(FOLDER.status!=='ok' || !FOLDER.handle){ dates.forEach(d=>JS.autoMiss[d]='no repository connected: the check sheets of '+dayLbl(d)+' could not be loaded');
+    toast('No repository connected: the check sheets of '+dates.map(dayLbl).join(', ')+' could not be loaded for '+n(need.length)); jpReplan(); return; }
+  let files=[]; try{ files=await scanJde('JDE'); }catch(e){ toast('Could not read CHECK_SHEETS › JDE: '+(e&&e.message||e)); }
+  const have=new Set(JS.org.sources.map(s=>s.hash).filter(Boolean)); const missing=[];
+  for(const d of dates){
+    toast('Loading the check sheets of '+dayLbl(d)+' for '+n(byDate[d].length)+'…');
+    // the PDFs of that day, newest first, one at a time: stop as soon as every deferred-in order of that day is found
+    const pick=[]; for(const f of files){ const known=jdeDateOf(f); if(known!=null&&known!==d) continue; if(known==null&&f.fweek&&f.fweek!==isoWeek(d)) continue;
+      if((await jdeDetectDate(f.file))!==d) continue; let h=''; try{ h=await fileHash(f.file); }catch(e){} if(h&&have.has(h)) continue; pick.push(f.file); }
+    const left=()=>(JS.rea||[]).filter(r=>r.kind==='in'&&r.warn&&dateOfKey(r.fromDay)===d).length, got=[];
+    for(const f of pick){ if(!left()) break; const k=await jpAddFiles([f],{auto:true}); if(k) got.push(f.name); }
+    if(!got.length){ missing.push(d); JS.autoMiss[d]='no check sheets of '+dayLbl(d)+' found in CHECK_SHEETS › JDE'; continue; }
+    if(left()) JS.autoMiss[d]='not in the check sheets of '+dayLbl(d)+' found in CHECK_SHEETS › JDE'; else delete JS.autoMiss[d];
+    toast('Loaded the check sheets of '+dayLbl(d)+' ('+got.join(', ')+')'); }
+  if(missing.length) toast('No check sheets of '+missing.map(dayLbl).join(', ')+' in CHECK_SHEETS › JDE: '+n(missing.reduce((t,d)=>t+byDate[d].length,0))+' not in the PDF');
+  jpReplan();
+}
 function jpStamp(d){ const p=n=>('0'+n).slice(-2); return d.getFullYear()+'-'+p(d.getMonth()+1)+'-'+p(d.getDate())+'_'+p(d.getHours())+p(d.getMinutes()); }
 async function jpOrganise(){
-  const btn=$('jpExport'), prog=$('jpExportProgress'), checks=$('jpChecks'); btn.disabled=true; jpClearResult();
+  const btn=$('jpExport'), prog=$('jpExportProgress'), checks=$('jpChecks'); btn.disabled=true; JS.busy=true;
+  try{ await jpAutoLoad(); }catch(e){ toast('Could not load the check sheets of the original day: '+(e&&e.message||e)); }
+  JS.busy=false; if(!JS.plan||JS.plan.blocking||!JS.plan.routes.length){ jpExportState(); return; }
+  jpClearResult();
   try{
     const res=await JS.org.export(JS.plan,{onProgress:(f,l)=>jpProgress(prog,f,l)});
     const all=JS.plan.integrity.checks.concat(res.integrity.checks);
     all.forEach(c=>checks.appendChild(jh('li',{class:c.ok?'':'fail'}, c.name, c.detail?jh('span',{class:'d',text:c.detail}):null)));
-    res.ok=all.every(c=>c.ok); res.id=++jpSeq;
+    res.ok=all.every(c=>c.ok); res.id=++jpSeq; $('jpChkBox').hidden=false; $('jpChkBox').open=!res.ok; $('jpChkSum').textContent=res.ok?'✓ All checks passed ('+all.length+')':'✗ '+all.filter(c=>!c.ok).length+' check(s) failed';
     const g=res.generatedAt, z=n=>String(n).padStart(2,'0'); res.name=safeName(`${g.getFullYear()}-${z(g.getMonth()+1)}-${z(g.getDate())}_${z(g.getHours())}.${z(g.getMinutes())}${FOLDER.user?'_'+FOLDER.user:''}`)+'.pdf';
     if(FOLDER.status==='ok' && FOLDER.handle && can('edit')){ try{ const rp=await chooseRepo('save the organised PDF',true); if(rp){ const cs=await subDir(await repoDir(rp,true),'CHECK_SHEETS'), od=await subDir(cs,'Organised'); const nm=await saveToFolder(od,res.name.replace(/\.pdf$/i,''),'.pdf',res.bytes,'application/pdf'); res.savedAs=repoPre(rp)+'CHECK_SHEETS/Organised/'+nm+'.pdf'; res.name=nm+'.pdf'; } else res.saveErr='cancelled'; }catch(e){ res.saveErr=String(e&&e.message||e); } }
     res.doc=await pdfjsLib.getDocument({data:res.bytes.slice(),isEvalSupported:false}).promise;
@@ -6675,7 +6840,7 @@ async function jpOrganise(){
     res.routes.forEach(r=>{ const pr=JS.plan.routes.find(x=>x.name===r.name); r.kind=pr?pr.kind:'special'; r.orders=pr?pr.orders.length:0; });
     JS.result=res; JS.outRoute=res.routes.length?res.routes[0].name:null; jpOutput();
     $('jpOutput').scrollIntoView({behavior:'smooth',block:'start'});
-  }catch(e){ checks.appendChild(jh('li',{class:'fail'},'Organise stopped',jh('span',{class:'d',text:e&&e.message||String(e)}))); }
+  }catch(e){ checks.appendChild(jh('li',{class:'fail'},'Organise stopped',jh('span',{class:'d',text:e&&e.message||String(e)}))); $('jpChkBox').hidden=false; $('jpChkBox').open=true; $('jpChkSum').textContent='✗ Organise stopped'; }
   finally{ prog.hidden=true; jpExportState(); }
 }
 // ---- which routes and orders are ticked for printing ("Select all" = everything; untick a route or a single order to leave it out)
@@ -6693,15 +6858,19 @@ function jpSelPages(){
 function jpSelUi(st){
   if(!JS.result) return;
   const all=$('jpSelAll'); all.checked=st.all; all.indeterminate=!st.all && (st.routes.length>0);
-  $('jpSelInfo').textContent=st.routes.length+' of '+JS.result.routes.length+' routes · '+st.orders.size+' orders selected';
   $('jpPrintSel').disabled=!st.routes.length;
 }
 function jpOutput(){
   const res=JS.result; if(!res) return;
-  $('jpOutInfo').textContent=jfmt(res.manifest.length)+' pages, '+res.routes.length+' routes'+(res.ok?', all checks passed.':'. Some checks failed, see step 4.')+(res.savedAs?' Saved: '+res.savedAs:(res.saveErr?' Not saved to the folder: '+res.saveErr:''));
+  // v0.13.13: tag Saved (the organised PDF is in the repository) / Cancelled (saving was cancelled) / Not saved; a line only for problems
+  const tg=$('jpSaveTag'); tg.hidden=false; tg.className='jp-stag '+(res.savedAs?'ok':res.saveErr==='cancelled'?'cancel':'bad'); tg.textContent=res.savedAs?'Saved':res.saveErr==='cancelled'?'Cancelled':'Not saved';
+  tg.title=res.savedAs?'Saved in the repository: '+res.savedAs:res.saveErr==='cancelled'?'Not saved in the repository: saving was cancelled':'Not saved in the repository'+(res.saveErr?': '+res.saveErr:'');
+  const info=[res.ok?'':'Some checks failed, see Organise.', res.saveErr&&res.saveErr!=='cancelled'?'Not saved to the folder: '+res.saveErr:''].filter(Boolean).join(' ');
+  $('jpOutInfo').textContent=info; $('jpOutInfo').hidden=!info;
+  ['jpPrintAll','jpPrintRoute','jpDownloadRoute','jpDownloadAll'].forEach(id=>$(id).disabled=false);
   $('jpDownloadAll').textContent=res.ok?'Download all':'Download anyway';
   if(!JS.outRoute||!res.routes.some(r=>r.name===JS.outRoute)) JS.outRoute=res.routes.length?res.routes[0].name:null;
-  $('jpSelBar').hidden=false; jpSelUi(jpSelState()); jpRoutes(); jpPreview();
+  $('jpSelBar').hidden=false; jpSelUi(jpSelState()); jpRenderInputs(); jpRoutes(); jpPreview();
 }
 function jpAfterSel(){ if(!JS.result) return; jpSelUi(jpSelState()); jpRoutes(); }
 // right side: the organised pages of the route that is selected
@@ -6935,7 +7104,8 @@ function jpSelectUplReprint(no){
   jpPageGrid($('jpRpPages'), d.pages.map((ix,i)=>({doc:d.src.doc,index:ix,key:'upsrc:'+d.src.name+':'+ix,caption:'Page '+(i+1)+' of '+d.pages.length})), 'Uplift docket '+no);
 }
 const jpRpUplBytes=async()=>{ const no=String(JS.reprintKey||'').startsWith('upl:')?JS.reprintKey.slice(4):null; const d=no&&uplDocketOf(no); return d?{no, bytes:await JP.exporter.extractPages([{bytes:d.src.bytes,pageIndices:d.pages}],'Uplift docket '+no)}:null; };
-function jpMode(m){ JS.mode=m; $('jpOrganise').hidden=m!=='organise'; $('jpReprint').hidden=m!=='reprint'; $('jpUplift').hidden=m!=='uplift'; $('jpImpDel').hidden=m==='uplift'; $('jpImpUpl').hidden=m!=='uplift'; document.querySelectorAll('[data-jpmode]').forEach(b=>b.classList.toggle('on',b.dataset.jpmode===m)); if(m==='reprint'){ jpRenderReprint(); $('jpQuery').focus(); } if(m==='uplift') jpRenderUplift(); }
+function jpMode(m){ JS.mode=m; $('jpOrganise').hidden=m!=='organise'; $('jpReprint').hidden=m!=='reprint'; $('jpUplift').hidden=m!=='uplift'; $('jpImpDel').hidden=m==='uplift'; $('jpImpUpl').hidden=m!=='uplift';
+  $('jpOrgSteps').hidden=m!=='organise'; $('jpUpSteps').hidden=m!=='uplift'; $('jpRpSteps').hidden=m!=='reprint'; $('jpTiles').hidden=m!=='organise'||!JS.plan; jpPop(null); document.querySelectorAll('[data-jpmode]').forEach(b=>b.classList.toggle('on',b.dataset.jpmode===m)); if(m==='reprint'){ jpRenderReprint(); $('jpQuery').focus(); } if(m==='uplift') jpRenderUplift(); }
 // ---------- wiring ----------
 function jpWire(){
   const dz=$('jpDrop'), fi=$('jpFile');
@@ -6953,7 +7123,14 @@ function jpWire(){
     ud.addEventListener('drop',e=>{ e.preventDefault(); ud.classList.remove('over'); if(e.dataTransfer&&e.dataTransfer.files.length) upAddFiles(e.dataTransfer.files); });
     $('jpUpFiles').addEventListener('click',e=>{ const b=e.target.closest('[data-uprm]'); if(!b) return; const s=JU.sources.splice(+b.dataset.uprm,1)[0]; if(s&&s.doc) s.doc.destroy(); JU.sig=''; jpRenderUplift(); }); }
   document.querySelectorAll('[data-jpmode]').forEach(b=>b.addEventListener('click',()=>jpMode(b.dataset.jpmode)));
-  $('tab-print').addEventListener('click',e=>{ const g=e.target.closest('[data-jpgo]'); if(g) showTab(g.dataset.jpgo); });
+  $('tab-print').addEventListener('click',e=>{ const g=e.target.closest('[data-jpgo]'); if(g){ jpPop(null); showTab(g.dataset.jpgo); return; }
+    if(e.target.closest('[data-jpclose]')){ jpPop(null); if(JS.plan) jpTiles(); return; }
+    if(!e.target.closest('.jp-pop') && !e.target.closest('#jpResBtn') && !e.target.closest('[data-tile=Warnings]') && ($('jpResPop').hidden===false||$('jpWarnPop').hidden===false)){ jpPop(null); if(JS.plan) jpTiles(); } });
+  document.addEventListener('keydown',e=>{ if(e.key==='Escape' && $('jpResPop') && (!$('jpResPop').hidden||!$('jpWarnPop').hidden)){ jpPop(null); if(JS.plan) jpTiles(); } });
+  $('jpResBtn').addEventListener('click',()=>jpPop($('jpResPop').hidden?'jpResPop':null));
+  // v0.13.13: after organising, a reallocated order opens in Routes & Organised PDF
+  $('jpRea').addEventListener('click',e=>{ const tr=e.target.closest('tr[data-rea]'); if(!tr||!JS.result||!JS.plan) return; const row=(JS.rea||[]).find(r=>String(r.line)===tr.dataset.rea); let key=null;
+    JS.plan.exceptionFor.forEach((v,k)=>{ if(v===row) key=k; }); if(!key) return toast('Order '+(row?row.order:'')+' is not in the imported PDFs'); jpGoOrder(key); });
   $('jpExport').addEventListener('click',jpOrganise);
   $('jpExpand').addEventListener('click',()=>{ if(!JS.plan) return; const all=JS.plan.routes.every(r=>JS.open.has(r.name)); JS.plan.routes.forEach(r=>{ if(all) JS.open.delete(r.name); else JS.open.add(r.name); }); $('jpExpand').textContent=all?'Expand all':'Collapse all'; jpRoutes(); });
   $('jpDownloadAll').addEventListener('click',()=>{ if(JS.result) jpDownload(JS.result.bytes,JS.result.name); });
@@ -6976,7 +7153,7 @@ function jpWire(){
 }
 // for the browser tests
 window.__rpMaps={cMap:()=>cMap, pMap:()=>pMap, pCount:()=>Object.keys(pMarkers).length, pPoints:()=>Object.values(pMarkers).map(m=>m.getLatLng())};
-window.__rpPrint={state:JS, replan:jpReplan, loadPdfLibs, selPages:jpSelPages, upl:JU};
+window.__rpPrint={state:JS, replan:jpReplan, loadPdfLibs, selPages:jpSelPages, upl:JU, warnRows:()=>jpWarnRows()};
 window.__rpRepo={check:()=>checkRepo(), every:REPO_EVERY, state:()=>({newer:RW.newer, busy:RW.busy})};
 window.__rpUpl={plan:()=>uplPlan(), prop:()=>uplProposals(), matches:()=>uplCalc().matches, tot:(o,raw)=>prodOrderTot(o,raw), upc:()=>UPC, state:()=>S.upl, markers:()=>Object.keys(uMarkers), prod:()=>S.prod};
 window.__rpNav={show:t=>showTab(t)};
@@ -6999,7 +7176,7 @@ function clearCustFilters(){ cState.days.clear(); cState.bay=''; cState.q=''; cS
   $('cDays').querySelectorAll('.chip').forEach(c=>c.classList.toggle('on',c.dataset.d==='all')); $('cArea').querySelectorAll('.chip').forEach(c=>c.classList.toggle('on',c.dataset.a==='')); renderCustomers(true); }
 function clearPlanFilters(){ P.q=''; P.flt=''; $('pSearch').value=''; P.hidden.clear(); P.show.clear(); P.sel.clear(); P.open.clear(); P.upl=false; P.uplPl=true; if(pInit){ renderPlan(); fitRoutes(); } }   // v0.13.03: back to the screen as when Planning is first opened: every bay collapsed and on the map
 addSearchClear('cSearch',clearCustFilters); addSearchClear('pSearch',clearPlanFilters); addSearchClear('rSearch',clearRepFilters);
-addSearchClear('jpSearch',()=>{ JS.q=''; JS.tf=''; JS.issueFilter='all'; $('jpSearch').value=''; renderPrint(); });
+addSearchClear('jpSearch',()=>{ JS.q=''; JS.tf=''; JS.focus=null; $('jpSearch').value=''; renderPrint(); });
 addSearchClear('jpQuery',()=>{ $('jpQuery').value=''; JS.rpLoad=''; jpRenderReprint(); });
 if(SAVED&&SAVED.pending){ SAVED={sig:SAVED.dirty?'merged-unsaved':planSig(), name:SAVED.name||'', at:new Date().toISOString(), mod:SAVED.mod, repo:SAVED.repo, info:SAVED.info||null}; store(SAVEDKEY,SAVED); }
 startRepoWatch();
