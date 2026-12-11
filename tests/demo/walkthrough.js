@@ -186,7 +186,7 @@ let fails=0, n=0; const ok=(c,m)=>{ console.log((c?'PASS ':'FAIL ')+m); if(!c){ 
 
   // 10. CHANGE REPORT — the deferred group is allocated later: it stays one line in "Deferred orders"
   await p.click('nav [data-tab=report]'); await p.waitForSelector('[data-pa=one]'); await shot('report');
-  { const secs=await p.$$eval('#rBody [data-sec]',x=>x.map(e=>e.dataset.sec)); ok(secs.length>0 && secs.every(x=>['defer','pend','move','add','route','dock','cust','upl'].includes(x)),'change report shows only deferred, reallocated, inserted, new routes, docket and customer changes (and the uplifts planned): '+secs.join(', '));
+  { const secs=await p.$$eval('#rBody [data-sec]',x=>x.map(e=>e.dataset.sec)); ok(secs.length>0 && secs.every(x=>['defer','pend','move','add','route','dock','split','cust','upl'].includes(x)),'change report shows only deferred, reallocated, inserted, new routes, docket, split lines (v0.13.13) and customer changes (and the uplifts planned): '+secs.join(', '));
     const n0=await p.$$eval('#rBody tbody tr',x=>x.length); await p.click('[data-pw]'); const n1=await p.$$eval('#rBody tbody tr',x=>x.length);
     ok(n1>0 && n1<n0 && !(await p.$('[data-sec=route]')) && /P&W/.test(await p.textContent('[data-pw]')),`P&W balloon filters the report to Pink & White orders (${n0} → ${n1} rows)`); await shot('report-pw'); await p.click('[data-pw]'); ok(await p.$$eval('#rBody tbody tr',x=>x.length)===n0,'clicking the P&W balloon again shows everything'); }
   await p.click('[data-pa=all]'); await p.click('[data-pa=bulk]'); await p.waitForSelector('#aDay');
