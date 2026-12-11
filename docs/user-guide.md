@@ -4,7 +4,7 @@ How to do each task in the Transport HUB (v0.13.10; the file is still `Route Pla
 
 > **What changed in v0.13.10** (the sections below still describe v0.13.0 where they differ; see the [changelog](CHANGELOG.md)):
 > - **Headings:** Overview (Home, POD, Dashboards › SOP, Delivery Shortages, other Power BI dashboards) · Planning (Planning, Uplift, Resources, Printing) · Ops Data (Customers; Crew and Vehicle not implemented yet) · **Summary** (the Change report) · Options. Clicking a heading opens its sub-headings; only Overview changes the screen (Home).
-> - **Uploading:** every upload button (click it or drop files on it) opens **Upload Checking**: check or change the **type** and **date** of each file (✓ fits / ⚠ does not fit), add more files, then **Confirm and upload**. Nothing is saved in the company folder before you confirm.
+> - **Uploading:** every upload button (click it or drop files on it) opens **Upload Checking**: check or change the **type** and **date** of each file (✓ fits / ⚠ does not fit), add more files, then **Confirm and upload**. Nothing is saved in the company folder before you confirm. For a planning file, the Status column says **New** (a day not loaded yet, also a day that only has orders deferred into it: they are kept) or **Replaces loaded day** (a planning file is already loaded for that day).
 > - **Company file:** `MASTER_DATA/<Company name>.json` replaces `users.json`. With no company file, the start offers **Change Repo**, **Check Again** or **Create new Company**.
 > - **Plans** are saved as `yyyy-mm-dd_HH.MM.json` in the week of the last day open; the Reports window shows who saved them and with which version.
 > - **The version button** (top left) lists the latest file of each type.

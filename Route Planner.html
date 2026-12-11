@@ -4478,7 +4478,9 @@ function renderUpload(){
       body+=`<table class="ptbl"><thead><tr><th>Day (from file)</th><th>Week</th><th style="text-align:right">Routes</th><th style="text-align:right">Drops</th><th style="text-align:right">Orders</th><th style="text-align:right">Kg</th><th style="text-align:right">On map</th><th>Status</th></tr></thead><tbody>${p.days.map(d=>{
         const drops=new Set(d.orders.map(o=>o.l+'|'+o.s)).size; const ships=new Set(d.orders.map(o=>o.s)); const CM=p.cmap||custMap; const mapped=[...ships].filter(s=>CM[s]&&CM[s].lat!=null).length;
         const ex=dayKeyForDate(d.date); const ch=ex?originChanges(ex):null;
-        const status = ex ? `<span style="color:var(--warn)">Replaces loaded day${ch.logs.length?` · clears ${ch.logs.length} change${ch.logs.length>1?'s':''}`:''}</span>` : '<span style="color:var(--ok)">New</span>';
+        const opened=ex&&dayMap[ex]&&dayMap[ex].manual;   // a day opened only by deferring orders into it: nothing is loaded, so nothing is replaced
+        const kept=opened?Object.values(ORD).filter(o=>o.day0!==ex && curOf(o.uid).day===ex).length:0;
+        const status = opened ? `<span style="color:var(--ok)">New${kept?` · keeps ${kept} deferred-in order${kept>1?'s':''}`:''}</span>` : ex ? `<span style="color:var(--warn)">Replaces loaded day${ch.logs.length?` · clears ${ch.logs.length} change${ch.logs.length>1?'s':''}`:''}</span>` : '<span style="color:var(--ok)">New</span>';
         return `<tr><td><b>${esc(d.label)}</b> <span class="muted">${d.date.slice(0,4)}</span></td><td>${esc(d.week)}</td><td class="n">${d.loads.length}</td><td class="n">${drops}</td><td class="n">${d.orders.length}</td><td class="n">${kg(d.orders.reduce((s,o)=>s+o.w,0))}</td><td class="n">${mapped}/${ships.size}</td><td>${status}</td></tr>`;}).join('')}</tbody></table>`;
     }
     if(p.resDays && p.resDays.length){
