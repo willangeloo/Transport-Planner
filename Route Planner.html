@@ -2725,7 +2725,7 @@ function openPodHist(no){
   openModal(`<div class="mh"><h2 style="display:flex;align-items:center;gap:8px">${INFO_SVG} POD order <span class="upl-no" style="font-size:16px">${esc(no)}</span> · history</h2><div class="muted small">${esc(u.name)} · Ship To ${esc(u.ship)} · JDE status ${esc(u.status||'—')} · value ${esc(money(u.value)||'—')}</div></div>
    <div class="mb"><div class="note info">Now: <b>${esc(u.closed?'complete or cancelled — not in the report of '+fmtAt(u.closed.at):podStatusTxt(u))}</b> · first seen ${esc(fmtAt(u.firstAt))} · last seen ${esc(fmtAt(u.lastAt))}</div>
     <div><label>Comments</label><div class="muted small" style="margin-bottom:4px">Last comment: ${esc(u.note||'—')}</div>${ro?'':'<input type="text" id="phNote" placeholder="Add a comment: called the customer, Microlise checked…">'}</div>
-    <div><label>History (${ev.length})</label>${ev.length?`<table class="ptbl"><thead><tr><th>When</th><th>What</th><th>Details</th><th>By</th></tr></thead><tbody>${ev.map(h=>`<tr><td style="white-space:nowrap">${esc(fmtAt(String(h.ts).slice(0,16)))}</td><td><b>${esc(h.what)}</b></td><td class="muted small">${esc([h.note&&(/^was /.test(h.note)?h.note:'note: '+h.note),h.file,h.status&&'status '+h.status,h.value!=null&&'value '+money(h.value)].filter(Boolean).join(' · '))}</td><td class="muted small">${esc(h.by||'')}</td></tr>`).join('')}</tbody></table>`:'<div class="muted small">Nothing recorded yet.</div>'}</div></div>
+    <div><label>History (${ev.length})</label>${ev.length?`<table class="ptbl"><thead><tr><th>When</th><th>What</th><th>Details</th><th>By</th></tr></thead><tbody>${ev.map(h=>`<tr><td style="white-space:nowrap">${esc(fmtAt(String(h.ts).slice(0,16)))}</td><td><b>${esc(h.what)}</b></td><td class="muted small">${esc([h.note&&(/^was /.test(h.note)?h.note:'note: '+h.note),h.file,h.status&&'status '+h.status,h.value!=null&&'value '+money(h.value)].filter(Boolean).join(' · '))}</td><td class="muted small">${userTag(h.by||'')}</td></tr>`).join('')}</tbody></table>`:'<div class="muted small">Nothing recorded yet.</div>'}</div></div>
    <div class="mf">${ro?'':'<button class="btn" data-act="save">Add comment</button>'}<button class="btn pri" data-act="close">Close</button></div>`,
    {onAct:a=>{ if(a!=='save') return; if(!guard('edit','write comments')) return; const v=$('phNote').value.trim(); if(!v) return; u.note=v; podHist(u,'Comment',{note:v}); save(); toast('Comment added'); closeModal(); if(curTab==='pod') renderPod(); }});
   $('modal').classList.add('wide');
@@ -3081,7 +3081,7 @@ function openUplHist(no){
    <div class="mb"><div class="note info">Now: <b>${esc(now)}</b><br>Status ${esc(u.status==null?'—':u.status)} · value ${esc(money(u.value)||'—')} · first seen ${esc(fmtAt(u.firstAt))} · last seen ${esc(fmtAt(u.lastAt))}${u.prev&&u.prev.route?`<br>Before (workbook): ${esc(u.prev.route)}${u.prev.date?' · '+esc(dayLbl(u.prev.date)):''}`:''}</div>
     <div><label>Lines</label><div class="mlist">${(u.lines||[]).map(l=>`<div><span>${esc(l.product)} ${esc(l.desc)} <span class="muted small">${esc(l.type||'')}</span></span><b>${esc(money(l.amount))}</b></div>`).join('')||'<div class="muted small">—</div>'}</div></div>
     <div><label>Comments</label><div class="muted small" style="margin-bottom:4px">Last comment: ${esc(u.note||'—')}</div>${ro?'':`<input type="text" id="uhNote" value="" placeholder="Add a comment: printed, try again, customer closed…">`}</div>
-    <div><label>History (${ev.length})</label>${ev.length?`<table class="ptbl"><thead><tr><th>When</th><th>What</th><th>Details</th><th>By</th></tr></thead><tbody>${ev.map(h=>`<tr><td style="white-space:nowrap">${esc(fmtAt(String(h.ts).slice(0,16)))}</td><td><b>${esc(h.what)}</b></td><td class="muted small">${esc(det(h))}</td><td class="muted small">${esc(h.by||'')}</td></tr>`).join('')}</tbody></table>`:'<div class="muted small">Nothing recorded yet.</div>'}</div></div>
+    <div><label>History (${ev.length})</label>${ev.length?`<table class="ptbl"><thead><tr><th>When</th><th>What</th><th>Details</th><th>By</th></tr></thead><tbody>${ev.map(h=>`<tr><td style="white-space:nowrap">${esc(fmtAt(String(h.ts).slice(0,16)))}</td><td><b>${esc(h.what)}</b></td><td class="muted small">${esc(det(h))}</td><td class="muted small">${userTag(h.by||'')}</td></tr>`).join('')}</tbody></table>`:'<div class="muted small">Nothing recorded yet.</div>'}</div></div>
    <div class="mf">${ro?'':'<button class="btn" data-act="save">Add comment</button>'}<button class="btn pri" data-act="close">Close</button></div>`,
    {onAct:a=>{ if(a!=='save') return; if(!guard('edit','write comments')) return; const v=$('uhNote').value.trim(); if(!v) return; u.note=v; uplHist(u,'Comment',{note:v}); save(); toast('Comment added'); closeModal(); if(curTab==='upl') renderUplCtl(); }});
   $('modal').classList.add('wide');
@@ -3882,13 +3882,15 @@ function logPush(...es){ es.forEach(e=>{ if(!e.by) e.by=(typeof FOLDER!=='undefi
 const DOCK={PW:'P&W', OFF:'Check Sheet'};
 const dockBase = u => (ORD[u]&&ORD[u].dk)||'OFF';
 const dockOf = u => S.dock[u] || dockBase(u);
-function dockBadge(u, click){ const d=dockOf(u); return `<span class="flag dk-${d.toLowerCase()} ${click?'dk-click':''}" ${click?`data-dk="${esc(u)}" title="Click to change the docket type"`:''}>${d==='PW'?'P&amp;W':'Check Sheet'}</span>`; }
+function dockBadge(u, click){ if(click===undefined) click=true; const d=dockOf(u); return `<span class="flag dk-${d.toLowerCase()} ${click?'dk-click':''}" ${click?`data-dk="${esc(u)}" title="Click to change the docket type"`:''}>${d==='PW'?'P&amp;W':'Check Sheet'}</span>`; }
 // v0.13.02: clicking the tag P&W / Check Sheet swaps it to the other one (Planning and the Change report), logged like any docket change
 function dockSummaryClick(uids){ const g={PW:[],OFF:[]}; uids.forEach(u=>g[dockOf(u)].push(u)); const one=g.PW.length&&g.OFF.length;
   return ['PW','OFF'].filter(t=>g[t].length).map(t=>`<span class="flag dk-${t.toLowerCase()} dk-click" data-dkswap="${t}" data-dku="${esc(g[t].join(','))}" title="Click to change to ${t==='PW'?'Check Sheet':'P&W'}">${t==='PW'?'P&amp;W':'Check Sheet'}${one?' ×'+g[t].length:''}</span>`).join(''); }
 function swapDock(uids){ if(!guard('edit','change docket types')) return; const g={PW:[],OFF:[]}; uids.filter(u=>ORD[u]).forEach(u=>g[dockOf(u)].push(u)); let n=0, to=''; ['PW','OFF'].forEach(t=>{ if(g[t].length){ to=t==='PW'?'OFF':'PW'; n+=setDock(g[t],to,'Docket type swapped',''); } });
   if(pInit) renderPlan(); if(curTab==='report') renderReport(); updateNav(); toast(n?`${n} order${n>1?'s':''} swapped${one1(g)?' to '+DOCK[to]:''}`:'No change'); }
 const one1 = g => !(g.PW.length&&g.OFF.length);
+/* v0.13.13: one handler for every docket tag on every screen (data-dk = one order, shift = the customer's lines of that day; data-dkswap = a group) */
+document.addEventListener('click',e=>{ const dkb=e.target.closest('[data-dk]'); if(dkb){ e.preventDefault(); e.stopPropagation(); const u=dkb.dataset.dk; const o=ORD[u]; if(!o) return; const c=curOf(u); const same=Object.values(ORD).filter(x=>x.s===o.s && curOf(x.uid).day===c.day && (S.grp[x.uid]||'')===(S.grp[u]||'')).map(x=>x.uid); return swapDock(e.shiftKey?same:[u]); } },true);
 document.addEventListener('click',e=>{ const t=e.target.closest('[data-dkswap]'); if(!t) return; e.preventDefault(); e.stopPropagation(); swapDock((t.dataset.dku||'').split(',').filter(Boolean)); },true);
 function dockSummary(uids){ const n={PW:0,OFF:0}; uids.forEach(u=>n[dockOf(u)]++); return n.PW&&n.OFF ? `<span class="flag dk-pw">P&amp;W ×${n.PW}</span><span class="flag dk-off">Check Sheet ×${n.OFF}</span>` : n.PW ? '<span class="flag dk-pw">P&amp;W</span>' : '<span class="flag dk-off">Check Sheet</span>'; }
 function dockChooser(id, label){ return `<div><label>${label} *</label><div class="dkpick" id="${id}"><button type="button" class="dkbtn pw" data-dkv="PW">P&amp;W</button><button type="button" class="dkbtn cs" data-dkv="OFF">Check Sheet</button></div></div>`; }
@@ -4992,7 +4994,7 @@ function renderReport(){
   if(sig!==R.fsig){ R.fsig=sig; R.open=new Set(act?SECTIONS.filter(s=>secOn(s.id)&&(s.id!=='cust'||dev)&&vis(s.id)>0).flatMap(s=>['new:'+s.id,'saved:'+s.id]):[]); }
   R.sel=new Set([...R.sel].filter(k=>D.defer.inp.some(r=>r.p.key===k)));
   const undoBtn=(e,lbl)=>`<button class="btn sm no-print" data-undo="${e.id}" ${canUndo(e)?'':'disabled title="Later changes affect this — undo those first"'}>${lbl||'Undo'}</button>`;
-  const dayTd=k=>`<td data-s="${esc(dateOfKey(k)||'')}">${esc(dayLabel(k))}</td>`, tsTd=e=>`<td class="muted" data-s="${esc(e.ts)}">${fmtTime(e.ts)}${e.by?`<div><span class="flag dk-off byflag" title="Changed by ${esc(e.by)}">👤 ${esc(e.by)}</span></div>`:''}</td>`;
+  const dayTd=k=>`<td data-s="${esc(dateOfKey(k)||'')}">${esc(dayLabel(k))}</td>`, tsTd=e=>`<td class="muted" data-s="${esc(e.ts)}">${fmtTime(e.ts)}${e.by?`<div>${userTag(e.by,'byflag')}</div>`:''}</td>`;
   const cust=e=>`<td><b>${esc(e.name)}</b><div class="muted">${esc(e.ship)}</div></td>`;
   const why=e=>`<td>${esc(e&&e.reason||'')}${e&&e.note?`<div class="muted">${esc(e.note)}</div>`:''}</td>`;
   const ordsU=(orders,uids)=>`<td class="ords">${orders.map((o,i)=>esc(o)+(uids&&uids[i]&&ORD[uids[i]]?' '+dockBadge(uids[i],true):'')).join('<br>')}</td>`, ords=e=>ordsU(e.orders,e.uids);
@@ -5093,7 +5095,6 @@ $('rBody').addEventListener('click',e=>{
   { const sc=e.target.closest('[data-secclr]'); if(sc){ delete R.f[sc.dataset.secclr]; renderReport(); return; } }
   if(e.target.closest('#dkGo')) return dkLookup();
   const b=e.target.closest('[data-undo]'); if(b) return undo(+b.dataset.undo);
-  const dkb=e.target.closest('[data-dk]'); if(dkb){ const u=dkb.dataset.dk; const o=ORD[u]; if(!o) return; const c=curOf(u); const same=Object.values(ORD).filter(x=>x.s===o.s && curOf(x.uid).day===c.day && (S.grp[x.uid]||'')===(S.grp[u]||'')).map(x=>x.uid); return swapDock(e.shiftKey?same:[u]); }
   const up=e.target.closest('[data-uplp]'); if(up){ const k=up.dataset.uplp; R.uplOpen.has(k)?R.uplOpen.delete(k):R.uplOpen.add(k); renderReport(); return; }
   const x=e.target.closest('[data-secx]');
   if(x){ const id=x.dataset.secx, sec=SECTIONS.find(s=>s.id===id); writeXlsx(repExportRows([id]), `${sec.title} ${repTag()}.xlsx`, [14,12,10,30,22,8,34,40,26,26,12,7]); return; }
@@ -5214,6 +5215,12 @@ function dkLookup(){ const inp=$('dkFind'), q=inp?inp.value.trim():''; if(!q) re
 const UCFGKEY='routePlannerBeta.usersConfig', UFILEKEY='routePlannerBeta.usersFile';
 const ROLES={DEV:{edit:1,del:1,users:1,custom:1,dev:1}, MASTER:{edit:1,del:1,users:1,custom:1}, MANAGER:{edit:1,del:1}, USER:{edit:1}, VIEWER:{}, NONE:{}};
 const ROLE_TXT={DEV:'Dev',MASTER:'Master',MANAGER:'Manager',USER:'User',VIEWER:'Viewer',NONE:'No user'};
+// v0.13.13: user colours. Every role group has its own default colour; a Dev user can set the colour of each user (company file key users[].color, optional).
+const ROLE_COL={DEV:'#7c3aed',MASTER:'#dc2626',MANAGER:'#d97706',USER:'#2563eb',VIEWER:'#6b7280',NONE:'#6b7280'};
+const colOk = c => /^#[0-9a-f]{6}$/i.test(String(c||''));
+function userColor(name){ const u=(typeof UCFG!=='undefined'&&UCFG&&UCFG.users||[]).find(x=>x.name===name); return u?(colOk(u.color)?u.color:ROLE_COL[u.role]||ROLE_COL.NONE):ROLE_COL.NONE; }
+/* the user tag: name only (no icon) in the colour of the user's icon; the tag shows in every list */
+function userTag(name, cls, style){ if(!name) return ''; const c=userColor(name); return `<span class="flag utag ${cls||''}" data-utag="${esc(name)}" style="background:${c}22;color:${c};${style||''}" title="${esc(name)}">${esc(name)}</span>`; }
 const RANK={DEV:5,MASTER:4,MANAGER:3,USER:2,VIEWER:1};
 let UCFG=null;                 // read fresh from MASTER_DATA every time the app opens
 let GATE=!EMB;                 // true = locked (no user has passed the folder check yet)
@@ -5289,7 +5296,7 @@ function setUsersCfg(j, file){
     dash:Array.isArray(j.dashboards)?j.dashboards.filter(d=>d&&d.title).map((d,i)=>d.type==='file'?{id:String(d.id||('d'+i)), title:String(d.title).trim(), type:'file', path:String(d.path||'').trim(), url:''}:{id:String(d.id||('d'+i)), title:String(d.title).trim(), url:biLink(d.url||'')}):undefined,
     bays:j.bayColours&&typeof j.bayColours==='object'?Object.assign({},j.bayColours):{},
     podGroups:podGroupsParse(j.podGroups),   // v0.13.11: POD customer groups (name + Ship To numbers)
-    users:j.users.map(u=>({name:String(u.name).trim(), role:String(u.role).toUpperCase(), path:String(u.path||'').trim(), device:u.device&&u.device.id?{id:String(u.device.id), since:String(u.device.since||'')}:null}))};
+    users:j.users.map(u=>({name:String(u.name).trim(), role:String(u.role).toUpperCase(), path:String(u.path||'').trim(), device:u.device&&u.device.id?{id:String(u.device.id), since:String(u.device.since||'')}:null, color:colOk(u.color)?String(u.color).toLowerCase():''}))};
   store(UCFGKEY,UCFG); store(UFILEKEY,file); renderCompany();
 }
 const fsSupported = () => typeof window.showDirectoryPicker==='function' && window.self===window.top && !!window.indexedDB;
@@ -5312,7 +5319,7 @@ const leafOf = p => String(p||'').split(/[\\/]+/).filter(Boolean).pop()||'';
 function renderUserBtn(){
   renderCompany(); renderEnvTag(); const b=$('userBtn'); if(!b) return;
   if(EMB){ b.innerHTML='📸 <span>Snapshot · view only</span>'; return; }
-  b.innerHTML = FOLDER.user ? `👤 <span>${esc(FOLDER.user)}</span>` : '👤 <span>No user</span>';
+  b.innerHTML = FOLDER.user ? `<span style="color:${userColor(FOLDER.user)}">👤</span> <span>${esc(FOLDER.user)}</span>` : '👤 <span>No user</span>';
   b.title = FOLDER.user ? `${companyName()?companyName()+' · ':''}${FOLDER.user} · ${ROLE_TXT[role()]} · folder “${FOLDER.name}”. Click for your folder, users or to switch user.` : 'Choose your user';
 }
 
@@ -5353,7 +5360,7 @@ async function gateHome(msg){
   FOLDER.handle=h; FOLDER.name=h.name;
   return gateUsersFile(msg);
 }
-window.__rpGate={setRoot:h=>{ ROOT_MEM=h; }, home:()=>gateHome()};
+window.__rpGate={setRoot:h=>{ ROOT_MEM=h; }, home:()=>gateHome(), picker:()=>gatePicker('')};
 async function linkRoot(){
   try{ const h=await window.showDirectoryPicker({id:'routeplanner', mode:'readwrite'}); try{ await idb.set('folder:root',h); }catch(e){ ROOT_MEM=h; } try{ sessionStorage.setItem('rp.access','1'); }catch(e){} FOLDER.handle=h; FOLDER.name=h.name; gateUsersFile(); }
   catch(e){ if(!(e&&e.name==='AbortError')) toast('Could not link the folder: '+(e&&e.message||e)); }
@@ -5417,7 +5424,7 @@ function gatePicker(msg){
   const byRole=['DEV','MASTER','MANAGER','USER','VIEWER'].map(r=>({r, us:UCFG.users.filter(u=>u.role===r)})).filter(x=>x.us.length);
   gateModal(`<div class="mh">${companyName()?`<div class="coh">${esc(companyName())}</div>`:''}<h2>Who is planning?</h2><div class="muted small">📁 ${esc(FOLDER.name)} › MASTER_DATA › ${esc(UCFG.file)}</div></div>
    <div class="mb">${msg?`<div class="note warn">${msg}</div>`:''}${own?`<div class="note info">💻 This computer is registered to <b>${esc(own.name)}</b>, so only ${esc(own.name)} can be chosen here — staff can't use another person's computer. A Master can unregister it in <b>Manage users</b>.</div>`:''}
-    ${byRole.map(g=>`<div><label>${ROLE_TXT[g.r]}</label><div class="chips" style="gap:8px">${g.us.map(u=>{ const off=!!own && u!==own; return `<button class="chip" ${off?`disabled title="This computer is registered to ${esc(own.name)}"`:`data-act="u:${esc(u.name)}"`} style="padding:8px 14px;font-size:13px;${off?'opacity:.45;cursor:not-allowed':''}">👤 ${esc(u.name)}${u===own?' <span class="rolechip">this computer</span>':''}</button>`; }).join('')}</div></div>`).join('')}</div>
+    ${byRole.map(g=>`<div><label>${ROLE_TXT[g.r]}</label><div class="chips" style="gap:8px">${g.us.map(u=>{ const off=!!own && u!==own; const uc=userColor(u.name); return `<button class="chip" ${off?`disabled title="This computer is registered to ${esc(own.name)}"`:`data-act="u:${esc(u.name)}"`} style="padding:8px 14px;font-size:13px;border-color:${uc};background:${uc}1f;color:${uc};${off?'opacity:.45;cursor:not-allowed':''}">👤 ${esc(u.name)}${u===own?' <span class="rolechip">this computer</span>':''}</button>`; }).join('')}</div></div>`).join('')}</div>
    <div class="mf"><button class="btn" data-act="relink" style="margin-right:auto">📁 Change folder…</button><button class="btn" data-act="ureload" title="Read users.json again from MASTER_DATA">🔄 Reload users file</button><button class="btn" data-act="ufile">Change users file…</button></div>`,
    {onAct:a=>{ if(a.startsWith('u:')) return validateUser(a.slice(2)); if(a==='relink') return linkRoot(); if(a==='ufile') return gateUsersFile('',true); if(a==='ureload') return gateUsersFile('Users file reloaded from MASTER_DATA.'); }});
   $('modal').classList.add('wide');
@@ -5476,7 +5483,7 @@ async function enterAs(name, quiet){
 // ---- folder paths (Master: anyone; Manager: themselves, Users and Viewers; others: themselves)
 async function writeUsersFile(){
   const md=await subDirIf(FOLDER.handle,['MASTER_DATA']); if(!md) throw new Error('MASTER_DATA not found');
-  const j=Object.assign({company:companyName()}, UCFG.bi?{deliveryShortagesUrl:UCFG.bi}:{}, Array.isArray(UCFG.dash)?{dashboards:UCFG.dash.map(d=>d.type==='file'?{id:d.id,title:d.title,type:'file',path:d.path||''}:{id:d.id,title:d.title,url:d.url||''})}:{}, UCFG.bays&&Object.keys(UCFG.bays).length?{bayColours:UCFG.bays}:{}, UCFG.podGroups&&UCFG.podGroups.length?{podGroups:UCFG.podGroups.map(g=>({name:g.name, ships:g.ships}))}:{}, UCFG.shareComputers?{shareComputers:true}:{}, {users:UCFG.users.map(u=>Object.assign({name:u.name, role:u.role, path:u.path||''}, u.device?{device:u.device}:{}))});
+  const j=Object.assign({company:companyName()}, UCFG.bi?{deliveryShortagesUrl:UCFG.bi}:{}, Array.isArray(UCFG.dash)?{dashboards:UCFG.dash.map(d=>d.type==='file'?{id:d.id,title:d.title,type:'file',path:d.path||''}:{id:d.id,title:d.title,url:d.url||''})}:{}, UCFG.bays&&Object.keys(UCFG.bays).length?{bayColours:UCFG.bays}:{}, UCFG.podGroups&&UCFG.podGroups.length?{podGroups:UCFG.podGroups.map(g=>({name:g.name, ships:g.ships}))}:{}, UCFG.shareComputers?{shareComputers:true}:{}, {users:UCFG.users.map(u=>Object.assign({name:u.name, role:u.role, path:u.path||''}, u.device?{device:u.device}:{}, colOk(u.color)?{color:u.color}:{}))});
   // v0.13.10: the company file is named after the company; an old users.json (or a file of an earlier name) is replaced by it
   const want=companyName()?safeName(companyName()).replace(/[.]+$/,'')+'.json':UCFG.file, old=UCFG.file;
   const fh=await md.getFileHandle(want,{create:true}); const w=await fh.createWritable(); await w.write(new Blob([JSON.stringify(j,null,2)],{type:'application/json'})); await w.close();
@@ -5505,18 +5512,19 @@ function openPathEdit(target){
 // Master / Manager: the users list, saved straight into MASTER_DATA
 function openUsersAdmin(host){
   if(!guard('users','manage users') || !sessionOk(FOLDER.user)) return;
-  const me=role(), master=RANK[me]>=RANK.MASTER; const draft=clone(UCFG.users); let draftCo=companyName();
+  const me=role(), master=RANK[me]>=RANK.MASTER; const draft=clone(UCFG.users); draft.forEach((u,i)=>{ u._i=i; }); let draftCo=companyName();
   const draw=()=>{ const rows=draft.map((u,i)=>{ const lockRole=(!master && (u.role==='MASTER'||u.role==='MANAGER'&&u.name!==FOLDER.user)) || (u.role==='DEV'&&me!=='DEV');   // v0.12.9: a Master assigns users to Dev, only Dev changes a Dev user
       const pathOk=(u.role!=='DEV'||me==='DEV') && (master || u.name===FOLDER.user || RANK[u.role]<RANK.MANAGER);
       const opts=Object.keys(RANK).filter(r=>master||RANK[r]<RANK.MANAGER||r===u.role).map(r=>`<option value="${r}" ${u.role===r?'selected':''}>${ROLE_TXT[r]}</option>`).join('');
       const pcOk=u.name!==FOLDER.user && (u.role!=='DEV'||me==='DEV') && (master || RANK[u.role]<RANK.MANAGER);
       const pc=u.device?`<span class="flag ad" title="Registered ${esc(fmtTime(u.device.since))}">💻 registered${u.device.id===DEVICE?' (this one)':''}</span>`:'<span class="flag" style="background:#eef1f4;color:#4b5563">not yet</span>';
-      return `<tr><td>${master?`<input type="text" data-ua="name:${i}" value="${esc(u.name)}">`:`<b>${esc(u.name)}</b>`}</td><td><select data-ua="role:${i}" ${lockRole?'disabled':''}>${opts}</select></td><td><input type="text" data-ua="path:${i}" value="${esc(u.path||'')}" placeholder="C:\\Users\\…\\Route_planning" ${pathOk?'':'disabled'}></td><td style="white-space:nowrap">${pc} ${pcOk&&u.device?`<button class="btn sm" data-act="pc:${i}" title="Lets ${esc(u.name)} register a new computer">Unregister</button>`:''}</td><td>${master&&u.name!==FOLDER.user?`<button class="btn sm" data-act="rm:${i}">Remove</button>`:''}</td></tr>`; }).join('');
-    const inner=`${master?`<div class="row" style="margin-bottom:8px"><label style="margin:0">Company name</label><input type="text" id="uaCo" value="${esc(draftCo)}" placeholder="Company name" style="flex:1"></div>`:''}<table><thead><tr><th>Name</th><th>Role</th><th>Route_planning folder on their computer</th><th>Computer</th><th></th></tr></thead><tbody>${rows}</tbody></table>
+      return `<tr><td>${master?`<input type="text" data-ua="name:${i}" value="${esc(u.name)}">`:`<b>${esc(u.name)}</b>`}</td><td><select data-ua="role:${i}" ${lockRole?'disabled':''}>${opts}</select></td><td>${me==='DEV'?`<input type="color" data-ua="color:${i}" value="${esc(colOk(u.color)?u.color:ROLE_COL[u.role]||ROLE_COL.NONE)}" title="Colour of this user's icon and tag (Dev only)"> ${colOk(u.color)?`<button class="btn sm" data-act="cr:${i}" title="Go back to the colour of the ${esc(ROLE_TXT[u.role]||'')} group">Reset</button>`:''}`:`<span class="flag utag" style="background:${esc(colOk(u.color)?u.color:ROLE_COL[u.role]||ROLE_COL.NONE)};color:#fff" title="Only a Dev user can change the colour">&nbsp;&nbsp;&nbsp;</span>`}</td><td><input type="text" data-ua="path:${i}" value="${esc(u.path||'')}" placeholder="C:\\Users\\…\\Route_planning" ${pathOk?'':'disabled'}></td><td style="white-space:nowrap">${pc} ${pcOk&&u.device?`<button class="btn sm" data-act="pc:${i}" title="Lets ${esc(u.name)} register a new computer">Unregister</button>`:''}</td><td>${master&&u.name!==FOLDER.user?`<button class="btn sm" data-act="rm:${i}">Remove</button>`:''}</td></tr>`; }).join('');
+    const inner=`${master?`<div class="row" style="margin-bottom:8px"><label style="margin:0">Company name</label><input type="text" id="uaCo" value="${esc(draftCo)}" placeholder="Company name" style="flex:1"></div>`:''}<table><thead><tr><th>Name</th><th>Role</th><th>Colour</th><th>Route_planning folder on their computer</th><th>Computer</th><th></th></tr></thead><tbody>${rows}</tbody></table>
       ${master?'<div class="row"><button class="btn sm" data-act="add">+ Add user</button></div>':''}<div id="uaErr"></div>`;
     const onAct=async a=>{
        if(a==='add'){ draft.push({name:'',role:'USER',path:''}); return draw(); }
        if(a.startsWith('rm:')){ draft.splice(+a.slice(3),1); return draw(); }
+       if(a.startsWith('cr:')){ if(me==='DEV') delete draft[+a.slice(3)].color; return draw(); }
        if(a.startsWith('pc:')){ draft[+a.slice(3)].device=null; return draw(); }
        if(a==='save'){ if(master&&$('uaCo')) draftCo=$('uaCo').value.trim(); const j={company:master?draftCo:companyName(), shareComputers:UCFG.shareComputers, users:draft.filter(u=>u.name.trim())}; const err=checkUsersCfg(j); if(err){ $('uaErr').innerHTML=`<div class="note warn">${esc(err)}</div>`; return; }
          if(!j.users.some(u=>u.name===FOLDER.user)){ $('uaErr').innerHTML='<div class="note warn">You can\'t remove yourself.</div>'; return; }
@@ -5524,6 +5532,8 @@ function openUsersAdmin(host){
          // only what this role may change is taken from the draft
          const me0=cfgUser(FOLDER.user); const okTarget=u=>{ const o=UCFG.users.find(x=>x.name===u.name); return master || !o || RANK[o.role]<RANK.MANAGER || o.name===me0.name; };
          if(!master && draft.some((u,i)=>{ const o=UCFG.users[i]; return o && !okTarget(o) && (o.role!==u.role || o.path!==u.path || JSON.stringify(o.device)!==JSON.stringify(u.device)); })){ $('uaErr').innerHTML='<div class="note warn">You can only change Users and Viewers.</div>'; return; }
+         j.users.forEach(u=>{ if(colOk(u.color) && String(u.color).toLowerCase()===(ROLE_COL[u.role]||'').toLowerCase()) u.color=''; });   /* a colour equal to the group colour is not stored: it follows role changes */
+         if(me!=='DEV') j.users.forEach(u=>{ const o=UCFG.users[u._i]; u.color=o&&o.color||''; });   /* only Dev changes colours; matched by the original row, so renaming a user keeps the colour */
          const keep=UCFG.users; setUsersCfg(j,UCFG.file); try{ await writeUsersFile(); }catch(e){ UCFG.users=keep; $('uaErr').innerHTML=`<div class="note warn">Could not save: ${esc(e&&e.message||e)}</div>`; return; }
          if(!host) closeModal(); applyRole(); renderCompany(); toast(`Users saved to MASTER_DATA › ${UCFG.file}`); }
      };
@@ -6070,7 +6080,7 @@ function saveWindow(){
   const sm=planSummary(S,UPLOADS);
   openModal(`<div class="mh"><h2>Save / share this plan</h2><div class="muted small">Your work is only stored in this browser. Save it to a file in the SharePoint folder so others can open it.</div></div>
    <div class="mb">
-    <div><label>Saved by</label><div><span class="flag dk-off" style="font-size:12px;margin-left:0">👤 ${esc(FOLDER.user||'')}</span> <span class="muted small">the user who is in — can't be changed</span></div></div>
+    <div><label>Saved by</label><div>${userTag(FOLDER.user||'','','font-size:12px;margin-left:0')} <span class="muted small">the user who is in — can't be changed</span></div></div>
     <div><label>What's included</label>${summaryHtml(sm)}</div>
     <div class="muted small">File name: <b>${esc(defaultFileName())}</b>${lineage().current?` · based on <b>${esc(lineage().current)}</b>`:''}</div>
     <div class="grid2">

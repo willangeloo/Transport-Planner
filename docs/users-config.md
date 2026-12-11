@@ -34,6 +34,7 @@ Nobody can use the planner without choosing a name from this file and passing th
 | `users[].name` | yes | Shown on the start window, in saved file names and in "saved by". Must be unique |
 | `users[].role` | yes | `DEV`, `MASTER`, `MANAGER`, `USER` or `VIEWER`. At least one user must be `MASTER` (or `DEV`). `DEV` is above `MASTER` and alone can use the `TESTS` repository; a Master can assign it in the app |
 | `users[].path` | for access | The `Route_planning` folder as it appears on that person's laptop. A user with no path can't get in until a Master or Manager sets it |
+| `users[].color` | no | Colour of the user's icon and name tag, as `#rrggbb`. Only a Dev user can set it (Options › Users). If left out, the colour of the user's group is used (Dev purple, Master red, Manager orange, User blue, Viewer grey). Old files without it still open |
 | `users[].device` | written by the app | The laptop registered to that person (a random id plus the date). Added the first time they get in on their laptop. Remove it with **Unregister** in Manage users |
 | `deliveryShortagesUrl` | no | The Power BI report shown in the **Delivery Shortages** tab (a `https://app.powerbi.com/…` link). A Master sets it in the app (**Options › Users**); only powerbi.com is accepted |
 | `shareComputers` | no | `true` lets anyone use any computer. It's **for demos only** (one presenter switching users). Leave it out in the company file |
