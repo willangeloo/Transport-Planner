@@ -723,9 +723,9 @@ const ok=(c,m)=>{ console.log((c?'PASS ':'FAIL ')+m); if(!c) process.exitCode=1;
         return out; });
       ok(cv.length>=3 && cv.every(c=>c.cols && c.tiles && c.nums && !c.ship),'front page of each route: columns # / Order Number / Customer Name / CS / EA / KEG / Weight / Notes, tiles Drops, Orders, TOTAL CS / EA / KEG / KG; every order listed, the Ship To not printed');
       ok(cv.every(c=>c.got===c.want),'front page totals = the sum of the products of its orders, as in the order (Drops|Orders|CS|EA|KEG): '+cv.map(c=>c.name+' '+c.got+(c.got===c.want?'':' ≠ '+c.want)).join(' · '));
-      ok(cv.some(c=>c.miss===0 && c.got.split('|')[3]!==c.conv) || cv.every(c=>c.got.split('|')[3]===c.conv),'… EA is not converted to cases on the front page ('+cv.map(c=>c.got.split('|')[3]+' EA vs '+c.conv+' converted').join(', ')+')');
+      ok(cv.some(c=>c.miss===0 && c.got.split('|')[3]!==c.conv),'… EA is not converted to cases on the front page ('+cv.map(c=>c.got.split('|')[3]+' EA vs '+c.conv+' converted').join(', ')+')');
       ok(cv.filter(c=>c.miss).length===1 && cv.every(c=>c.hint===(c.miss===1 && c.miss<c.n)),'“Products missing for 1 order” is printed only on the route where some orders have no products ('+cv.filter(c=>c.hint).map(c=>c.name).join(', ')+')');
-      await r.evaluate(()=>window.__rpNav.show('plan')); }
+      await r.evaluate(()=>window.__rpNav.show('plan')); await r.click('#dbPlan [data-dbday="D2026-11-11"]'); await r.click('#expAll'); }   // back to Wednesday for the Manifest
     // manifest
     await r.click('#manifestBtn'); await r.waitForSelector('#modal [data-act=print]'); ok(/7 bays/.test(await r.textContent('#modal .note')) && /product lines/.test(await r.textContent('#modal .note')),'Manifest: the bays of the day and their product lines (7: the same-driver bays were not merged in this run)');
     await r.evaluate(()=>{ window.open=()=>({document:{open(){},write(h){ window.__mf=h; },close(){}},focus(){},print(){}}); }); await r.click('#modal [data-act=print]'); await r.waitForTimeout(500);
