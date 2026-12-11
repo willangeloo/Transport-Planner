@@ -3841,14 +3841,14 @@ function applyMove(keys,toLoad,reason,note){
 }
 function applyDefer(keys,date,toLoad,reason,note){
   const ts=new Date().toISOString();
-  if(!dayKeyForDate(date)){ if(!S.days.includes(date)) S.days.push(date); indexDays(); normalizeState(); buildDaySel(); }   // v0.13.11: any day not open yet is opened, so the orders show there at once
+  let opened=''; if(!dayKeyForDate(date)){ if(!S.days.includes(date)){ S.days.push(date); opened=date; } indexDays(); normalizeState(); buildDaySel(); }   /* v0.13.13: opened = undoing it closes the day again if nothing is left */   // v0.13.11: any day not open yet is opened, so the orders show there at once
   const dk=dayKeyForDate(date), toDay=dk||('@'+date);
   keys.forEach(k=>{
     const d=view.drops[k]; const prev=snapshot(d.uids); const fi=loadInfo(d.day,d.load);
     d.uids.forEach(u=>setCur(u,{day:toDay,load:dk?toLoad:null}));
     const ti=toLoad&&dk?loadInfo(dk,toLoad):null;
     logPush({id:S.seq++, ts, type:'defer', day:d.day, toDay, ship:d.ship, name:d.name, uids:d.uids.slice(), orders:d.uids.map(u=>ORD[u].o), kg:d.kg,
-      from:{bay:d.load?routeName(d.day,d.load):'Unassigned', load:fi.id, driver:fi.driver}, to: ti?{bay:routeName(dk,toLoad), load:ti.id, driver:ti.driver}:null, reason, note, prev, next:snapshot(d.uids)});
+      from:{bay:d.load?routeName(d.day,d.load):'Unassigned', load:fi.id, driver:fi.driver}, to: ti?{bay:routeName(dk,toLoad), load:ti.id, driver:ti.driver}:null, reason, note, prev, next:snapshot(d.uids), ...(opened?{opened}:{})});
   });
   P.sel.clear(); save(); renderPlan();
   toast(`${keys.length} drop${keys.length>1?'s':''} deferred to ${dayLbl(date)}${toLoad&&dk?' · '+routeName(dk,toLoad):''}`);
@@ -3879,7 +3879,9 @@ function openSplit(k){
 function mergeDrop(k){
   if(!guard('edit','merge lines')) return;
   const d=view.drops[k]; if(!d||!d.grp) return;
-  d.uids.forEach(u=>delete S.grp[u]); save(); P.sel.clear(); renderPlan();
+  const sp=S.log.slice().reverse().find(x=>x.type==='split' && x.tag===d.grp && canUndo(x));   // v0.13.13: merging a split line = undoing that split (previous status, its docket lines too)
+  if(sp){ P.sel.clear(); undo(sp.id,{prev:true, edit:true, title:'Merge the lines back?', msg:'Orders merged back onto one line (the split is undone)'}); return; }
+  d.uids.forEach(u=>delete S.grp[u]); save(); P.sel.clear(); renderPlan();   /* a split of an old plan (not logged) */
   toast('Orders merged back onto one line'+(view.drops[(d.load||'')+'|'+d.ship+'|']?'':' (no other line on this bay — it stays on its own)'));
 }
 
@@ -4093,9 +4095,10 @@ function afterCustChange(){ buildBaySel(); if(cInit) renderCustomers(false); if(
 // ---------- undo ----------
 // v0.13.13: every Undo asks “original status” (as imported) or “previous status” (just before the change); no question when both are the same.
 // A change in the middle of a chain also undoes the later changes that depend on it (a later change to the same orders, a split of a moved line,
-// the orders put on a new route, …): they are listed before anything is done. Undone entries are NOT deleted: they stay in the log marked
-// e.undone={ts, by, mode:'prev'|'orig', ref:<id of the change the user undid>}, so a plan merge can see that a change was reverted.
+// the orders put on a new route, …): they are listed inside the window before anything is done. Undone entries are NOT deleted: they stay in the log
+// marked e.undone={ts, by, mode:'prev'|'orig', ref:<id of the change the user undid>}, so a plan merge can see that a change was reverted.
 // The Summary, the counters and isNet() ignore undone entries. Old plans (no such marks) open as before.
+// An Undo on a split's docket line undoes the whole split; Planning › Merge of a split line = Undo of that split (previous status).
 // What an order's status is made of: o:<uid> = its place (day / bay) and its line (split), d:<uid> = its docket, c:<ship> = customer details, r:<day>|<load> = a new route.
 const UNDO_TYPES=['move','allocate','defer','add','dock','cust','route','split'], UNDO_O=['move','allocate','defer','add','split'];
 function canUndo(e){ if(!e||e.undone||!UNDO_TYPES.includes(e.type)) return false; if(e.type==='cust'||e.type==='route') return true; return !!(e.uids&&e.uids.length&&e.uids.every(u=>ORD[u])); }
@@ -4132,39 +4135,45 @@ function undoPrevIsOrig(e){
 function undoLine(x){
   const who=x.type==='route'?`${x.bay||''} (load ${x.load})`:[x.name,x.ship].filter(Boolean).join(' · ');
   const ords=(x.orders||[]).length?` · order${x.orders.length>1?'s':''} ${x.orders.join(', ')}`:'';
-  const to=x.type==='defer'?' → '+dayLabel(x.toDay):(x.type==='move'||x.type==='allocate'||x.type==='add')&&x.to?' → '+(x.to.bay||''):x.type==='dock'&&x.to?' → '+(DOCK[x.to.dk]||x.to.dk):'';
+  const to=x.type==='defer'?' → '+dayLabel(x.toDay):(x.type==='move'||x.type==='allocate'||x.type==='add')&&x.to?' → '+(x.to.bay||''):x.type==='dock'&&x.to?' → '+(DOCK[x.to.dk]||x.to.dk):x.type==='split'?' → own line':'';
   return `${TYPE_LBL[x.type]||x.type} · ${who}${ords}${x.type==='cust'?'':' · '+dayLabel(x.day)}${to} · ${fmtTime(x.ts)}${x.by?' · '+x.by:''}`;
 }
 function undoStateTxt(e, orig){
   const U=(e.uids||[]).filter(u=>ORD[u]), uniq=a=>[...new Set(a)].join(' | ')||'—', pos=(d,l)=>dayLabel(d)+' · '+(l?routeName(d,l):'no bay');
   if(['move','allocate','defer'].includes(e.type)) return uniq(U.map(u=>{ if(orig) return pos(ORD[u].day0,ORD[u].load0); const p=e.prev&&e.prev[u]; return p?pos(p.day,p.load):'—'; }));
-  if(e.type==='split') return (orig?uniq(U.map(u=>pos(ORD[u].day0,ORD[u].load0)))+' · ':'')+'one line with the other orders';
+  if(e.type==='split') return orig ? uniq(U.map(u=>pos(ORD[u].day0,ORD[u].load0)))+' · one line with the other orders'
+    : (e.prevGrp&&U.some(u=>e.prevGrp[u]) ? 'back on the split line they came from' : 'one line with the other orders');
   if(e.type==='dock') return uniq(U.map(u=>DOCK[orig?dockBase(u):((e.prevDock&&e.prevDock[u])||dockBase(u))]));
   if(e.type==='cust') return !orig&&e.prevOv?'the details before this edit':BASECUST[e.ship]?'the details of the customer master file':'not in the customer master';
   return e.type==='add'?'order not inserted':e.type==='route'?'route not added':'—';
 }
-function undo(id){
-  if(!guard('del','undo (remove) changes')) return;
-  const e=S.log.find(x=>x.id===id); if(!e) return;
+function undoMoreTxt(e, list){ const more=list.filter(x=>x.id!==e.id), nL=more.filter(x=>x.id>e.id).length, nE=more.length-nL;
+  return [nL?`${nL} later change${nL>1?'s depend':' depends'} on it and ${nL>1?'are':'is'} undone too`:'', nE?`${nE} earlier change${nE>1?'s':''} to the same ${e.type==='cust'?'customer':'orders'} ${nE>1?'are':'is'} undone too`:''].filter(Boolean).join('; '); }
+const undoListHtml=(e,list,id)=>`<ul id="${id}" class="small" style="margin:6px 0 0 18px;line-height:1.6">${list.filter(x=>x.id!==e.id).map(x=>`<li data-id="${x.id}">${esc(undoLine(x))}${x.id<e.id?' <span class="muted">(earlier)</span>':''}</li>`).join('')}</ul>`;
+// opts: {prev:true} = no question, go back to the previous status (Merge); edit:true = the Merge permission; title, msg = the window title and the message after
+function undo(id, opts){
+  opts=opts||{};
+  if(!guard(opts.edit?'edit':'del', opts.edit?'merge lines':'undo (remove) changes')) return;
+  let e=S.log.find(x=>x.id===id); if(!e) return;
+  if(e.part!=null && !e.undone){ const sp=S.log.find(x=>x.id===e.part && x.type==='split'); if(canUndo(sp)) e=sp; }   // a split's docket line: the whole split is undone
   if(!canUndo(e)){ toast(e.undone?'This change was already undone':'This change can\'t be undone'); return; }
-  if(undoPrevIsOrig(e)) return undoAsk(e,false);
-  const nE=undoSet(e,true).filter(x=>x.id<e.id).length, opt='style="display:block;width:100%;text-align:left;white-space:normal;margin-top:8px;padding:8px 10px"';
+  const lp=undoSet(e,false);
+  if(opts.prev || undoPrevIsOrig(e)){
+    if(lp.length===1) return undoRun(e,false,lp,opts.msg);
+    openModal(`<div class="mh"><h2>${esc(opts.title||`Undo ${lp.length} changes?`)}</h2><div class="muted small">${esc(undoLine(e))}</div></div>
+     <div class="mb"><div class="note warn">This change is in the middle: ${esc(undoMoreTxt(e,lp))}.</div>${undoListHtml(e,lp,'undoChain')}</div>
+     <div class="mf"><button class="btn" data-act="close">Cancel</button><button class="btn warn" data-act="go" id="undoGo">Undo ${lp.length} changes</button></div>`,
+     {onAct:a=>{ if(a!=='go') return; closeModal(); undoRun(e,false,lp,opts.msg); }});
+    return;
+  }
+  const lo=undoSet(e,true), opt='style="display:block;width:100%;text-align:left;white-space:normal;margin-top:8px;padding:8px 10px"';
+  const more=(l,id)=>l.length>1?`<div class="small" style="color:#b45309;margin-top:4px">${esc(undoMoreTxt(e,l))}:</div>${undoListHtml(e,l,id)}`:'';
   openModal(`<div class="mh"><h2>Undo change</h2><div class="muted small">${esc(undoLine(e))}</div></div>
    <div class="mb"><div>Go back to which status?</div>
-    <button type="button" class="btn" ${opt} data-act="prev" id="undoPrev"><b>Go back to the previous status</b><div class="muted small">Just before this change: ${esc(undoStateTxt(e,false))}</div></button>
-    <button type="button" class="btn" ${opt} data-act="orig" id="undoOrig"><b>Go back to the original status</b><div class="muted small">As imported: ${esc(undoStateTxt(e,true))}${nE?` · also undoes ${nE} earlier change${nE>1?'s':''}`:''}</div></button></div>
+    <button type="button" class="btn" ${opt} data-act="prev" id="undoPrev"><b>Go back to the previous status</b><div class="muted small">Just before this change: ${esc(undoStateTxt(e,false))}</div>${more(lp,'undoChainPrev')}</button>
+    <button type="button" class="btn" ${opt} data-act="orig" id="undoOrig"><b>Go back to the original status</b><div class="muted small">As imported: ${esc(undoStateTxt(e,true))}</div>${more(lo,'undoChainOrig')}</button></div>
    <div class="mf"><button class="btn" data-act="close">Cancel</button></div>`,
-   {onAct:a=>{ if(a!=='prev'&&a!=='orig') return; closeModal(); undoAsk(e,a==='orig'); }});
-}
-// a change in the middle: list every change that is undone with it, then do it
-function undoAsk(e, orig){
-  const list=undoSet(e,orig), more=list.filter(x=>x.id!==e.id); if(!more.length) return undoRun(e,orig,list);
-  const nL=more.filter(x=>x.id>e.id).length, nE=more.length-nL;
-  openModal(`<div class="mh"><h2>Undo ${list.length} changes?</h2><div class="muted small">${esc(undoLine(e))}</div></div>
-   <div class="mb"><div class="note warn">${nL?`This change is in the middle: ${nL} later change${nL>1?'s depend':' depends'} on it and ${nL>1?'are':'is'} undone too.`:''}${nL&&nE?' ':''}${nE?`To go back to the original status, ${nE} earlier change${nE>1?'s':''} to the same ${e.type==='cust'?'customer':'orders'} ${nE>1?'are':'is'} undone too.`:''}</div>
-    <ul id="undoChain" class="small" style="margin:8px 0 0 18px;line-height:1.7">${more.map(x=>`<li data-id="${x.id}">${esc(undoLine(x))}${x.id<e.id?' <span class="muted">(earlier)</span>':''}</li>`).join('')}</ul></div>
-   <div class="mf"><button class="btn" data-act="close">Cancel</button><button class="btn warn" data-act="go" id="undoGo">Undo ${list.length} changes</button></div>`,
-   {onAct:a=>{ if(a!=='go') return; closeModal(); undoRun(e,orig,list); }});
+   {onAct:a=>{ if(a!=='prev'&&a!=='orig') return; closeModal(); if(a==='orig') undoRun(e,true,lo); else undoRun(e,false,lp); }});
 }
 function undoApply(x){
   const t=x.type;
@@ -4175,17 +4184,23 @@ function undoApply(x){
   else if(t==='add'){ x.uids.forEach(u=>{ delete ORD[u]; delete S.cur[u]; delete S.grp[u]; delete S.dock[u]; }); S.added=S.added.filter(a=>!x.uids.includes(a.uid)); }
   else x.uids.forEach(u=>{ if(ORD[u] && x.prev && x.prev[u]) setCur(u,x.prev[u]); });
 }
-function undoRun(e, orig, list){
+// POD: an undone planning change is written to the order's POD history too (like the change itself, podPlanNote)
+function podUndoNote(x){ const P=S.pod; if(!P||!P.items||!x.orders) return; if(!['move','defer','allocate','add','dock','split'].includes(x.type)) return;
+  x.orders.forEach(o=>{ const it=P.items[String(o)]; if(!it) return; const to=x.to||{}; podHist(it,`Planning: undone ${x.type}${to.bay?' → '+to.bay:''}${x.toDay?' → '+x.toDay:''}`,{day:x.day||''}); }); }
+function undoRun(e, orig, list, msg){
   const ts=new Date().toISOString(), by=(typeof FOLDER!=='undefined'&&FOLDER.user)||'';
-  list.slice().sort((a,b)=>b.id-a.id).forEach(x=>{ undoApply(x); x.undone={ts, by, mode:orig?'orig':'prev', ref:e.id}; });   // newest first: each one puts back the status it found
+  list.slice().sort((a,b)=>b.id-a.id).forEach(x=>{ undoApply(x); x.undone={ts, by, mode:orig?'orig':'prev', ref:e.id}; try{ podUndoNote(x); }catch(_){} });   // newest first: each one puts back the status it found
   if(orig) undoKeys(e).own.forEach(k=>{ const m=k[0], v=k.slice(2);   // what was not logged (old plans): the original status of those orders / that customer
     if(m==='o'&&ORD[v]){ delete S.cur[v]; delete S.grp[v]; } else if(m==='d'&&ORD[v]) delete S.dock[v]; else if(m==='c'&&S.cust[v]){ delete S.cust[v]; applyCust(v); } });
+  // a day opened only by a deferral (no file, no route) is closed again when nothing is left on it
+  let dayGone=false; [...new Set(list.map(x=>x.opened).filter(Boolean))].forEach(dt=>{ if(!S.days.includes(dt) || uploadOf(dt) || S.routes.some(r=>r.date===dt)) return; const k=dayKeyForDate(dt);
+    if(k && Object.values(ORD).some(o=>curOf(o.uid).day===k)) return; S.days=S.days.filter(d=>d!==dt); dayGone=true; });
   save();
   const ty=new Set(list.map(x=>x.type));
-  if(ty.has('route')) afterDataChange(); else if(pInit) renderPlan();
+  if(ty.has('route')||dayGone) afterDataChange(); else if(pInit) renderPlan();
   if(ty.has('cust')) afterCustChange();
   renderReport(); updateNav();
-  toast((list.length>1?`${list.length} changes undone`:e.type==='route'?'New route removed':'Change undone')+(orig?' — back to the original status':''));
+  toast(msg || (list.length>1?`${list.length} changes undone`:e.type==='route'?'New route removed':'Change undone')+(orig?' — back to the original status':''));
 }
 // v0.10.4: "Files loaded" entries are information, not planning changes — they don't count in the tab or the boxes
 // v0.13.03: the log keeps every step (history), but the Change report / counters only show what still DIFFERS from the original as imported:
@@ -4193,13 +4208,13 @@ function undoRun(e, orig, list){
 function isNet(e){
   if(e.undone) return false;   // v0.13.13: an undone change is history only
   if(e.type==='split') return (e.uids||[]).some(u=>S.grp[u]===e.tag);
-  if(e.type==='dock'){ if(!e.uids||!e.uids.every(u=>ORD[u])) return false; if(S.log.some(x=>x.type==='dock' && x.id>e.id && x.uids && x.uids.some(u=>e.uids.includes(u)))) return false;   // only the latest step of the same orders
+  if(e.type==='dock'){ if(!e.uids||!e.uids.every(u=>ORD[u])) return false; if(S.log.some(x=>x.type==='dock' && !x.undone && x.id>e.id && x.uids && x.uids.some(u=>e.uids.includes(u)))) return false;   // only the latest step of the same orders
     return e.uids.some(u=>dockOf(u)!==dockBase(u)); }
   if(e.type==='move'||e.type==='allocate'||e.type==='defer'){ if(!e.uids) return true; return e.uids.some(u=>{ const o=ORD[u]; if(!o) return false; if(o.added) return true; const c=curOf(u); return c.day!==o.day0 || String(c.load||'')!==String(o.load0||''); }); }
   if(e.type==='cust') return !!S.cust[e.ship];
   return true;
 }
-const isChange = e => e.type!=='load' && e.type!=='resupd' && e.type!=='split' && isNet(e);   // a split shows through its docket lines
+const isChange = e => e.type!=='load' && e.type!=='resupd' && isNet(e);
 const changeCount = () => S.log.filter(isChange).length;
 function updateNav(){ $('navCount').textContent=changeCount(); }
 $('resetBtn').onclick=()=>{
@@ -4791,6 +4806,7 @@ const SECTIONS=[
   {id:'add', title:'Inserted orders', icon:'＋', kpi:'orders inserted', types:['add']},
   {id:'route', title:'New routes', icon:'🚚', kpi:'routes added', types:['route']},
   {id:'dock', title:'Docket type changed', icon:'🧾', kpi:'docket changes', types:['dock']},
+  {id:'split', title:'Split lines', icon:'✂', kpi:'lines split', types:['split']},   // v0.13.13: a split is a change of its own (it can be undone even when no docket changed)
   {id:'cust', title:'Customer details changed', icon:'✎', kpi:'customer edits', types:['cust']},
 ];
 const TYPE_LBL={load:'File loaded',dock:'Docket type',defer:'Deferred',move:'Reallocated',allocate:'Allocated (deferred)',add:'Inserted order',cust:'Customer edit',route:'New route',resupd:'Route details (RESOURCES)',split:'Split line'};
@@ -4937,7 +4953,7 @@ function renderReport(){
   $('rKpis').insertAdjacentHTML('beforeend',`<div class="kpi" title="Uplifts planned (see the Uplifts section)"><b style="color:#d11a2a">${uRows.length}</b><span>uplifts planned</span></div>`);
   const anyAtAll=S.log.length||pendingGroups().length;
   if(!anyAtAll || !S.log.some(isChange) && !pendingGroups().length){ $('rBody').innerHTML=uHtml+`<div class="card"><div class="empty">No changes yet.<br>Go to <b>Planning</b> to move, defer, split or insert orders, or edit a customer from the <b>Customers</b> map — every change is logged here with the order numbers staff need to update in other systems.</div></div>`; return; }
-  const undoBtn=(e,lbl)=>`<button class="btn sm no-print" data-undo="${e.id}" ${canUndo(e)?'':'disabled title="Later changes affect this — undo those first"'}>${lbl||'Undo'}</button>`;
+  const undoBtn=(e,lbl)=>`<button class="btn sm no-print" data-undo="${e.id}" ${canUndo(e)?'':'disabled'} title="Undo this change: back to the previous or the original status (later changes that depend on it are listed first)">${lbl||'Undo'}</button>`;
   const dayTd=k=>`<td data-s="${esc(dateOfKey(k)||'')}">${esc(dayLabel(k))}</td>`, kgTd=w=>`<td data-s="${w||0}">${kg(w)}</td>`, tsTd=e=>`<td class="muted" data-s="${esc(e.ts)}">${fmtTime(e.ts)}${e.by?`<div><span class="flag dk-off byflag" title="Changed by ${esc(e.by)}">👤 ${esc(e.by)}</span></div>`:''}</td>`;
   const cust=e=>`<td><b>${esc(e.name)}</b><div class="muted">${esc(e.ship)}</div></td>`;
   const why=e=>`<td>${esc(e.reason||'')}${e.note?`<div class="muted">${esc(e.note)}</div>`:''}</td>`;
@@ -4960,6 +4976,8 @@ function renderReport(){
       row:e=>`<tr>${dayTd(e.day)}<td><b>${esc({day:'Planning day',res:'RESOURCES',master:'Customer master',fixed:'Fixed routes',upl:'Uplifts outstanding',prod:'Products',pod:'POD outstanding'}[e.kind]||e.kind)}</b>${e.replaced?'<div class="muted">replaced the loaded version</div>':''}</td><td class="muted">${(e.files||[]).map(esc).join('<br>')}</td><td>${esc(e.summary||'')}</td>${tsTd(e)}</tr>`},
     dock:{head:['Day','Customer','Orders','Kg','Docket now','Reason','Logged',''],
       row:e=>`<tr>${dayTd(e.day)}${cust(e)}${ords(e)}${kgTd(e.kg)}<td><b>${esc(DOCK[e.to.dk]||e.to.dk)}</b>${e.from&&e.from.dk?`<div class="muted">was ${esc(DOCK[e.from.dk]||e.from.dk)}</div>`:''}</td>${why(e)}${tsTd(e)}<td>${undoBtn(e)}</td></tr>`},
+    split:{head:['Day','Customer','Orders on the new line','Kg','Line','Reason','Logged',''],
+      row:e=>`<tr>${dayTd(e.day)}${cust(e)}${ords(e)}${kgTd(e.kg)}<td>${(e.uids||[]).filter(u=>ORD[u]).slice(0,1).map(u=>{ const c=curOf(u); return '<b>'+esc(routeName(c.day,c.load))+'</b>'; }).join('')}<div class="muted">${(e.rest||[]).length} order${(e.rest||[]).length!==1?'s':''} stay on the first line</div></td>${why(e)}${tsTd(e)}<td>${undoBtn(e)}</td></tr>`},
     cust:{head:['Customer','Changes','Note','Logged',''],
       row:e=>`<tr>${cust(e)}<td class="chg">${e.created?'<b>New customer added</b><br>':''}${e.changes.map(c=>`<div><b>${esc(c.f)}:</b> ${e.created?'':`<s>${esc(c.from)}</s> → `}${esc(c.to)}</div>`).join('')}</td><td>${esc(e.note||'—')}</td>${tsTd(e)}<td>${undoBtn(e)}</td></tr>`}
   };
@@ -5746,7 +5764,7 @@ function download(name, content, type){
   document.body.appendChild(a); a.click(); setTimeout(()=>{ URL.revokeObjectURL(a.href); a.remove(); },1500);
 }
 function planSummary(st, ups){
-  const lg=((st&&st.log)||[]).filter(e=>e.type!=='load' && e.type!=='resupd' && e.type!=='split' && !e.undone); const n=t=>lg.filter(e=>e.type===t).length;
+  const lg=((st&&st.log)||[]).filter(e=>e.type!=='load' && e.type!=='resupd' && !e.undone); const n=t=>lg.filter(e=>e.type===t).length;
   return {days:(ups||[]).map(u=>u.label||dayLbl(u.date)), changes:lg.filter(e=>e.type!=='cust'&&e.type!=='route').length, cust:n('cust'), routes:n('route'), total:lg.length};
 }
 function summaryHtml(sm){
@@ -7074,7 +7092,7 @@ window.__rpPrint={state:JS, replan:jpReplan, loadPdfLibs, selPages:jpSelPages, u
 window.__rpRepo={check:()=>checkRepo(), every:REPO_EVERY, state:()=>({newer:RW.newer, busy:RW.busy})};
 window.__rpUpl={plan:()=>uplPlan(), prop:()=>uplProposals(), matches:()=>uplCalc().matches, tot:(o,raw)=>prodOrderTot(o,raw), upc:()=>UPC, state:()=>S.upl, markers:()=>Object.keys(uMarkers), prod:()=>S.prod};
 window.__rpNav={show:t=>showTab(t)};
-window.__rpUndo={log:()=>S.log, grp:()=>S.grp, cur:()=>S.cur, dock:()=>S.dock, undo:id=>undo(id)};
+window.__rpUndo={log:()=>S.log, grp:()=>S.grp, cur:()=>S.cur, dock:()=>S.dock, days:()=>S.days, undo:id=>undo(id), editCust:id=>openCustEdit(id), pod:()=>S.pod};
 
 // ---------- boot ----------
 indexDays(); normalizeState(); save();
