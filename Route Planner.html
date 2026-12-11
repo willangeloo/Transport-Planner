@@ -211,6 +211,8 @@ input[type=search]{border:1px solid var(--line);border-radius:6px;padding:7px 9p
 .wk:last-child{border-bottom:0}
 .modal.wide{width:min(680px,100%)}
 .modal.wide.xwide{width:min(1180px,100%)}
+.cftbl td.cfo{cursor:pointer;min-width:170px}.cftbl td.cfo label{display:block;margin-bottom:4px;cursor:pointer}.cftbl td.cfo.on{background:#eef6ff;box-shadow:inset 0 0 0 2px var(--accent)}.cftbl .cfd{background:#fff3c4;border-radius:4px;padding:1px 4px;margin:1px -4px}
+.modal .mb.rep .card h2{position:sticky;top:0;background:#fff;z-index:1}
 .fbhead{position:sticky;top:0;background:var(--card,#fff);font-size:11px!important;text-transform:uppercase;letter-spacing:.04em;color:var(--muted);font-weight:600!important;cursor:default!important;z-index:1}
 .fbrow .c-dt{width:78px;flex:none}.fbrow .c-usr{width:90px;flex:none;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.fbrow .c-ver{width:80px;flex:none}.fbrow .c-dir{width:150px;flex:none;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .fbrow .c-mod{width:110px;flex:none}.fbrow .c-tag{width:200px;flex:none}.fbrow .c-up{width:110px;flex:none}.fbrow .c-sz{width:70px;flex:none;text-align:right}
@@ -5852,22 +5854,151 @@ async function checkRepo(){
 function startRepoWatch(){ if(RW.timer||EMB) return; RW.timer=setInterval(()=>{ if(!document.hidden) checkRepo(); },REPO_EVERY);
   document.addEventListener('visibilitychange',()=>{ if(!document.hidden && Date.now()-RW.last>REPO_EVERY) checkRepo(); }); }
 // ---------- v0.13.04: a more recent plan + changes not saved (red + yellow): keep working · load the newest and decide the conflicts · save it tagged "needs review" ----------
-const MK=['cur','dock','grp','cust'], MKL={cur:'Moved / deferred',dock:'Docket type',grp:'Split line',cust:'Customer details'};
-function mkTxt(m,v){ if(v==null) return 'original (as imported)'; try{ if(m==='cur') return (v.day?dayLabel(v.day):'—')+' · '+(v.load?routeName(v.day,v.load):'no bay'); if(m==='dock') return DOCK[v]||String(v); if(m==='grp') return 'on its own line'; if(m==='cust') return Object.keys(v).map(k=>k+': '+(Array.isArray(v[k])?daysTxt(v[k]):v[k])).join(', '); }catch(e){} return JSON.stringify(v).slice(0,60); }
-function mkName(m,k){ if(m==='cust'){ const c=custMap[k]; return (c?c.name:k)+' ('+k+')'; } const o=ORD[k]; return o?`Order ${o.o} · ${o.n}`:String(k); }
-// the same order / customer changed on both sides, differently (a change on one side only is simply kept)
-function findConflicts(plan){ const out=[]; MK.forEach(m=>{ const a=S[m]||{}, b=(plan.state&&plan.state[m])||{}; Object.keys(a).forEach(k=>{ if(b[k]!=null && JSON.stringify(a[k])!==JSON.stringify(b[k])) out.push({m,k,mine:a[k],theirs:b[k]}); }); }); return out; }
-function mergePlan(plan, cf, ch){
-  const st=clone0(plan.state), drop=new Set();
-  MK.forEach(m=>{ st[m]=st[m]||{}; const a=S[m]||{}; Object.keys(a).forEach(k=>{ if(st[m][k]==null) st[m][k]=clone0(a[k]); }); });
-  cf.forEach((c,i)=>{ const v=ch[i]; if(v==='m') st[c.m][c.k]=clone0(c.mine); else { if(v==='o') delete st[c.m][c.k]; drop.add(c.k); } });
-  st.log=st.log||[]; const have=new Set(st.log.map(e=>e.type+'|'+e.ts)); let seq=Math.max(st.seq||0,0,...st.log.map(e=>e.id||0))+1;
-  S.log.forEach(e=>{ if(e.type==='load'||have.has(e.type+'|'+e.ts)) return; if((e.uids||[]).some(u=>drop.has(u))||(e.ship&&drop.has(e.ship))) return; const x=clone0(e); x.id=seq++; st.log.push(x); });
+// ---------- v0.13.13: conflicts are decided with the LOG of both plans (no base file needed) ----------
+// What can conflict (a “thing”): o:<uid> the place of an order (day / bay) · g:<uid> its line (split) · d:<uid> its docket · a:<uid> an inserted order
+// · c:<ship> the customer details · r:<date>|<load> a new route. Rules for one thing (see the table in docs/user-guide.md):
+//  - both plans end on the same value = no conflict;
+//  - a plan whose log already holds every change of the other plan for that thing descends from it = its value is kept, silently (A→B vs B→C keeps C);
+//  - a plan whose own new changes end where they started changed nothing (A→B→A vs A→C keeps C; a change and its Undo cancel out);
+//  - otherwise both changed it after their shared history and ended differently = a conflict, the user decides (mine / most recent / original).
+// An entry is the same in both plans when its ts, by, type, customer, orders (and route) match: the ids are not used, a merge renumbers them.
+// The functions below are pure (they get the two states and a context) so they can be checked on their own: __rpRepo.cf.
+const cfStr=v=>v==null?'null':JSON.stringify(v,(k,x)=>x&&typeof x==='object'&&!Array.isArray(x)?Object.keys(x).sort().reduce((o,kk)=>(o[kk]=x[kk],o),{}):x);
+const cfEq=(a,b)=>cfStr(a)===cfStr(b);
+const cfId=e=>[e.ts,e.by||'',e.type,e.ship||'',(e.uids||[]).join(','),e.type==='route'?(e.date||'')+'|'+e.load:''].join('~');
+function cfKeys(e){ const U=e.uids||[], t=e.type;
+  if(t==='move'||t==='allocate'||t==='defer') return U.map(u=>'o:'+u);
+  if(t==='add') return U.map(u=>'a:'+u);
+  if(t==='dock') return U.map(u=>'d:'+u);
+  if(t==='split') return U.map(u=>'g:'+u);
+  if(t==='cust') return e.ship?['c:'+e.ship]:[];
+  if(t==='route') return e.date?['r:'+e.date+'|'+e.load]:[];
+  return []; }
+const cfRoute=r=>r?{bay:r.bay||'',driver:r.driver||'',helper:r.helper||'',truck:r.truck||'',pallets:r.pallets==null?null:r.pallets,km:r.km==null?null:r.km,area:r.area||null,note:r.note||''}:null;
+const cfPlace=v=>v&&v.day?{day:v.day,load:v.load==null||v.load===''?null:String(v.load)}:null;
+const cfAdd=a=>a?{o:String(a.o),s:a.s||'',ts:a.ts||''}:null;
+const cfFindRoute=(st,id)=>{ const i=id.indexOf('|'), dt=id.slice(0,i), ld=id.slice(i+1); return (st.routes||[]).find(x=>x.date===dt&&String(x.id)===ld)||null; };
+// the raw value a plan state holds for a thing (null = as imported / not there)
+function cfRaw(st,k){ const m=k[0], id=k.slice(2);
+  if(m==='o') return (st.cur&&st.cur[id])||null; if(m==='d') return (st.dock&&st.dock[id])||null; if(m==='g') return (st.grp&&st.grp[id])||null;
+  if(m==='c') return (st.cust&&st.cust[id])||null; if(m==='r') return cfFindRoute(st,id); if(m==='a') return (st.added||[]).find(x=>x.uid===id)||null; return null; }
+// the value to compare (an order's place is its day + bay, also when it is at its original place)
+function cfVal(st,k,ctx){ const m=k[0], id=k.slice(2), v=cfRaw(st,k);
+  if(m==='o') return cfPlace(v||ctx.orig(id,st)); if(m==='r') return cfRoute(v); if(m==='a') return cfAdd(v); return v; }
+// the value of a thing just before (prev) or just after (next) a log entry
+function cfAt(e,k,which){ const m=k[0], id=k.slice(2), P=which==='prev';
+  if(m==='o') return cfPlace((e[which]||{})[id]);
+  if(m==='d') return ((P?e.prevDock:e.nextDock)||{})[id]||null;
+  if(m==='g') return ((P?e.prevGrp:e.nextGrp)||{})[id]||null;
+  if(m==='c') return (P?e.prevOv:e.nextOv)||null;
+  if(m==='r') return P?null:cfRoute(e);
+  if(m==='a') return P?null:cfAdd({o:(e.orders||[])[0], s:e.ship, ts:e.ts});
+  return null; }
+// every change of a plan, by thing: a log entry, and its Undo (an undone record) as a second event
+function cfIndex(log){ const ix=new Map();
+  (log||[]).forEach(e=>{ const ks=cfKeys(e); if(!ks.length) return; const id=cfId(e);
+    ks.forEach(k=>{ let a=ix.get(k); if(!a) ix.set(k,a=[]); a.push({id, ts:e.ts, e, undo:false}); if(e.undone) a.push({id:'U~'+id, ts:e.undone.ts||e.ts, e, undo:true}); }); });
+  ix.forEach(a=>a.sort((x,y)=>String(x.ts).localeCompare(String(y.ts)))); return ix; }
+// the events of one side the other plan does not have; a change and its Undo, both new, cancel out
+function cfFresh(ev,other){ const n=ev.filter(x=>!other.has(x.id)), ids=new Set(n.map(x=>x.id));
+  return n.filter(x=>!(x.undo ? ids.has(x.id.slice(2)) : ids.has('U~'+x.id))); }
+// the status of one thing: res = same | m (keep mine) | t (keep the most recent plan) | conflict
+function cfStatus(k, A, B, ctx){
+  const a=cfVal(A.st,k,ctx), b=cfVal(B.st,k,ctx), ea=A.ix.get(k)||[], eb=B.ix.get(k)||[];
+  const na=cfFresh(ea,new Set(eb.map(x=>x.id))), nb=cfFresh(eb,new Set(ea.map(x=>x.id)));
+  const r=(res,why)=>({k, res, why, a, b, na, nb});
+  if(cfEq(a,b)) return r('same','same value');
+  if(!na.length && !nb.length){ const ra=cfRaw(A.st,k), rb=cfRaw(B.st,k); return ra&&rb ? r('conflict','no log') : ra ? r('m','no log') : r('t','no log'); }   // old plans without the log: as before v0.13.13
+  if(!na.length) return r('t','descends');   // the most recent plan already holds all my changes to it
+  if(!nb.length) return r('m','descends');
+  const before=x=>cfAt(x.e,k,x.undo?'next':'prev');
+  const backA=cfEq(a,before(na[0])), backB=cfEq(b,before(nb[0]));   // came back to where it started = changed nothing
+  if(backA && !backB) return r('t','mine came back');
+  if(backB && !backA) return r('m','theirs came back');
+  return r('conflict','both changed');
+}
+const cfUnit=k=>'ogda'.includes(k[0])?'u:'+k.slice(2):k;
+// all the things of both plans, decided; conflicts grouped by order / customer / route (one line each)
+function cfDetect(A, B, ctx){
+  const keys=new Set();
+  [A.st,B.st].forEach(st=>{ ['cur','dock','grp'].forEach(m=>Object.keys(st[m]||{}).forEach(u=>keys.add(m[0]==='c'?'o:'+u:m[0]+':'+u)));
+    Object.keys(st.cust||{}).forEach(s=>keys.add('c:'+s)); (st.routes||[]).forEach(r=>keys.add('r:'+r.date+'|'+r.id)); (st.added||[]).forEach(x=>keys.add('a:'+x.uid)); });
+  [A.ix,B.ix].forEach(ix=>ix.forEach((v,k)=>keys.add(k)));
+  const all=[...keys].sort().map(k=>cfStatus(k,A,B,ctx)), units=new Map();
+  all.forEach(s=>{ const u=cfUnit(s.k); let x=units.get(u); if(!x) units.set(u,x={id:u, items:[]}); x.items.push(s); });
+  // an inserted order removed in one plan (Undo) while the other plan changed it = a conflict, not a silent removal
+  units.forEach(x=>{ const ad=x.items.find(s=>s.k[0]==='a'); if(!ad || ad.res==='conflict' || ad.res==='same') return;
+    const gone=ad.res==='m'?ad.a==null:ad.b==null; if(!gone) return; const other=ad.res==='m'?'nb':'na';
+    if(x.items.some(s=>s!==ad && s[other].length)){ ad.res='conflict'; ad.why='removed vs changed'; } });
+  const conflicts=[...units.values()].filter(x=>x.items.some(s=>s.res==='conflict'));
+  return {all, units, conflicts}; }
+const cfVsets=(st,m,id,v)=>{ if(v==null) delete st[m][id]; else st[m][id]=clone0(v); };
+function cfPut(st,k,v){ const m=k[0], id=k.slice(2); st.cur=st.cur||{}; st.dock=st.dock||{}; st.grp=st.grp||{}; st.cust=st.cust||{}; st.routes=st.routes||[]; st.added=st.added||[];
+  if(m==='o') return cfVsets(st,'cur',id,v); if(m==='d') return cfVsets(st,'dock',id,v); if(m==='g') return cfVsets(st,'grp',id,v); if(m==='c') return cfVsets(st,'cust',id,v);
+  if(m==='r'){ const i=id.indexOf('|'), dt=id.slice(0,i), ld=id.slice(i+1); st.routes=st.routes.filter(x=>!(x.date===dt&&String(x.id)===ld)); if(v) st.routes.push(clone0(v)); return; }
+  if(m==='a'){ st.added=st.added.filter(x=>x.uid!==id); if(v) st.added.push(clone0(v)); } }
+// my things that only clash by their generated name (an inserted order A<n>, a split line s<n>, a new route NR<n> made in both plans with the same number) get a new one
+function cfRekey(M, T, seq){
+  const m=clone0(M), tIds=new Set((T.log||[]).map(cfId)), mine=e=>!tIds.has(cfId(e)), next=(p,used)=>{ let n; do n=p+(seq++); while(used(n)); return n; };
+  const tU=new Set([].concat(Object.keys(T.cur||{}),Object.keys(T.dock||{}),Object.keys(T.grp||{}),(T.added||[]).map(a=>a.uid)));
+  const renKeys=(o,a,b)=>{ if(o&&Object.prototype.hasOwnProperty.call(o,a)){ o[b]=o[a]; delete o[a]; } };
+  (m.added||[]).forEach(a=>{ const t=(T.added||[]).find(x=>x.uid===a.uid); if(!t || (t.ts===a.ts && String(t.o)===String(a.o))) return;
+    const old=a.uid, nu=next('A',n=>tU.has(n)||(m.added||[]).some(x=>x.uid===n)); a.uid=nu;
+    ['cur','dock','grp'].forEach(k=>renKeys(m[k],old,nu));
+    (m.log||[]).forEach(e=>{ ['uids','rest'].forEach(f=>{ if(Array.isArray(e[f])) e[f]=e[f].map(u=>u===old?nu:u); }); ['prev','next','prevDock','nextDock','prevGrp','nextGrp'].forEach(f=>renKeys(e[f],old,nu)); }); });
+  const tTags=new Set(Object.values(T.grp||{}).concat((T.log||[]).filter(e=>e.type==='split').map(e=>e.tag)));
+  (m.log||[]).filter(e=>e.type==='split'&&e.tag&&mine(e)&&tTags.has(e.tag)).forEach(s=>{ const old=s.tag, nu=next('s',n=>tTags.has(n)); const rp=o=>{ if(o) Object.keys(o).forEach(u=>{ if(o[u]===old) o[u]=nu; }); };
+    rp(m.grp); (m.log||[]).forEach(e=>{ if(e.tag===old) e.tag=nu; rp(e.prevGrp); rp(e.nextGrp); }); });
+  const tR=new Set((T.routes||[]).map(r=>r.date+'|'+r.id).concat((T.log||[]).filter(e=>e.type==='route').map(e=>e.date+'|'+e.load)));
+  (m.log||[]).filter(e=>e.type==='route'&&mine(e)&&/^NR\d+$/.test(String(e.load))&&tR.has(e.date+'|'+e.load)).forEach(r=>{ const old=String(r.load), dt=r.date, dk=r.day, nu=next('NR',n=>tR.has(dt+'|'+n));
+    (m.routes||[]).forEach(x=>{ if(x.date===dt&&String(x.id)===old) x.id=nu; });
+    const fix=p=>{ if(p&&p.day===dk&&String(p.load)===old) p.load=nu; };
+    Object.values(m.cur||{}).forEach(fix);
+    (m.log||[]).forEach(e=>{ if(e.type==='route'&&e.date===dt&&String(e.load)===old) e.load=nu; Object.values(e.prev||{}).forEach(fix); Object.values(e.next||{}).forEach(fix);
+      ['from','to'].forEach(f=>{ if(e[f]&&String(e[f].load)===old&&(e.toDay||e.day)===dk) e[f].load=nu; }); }); });
+  return {m, seq};
+}
+// the merged state: the most recent plan, with my changes on top, each thing decided (ch: unit id → m | t | o for the conflicts)
+// returns baseSeq = the first id that is not from the most recent plan (computed before my entries are renumbered)
+function cfMerge(M, T, ctx, ch, now, by){
+  const baseSeq=Math.max(T.seq||0,0,...(T.log||[]).map(e=>e.id||0))+1;
+  const rk=cfRekey(M,T,Math.max(baseSeq,M.seq||0,...(M.log||[]).map(e=>(e.id||0)+1))); const m=rk.m; let seq=rk.seq;
+  const A={st:m, ix:cfIndex(m.log)}, B={st:T, ix:cfIndex(T.log)}, det=cfDetect(A,B,ctx);
+  const st=clone0(T); st.log=st.log||[];
+  // the log: the entries of both plans once; an Undo made in only one plan is kept (the newest Undo wins); my new entries get new ids, their links follow
+  const tIx=new Map(st.log.map(e=>[cfId(e),e])), tUndo=new Map(), idmap=new Map(), added=[];
+  m.log.forEach(e=>{ const id=cfId(e), t=tIx.get(id);
+    if(t){ idmap.set(e.id,t.id); if(e.undone && (!t.undone || String(e.undone.ts)>String(t.undone.ts))){ tUndo.set(t,t.undone||null); t.undone=Object.assign(clone0(e.undone),{_m:1}); } return; }
+    if(e.type==='load') return;   // files loaded: the most recent plan's list is kept
+    const x=clone0(e); x.oid=e.oid!=null?e.oid:e.id; x.id=seq++; idmap.set(e.id,x.id); added.push(x); st.log.push(x); });
+  const remap=v=>idmap.has(v)?idmap.get(v):v;
+  added.forEach(x=>{ if(x.part!=null) x.part=remap(x.part); if(x.undone&&x.undone.ref!=null) x.undone.ref=remap(x.undone.ref); });
+  st.log.forEach(t=>{ if(t.undone&&t.undone._m){ delete t.undone._m; if(t.undone.ref!=null) t.undone.ref=remap(t.undone.ref); } });
+  const byId=new Map(st.log.map(e=>[cfId(e),e])), lost=new Map(), choiceOf=new Map();
+  det.all.forEach(s=>{ if(s.res==='same'){ if(s.na.length&&s.nb.length) s.na.forEach(x=>{ if(x.undo) return; const e=byId.get(x.id); if(!e) return; let l=lost.get(e); if(!l) lost.set(e,l=new Set()); l.add(s.k); }); return; }   // made in both plans the same way: the most recent plan's entry is the record
+    const c=s.res==='conflict'?((ch&&ch[cfUnit(s.k)])||'t'):s.res; choiceOf.set(s.k,c);
+    if(c==='m') cfPut(st,s.k,cfRaw(m,s.k)); else if(c==='o') cfPut(st,s.k,s.k[0]==='a'?(cfRaw(m,s.k)||cfRaw(T,s.k)):null);   // original: as imported (an inserted order stays where it was inserted)
+    const losers=c==='m'?s.nb:c==='t'?s.na:s.na.concat(s.nb);
+    losers.forEach(x=>{ const e=byId.get(x.id.replace(/^U~/,'')); if(!e) return;
+      if(x.undo){ if(c==='t' && tUndo.has(e)){ const u=tUndo.get(e); if(u) e.undone=u; else delete e.undone; } return; }   // my Undo of a shared change is dropped when the most recent plan is kept
+      let l=lost.get(e); if(!l) lost.set(e,l=new Set()); l.add(s.k); }); });
+  // an inserted order that is not kept takes its place, line and docket with it
+  det.all.forEach(s=>{ if(s.k[0]!=='a') return; const uid=s.k.slice(2); if(!(st.added||[]).some(a=>a.uid===uid)) ['cur','dock','grp'].forEach(k=>{ if(st[k]) delete st[k][uid]; }); });
+  // a change that lost (the other plan's value was kept) stays in the log as history, marked undone by the merge
+  lost.forEach((ks,e)=>{ if(e.undone) return; if(cfKeys(e).every(k=>ks.has(k))) e.undone={ts:now, by:by||'', mode:'merge', ref:e.id}; });
+  ['days'].forEach(k=>{ const a=m[k]||[], b=st[k]||[]; st[k]=[...new Set(b.concat(a))]; });
   st.seq=seq;
-  const uni=(a,b)=>{ if(Array.isArray(a)||Array.isArray(b)){ const o=[...(b||[])], seen=new Set(o.map(x=>JSON.stringify(x))); (a||[]).forEach(x=>{ if(!seen.has(JSON.stringify(x))) o.push(clone0(x)); }); return o; } return Object.assign({},a||{},b||{}); };
-  ['routes','added','days'].forEach(k=>{ if(S[k]!=null) st[k]=uni(S[k],st[k]); });
+  return {state:st, baseSeq, conflicts:det.conflicts, all:det.all};
+}
+// the context of this page: where an order was as imported
+function cfCtx(T){ return {orig:(u,st)=>{ const a=((st&&st.added)||[]).find(x=>x.uid===u)||(S.added||[]).find(x=>x.uid===u)||((T&&T.added)||[]).find(x=>x.uid===u); if(a) return {day:a.day, load:a.load}; const o=ORD[u]; return o?{day:o.day0, load:o.load0}:null; }}; }
+function cfMine(){ return {cur:S.cur, dock:S.dock, grp:S.grp, cust:S.cust, routes:S.routes, added:S.added, days:S.days, log:S.log, seq:S.seq}; }
+function findConflicts(plan){ const T=plan.state||{}, rk=cfRekey(cfMine(),T,Math.max(T.seq||0,S.seq||0)+1); return cfDetect({st:rk.m, ix:cfIndex(rk.m.log)},{st:T, ix:cfIndex(T.log)},cfCtx(T)).conflicts; }
+function mergePlan(plan, cf, ch){
+  if(Array.isArray(ch)){ const o={}; (cf||[]).forEach((c,i)=>{ if(c&&c.id) o[c.id]=ch[i]; }); ch=o; }
+  const T=plan.state||{}, r=cfMerge(cfMine(), T, cfCtx(T), ch||{}, new Date().toISOString(), (typeof FOLDER!=='undefined'&&FOLDER.user)||''), st=r.state;
   const up=(plan.uploads||[]).slice(), dates=new Set(up.map(x=>x.date)); UPLOADS.forEach(x=>{ if(!dates.has(x.date)) up.push(clone0(x)); });
-  return {state:st, uploads:up};
+  return {state:st, uploads:up, baseSeq:r.baseSeq};
 }
 function commitMerged(f, plan, merged, nConf){
   const lin={label:'Merged', current:stripExt(f.name), history:[lineage().current].concat(plan.history||[]).filter(Boolean).slice(0,30)};
@@ -5877,24 +6008,52 @@ function commitMerged(f, plan, merged, nConf){
   try{ sessionStorage.setItem('rp.msg',`Opened “${stripExt(f.name)}” with your changes on top${nConf?` (${nConf} conflict${nConf>1?'s':''} decided)`:''} — save it to share the result`); }catch(e){}
   location.reload();
 }
-function conflictWindow(f, plan){
-  const cf=findConflicts(plan), n=RW.newer||{};
-  const rows=cf.map((c,i)=>`<div class="cfrow"><div><b>${esc(mkName(c.m,c.k))}</b> <span class="muted small">${esc(MKL[c.m])}</span></div>
-    <label><input type="radio" name="cf${i}" value="t" checked> Most recent plan: <b>${esc(mkTxt(c.m,c.theirs))}</b></label>
-    <label><input type="radio" name="cf${i}" value="m"> Mine (being worked): <b>${esc(mkTxt(c.m,c.mine))}</b></label>
-    <label><input type="radio" name="cf${i}" value="o"> Original status: <b>${esc(mkTxt(c.m,null))}</b></label></div>`).join('');
-  openModal(`<div class="mh"><h2>Load the most recent plan</h2><div class="muted small">${esc(f.name)} · saved by ${esc(plan.savedBy||'?')} on ${esc(fmtTime(plan.savedAt))}</div></div>
-   <div class="mb">${cf.length?`<div class="note warn"><b>${cf.length} conflict${cf.length>1?'s':''}</b>: the same order or customer was changed in both plans, differently. Choose what to keep for each.</div>
-     <div class="row" style="gap:6px;margin:6px 0"><button class="btn sm" data-act="allt">All: most recent plan</button><button class="btn sm" data-act="allm">All: mine</button><button class="btn sm" data-act="allo">All: original</button></div>
-     <div class="mlist cflist" style="max-height:320px;overflow:auto">${rows}</div>`
-     :'<div class="note info"><b>No conflicts.</b> Your changes and the most recent plan do not touch the same orders: both are kept.</div>'}
-    <div class="muted small" style="margin-top:6px">Your other changes are kept on top of the most recent plan. Uplifts, POD and resources come from the most recent plan. The result is <b>not saved</b> until you press Save (yellow light).</div></div>
-   <div class="mf"><button class="btn" data-act="close">Cancel</button><button class="btn pri" data-act="ok">Open the most recent plan</button></div>`,
-   {onAct:a=>{ const set=v=>$('modal').querySelectorAll(`input[type=radio][value="${v}"]`).forEach(r=>r.checked=true);
-     if(a==='allt') return set('t'); if(a==='allm') return set('m'); if(a==='allo') return set('o');
-     if(a!=='ok') return; const ch=cf.map((c,i)=>(($('modal').querySelector(`input[name=cf${i}]:checked`)||{}).value)||'t'); closeModal(); commitMerged(f,plan,mergePlan(plan,cf,ch),cf.length); }});
-  $('modal').classList.add('wide');
+// the conflict window (Summary style): one line per order / customer / route; A = mine, B = the most recent plan, or back to the original status
+function cfRows(cf, T){
+  const ctx=cfCtx(T);
+  return cf.map(u=>{
+    const it=k=>u.items.find(x=>x.k===k), diff=k=>{ const s=it(k); return !!s && s.res==='conflict'; };
+    const val=(k,side)=>{ const s=it(k); if(side==='o'){ if(k[0]==='o'){ const o=ctx.orig(k.slice(2),side==='m'?null:T); return cfPlace(o); } if(k[0]==='a') return s?(s.a||s.b):null; return null; } if(!s) return undefined; return side==='m'?s.a:s.b; };
+    if(u.id.startsWith('u:')){
+      const uid=u.id.slice(2), o=ORD[uid], ad=(S.added||[]).find(a=>a.uid===uid)||((T.added||[]).find(a=>a.uid===uid)), nm=o?o.n:ad?ad.n:'', sh=o?o.s:ad?ad.s:'', no=o?o.o:ad?ad.o:uid;
+      const cell=side=>{ const has=it('a:'+uid), here=has?val('a:'+uid,side):true;
+        if(has && !here) return `<div class="${diff('a:'+uid)?'cfd':''}"><b>Not in the plan</b><div class="muted small">insert undone</div></div>`;
+        const pv=val('o:'+uid,side), pl=pv===undefined?cfPlace(ctx.orig(uid,side==='t'?T:null)):pv;
+        const dv=val('d:'+uid,side), dk=dv===undefined?(o?dockOf(uid):'OFF'):(dv||(o?dockBase(uid):(ad&&ad.dk)||'OFF'));
+        const gv=val('g:'+uid,side), gl=gv===undefined?!!(S.grp[uid]):!!gv;
+        const f=(k,h)=>`<div class="${diff(k)?'cfd':''}">${h}</div>`;
+        return f('o:'+uid,pl?`<b>${esc(dayLabel(pl.day))}</b> · ${esc(pl.load?routeName(pl.day,pl.load):'no bay')}${pl.load?` <span class="muted">(load ${esc(pl.load)})</span>`:''}`:'—')
+          + f('d:'+uid,`Docket: ${esc(DOCK[dk]||dk)}`) + f('g:'+uid, gl?'On its own line (split)':'One line with the other orders') + (has&&diff('a:'+uid)?f('a:'+uid,'Inserted order'):''); };
+      const what=u.items.filter(s=>s.res==='conflict').map(s=>({o:'Place',d:'Docket',g:'Line',a:'Inserted'})[s.k[0]]).join(', ');
+      return {u, head:`<td><b>${esc(nm)}</b><div class="muted">${esc(sh)}</div></td><td class="ords">${esc(no)}</td><td>${esc(what)}</td>`, cell};
+    }
+    if(u.id.startsWith('c:')){ const ship=u.id.slice(2), c=custMap[ship], s=it(u.id);
+      const cell=side=>{ const v=side==='o'?null:side==='m'?s.a:s.b; return `<div class="cfd">${v?esc(Object.keys(v).filter(k=>!/^_/.test(k)).map(k=>k+': '+(Array.isArray(v[k])?daysTxt(v[k]):v[k])).join(' · ')):BASECUST[ship]?'Details of the customer master file':'Not in the customer master'}</div>`; };
+      return {u, head:`<td><b>${esc(c?c.name:ship)}</b><div class="muted">${esc(ship)}</div></td><td>—</td><td>Customer details</td>`, cell}; }
+    const id=u.id.slice(2), i=id.indexOf('|'), dt=id.slice(0,i), ld=id.slice(i+1), s=it(u.id);
+    const cell=side=>{ const v=side==='o'?null:side==='m'?s.a:s.b; return `<div class="cfd">${v?`<b>${esc(v.bay)}</b> · ${esc(v.driver)}${v.helper?' + '+esc(v.helper):''} · ${esc(v.truck)}`:'Route not added'}</div>`; };
+    return {u, head:`<td><b>New route</b><div class="muted">${esc(dayLbl(dt))}</div></td><td class="ords">${esc(ld)}</td><td>Route (crew)</td>`, cell};
+  });
 }
+function conflictWindow(f, plan){
+  let cf=[]; try{ cf=findConflicts(plan); }catch(e){ console.warn(e); return manualAlert('Plans not compared','The two plans could not be compared ('+esc(e&&e.message||e)+'). Use <b>Open plan</b> to open the most recent one, or keep working and save yours.'); }
+  const T=plan.state||{}, rows=cfRows(cf,T);
+  const opt=(i,v,html,on)=>`<td class="cfo ${on?'on':''}" data-cfi="${i}" data-cfv="${v}"><label><input type="radio" name="cf${i}" value="${v}" ${on?'checked':''}> <b>${v==='m'?'A · Mine':v==='t'?'B · Most recent':'Original'}</b></label>${html}</td>`;
+  const tbl=rows.map((r,i)=>`<tr data-cfu="${esc(r.u.id)}">${r.head}${opt(i,'m',r.cell('m'),false)}${opt(i,'t',r.cell('t'),true)}${opt(i,'o',r.cell('o'),false)}</tr>`).join('');
+  openModal(`<div class="mh"><h2>Load the most recent plan</h2><div class="muted small">${esc(f.name)} · saved by ${esc(plan.savedBy||'?')} on ${esc(fmtTime(plan.savedAt))}</div></div>
+   <div class="mb rep">${cf.length?`<div class="note warn"><b>${cf.length} conflict${cf.length>1?'s':''}</b>: changed in both plans since they were the same, and they end differently. The highlighted parts differ. Choose for each line: <b>A</b> = mine (being worked), <b>B</b> = the most recent plan, or the <b>original</b> status (as uploaded).</div>
+     <div class="row" style="gap:6px;margin:6px 0"><button class="btn sm" data-act="allm">All: A · mine</button><button class="btn sm" data-act="allt">All: B · most recent</button><button class="btn sm" data-act="allo">All: original</button></div>
+     <div class="card" style="max-height:52vh;overflow:auto"><h2>⚠ Conflicts <span class="muted" style="font-weight:400">(${cf.length})</span></h2><table class="cftbl" id="cfTbl"><thead><tr><th>Customer / route</th><th>Order</th><th>What differs</th><th>A · Mine</th><th>B · Most recent</th><th>Original</th></tr></thead><tbody>${tbl}</tbody></table></div>`
+     :'<div class="note info"><b>No conflicts.</b> Your changes and the most recent plan do not change the same things differently: both are kept.</div>'}
+    <div class="muted small" style="margin-top:6px">Your other changes are kept on top of the most recent plan; a change the other plan already holds, or undid later, follows the plan that is further on. Uplifts, POD and resources come from the most recent plan. The result is <b>not saved</b> until you press Save (yellow light).</div></div>
+   <div class="mf"><button class="btn" data-act="close">Cancel</button><button class="btn pri" data-act="ok" id="cfApply">${cf.length?'Apply and open':'Open the most recent plan'}</button></div>`,
+   {onAct:a=>{ const set=v=>$('modal').querySelectorAll(`input[type=radio][value="${v}"]`).forEach(r=>{ r.checked=true; cfMark(r); });
+     if(a==='allt') return set('t'); if(a==='allm') return set('m'); if(a==='allo') return set('o');
+     if(a!=='ok') return; const ch={}; rows.forEach((r,i)=>{ ch[r.u.id]=(($('modal').querySelector(`input[name=cf${i}]:checked`)||{}).value)||'t'; }); closeModal(); commitMerged(f,plan,mergePlan(plan,cf,ch),cf.length); }});
+  $('modal').classList.add('wide','xwide');
+  $('modal').querySelectorAll('.cfo').forEach(td=>td.addEventListener('click',e=>{ const r=td.querySelector('input'); if(r){ r.checked=true; cfMark(r); } }));
+}
+function cfMark(r){ const tr=r.closest('tr'); if(tr) tr.querySelectorAll('.cfo').forEach(td=>td.classList.toggle('on',td.contains(r))); }
 async function openNewer(){
   const n=RW.newer; if(!n||!n.h) return toast('The most recent plan could not be read — use Open plan');
   let f=null, plan=null; try{ f=await n.h.getFile(); plan=JSON.parse(await f.text()); }catch(e){}
@@ -5906,11 +6065,12 @@ function waysWindow(){
   const n=RW.newer, nm=SAVED&&SAVED.name; if(!n) return saveWindow();
   openModal(`<div class="mh"><h2><span class="savest tl both" style="vertical-align:middle;margin-right:8px;cursor:default"><i class="r"></i><i class="y"></i><i class="g"></i></span>A more recent plan exists</h2></div>
    <div class="mb"><div class="note warn">The repository has <b>“${esc(n.name)}”</b> (${esc(fmtTime(new Date(n.mod).toISOString()))}), more recent than the plan you are working on (${nm?'“'+esc(nm)+'”':'no name'}) — and you have changes not saved. What do you want to do?</div>
-    <div class="card2"><b>1 · Keep doing changes</b><div class="muted small">Nothing changes now; the light stays red + yellow.</div><div class="row"><button class="btn" data-act="keep">Keep working</button></div></div>
-    <div class="card2"><b>2 · Load the most recent plan</b><div class="muted small">Your changes are compared with it. If the same order or customer was changed in both, you choose which to keep: the most recent plan, the one you are working on, or the original status.</div><div class="row"><button class="btn pri" data-act="load">Load it…</button></div></div>
-    <div class="card2"><b>3 · Save my plan anyway</b><div class="muted small">Saved as usual, but tagged <b>⚠ needs review</b> (like “loaded” / “not loaded”) so the conflict is checked by whoever opens it.</div><div class="row"><button class="btn" data-act="save">Save…</button></div></div></div>
+    <div class="card2"><b>1 · Continue</b><div class="muted small">Keep doing changes. Nothing changes now; the light stays red + yellow.</div><div class="row"><button class="btn" data-act="keep">Continue (keep working)</button></div></div>
+    <div class="card2" style="border-color:var(--accent);box-shadow:0 0 0 2px var(--accent) inset"><b>2 · Load it</b> <span class="muted small">(suggested)</span><div class="muted small">Load the most recent plan with your changes on top. If both plans changed the same order, customer or route differently since they were the same, a table shows each one and you choose: A (mine), B (the most recent plan) or the original status.</div><div class="row"><button class="btn pri" data-act="load" id="waysLoad" autofocus>Load it…</button></div></div>
+    <div class="card2"><b>3 · Save</b><div class="muted small">Save my plan anyway: saved as usual, but tagged <b>⚠ needs review</b> so the conflict is checked by whoever opens it.</div><div class="row"><button class="btn" data-act="save">Save…</button></div></div></div>
    <div class="mf"><button class="btn" data-act="close">Close</button></div>`,
    {onAct:a=>{ if(a==='keep') closeModal(); else if(a==='load'){ closeModal(); openNewer(); } else if(a==='save'){ closeModal(); saveWindow(); } }});
+  setTimeout(()=>{ const b=$('waysLoad'); if(b) b.focus(); },30);   // Load it is the default (Enter)
 }
 document.addEventListener('click',e=>{ if(e.target.closest('[data-saveway]')){ e.preventDefault(); waysWindow(); } });
 // v0.13.05: clicking the light first refreshes the repository (looks for a more recent plan), then answers by the colour it shows now:
@@ -7071,7 +7231,7 @@ function jpWire(){
 // for the browser tests
 window.__rpMaps={cMap:()=>cMap, pMap:()=>pMap, pCount:()=>Object.keys(pMarkers).length, pPoints:()=>Object.values(pMarkers).map(m=>m.getLatLng())};
 window.__rpPrint={state:JS, replan:jpReplan, loadPdfLibs, selPages:jpSelPages, upl:JU};
-window.__rpRepo={check:()=>checkRepo(), every:REPO_EVERY, state:()=>({newer:RW.newer, busy:RW.busy})};
+window.__rpRepo={check:()=>checkRepo(), every:REPO_EVERY, state:()=>({newer:RW.newer, busy:RW.busy}), cf:{status:cfStatus, index:cfIndex, detect:cfDetect, merge:cfMerge, rekey:cfRekey}};   /* cf: the conflict rules, for the tests */
 window.__rpUpl={plan:()=>uplPlan(), prop:()=>uplProposals(), matches:()=>uplCalc().matches, tot:(o,raw)=>prodOrderTot(o,raw), upc:()=>UPC, state:()=>S.upl, markers:()=>Object.keys(uMarkers), prod:()=>S.prod};
 window.__rpNav={show:t=>showTab(t)};
 window.__rpUndo={log:()=>S.log, grp:()=>S.grp, cur:()=>S.cur, dock:()=>S.dock, undo:id=>undo(id)};
