@@ -251,7 +251,7 @@ You can change it in the **Change report**:
 
 Each change is listed under **Docket type changed** and can be undone. The plan shows the tag on every line. **Wherever the tag P&W / Check Sheet is shown, clicking it changes the docket type** (Viewers can't).
 
-**User tags and colours.** A user's name tag in lists (for example *By* in the Summary) shows only the name, in the colour of that user. On the start window (*Who is planning?*) the 👤 icon stays and every group has its own colour. A Dev user can change the colour of any user in **Options › Users › Colour**.
+**User tags and colours.** A user's name tag in lists (for example *By* in the Summary) shows only the name, in the colour of that user. On the start window (*Who is planning?*) the 👤 icon stays and every group has its own colour. A Dev user can change the colour of any user in **Options › Users › Colour**. **Reset** goes back to the colour of the user's group. Snapshots (view only) show user tags in grey, because they carry no company data.
 
 ## 12. Change report and exporting changes
 

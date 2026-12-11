@@ -9,7 +9,8 @@ What changed in each version, grouped as **Features**, **Bug fixes** and **Edits
 ### Features
 - **User tag:** the tag with a user's name (Summary, history lists, Saved by) no longer shows the 👤 icon. It has the colour of the user's icon. The start window (Who is planning?) keeps the icon and each group (Dev, Master, Manager, User, Viewer) has its own colour.
 - **User colours:** a Dev user can choose the colour of each user in Options › Users (new *Colour* column). It is saved in the company file (optional `color` key; old company files still open).
-- **Docket type tag:** the tag P&W / Check Sheet can be clicked on every screen to change the docket type (same rules as before: Viewers can't, and the change is logged).
+- **Docket type tag:** one page-wide handler now covers every docket tag (any screen that shows one), so clicking it changes the docket type (same rules as before: Viewers can't, and the change is logged).
+- **User colours:** a colour equal to the group colour is not stored, so it follows role changes; Dev has a *Reset* button per user to go back to the group colour. Renaming a user keeps the colour.
 
 ## v0.13.12 — 2026-12-08
 
