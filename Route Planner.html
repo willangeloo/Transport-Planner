@@ -2332,25 +2332,45 @@ function uplProposals(){ return uplCalc().prop; }
 // v0.12.8: DONE ≠ COMPLETE. Done = the planner ticked a planned uplift as collected, but it is not credited to the customer yet (the warehouse has to confirm it): it stays in the report.
 // Complete = collected AND confirmed by the warehouse: the uplift is gone from the report (the archive).
 // v0.12.82: Done and Not done are checkboxes, kept in the plan. Before each change the previous status is kept, so ↶ Undo goes back to it (it leaves no line in the historic: the line of the change it undoes is taken out too)
-function uplSnap(u, act){ (u.stk=u.stk||[]).push({act, done:S.upl.done[u.no]?JSON.parse(JSON.stringify(S.upl.done[u.no])):null, conf:S.upl.conf[u.no]?JSON.parse(JSON.stringify(S.upl.conf[u.no])):null, man:S.upl.man[u.no]?JSON.parse(JSON.stringify(S.upl.man[u.no])):null, att:JSON.parse(JSON.stringify(u.att||[])), hlen:(u.hist||[]).length}); if(u.stk.length>20) u.stk.shift(); }
-// v0.13.13: with more than one step kept, ↶ Undo asks: previous status (the last step) or original status (as it came from the report: every step, listed)
-const uplStepTxt = z => z.act==='nd' ? 'Marked as not done' : z.done ? 'Done mark removed' : 'Marked as done';
-function uplUndo(no){
+// v0.13.13: every status step is kept (done / not done, confirm / unconfirm, by hand / back to automatic, cancel / restore): u.stk (last 20 steps) and
+// u.base = the status as it came from the report, taken at the first step and never dropped. The history lines a step writes carry its id (h.step):
+// ↶ Undo removes only those lines (comments and report lines stay).
+let UPL_STEP=null;
+function uplNow(u){ const c=x=>x==null?null:JSON.parse(JSON.stringify(x)), no=u.no; return {done:c(S.upl.done[no]), conf:c(S.upl.conf[no]), man:c(S.upl.man[no]), canc:c(S.upl.canc[no]), att:c(u.att||[]), cx:c(u.cx)}; }
+function uplSnap(u, act){
+  if((!u.stk||!u.stk.length) && !u.base) u.base=uplNow(u);
+  const z=Object.assign({act, id:'u'+Date.now().toString(36)+Math.random().toString(36).slice(2,6)}, uplNow(u), {hlen:(u.hist||[]).length});
+  (u.stk=u.stk||[]).push(z); if(u.stk.length>20) u.stk.shift();
+  UPL_STEP={no:u.no, id:z.id}; setTimeout(()=>{ UPL_STEP=null; },0);   // the history lines written by this step (same click) carry its id
+}
+const UPL_STEPK=['done','conf','man','canc','att','cx'];
+const uplNz = v => v==null||(Array.isArray(v)&&!v.length) ? '' : JSON.stringify(v,(k,x)=>k==='ts'||k==='by'?undefined:x);
+const uplSame = (a,b) => UPL_STEPK.every(k=>!(k in a)||!(k in b)||uplNz(a[k])===uplNz(b[k]));
+const uplStepTxt = z => ({nd:'Marked as not done', conf:'Allocation confirmed', unconf:'Confirmation removed', man:'Allocated by hand', auto:'Back to automatic', canc:'Auto allocation cancelled', rest:'Cancelled allocation restored', uncx:'Cancellation removed'})[z.act] || (z.done ? 'Done mark removed' : 'Marked as done');
+// ↶ Undo asks: previous status (the last step) or original status (as it came from the report: every step, listed) — nothing is asked when both are the same.
+// simple = unticking “Not done”: back to the previous status, no question
+function uplUndo(no, simple){
   if(!guard('edit','undo uplift status changes')) return; const u=S.upl.items[no]; if(!u||!u.stk||!u.stk.length) return;
-  if(u.stk.length===1) return uplUndoTo(no,false);
+  const top=u.stk[u.stk.length-1], B=u.base||u.stk[0];
+  if(simple || u.stk.length===1&&!u.base || uplSame(top,B)) return uplUndoTo(no,false);
   const steps=u.stk.slice().reverse(), opt='style="display:block;width:100%;text-align:left;white-space:normal;margin-top:8px;padding:8px 10px"'; let did=false;
-  openModal(`<div class="mh"><h2>Undo uplift ${esc(no)}</h2><div class="muted small">${esc([u.name,u.ship].filter(Boolean).join(' · '))} · ${steps.length} status changes</div></div>
+  const li=l=>l.map(z=>`<li>${esc(uplStepTxt(z))}</li>`).join('');
+  openModal(`<div class="mh"><h2>Undo uplift ${esc(no)}</h2><div class="muted small">${esc([u.name,u.ship].filter(Boolean).join(' · '))} · ${steps.length} status change${steps.length>1?'s':''}</div></div>
    <div class="mb"><div>Go back to which status?</div>
-    <button type="button" class="btn" ${opt} data-act="prev" id="undoPrev"><b>Go back to the previous status</b><div class="muted small">Undoes the last change only: ${esc(uplStepTxt(steps[0]))}</div></button>
-    <button type="button" class="btn" ${opt} data-act="orig" id="undoOrig"><b>Go back to the original status</b><div class="muted small">As it came from the report — these ${steps.length} changes are undone:</div>
-     <ul id="undoChain" class="small" style="margin:4px 0 0 18px">${steps.map(z=>`<li>${esc(uplStepTxt(z))}</li>`).join('')}</ul></button></div>
+    <button type="button" class="btn" ${opt} data-act="prev" id="undoPrev"><b>Go back to the previous status</b><div class="muted small">Undoes the last change only:</div><ul id="undoChainPrev" class="small" style="margin:4px 0 0 18px">${li(steps.slice(0,1))}</ul></button>
+    <button type="button" class="btn" ${opt} data-act="orig" id="undoOrig"><b>Go back to the original status</b><div class="muted small">As it came from the report — these changes are undone:</div><ul id="undoChainOrig" class="small" style="margin:4px 0 0 18px">${li(steps)}${u.base&&!uplSame(u.base,u.stk[0])?'<li>… and older changes</li>':''}</ul></button></div>
    <div class="mf"><button class="btn" data-act="close">Cancel</button></div>`,
    {onAct:a=>{ if(a!=='prev'&&a!=='orig') return; did=true; closeModal(); uplUndoTo(no,a==='orig'); }, onClose:()=>{ if(!did && curTab==='upl') renderUplCtl(); }});
 }
 function uplUndoTo(no, orig){
-  const u=S.upl.items[no]; if(!u||!u.stk||!u.stk.length) return; const z=orig?u.stk[0]:u.stk.pop(); if(orig) u.stk.length=0;
-  ['done','conf','man'].forEach(k=>{ if(z[k]) S.upl[k][no]=z[k]; else delete S.upl[k][no]; }); u.att=z.att; if(u.hist) u.hist.length=Math.min(u.hist.length,z.hlen);
-  if(!u.stk.length) delete u.stk; uplChanged(); toast(`Uplift ${no}: back to the ${orig?'original':'previous'} status`); }
+  const u=S.upl.items[no]; if(!u||!u.stk||!u.stk.length) return;
+  const steps=orig?u.stk.splice(0):[u.stk.pop()], z=orig?(u.base||steps[0]):steps[0];
+  ['done','conf','man','canc'].forEach(k=>{ if(!(k in z)) return; if(z[k]!=null && !(Array.isArray(z[k])&&!z[k].length)) S.upl[k][no]=JSON.parse(JSON.stringify(z[k])); else delete S.upl[k][no]; });
+  u.att=JSON.parse(JSON.stringify(z.att||[])); if('cx' in z){ if(z.cx) u.cx=z.cx; else delete u.cx; }
+  if(u.hist){ const ids=new Set(steps.map(x=>x.id).filter(Boolean)), old=steps.filter(x=>!x.id);   // plans before v0.13.13: no ids, the history is cut where the step began
+    if(old.length) u.hist.length=Math.min(u.hist.length,...old.map(x=>x.hlen)); u.hist=u.hist.filter(h=>!h.step||!ids.has(h.step)); }
+  if(!u.stk.length){ delete u.stk; if(!u.base||uplSame(uplNow(u),u.base)) delete u.base; }
+  uplChanged(); toast(`Uplift ${no}: back to the ${orig?'original status (as it came from the report)':'previous status'}`); }
 function uplNotDone(no){
   if(!guard('edit','mark uplifts as not done')) return; const u=S.upl.items[no]; if(!u||u.closed) return; const x=uplCalc().plan[no];
   if(!x){ toast('Only a planned uplift can be marked as not done'); return; }
@@ -2364,7 +2384,7 @@ function uplNotDoneAsk(no){
    <div class="mf"><button class="btn" data-act="close" style="margin-right:auto">Back</button><button class="btn warn" data-act="cx" title="Not done, and the uplift is cancelled: it is not proposed or planned any more (kept in the historic; it can be restored)">Cancel the uplift</button><button class="btn pri" data-act="again" title="Not done: the uplift stays outstanding and can be matched with a new planning day">Try again</button></div>`,
    {onAct:a=>{ if(a==='again'){ closeModal(); uplNotDone(no); const v=S.upl.items[no]; if(v){ uplHist(v,'Try again — it can be matched with a new planning day'); uplChanged(); } }   /* v0.13.12: no Allocate window: only the status and the history change */ if(a==='cx'){ closeModal(); uplNotDone(no); const v=S.upl.items[no]; if(v){ v.cx={by:FOLDER.user||'', ts:new Date().toISOString()}; uplHist(v,'Uplift cancelled after not done — not planned any more'); uplChanged(); } } }});
 }
-function uplUncancel(no){ if(!guard('edit','restore uplifts')) return; const u=S.upl.items[no]; if(!u||!u.cx) return; delete u.cx; uplHist(u,'Cancellation removed — the uplift can be planned again'); uplChanged(); toast(`Uplift ${no} can be planned again`); }
+function uplUncancel(no){ if(!guard('edit','restore uplifts')) return; const u=S.upl.items[no]; if(!u||!u.cx) return; uplSnap(u,'uncx'); delete u.cx; uplHist(u,'Cancellation removed — the uplift can be planned again'); uplChanged(); toast(`Uplift ${no} can be planned again`); }
 function uplDone(no, on){
   if(!guard('edit','mark uplifts as done')) return; const u=S.upl.items[no]; if(!u||u.closed) return; const x=uplCalc().plan[no];
   if(on){ if(!x){ toast('Only a planned uplift (confirmed or by hand) can be marked as done'); return uplChanged(); } uplSnap(u,'done'); S.upl.done[no]={date:x.date, by:FOLDER.user||'', ts:new Date().toISOString()}; uplHist(u,'Marked as done — collected, not credited yet (the warehouse must confirm it)',{date:x.date, route:x.day&&x.load?uplBayTxt(x):uplRouteTxt(x)}); }
@@ -2374,7 +2394,7 @@ const ordinal = n => n===1?'1st':n===2?'2nd':n===3?'3rd':n+'th';
 const uplAttNo = u => ((u&&u.att)||[]).length+1;
 function uplMiss(u, x, why){ delete S.upl.done[u.no]; const route=x.day&&x.load?uplBayTxt(x):(x.route||''); (u.att=u.att||[]).push({date:x.date, load:x.load||'', route, manual:!!x.manual, by:x.by||'', ts:new Date().toISOString(), why});
   uplHist(u,`Not done on ${dayLbl(x.date)} (${ordinal(u.att.length)} attempt) — ${why}`,{date:x.date, route}); }
-function uplHist(u, what, extra){ (u.hist=u.hist||[]).push(Object.assign({ts:new Date().toISOString(), by:FOLDER.user||'', what}, extra||{})); if(u.hist.length>300) u.hist.splice(0,u.hist.length-300); }
+function uplHist(u, what, extra){ (u.hist=u.hist||[]).push(Object.assign({ts:new Date().toISOString(), by:FOLDER.user||'', what}, extra||{}, UPL_STEP&&UPL_STEP.no===u.no?{step:UPL_STEP.id}:{})); if(u.hist.length>300) u.hist.splice(0,u.hist.length-300); }
 // v0.12.8: an uplift is matched with a delivery ONLY by the same Ship To (address number) — never by the customer's address (some addresses are not accurate)
 // v0.12.6: the 1st and the 2nd attempt can never be on the same day. A “not done” mark on the very day the uplift is (again) planned or completed was a mistake of v0.12.4
 // (a report of that afternoon): the mark is removed — the history keeps both lines — and the day is not duplicated in Planned days.
@@ -2407,18 +2427,18 @@ function uplCalc(){
 function uplConfirm(nos, on, date){
   if(!guard('edit','confirm uplifts')) return 0; const cc=uplCalc(), pr=cc.prop, pl=cc.plan; let n=0;
   nos.forEach(no=>{ const u=S.upl.items[no]; if(!u||u.closed) return;
-    if(on){ const x=date?(cc.matches[no]||[]).find(m=>m.date===date):pr[no]; if(!x) return; if((u.att||[]).some(a=>a.date===x.date)) return; const old=pl[no]; if(old && old.date!==x.date){ uplMiss(u,old,'moved to another day'); delete S.upl.man[no]; } S.upl.canc[no]=(S.upl.canc[no]||[]).filter(d=>d!==x.date); if(!S.upl.canc[no].length) delete S.upl.canc[no]; S.upl.conf[no]={date:x.date, by:FOLDER.user||'', ts:new Date().toISOString()}; uplHist(u,'Allocation confirmed (auto)',{date:x.date, route:x.day&&x.load?uplBayTxt(x):''}); n++; }
-    else { if(!S.upl.conf[no]) return; const x=pl[no]; delete S.upl.conf[no]; delete S.upl.done[no]; uplHist(u,'Confirmation removed',{date:x?x.date:'', route:x&&x.day&&x.load?uplBayTxt(x):''}); n++; } });
+    if(on){ const x=date?(cc.matches[no]||[]).find(m=>m.date===date):pr[no]; if(!x) return; if((u.att||[]).some(a=>a.date===x.date)) return; uplSnap(u,'conf'); const old=pl[no]; if(old && old.date!==x.date){ uplMiss(u,old,'moved to another day'); delete S.upl.man[no]; } S.upl.canc[no]=(S.upl.canc[no]||[]).filter(d=>d!==x.date); if(!S.upl.canc[no].length) delete S.upl.canc[no]; S.upl.conf[no]={date:x.date, by:FOLDER.user||'', ts:new Date().toISOString()}; uplHist(u,'Allocation confirmed (auto)',{date:x.date, route:x.day&&x.load?uplBayTxt(x):''}); n++; }
+    else { if(!S.upl.conf[no]) return; uplSnap(u,'unconf'); const x=pl[no]; delete S.upl.conf[no]; delete S.upl.done[no]; uplHist(u,'Confirmation removed',{date:x?x.date:'', route:x&&x.day&&x.load?uplBayTxt(x):''}); n++; } });
   if(n) uplChanged(); return n;
 }
 // v0.12.7: the planner cancels an automatic match instead of confirming it: it is not proposed again for that day, and the cancellation stays in the historic
 function uplCancel(nos, date){
   if(!guard('edit','cancel uplift allocations')) return 0; const cc=uplCalc(); let n=0;
   nos.forEach(no=>{ const u=S.upl.items[no]; if(!u||u.closed) return; const x=date?(cc.matches[no]||[]).find(m=>m.date===date&&!m.cancelled):cc.prop[no]; if(!x||cc.plan[no]&&cc.plan[no].date===x.date) return;
-    (S.upl.canc[no]=S.upl.canc[no]||[]).push(x.date); uplHist(u,'Auto allocation cancelled',{date:x.date, route:x.day&&x.load?uplBayTxt(x):uplRouteTxt(x)}); n++; });
+    uplSnap(u,'canc'); (S.upl.canc[no]=S.upl.canc[no]||[]).push(x.date); uplHist(u,'Auto allocation cancelled',{date:x.date, route:x.day&&x.load?uplBayTxt(x):uplRouteTxt(x)}); n++; });
   if(n) uplChanged(); return n; }
 function uplRestore(no, date){ if(!guard('edit','restore uplift allocations')) return; const u=S.upl.items[no]; if(!u||!(S.upl.canc[no]||[]).includes(date)) return;
-  S.upl.canc[no]=S.upl.canc[no].filter(d=>d!==date); if(!S.upl.canc[no].length) delete S.upl.canc[no]; uplHist(u,'Cancellation removed — the match is to confirm again',{date}); uplChanged(); }
+  uplSnap(u,'rest'); S.upl.canc[no]=S.upl.canc[no].filter(d=>d!==date); if(!S.upl.canc[no].length) delete S.upl.canc[no]; uplHist(u,'Cancellation removed — the match is to confirm again',{date}); uplChanged(); }
 function uplOnDay(dk, plan){ const d=dayMap[dk]; if(!d) return []; const pl=plan||uplPlan(); return Object.values(pl).filter(x=>x.date===d.date && S.upl.items[x.no]).map(x=>Object.assign({u:S.upl.items[x.no]},x)); }
 const uplProducts = u => (u.lines||[]).map(l=>`${l.product||l.desc||'?'}${l.qty!=null?' ×'+l.qty:''}`).join(', ');
 const money = v => v==null||v==='' ? '' : (+v).toLocaleString('en-IE',{minimumFractionDigits:2,maximumFractionDigits:2});
@@ -2936,7 +2956,7 @@ function renderUplCtl(){
   const dayOpts=[...new Set(all.map(u=>u.closed?u.closed.date:(pl[u.no]?pl[u.no].date:'')).filter(Boolean))].sort(), stOpts=[...new Set(all.map(u=>u.status==null?'':String(u.status)).filter(Boolean))].sort((a,b)=>a-b);
   const filt=`<select id="ucFDay" class="secf" title="Filter by the day planned"><option value="">All days</option>${dayOpts.map(d=>`<option value="${d}" ${UC.fd===d?'selected':''}>${esc(dayLbl(d))}</option>`).join('')}<option value="none" ${UC.fd==='none'?'selected':''}>No day (not planned)</option></select><select id="ucFSt" class="secf" title="Filter by the status of the report (Next Status)"><option value="">All statuses</option>${stOpts.map(t=>`<option value="${esc(t)}" ${UC.fs===t?'selected':''}>Status ${esc(t)}</option>`).join('')}</select>`;
   const kpi=(f,n,t)=>`<div class="kpi click ${UC.f===f?'on2':''}" data-ucf="${f}"><b>${n}</b><span>${t}</span></div>`; const cnt=f=>all.filter(F[f]).length;
-  const undoBtn=u=>(!ro&&!u.closed&&u.stk&&u.stk.length)?` <button class="btn sm" data-uundo="${esc(u.no)}" title="Go back to the previous status (done / not done)">↶ Undo</button>`:'';
+  const undoBtn=u=>(!ro&&!u.closed&&u.stk&&u.stk.length)?` <button class="btn sm" data-uundo="${esc(u.no)}" title="Undo the last change of this uplift, or go back to its status as it came from the report">↶ Undo</button>`:'';
   const tr=u=>{ const x=pl[u.no], p=pr[u.no], cl=u.closed; let route, day;
     if(cl){ route=cl.route?`${esc(cl.route)}${cl.driver?`<div class="muted">${esc(cl.driver)}</div>`:''}`:'<span class="muted">—</span>'; day=`${cl.date?esc(dayLbl(cl.date)):'—'}<div><span class="flag">complete</span></div>`; }
     else if(x){ const li=x.day&&x.load?loadInfo(x.day,x.load):null; route=`<b>${esc(uplRouteTxt(x))}</b>${li?`<div class="muted">${esc([li.driver,li.helper].filter(Boolean).join(' + ')||'no driver')}</div>`:''}`;
@@ -2978,7 +2998,7 @@ function ucDaysHtml(cc, ro){
     const att=st==='miss'?`<b>${ordinal(n)}</b>`:`<b>${ordinal((u.att||[]).length+1)}</b>`;
     const lastMiss=st==='miss'&&n===(u.att||[]).length&&u.stk&&u.stk.length&&u.stk[u.stk.length-1].act==='nd';
     const ndc=st==='comp'?'':(st==='auto'||st==='man')?`<input type="checkbox" data-undone="${esc(u.no)}" ${ro?'disabled':''} title="Not collected on this day: it goes to the historic and can be planned again (next attempt)">`:st==='miss'?`<input type="checkbox" data-undone="${esc(u.no)}" checked ${ro||!lastMiss?'disabled':''} title="Not done — untick to go back to the previous status">`:'';
-    const undoB=(!ro&&u.stk&&u.stk.length&&(st==='auto'||st==='man'||lastMiss))?` <button class="btn sm" data-uundo="${esc(u.no)}" title="Go back to the previous status (done / not done)">↶ Undo</button>`:'';
+    const undoB=(!ro&&u.stk&&u.stk.length&&(st==='auto'||st==='man'||lastMiss))?` <button class="btn sm" data-uundo="${esc(u.no)}" title="Undo the last change of this uplift, or go back to its status as it came from the report">↶ Undo</button>`:'';
     const dnc=st==='comp'?'<span title="Complete: confirmed by the warehouse">✓</span>':(st==='auto'||st==='man')?`<input type="checkbox" data-udone="${esc(u.no)}" ${dn?'checked':''} ${ro?'disabled':''} title="Collected, not credited yet — the warehouse must confirm it">`:'';
     const act=ro||st==='comp'||st==='miss'?'':st==='canc'?`<button class="btn sm" data-ucr="${esc(u.no)}" title="Put the match back to confirm">Restore</button>`:st==='prop'?`<button class="btn sm pri" data-ucc="${esc(u.no)}">Confirm</button> <button class="btn sm" data-ucx="${esc(u.no)}" title="Cancel this automatic allocation: it is not proposed again for this day (kept in the historic)">Cancel</button>`:(st==='auto'?`<button class="btn sm" data-ucu="${esc(u.no)}">Unconfirm</button>`:`<button class="btn sm" data-uact="alloc" data-no="${esc(u.no)}">Allocate</button>`)+``;
     return `<tr class="${st==='miss'?'uc-miss':''}"><td>${st==='prop'&&!ro?`<input type="checkbox" data-ucs="${esc(u.no)}" ${UC.sel.has(u.no)?'checked':''}>`:''}</td><td><span class="upl-no">${esc(u.no)}</span>${ucToggle(u)}</td><td>${ucCust(u)}</td>
@@ -3013,7 +3033,7 @@ function openUplHist(no){
 $('tab-upl').addEventListener('click',e=>{
   const v=e.target.closest('[data-ucv]'); if(v){ UC.view=v.dataset.ucv; return renderUplCtl(); }
   const tg=e.target.closest('[data-uctg]'); if(tg){ const no=tg.dataset.uctg; UC.open.has(no)?UC.open.delete(no):UC.open.add(no); return renderUplCtl(); }
-  const ndx=e.target.closest('[data-undone]'); if(ndx){ if(ndx.checked){ ndx.checked=false; uplNotDoneAsk(ndx.dataset.undone); } else uplUndo(ndx.dataset.undone); return; }
+  const ndx=e.target.closest('[data-undone]'); if(ndx){ if(ndx.checked){ ndx.checked=false; uplNotDoneAsk(ndx.dataset.undone); } else uplUndo(ndx.dataset.undone,true); return; }
   const ucx=e.target.closest('[data-ucxr]'); if(ucx){ uplUncancel(ucx.dataset.ucxr); return; }
   const udx=e.target.closest('[data-uundo]'); if(udx){ uplUndo(udx.dataset.uundo); return; }
   const dnx=e.target.closest('[data-udone]'); if(dnx){ uplDone(dnx.dataset.udone, dnx.checked); return; }
@@ -3589,13 +3609,13 @@ function openUplAlloc(no){
      <div class="mf">${x&&x.manual?'<button class="btn" data-act="auto" style="margin-right:auto">Back to automatic</button>':''}<button class="btn" data-act="close">Cancel</button><button class="btn pri" data-act="ok" ${v.routes.some(r=>!r.deferred)?'':'disabled'}>Allocate</button></div>`,
      {onAct:a=>{ if(a==='auto'){ uplSetAuto(no); closeModal(); return; } if(a!=='ok') return; const ld=$('uaLoad').value; if(!ld) return;
        if((u.att||[]).some(a=>a.date===dayMap[dk].date)){ toast(`Uplift ${no} was not done on ${dayMap[dk].label}: choose another day (1st and 2nd attempt can't be on the same day)`); return; }
-       if(x && x.date!==dayMap[dk].date){ uplMiss(u,x,'allocated to another day'); delete S.upl.conf[no]; }
-       S.upl.man[no]={date:dayMap[dk].date, load:ld, by:FOLDER.user||'', ts:new Date().toISOString()}; (u.hist=u.hist||[]).push({ts:new Date().toISOString(), by:FOLDER.user||'', what:`Allocated by hand to ${dayMap[dk].label} · ${routeName(dk,ld)}`});
+       uplSnap(u,'man'); if(x && x.date!==dayMap[dk].date){ uplMiss(u,x,'allocated to another day'); delete S.upl.conf[no]; }
+       S.upl.man[no]={date:dayMap[dk].date, load:ld, by:FOLDER.user||'', ts:new Date().toISOString()}; uplHist(u,`Allocated by hand to ${dayMap[dk].label} · ${routeName(dk,ld)}`);
        closeModal(); uplChanged(); toast(`Uplift ${no} allocated to ${dayMap[dk].label} · ${routeName(dk,ld)}`); }});
     $('uaDay').onchange=e=>{ dk=e.target.value; draw(); }; };
   draw();
 }
-function uplSetAuto(no){ if(!guard('edit','change uplifts')) return; const u=S.upl.items[no]; if(!u||!S.upl.man[no]) return; delete S.upl.man[no]; delete S.upl.done[no]; (u.hist=u.hist||[]).push({ts:new Date().toISOString(), by:FOLDER.user||'', what:'Back to automatic'}); uplChanged(); toast(`Uplift ${no}: allocation by hand removed — its match with a delivery is to confirm in Uplift Control › Planned days`); }
+function uplSetAuto(no){ if(!guard('edit','change uplifts')) return; const u=S.upl.items[no]; if(!u||!S.upl.man[no]) return; uplSnap(u,'auto'); delete S.upl.man[no]; delete S.upl.done[no]; uplHist(u,'Back to automatic'); uplChanged(); toast(`Uplift ${no}: allocation by hand removed — its match with a delivery is to confirm in Uplift Control › Planned days`); }
 function uplChanged(){ save(); if(pInit) renderPlan(); if(curTab==='upl') renderUplCtl(); if(curTab==='report') renderReport(); if(curTab==='home') renderHome(); if(curTab==='print') renderPrint(); }
 document.addEventListener('click',e=>{ const b=e.target.closest('[data-uact]'); if(!b) return; const no=b.dataset.no, a=b.dataset.uact; if(pMap) pMap.closePopup();
   if(a==='alloc') return openUplAlloc(no);
