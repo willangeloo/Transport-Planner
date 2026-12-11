@@ -140,7 +140,7 @@ const ok=(c,m)=>{ console.log((c?'PASS ':'FAIL ')+m); if(!c) process.exitCode=1;
   await p.check(`.drop[data-k="${insK}"] [data-act=tick]`); await p.click('#hMove'); const to2=await p.$eval('#mTo',(s,id)=>[...s.options].find(o=>o.value&&!o.disabled&&o.value!==id).value,insLoad); await p.selectOption('#mTo',to2); await p.click('#mOk'); await p.waitForTimeout(300);
   const insTo=await p.$eval('.route:has(.drop:has-text("5699001")) .title',e=>e.textContent.trim().replace(/\s+Load .*$/,'').replace(/ new route$/,''));
   list.push({load:insLoad,order:'5699001',name:'DEMO INSERTED BAR',date:'09/11/2026'});
-  const pdf=path.join(TMP,'checks_mon.pdf'); fs.writeFileSync(pdf, await checkSheetPdf(list,{blankAfter:[0],reviewAfter:[2]}));
+  const pdf=path.join(TMP,'checks_mon.pdf'); fs.writeFileSync(pdf, await checkSheetPdf(list,{blankAfter:[0],reviewAfter:[2,5]}));
   // move one Monday order to another route in Planning
   const k=await p.$eval('.route:not(.deferred) .drop:not(.dh)',e=>e.dataset.k); await p.check(`.drop[data-k="${k}"] [data-act=tick]`); await p.click('#hMove');
   const to=await p.$eval('#mTo',s=>[...s.options].find(o=>o.value&&!o.disabled).value); await p.selectOption('#mTo',to); await p.click('#mOk'); await p.waitForTimeout(300);
@@ -159,30 +159,36 @@ const ok=(c,m)=>{ console.log((c?'PASS ':'FAIL ')+m); if(!c) process.exitCode=1;
     await p.click('#jpResBtn'); ok(await p.isVisible('#jpResPop') && (await p.$$eval('#jpRes th',x=>x.map(e=>e.textContent))).join('|')==='Route / Bay|Driver|Truck' && /BAY 01\s*746\d{5}/.test(await p.textContent('#jpRes')),'Check Resources opens a balloon with the day: Route / Bay (+ shipment), Driver (+ helper), Truck');
     await p.keyboard.press('Escape'); ok(!(await p.isVisible('#jpResPop')),'Escape closes the balloon'); }
   // v0.13.13: Review pages not matched — 2 pages before and after from the original file, and a decision per page
-  { ok(await p.isVisible('#jpReviewCard') && await p.$$eval('#jpReview .jp-ritem.wide',x=>x.length)===1,'the page that is not identified is in Review pages not matched');
-    const figs=await p.$$eval('#jpReview .jp-ctx figure',x=>x.map(f=>({me:f.classList.contains('me'),t:f.textContent})));
+  { ok(await p.isVisible('#jpReviewCard') && await p.$$eval('#jpReview .jp-ritem.wide',x=>x.length)===2,'the pages that are not identified are in Review pages not matched');
+    const ref=await p.$eval('#jpReview .jp-ritem.wide',e=>e.dataset.ref), item=`#jpReview .jp-ritem[data-ref="${ref}"]`;
+    const figs=await p.$$eval(item+' .jp-ctx figure',x=>x.map(f=>({me:f.classList.contains('me'),t:f.textContent})));
     ok(figs.length===5 && figs[2].me && figs.filter(f=>f.me).length===1,'it shows the 2 pages before and the 2 after it ('+figs.map(f=>f.t).join(' | ')+')');
-    await p.click('#jpReview .jp-ctx figure >> nth=0'); await p.waitForSelector('#jpViewerBody figure'); ok(await p.$$eval('#jpViewerBody figure',x=>x.length)===5,'clicking a page zooms in on the 5 pages'); await p.click('#jpViewerClose');
-    const opts=await p.$$eval('#jpReview select option',x=>x.map(o=>o.value+'='+o.textContent));
-    ok(opts[0].startsWith('review=Print in the Review section') && opts[1].startsWith('discard=Discard page') && opts.some(o=>/^after:.*\(the order before\)$/.test(o)) && opts.some(o=>/^after:.*\(the order after\)$/.test(o)),'decisions: Print in the Review section, Discard page, Print after the order before / the order after');
-    const ref=await p.$eval('#jpReview .jp-ritem.wide',e=>e.dataset.ref); const after=opts.find(o=>/\(the order after\)$/.test(o)).split('=')[0];
-    await p.selectOption('#jpReview select',after); await p.waitForTimeout(300);
-    ok(await p.evaluate(([k,ref])=>{ const o=__rpPrint.state.plan.orders.find(x=>x.key===k); return o.pages.length===2 && o.pages[1].ref===ref && o.pages[0].seq>o.pages[1].seq; },[after.slice(6),ref]),'Print after the order after: the page is printed after that order\'s pages');
-    const before=opts.find(o=>/\(the order before\)$/.test(o)).split('=')[0]; await p.selectOption('#jpReview select',before); await p.waitForTimeout(300);
-    ok(await p.evaluate(([k,ref])=>{ const o=__rpPrint.state.plan.orders.find(x=>x.key===k); return o.pages[o.pages.length-1].ref===ref; },[before.slice(6),ref]) && !(await p.evaluate(()=>__rpPrint.state.plan.routes.some(r=>r.kind==='review'))),'Print after the order before: the page joins it, nothing left in Review');
-    await p.selectOption('#jpReview select','discard'); await p.waitForTimeout(300); ok(await p.textContent('#jpDiscardCount')==='2' && !(await p.isVisible('#jpReviewCard')),'Discard page: it goes to the discarded pages'); }
+    ok(await p.$$eval(item+' .jp-ctx img',x=>x.every(i=>i.src)),'… the pages are drawn when they come into view');
+    await p.click(item+' .jp-ctx figure >> nth=0'); await p.waitForSelector('#jpViewerBody figure'); ok(await p.$$eval('#jpViewerBody figure',x=>x.length)===5,'clicking a page zooms in on the 5 pages'); await p.click('#jpViewerClose');
+    const opts=await p.$$eval(item+' select option',x=>x.map(o=>o.value+'='+o.textContent));
+    ok(opts[0].startsWith('review=Print in the Review section') && opts[1].startsWith('discard=Discard page') && opts.some(o=>/^end:.*=At the end of order .*\(the order before\)$/.test(o)) && opts.some(o=>/^start:.*=At the start of order .*\(the order after\)$/.test(o)),'decisions: Print in the Review section, Discard page, at the end of the order before / at the start of the order after');
+    const after=opts.find(o=>/\(the order after\)$/.test(o)).split('=')[0], afterKey=after.slice(6);
+    await p.selectOption(item+' select',after); await p.waitForTimeout(300);
+    ok(await p.evaluate(([k,ref])=>{ const o=__rpPrint.state.plan.orders.find(x=>x.key===k); return o.pages.length===2 && o.pages[0].ref===ref; },[afterKey,ref]),'the order after: the page is printed at the START of that order (before its pages)');
+    const before=opts.find(o=>/\(the order before\)$/.test(o)).split('=')[0]; await p.selectOption(item+' select',before); await p.waitForTimeout(300);
+    ok(await p.evaluate(([k,ref])=>{ const P=__rpPrint.state.plan, o=P.orders.find(x=>x.key===k); return o.pages.length>1 && o.pages[o.pages.length-1].ref===ref && !P.reviewPages.some(pg=>pg.ref===ref); },[before.slice(4),ref]),'the order before: the page is printed at the END of that order, and is no longer in Review');
+    await p.selectOption(item+' select','discard'); await p.waitForTimeout(300); ok(await p.textContent('#jpDiscardCount')==='2' && await p.$$eval('#jpReview .jp-ritem.wide',x=>x.length)===1,'Discard page: it goes to the discarded pages (the other page stays in Review)');
+    // for the organised PDF below: the page printed at the start of the order after
+    await p.evaluate(([ref,k])=>{ __rpPrint.state.overrides[ref]={action:'attach',orderKey:k,pos:'start'}; __rpPrint.replan(); },[ref,afterKey]); globalThis.__startRef=[ref,afterKey]; }
   { const rea=(await p.textContent('#jpRea')).replace(/\s+/g,' '); ok(rea.includes('5699001') && rea.includes(insTo),'an inserted order that was moved is a reallocation too ('+insTo+')'); }
   ok(!/bad/.test(await p.$$eval('#jpRea tr',x=>x.map(t=>t.className).join(' '))),'every reallocation found in the PDF');
   await p.click('#jpExport'); await p.waitForSelector('#jpSelBar:not([hidden])',{timeout:90000});
   ok(await p.$$eval('#jpChecks li',x=>x.length>0 && x.every(li=>!li.classList.contains('fail'))) && /All checks passed/.test(await p.textContent('#jpChkSum')),'organised PDF passes every integrity check');
-  ok(/Saved|Not saved|Cancelled/.test(await p.textContent('#jpSaveTag')) && await p.isVisible('#jpSaveTag') && !(await p.isDisabled('#jpPrintAll')) && !(await p.isDisabled('#jpPrintRoute')),'Routes & Organised PDF: tag '+(await p.textContent('#jpSaveTag'))+', Print Selected / Print All / Print / Download this route at the top');
+  ok(await p.textContent('#jpSaveTag')==='Saved' && /\bok\b/.test(await p.getAttribute('#jpSaveTag','class')) && await p.isVisible('#jpSaveTag') && !(await p.isDisabled('#jpPrintAll')) && !(await p.isDisabled('#jpPrintRoute')),'Routes & Organised PDF: tag '+(await p.textContent('#jpSaveTag'))+', Print Selected / Print All / Print / Download this route at the top');
   ok(!(await p.isVisible('#jpExportHint')),'Organise: just the button (no text when all is fine)');
-  { const names=await p.$$eval('#jpRoutes .jp-route .jp-rname',x=>x.map(e=>e.textContent.replace(/^[^]*?(BAY|CITY|DEFERRED|UNASSIGNED)/,'$1').trim())); ok(names[names.length-1]==='UNASSIGNED' && names[0]==='BAY 01','routes in plan order, UNASSIGNED last: '+names.join(' | ')); }
+  // v0.13.13: a page printed with the order after is at the start of that order in the organised PDF
+  ok(await p.evaluate(([ref,k])=>{ const m=__rpPrint.state.result.manifest, i=m.findIndex(x=>x.ref===ref), js=m.map((x,j)=>x.orderKey===k?j:-1).filter(j=>j>=0); return i>=0 && js[0]===i && js.every((j,n)=>j===i+n); },globalThis.__startRef),'the organised PDF: the page is printed just before the pages of the order after');
+  { const names=await p.$$eval('#jpRoutes .jp-route .jp-rname',x=>x.map(e=>e.textContent.replace(/^[^]*?(BAY|CITY|DEFERRED|UNASSIGNED|REVIEW)/,'$1').trim())); ok(names.slice(-2).join('|')==='UNASSIGNED|REVIEW' && names[0]==='BAY 01','routes in plan order, UNASSIGNED then the pages to check last: '+names.join(' | ')); }
   // balloons: Reallocations / To check filter the orders in the routes list
   { await p.click('#jpExpand'); const all=await p.$$eval('#jpRoutes tbody tr',x=>x.length); const rea=await p.evaluate(()=>__rpPrint.state.rea.map(r=>String(r.order)));
     await p.click('#jpTiles .jp-tile:has-text("Reallocations")'); const shown=await p.$$eval('#jpRoutes tbody tr td:nth-child(2)',x=>x.map(e=>e.textContent.trim()));
     ok(shown.length>0 && shown.length<all && shown.every(o=>rea.includes(o)) && /Showing only reallocated orders/.test(await p.textContent('#jpRoutes')),`balloon Reallocations shows only the reallocated orders (${shown.length} of ${all})`);
-    await p.click('#jpTiles .jp-tile:has-text("To Check")'); ok(/Showing only orders to check|Nothing matches/.test(await p.textContent('#jpRoutes')),'balloon To Check filters to the orders to check');
+    await p.click('#jpTiles .jp-tile:has-text("To Check")'); ok(/Showing only orders to check/.test(await p.textContent('#jpRoutes')) && !/Nothing matches/.test(await p.textContent('#jpRoutes')) && await p.$$eval('#jpRoutes .jp-route',x=>x.length>=1 && x.some(e=>e.classList.contains('review'))) && /To Check\s*1/.test(await p.textContent('#jpTiles')),'balloon To Check filters to the orders to check (the page left in Review)');
     await p.click('#jpTiles .jp-tile:has-text("To Check")'); ok(await p.$$eval('#jpRoutes tbody tr',x=>x.length)===all && !/Showing only/.test(await p.textContent('#jpRoutes')),'clicking the balloon again shows every order'); await p.click('#jpExpand'); }
   // layout: the steps on the left; Routes and Organised PDF merged on the right
   ok((await p.$$eval('#jpRea th',x=>x.map(e=>e.textContent.trim()))).join('|')==='Order|Customer|From|To' && /Loading \d+/.test(await p.textContent('#jpRea')) && /\d{2}\.\d{2}/.test(await p.textContent('#jpRea tbody td:nth-child(3)')),'Reallocations: Order, Customer (+ Ship To), From (+ day), To (+ loading)');
@@ -260,6 +266,8 @@ const ok=(c,m)=>{ console.log((c?'PASS ':'FAIL ')+m); if(!c) process.exitCode=1;
       ok(/Another day/.test(await p.textContent('#jpFiles')),'the PDF of the other day is marked “Another day — not used for the selected day”');
       await p.selectOption('#jpDay','D2026-11-09'); await p.waitForTimeout(500);
       ok(!/5688001/.test(await p.textContent('#jpRoutes')) && /Orders\s*\d+/.test((await p.textContent('#jpTiles')).replace(/\s+/g,' ')),'Monday: the Tuesday PDF is left out');
+      // v0.13.13: the orders deferred out of Monday stay in their own section on Monday (do not load), which says where they go
+      ok(/DEFERRED OUT - Do not load/.test(await p.textContent('#jpRoutes .jp-route.deferred .jp-rname')) && /Do not load · Deferred to .*16\.11.*17\.11/.test(await p.textContent('#jpRoutes .jp-route.deferred .jp-rname')) && /^Deferred to .*16\.11.*17\.11/.test(await p.evaluate(()=>__rpPrint.state.plan.routes.find(r=>r.kind==='deferred').info)),'DEFERRED OUT - Do not load: the section says the day each order goes to ('+(await p.textContent('#jpRoutes .jp-route.deferred .jp-rname'))+')');
       // the same file twice is refused; a second PDF of the same day is fine
       await p.setInputFiles('#jpFile',od); await p.waitForTimeout(1500); ok(await fl()===2 && /already imported/.test(await p.textContent('#toast')),'the same PDF cannot be imported twice');
       const od2=path.join(TMP,'tue_again.pdf'); fs.writeFileSync(od2, await checkSheetPdf([{load:String(tue[0][0]),order:'5688002',name:'SECOND TUESDAY BAR',date:'10/11/2026',orderDate:'09/11/2026'}],{}));
@@ -292,7 +300,41 @@ const ok=(c,m)=>{ console.log((c?'PASS ':'FAIL ')+m); if(!c) process.exitCode=1;
       const id0=await p.evaluate(()=>__rpPrint.state.result?__rpPrint.state.result.id:0);
       await p.click('#jpExport'); await p.waitForFunction(i=>__rpPrint.state.result&&__rpPrint.state.result.id!==i,id0,{timeout:90000}); await p.waitForTimeout(300);
       ok(await p.$$eval('#jpFiles li',x=>x.length)===3 && /auto-loaded/.test(await p.textContent('#jpFiles li:last-child')) && /Mon 09\.11/.test(await p.textContent('#jpFiles li:last-child')),'Organise: the Monday PDF is loaded from CHECK_SHEETS › JDE by itself, tagged auto-loaded');
-      ok(!/not in any imported PDF/.test(await p.textContent('#jpWarnList')) && await p.evaluate(o=>__rpPrint.state.result.manifest.some(m=>m.type==='page'&&/\|/.test(m.orderKey)&&m.orderKey.endsWith('|'+o)&&m.route!=='DEFERRED OUT'&&!/DEFERRED IN/.test(m.route)),ord),'… and the deferred order prints on its Tuesday bay'); } }
+      ok(!/not in any imported PDF/.test(await p.textContent('#jpWarnList')) && await p.evaluate(o=>__rpPrint.state.result.manifest.some(m=>m.type==='page'&&/\|/.test(m.orderKey)&&m.orderKey.endsWith('|'+o)&&__rpPrint.state.plan.routes.find(r=>r.name===m.route).kind==='bay'),ord),'… and the deferred order prints on its Tuesday bay');
+      // several PDFs of that day: newest first, one at a time, until the order is found; the day and the page decisions stay
+      const files=async()=>p.$$eval('#jpFiles li',x=>x.map(li=>({auto:/auto-loaded/.test(li.textContent), t:li.querySelector('.name').textContent})));
+      const rmAuto=async()=>{ while(true){ const i=(await files()).findIndex(f=>f.auto); if(i<0) break; await p.click(`#jpFiles li:nth-child(${i+1}) .remove`); await p.waitForTimeout(500); } };
+      const organise=async()=>{ const id=await p.evaluate(()=>__rpPrint.state.result?__rpPrint.state.result.id:0); await p.click('#jpExport'); await p.waitForFunction(i=>__rpPrint.state.result&&__rpPrint.state.result.id!==i,id,{timeout:90000}); await p.waitForTimeout(300); };
+      const extra=await checkSheetPdf([{load:String(plan[0][0]),order:'5677001',name:'NEWEST MONDAY BAR',date:'09/11/2026'}],{});
+      await p.evaluate(b64=>{ const w=window.__TREE.CHECK_SHEETS.JDE.week_46; const mx=Math.max(...Object.values(w).map(x=>x.mod||0)); w['Monday_newest_extra.pdf']={b64,mod:mx+60000}; },Buffer.from(extra).toString('base64'));
+      await rmAuto(); const tueOrd='5688002'; await p.evaluate(o=>{ const S=__rpPrint.state, pg=S.org.pages.find(x=>x.parsed.order===o); S.overrides[pg.ref]={action:'discard'}; __rpPrint.replan(); },tueOrd);
+      await organise(); const f2=await files(), au=f2.filter(f=>f.auto);
+      ok(au.length===2 && au[0].t==='Monday_newest_extra.pdf' && await p.evaluate(o=>__rpPrint.state.result.manifest.some(m=>m.type==='page'&&m.orderKey.endsWith('|'+o)),ord),'several PDFs of the original day: the newest is loaded first; it does not have the order, so the next one is loaded, and the search stops there ('+au.map(f=>f.t).join(', ')+')');
+      ok(await p.evaluate(o=>{ const S=__rpPrint.state; return S.day==='D2026-11-10' && S.plan.discarded.some(d=>d.page.parsed.order===o && d.reason==='Discarded by user'); },tueOrd) && await p.$eval('#jpDay',e=>e.value)==='D2026-11-10','… the selected day and the decisions on the pages are kept');
+      // a PDF of that day is there, but the order is not in it: the warning says so
+      await rmAuto(); await p.evaluate(()=>{ const w=window.__TREE.CHECK_SHEETS.JDE.week_46; window.__keepMon2={}; Object.keys(w).filter(k=>k!=='Monday_newest_extra.pdf'&&/\bMon\b|Offloading_Sheet_Report_2/.test(k)).forEach(k=>{ window.__keepMon2[k]=w[k]; delete w[k]; }); });
+      await organise(); await p.waitForTimeout(300);
+      ok(/not in the check sheets of Mon 09\.11/.test(await p.textContent('#jpWarnList')) && !/no check sheets of Mon/.test(await p.textContent('#jpWarnList')) && (await files()).filter(f=>f.auto).length===1,'a PDF of the original day is found but the order is not in it: “not in the check sheets of Mon 09.11”');
+      await p.evaluate(()=>{ const w=window.__TREE.CHECK_SHEETS.JDE.week_46; Object.assign(w, window.__keepMon2); delete w['Monday_newest_extra.pdf']; });
+      // no repository: nothing is loaded, the warning says why; the organised PDF is not saved (grey tag)
+      await rmAuto(); await p.evaluate(()=>{ __rpPrint.folder.status='none'; }); await organise();
+      ok(/no repository connected/.test(await p.textContent('#jpWarnList')) && !(await files()).some(f=>f.auto) && /No repository connected/.test(await p.textContent('#toast')),'no repository: the check sheets of the original day cannot be loaded, the warning says so');
+      ok(await p.textContent('#jpSaveTag')==='Not saved (no repository)' && /\bnone\b/.test(await p.getAttribute('#jpSaveTag','class')),'… and the tag says “Not saved (no repository)” in grey');
+      await p.evaluate(()=>{ __rpPrint.folder.status='ok'; });
+      // no PDF of the day imported at all: Organise is allowed when orders were deferred in, and loads only their check sheets
+      while(await p.$$eval('#jpFiles li',x=>x.length)) { await p.click('#jpFiles li:first-child .remove'); await p.waitForTimeout(400); }
+      ok(!(await p.isDisabled('#jpExport')) && /No PDF of this day is imported/.test(await p.textContent('#jpExportHint')),'no PDF of the day imported, but an order deferred in: Organise is allowed and says it will load its check sheets');
+      await organise(); const f3=await files();
+      ok(f3.length===1 && f3[0].auto && await p.evaluate(o=>__rpPrint.state.result.manifest.some(m=>m.type==='page'&&m.orderKey.endsWith('|'+o)&&__rpPrint.state.plan.routes.find(r=>r.name===m.route).kind==='bay'),ord),'… Organise loads the Monday PDF by itself and prints the deferred order on its Tuesday bay'); } }
+  // v0.13.13: the planner — a different shipment is no warning when the PDF already prints the order on its planned route; the special sections never mix with a user route of the same name
+  { const t=await p.evaluate(()=>{ const P=JDEPrint.planner; const pg=(i,sh,o)=>({ref:'t'+i,fileIndex:0,pageIndex:i,seq:i,parsed:{status:'ok',shipment:sh,order:o,customer:'C'+o,layoutName:'L',fingerprint:'f'+i,reasons:[]}});
+      const pages=[pg(0,'100','A1'),pg(1,'200','A2'),pg(2,'200','A3'),pg(3,'300','A4'),pg(4,'300','A5'),pg(5,'300','A6'),pg(6,'400','A7')];
+      const mapping={rows:[{shipment:'100',route:'BAY 01',line:1},{shipment:'200',route:'BAY 02',line:2},{shipment:'300',route:'Deferred in',line:3},{shipment:'400',route:'DEFERRED OUT - Do not load',line:4}],errors:[]};
+      const ex={rows:[{shipment:'100',order:'A2',route:'BAY 02',line:1,label:'r1'},{shipment:'100',order:'A3',route:'BAY 01',line:2,label:'r2'},{shipment:'300',order:'A4',route:P.DEFERRED_IN,line:3,label:'r3'},{shipment:'300',order:'A5',route:P.DEFERRED,line:4,label:'r4'}],errors:[]};
+      const plan=P.buildPlan({pages,mapping,exceptions:ex,routeOrder:['BAY 01','BAY 02','Deferred in','DEFERRED OUT - Do not load']}); const r=n=>plan.routes.find(x=>x.orders.some(o=>o.order===n));
+      return {mm:plan.issues.filter(i=>i.code==='EXCEPTION_SHIPMENT_MISMATCH').map(i=>i.orderNo).join(','), a2:r('A2').name, a3:r('A3').name, a4:r('A4').kind+'|'+r('A4').title, a5:r('A5').kind+'|'+r('A5').title, a6:r('A6').kind+'|'+r('A6').title, a7:r('A7').kind+'|'+r('A7').title, n:plan.routes.length}; });
+    ok(t.a2==='BAY 02' && t.mm==='A3' && t.a3==='BAY 02','“Shipment differs” is not raised when the PDF already prints the order on its planned route (only when the route differs): '+t.mm);
+    ok(t.a4==='deferin|DEFERRED IN - Not allocated' && t.a6==='bay|Deferred in' && t.a5==='deferred|DEFERRED OUT - Do not load' && t.a7==='bay|DEFERRED OUT - Do not load' && t.n===6,'DEFERRED IN / DEFERRED OUT are sections of their own: a user route called “Deferred in” (or even “DEFERRED OUT - Do not load”) is never mixed with them ('+[t.a4,t.a6,t.a5,t.a7].join(' · ')+')'); }
   // a Viewer can print but not edit resources
   await p.click('#userBtn'); await p.click('#modal [data-act=switch]'); ok(await enter(p,'Warehouse'),'Warehouse (Viewer) is in');
   await p.evaluate(()=>window.__rpNav.show('res')); await p.click('#rsDays [data-rsday=\"D2026-11-09\"]'); const before=await txt(0,2);
@@ -414,7 +456,7 @@ const ok=(c,m)=>{ console.log((c?'PASS ':'FAIL ')+m); if(!c) process.exitCode=1;
     await r.click('#jpUpJde'); await r.waitForSelector('input[name=jde]'); ok(/CHECK_SHEETS › UPLIFTS/.test(await r.textContent('#modal')) && /Uplift_dockets_Wed\.pdf/.test(await r.textContent('#modal')),'Uplift: “Choose from CHECK_SHEETS › UPLIFTS” lists the uplift docket PDFs');
     await r.check('input[name=jde]'); await r.click('#jdeOk'); await r.waitForFunction(()=>document.querySelectorAll('#jpUpFiles tbody tr').length>0,null,{timeout:60000});
     const ut=(await r.textContent('#jpUpFiles')).replace(/\s+/g,' ');
-    ok(await r.$$eval('#jpUpFiles tbody tr',x=>x.length)===7 && /7799901.*✗ not in the uplifts report/.test(ut) && /⚠ Load No 10599999 ≠ shipment/.test(ut) && /7700108.*planned Thu 12\.11/.test(ut) && (ut.match(/✓ Wed 11\.11 · BAY/g)||[]).length===5,'each docket is matched with the report: where to collect (route of the day), a docket not in the report and a Load No that differs are flagged');
+    ok(await r.$$eval('#jpUpFiles tbody tr',x=>x.length)===7 && /7799901.*✗ not in the uplifts report/.test(ut) && !/Load No \d+ ≠ shipment/.test(ut) && /7700108.*planned Thu 12\.11/.test(ut) && (ut.match(/✓ Wed 11\.11 · BAY/g)||[]).length===5,'each docket is matched with the report: where to collect (route of the day), a docket not in the report is flagged; v0.13.13: a Load No that differs from the report\'s shipment is not (uplifts are not checked against the shipment)');
     ok(/\(5 from the JDE PDF\)/.test(await r.textContent('#jpUpHint')),'the uplifts planned for the day use their JDE docket pages ('+(await r.textContent('#jpUpHint'))+')');
     await r.click('#jpUpGo'); await r.waitForSelector('#jpUpOut:not([hidden])',{timeout:60000}); ok(/11 pages: a summary, 5 covers and 5 dockets \(5 JDE pages\)/.test(await r.textContent('#jpUpInfo')),'Printing › Uplift: a cover per route, then the original JDE docket of each uplift (10 pages)');
     { const vis=()=>r.evaluate(()=>document.getElementById('jpUplift').getBoundingClientRect().height>0); await r.click('[data-jpmode=organise]'); const v1=await vis(); await r.click('[data-jpmode=reprint]'); const v2=await vis(); await r.click('[data-jpmode=uplift]');
@@ -666,6 +708,24 @@ const ok=(c,m)=>{ console.log((c?'PASS ':'FAIL ')+m); if(!c) process.exitCode=1;
     // new route: only name, driver and truck are mandatory
     await r.evaluate(()=>window.__rpNav.show('plan')); await r.click('#newRouteBtn'); await r.waitForSelector('#nBay'); ok(await r.isDisabled('#nOk'),'New route: nothing filled = can\'t add');
     await r.fill('#nBay','BAY 99'); await r.fill('#nDriver','Driver 99'); await r.fill('#nTruck','TRK-99'); await r.waitForTimeout(300); ok(!(await r.isDisabled('#nOk')),'New route: only the name, driver and truck are mandatory (loading number and helper are optional)'); await r.click('#modal [data-act=close]');
+    // v0.13.13: Printing — the route front page: totals and columns read from the organised PDF; products as in the order (no EA → CS); a hint when some orders have no products
+    { const thu=XLSX.utils.sheet_to_json(XLSX.readFile(path.join(D7,'REPORTS','week_46','DIPS_Plan_Thu.xlsx')).Sheets.Sheet1,{header:1}).slice(1);
+      const L=thu.map(x=>({load:String(x[0]),order:String(x[1]),name:String(x[3]),date:'12/11/2026'})).concat([{load:String(thu[0][0]),order:'5698888',name:'NO PRODUCTS BAR',date:'12/11/2026'}]);
+      const f=path.join(TMP,'checks_thu.pdf'); fs.writeFileSync(f, await checkSheetPdf(L,{}));
+      await r.evaluate(()=>window.__rpNav.show('print')); await r.click('#dbPrint [data-dbday="D2026-11-12"]'); await r.setInputFiles('#jpFile',f); await r.waitForSelector('#jpExport:not([disabled])',{timeout:60000});
+      await r.click('#jpExport'); await r.waitForSelector('#jpSelBar:not([hidden])',{timeout:90000});
+      const cv=await r.evaluate(async()=>{ const S=__rpPrint.state, res=S.result, out=[]; const f=n=>Number(Math.round(n*100)/100).toLocaleString('en-IE',{maximumFractionDigits:2});
+        for(const rt of res.routes){ const pr=S.plan.routes.find(x=>x.name===rt.name); if(pr.kind!=='bay') continue;
+          const items=(await (await res.doc.getPage(rt.pages[0]+1)).getTextContent()).items.map(x=>x.str.trim()).filter(Boolean); const after=k=>items[items.indexOf(k)+1];
+          const raw={CS:0,EA:0,KEG:0}, conv={CS:0,EA:0,KEG:0}; let miss=0; pr.orders.forEach(o=>{ const t=__rpUpl.tot(o.order,true), c=__rpUpl.tot(o.order); if(!t){ miss++; return; } ['CS','EA','KEG'].forEach(k=>{ raw[k]+=t[k]; conv[k]+=c[k]; }); });
+          out.push({name:pr.title, miss, n:pr.orders.length, drops:pr.drops, cols:['#','Order Number','Customer Name','CS','EA','KEG','Weight','Notes'].every(k=>items.includes(k)), tiles:['DROPS','ORDERS','TOTAL CS','TOTAL EA','TOTAL KEG','TOTAL KG'].every(k=>items.includes(k)),
+            got:[after('DROPS'),after('ORDERS'),after('TOTAL CS'),after('TOTAL EA'),after('TOTAL KEG')].join('|'), want:[String(pr.drops),String(pr.orders.length),f(raw.CS),f(raw.EA),f(raw.KEG)].join('|'), conv:f(conv.EA), hint:items.some(s=>/^Products missing for 1 order/.test(s)), ship:pr.orders.some(o=>items.includes(o.ship)), nums:pr.orders.every(o=>items.includes(o.order)) }); }
+        return out; });
+      ok(cv.length>=3 && cv.every(c=>c.cols && c.tiles && c.nums && !c.ship),'front page of each route: columns # / Order Number / Customer Name / CS / EA / KEG / Weight / Notes, tiles Drops, Orders, TOTAL CS / EA / KEG / KG; every order listed, the Ship To not printed');
+      ok(cv.every(c=>c.got===c.want),'front page totals = the sum of the products of its orders, as in the order (Drops|Orders|CS|EA|KEG): '+cv.map(c=>c.name+' '+c.got+(c.got===c.want?'':' ≠ '+c.want)).join(' · '));
+      ok(cv.some(c=>c.miss===0 && c.got.split('|')[3]!==c.conv) || cv.every(c=>c.got.split('|')[3]===c.conv),'… EA is not converted to cases on the front page ('+cv.map(c=>c.got.split('|')[3]+' EA vs '+c.conv+' converted').join(', ')+')');
+      ok(cv.filter(c=>c.miss).length===1 && cv.every(c=>c.hint===(c.miss===1 && c.miss<c.n)),'“Products missing for 1 order” is printed only on the route where some orders have no products ('+cv.filter(c=>c.hint).map(c=>c.name).join(', ')+')');
+      await r.evaluate(()=>window.__rpNav.show('plan')); }
     // manifest
     await r.click('#manifestBtn'); await r.waitForSelector('#modal [data-act=print]'); ok(/7 bays/.test(await r.textContent('#modal .note')) && /product lines/.test(await r.textContent('#modal .note')),'Manifest: the bays of the day and their product lines (7: the same-driver bays were not merged in this run)');
     await r.evaluate(()=>{ window.open=()=>({document:{open(){},write(h){ window.__mf=h; },close(){}},focus(){},print(){}}); }); await r.click('#modal [data-act=print]'); await r.waitForTimeout(500);
