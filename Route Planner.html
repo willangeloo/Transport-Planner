@@ -38,6 +38,8 @@ nav button .n{display:inline-block;min-width:18px;padding:0 5px;margin-left:6px;
 .verpanel .vp-md{padding-left:10px;border-left:3px solid var(--accent-soft)}
 .verpanel dl{display:grid;grid-template-columns:110px 1fr;gap:2px 8px;margin:0}.verpanel dt{color:var(--muted)}.verpanel dd{margin:0}
 .verpanel .vp-sec.off{color:#9aa6b2}
+.brand button.co{background:none;border-top:0;border-right:0;border-bottom:0;cursor:pointer;font-family:inherit;white-space:nowrap}.brand button.co:hover{color:#fff}
+.verpanel.reppanel{left:min(150px,max(8px,calc(100vw - 386px)));width:370px;max-width:calc(100vw - 16px);max-height:calc(100vh - var(--hh,54px));overflow:auto;padding:6px 12px}.reppanel .vp-sec{padding:4px 0}.reppanel .vp-sec>b{display:inline-block;margin:0 0 1px;font-size:12px}.reppanel dl{grid-template-columns:70px 1fr}.reppanel .vp-co{cursor:default;padding:2px 0 5px}
 .lineage{font-size:11px;color:#9fb3c3;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;cursor:pointer;margin-top:2px}
 .lineage:hover{color:#fff}
 .hbtn{background:#1f3344;border:1px solid #2c4659;color:#dbe5ee;border-radius:6px;padding:6px 10px;cursor:pointer}
@@ -681,7 +683,7 @@ html[data-theme=dark] .hball.none{background:#0a1016;color:#6b7c8c;border-color:
 </head>
 <body>
 <header>
-  <div class="brandwrap"><div class="brand">Transport HUB <button type="button" class="tag vertag" id="verBtn" aria-haspopup="true" aria-expanded="false" title="The latest files of each type">BETA v0.13.12 ▾</button><span class="co" id="coName" hidden></span></div><div class="verpanel" id="verPanel" hidden></div><div class="lineage" id="lineage"></div></div>
+  <div class="brandwrap"><div class="brand">Transport HUB <button type="button" class="tag vertag" id="verBtn" aria-haspopup="true" aria-expanded="false" title="Version, user and company file">BETA v0.13.12 ▾</button><button type="button" class="co" id="coName" hidden aria-haspopup="true" aria-expanded="false" title="The last reports uploaded"></button></div><div class="verpanel" id="verPanel" hidden></div><div class="verpanel reppanel" id="repPanel" hidden></div><div class="lineage" id="lineage"></div></div>
   <nav>
     <button data-nav="overview" class="on">Overview</button>
     <button data-nav="plan">Planning</button>
@@ -2736,9 +2738,9 @@ function renderOptions(){
   const users=can('users')&&UCFG?`<div id="optUsersBox"></div>`:'';
   // Dashboards: the embeddings shown in Overview › Dashboards
   const dl=dashOwn();
-  const dash=`<table class="ptbl"><thead><tr><th>Dashboard</th><th>Embed code or link (powerbi.com)</th><th></th></tr></thead><tbody>
-    ${dl.map((d,i)=>`<tr><td>${can('users')?`<input type="text" data-dt="${i}" value="${esc(d.title)}" style="width:100%">`:`<b>${esc(d.title)}</b>`}</td><td>${can('users')?`<input type="text" data-du="${i}" value="${esc(d.url||'')}" placeholder="&lt;iframe … src=&quot;https://app.powerbi.com/…&quot;&gt;" style="width:100%">`:(d.url?'<span class="flag ad">linked</span>':'<span class="muted">not linked</span>')}</td><td>${can('users')?`<button class="btn sm ghost" data-dashrm="${i}" title="Remove this dashboard">✕</button>`:''}</td></tr>`).join('')||'<tr><td colspan="3" class="muted">No dashboards yet. The company adds its own: <b>+ Add dashboard</b>.</td></tr>'}</tbody></table>
-    ${can('users')?`<div class="row" style="margin-top:8px"><button class="btn sm" data-opt="dashadd">+ Add dashboard</button><span class="spacer"></span><button class="btn pri" data-opt="dashsave">Save dashboards</button></div><div class="muted small" style="margin-top:6px">Paste the whole embed code (&lt;iframe …&gt;) or the report link. SOP is the Transport-SOP.html page of the company folder.</div>`:''}`;
+  const dash=`<div class="muted small" id="optSop" style="margin-bottom:8px">SOP page: looking in the company folder…</div><table class="ptbl"><thead><tr><th>Dashboard</th><th>Type</th><th>HTML file name (company folder) or embed link</th><th></th></tr></thead><tbody>
+    ${dl.map((d,i)=>{ const fl=d.type==='file'; return `<tr><td>${can('users')?`<input type="text" data-dt="${i}" value="${esc(d.title)}" style="width:100%">`:`<b>${esc(d.title)}</b>`}</td><td>${can('users')?`<select data-dty="${i}"><option value="link" ${fl?'':'selected'}>Embed link</option><option value="file" ${fl?'selected':''}>HTML file</option></select>`:(fl?'HTML file':'Embed link')}</td><td>${can('users')?`<input type="text" data-du="${i}" value="${esc(fl?(d.path||''):(d.url||''))}" placeholder="${fl?'e.g. Fleet-KPIs.html':'&lt;iframe … src=&quot;https://app.powerbi.com/…&quot;&gt;'}" style="width:100%">`:((fl?d.path:d.url)?`<span class="flag ad">${fl?esc(d.path):'linked'}</span>`:'<span class="muted">not linked</span>')}</td><td>${can('users')?`<button class="btn sm ghost" data-dashrm="${i}" title="Remove this dashboard">✕</button>`:''}</td></tr>`; }).join('')||'<tr><td colspan="4" class="muted">No dashboards yet. The company adds its own: <b>+ Add embed link</b> or <b>+ Add HTML file</b>.</td></tr>'}</tbody></table>
+    ${can('users')?`<div class="row" style="margin-top:8px"><button class="btn sm" data-opt="dashadd">+ Add embed link</button><button class="btn sm" data-opt="dashaddfile">+ Add HTML file</button><span class="spacer"></span><button class="btn pri" data-opt="dashsave">Save dashboards</button></div><div class="muted small" style="margin-top:6px">An HTML file (file name only) is looked for in the company folder, MASTER_DATA, SOP and DOCS and opened inside the HUB: it is never stored in the repository. It must be self-contained (CSS, scripts and images inside the file; no localStorage, no sign-in). Add a Power BI report as an <b>embed link</b>. An embed link is the whole embed code (&lt;iframe …&gt;) or the report link. Both are saved in the company file.</div>`:''}`;
   // v0.13.11: POD customer groups (Staff Cash, Sponsorship…): a filter box each on top of POD, one comment box per order
   const pgl=OPT.podg||(OPT.podg=(UCFG&&UCFG.podGroups||[]).map(g=>({name:g.name, ships:g.ships.join(', ')})));
   const podg=`<div class="muted small" style="margin-bottom:8px">The orders of these customers can be grouped on one line in POD, but each order has its own comment box and history. Each group gets its own filter box on top of POD.</div><table class="ptbl"><thead><tr><th>Group</th><th>Ship To numbers (comma separated)</th><th></th></tr></thead><tbody>
@@ -2754,8 +2756,18 @@ function renderOptions(){
    ${users?sec('users','👥','Users configuration',users):''}${sec('dash','📊','Dashboards',dash)}${sec('podg','✍','POD customer groups',podg)}${sec('files','📥',`Files uploaded <span class="muted" style="font-weight:400">(${loaded.length})</span>`,files)}${sec('customize','🎨','Customize',customize)}
    ${/* RULE: Themes is always the LAST section of Options; any section added later goes above it */''}${sec('theme','🌓','Themes',theme)}</div>`;
   if(users && !optHidden('users')) openUsersAdmin($('optUsersBox'));
+  if($('optSop')) optSopLine();
+}
+// v0.13.13: where the SOP page is loaded from (or that it is missing)
+async function optSopLine(){
+  const el=$('optSop'); if(!el) return; let f=null, err='';
+  try{ f=await sopFind(); }catch(e){ err=e&&e.message||String(e); }
+  if(!$('optSop')) return;
+  $('optSop').innerHTML=err?`📘 <b>SOP page:</b> could not read the company folder (${esc(err)}).`:f?`📘 <b>SOP page:</b> <span class="flag ad">found</span> <code>${esc(FOLDER.name+'/'+f.path)}</code> (shown in Overview › Dashboards › SOP).`:`📘 <b>SOP page:</b> <span class="flag mv">missing</span> put <b>Transport-SOP.html</b> in the company folder <code>${esc(FOLDER.name||'')}</code> or in its <b>MASTER_DATA</b> folder.`;
 }
 const CU={day:null};
+let DASHERR=''; const dashCollect=()=>{ const list=dashOwn(); $('tab-options').querySelectorAll('[data-dt]').forEach(i=>{ const d=list[+i.dataset.dt]; if(d) d.title=i.value.trim()||d.title; });
+    let bad=''; $('tab-options').querySelectorAll('[data-du]').forEach(i=>{ const d=list[+i.dataset.du]; if(!d) return; const ty=$('tab-options').querySelector('[data-dty="'+i.dataset.du+'"]'); if(ty&&ty.value==='file'){ const v=i.value.trim(); if(dashPathErr(v)) bad=bad||dashPathErr(v); d.type='file'; d.path=v; d.url=''; } else { const u=biLink(i.value); if(i.value.trim()&&!u) bad=bad||'Only powerbi.com embed codes or links are accepted'; delete d.type; delete d.path; d.url=u; } }); DASHERR=bad; return bad?null:list; };
 $('tab-options').addEventListener('click',e=>{
   const fo=e.target.closest('[data-optfold]'); if(fo){ const id=fo.dataset.optfold, h=new Set(PREFS.optHide||[]); h.has(id)?h.delete(id):h.add(id); PREFS.optHide=[...h]; savePrefs(); renderOptions(); return; }
   const t=e.target.closest('button[data-theme]'); if(t){ PREFS.theme=t.dataset.theme; savePrefs(); applyTheme(); renderOptions(); return; }
@@ -2769,12 +2781,15 @@ $('tab-options').addEventListener('click',e=>{
   if(e.target.closest('[data-opt=pgadd]')){ if(!can('users')) return; OPT.podg=pgCollect().concat([{name:'',ships:''}]); renderOptions(); return; }
   const pr=e.target.closest('[data-pgrm]'); if(pr){ const l=pgCollect(); l.splice(+pr.dataset.pgrm,1); OPT.podg=l; renderOptions(); return; }
   if(e.target.closest('[data-opt=pgsave]')){ savePodGroups(pgCollect()); return; }
-  const dashCollect=()=>{ const list=dashOwn(); $('tab-options').querySelectorAll('[data-dt]').forEach(i=>{ const d=list[+i.dataset.dt]; if(d) d.title=i.value.trim()||d.title; });
-    let bad=false; $('tab-options').querySelectorAll('[data-du]').forEach(i=>{ const d=list[+i.dataset.du]; if(!d) return; const u=biLink(i.value); if(i.value.trim()&&!u) bad=true; d.url=u; }); return bad?null:list; };
-  if(e.target.closest('[data-opt=dashadd]')){ if(!can('users')) return; const l=dashCollect()||[]; l.push({id:'d'+Date.now().toString(36), title:'New dashboard', url:''}); UCFG.dash=l; renderOptions(); return; }
-  const rm=e.target.closest('[data-dashrm]'); if(rm){ const l=dashCollect()||dashOwn(); l.splice(+rm.dataset.dashrm,1); dashWrite(l,'Dashboard removed'); return; }
-  if(e.target.closest('[data-opt=dashsave]')){ const l=dashCollect(); if(!l) return toast('Only powerbi.com embed codes or links are accepted'); dashWrite(l,'Dashboards saved in the company file'); return; }
+  if(e.target.closest('[data-opt=dashadd]')){ if(!can('users')) return; const l=dashCollect(); if(!l) return toast(DASHERR||'Check the dashboards first'); l.push({id:'d'+Date.now().toString(36), title:'New dashboard', url:''}); UCFG.dash=l; renderOptions(); return; }
+  if(e.target.closest('[data-opt=dashaddfile]')){ if(!can('users')) return; const l=dashCollect(); if(!l) return toast(DASHERR||'Check the dashboards first'); l.push({id:'d'+Date.now().toString(36), title:'New dashboard', type:'file', path:'', url:''}); UCFG.dash=l; renderOptions(); return; }
+  const rm=e.target.closest('[data-dashrm]'); if(rm){ const l=dashCollect(); if(!l) return toast(DASHERR||'Check the dashboards first'); l.splice(+rm.dataset.dashrm,1); dashWrite(l,'Dashboard removed'); return; }
+  if(e.target.closest('[data-opt=dashsave]')){ const l=dashCollect(); if(!l) return toast(DASHERR||'Only powerbi.com embed codes or links are accepted'); dashWrite(l,'Dashboards saved in the company file'); return; }
 });
+// v0.13.13: changing the Type of a dashboard row redraws the row (placeholder and value fit the type); the other rows keep their edits
+$('tab-options').addEventListener('change',e=>{ const ty=e.target.closest&&e.target.closest('[data-dty]'); if(!ty||!can('users')) return;
+  const inp=$('tab-options').querySelector('[data-du="'+ty.dataset.dty+'"]'); if(inp) inp.value='';
+  const l=dashCollect(); if(!l) return toast(DASHERR||'Check the dashboards first'); UCFG.dash=l; renderOptions(); });
 async function saveBayColours(){
   if(!guard('custom','customize')) return; if(!UCFG||!sessionOk(FOLDER.user)) return toast('Choose your user first');
   const keep=Object.assign({},UCFG.bays||{}); UCFG.bays=Object.assign({},UCFG.bays||{},OPT.draft);
@@ -3034,6 +3049,12 @@ function renderShortages(){
 function renderDash(){
   const el=$('tab-dash'); const d=dashList().find(x=>x.tab==='dash'&&x.id===DASH.cur)||dashList().find(x=>x.tab==='dash'); if(!d){ el.innerHTML='<div class="bi-empty"><div class="note info">No dashboards yet. A Master adds them in <b>Options › Dashboards</b>.</div></div>'; return; }
   DASH.cur=d.id; renderSubnav();
+  if(d.type==='file'){ const key='file:'+d.path; if(el.dataset.src===key && el.querySelector('iframe')) return; el.dataset.src=key;
+    el.innerHTML=`<div class="bi-bar"><h1>📊 ${esc(d.title)}</h1><span class="muted small">${esc(d.path||'')} · company folder</span><span class="spacer"></span><button class="btn" id="dashReload" title="Read the file again">↻ Reload</button></div><div class="bi-empty"><div class="muted">Reading the company folder…</div></div>`;
+    const reload=()=>{ el.dataset.src=''; renderDash(); }; $('dashReload').onclick=reload;
+    dashFileRead(d).then(f=>{ if(el.dataset.src!==key) return; if(!f){ el.dataset.src=''; const em=el.querySelector('.bi-empty'); if(em) em.innerHTML=`<div class="note warn">The file <b>${esc(dashFileName(d.path)||'(no file name)')}</b> is not in the company folder (or in MASTER_DATA) yet. Put it there and click <b>Reload</b>.</div>`; return; }
+      const em2=el.querySelector('.bi-empty'); if(!em2) return; em2.outerHTML='<iframe class="dashfr" title="'+esc(d.title)+'" sandbox="allow-scripts allow-popups allow-forms allow-downloads"></iframe>'; el.querySelector('iframe').srcdoc=f.text; })
+      .catch(err=>{ el.dataset.src=''; const em=el.querySelector('.bi-empty'); if(em) em.innerHTML=`<div class="note warn">Could not read the file: ${esc(err&&err.message||err)}. An HTML file must be self-contained; add a Power BI report as an embed link.</div>`; }); return; }
   if(!d.url){ el.innerHTML=`<div class="bi-bar"><h1>📊 ${esc(d.title)}</h1></div><div class="bi-empty"><div class="note warn">This dashboard is not linked yet.${can('users')?'':' Ask a Master to add its embed code in <b>Options › Dashboards</b>.'}</div>${can('users')?`<div style="margin-top:12px"><label>Power BI embed code or link</label><div class="muted small" style="margin:2px 0 6px">Paste the whole embed code (&lt;iframe …&gt;) or the report link. Only powerbi.com is accepted. It is saved in the company file for everyone.</div><div class="row"><input type="text" id="dashNew" placeholder="&lt;iframe … src=&quot;https://app.powerbi.com/reportEmbed?reportId=…&quot;&gt;" style="flex:1"><button class="btn pri" id="dashSave">Save link</button></div></div>`:''}</div>`;
     const b=$('dashSave'); if(b) b.onclick=()=>dashSetUrl(d.id,$('dashNew').value); return; }
   if(el.dataset.src===d.url && el.querySelector('iframe')) return;
@@ -3045,16 +3066,23 @@ async function dashWrite(list, msg){
   const keep=UCFG.dash, keepBi=UCFG.bi; UCFG.dash=list; UCFG.bi=''; try{ await writeUsersFile(); }catch(e){ UCFG.dash=keep; UCFG.bi=keepBi; return toast('Could not save the company file: '+(e&&e.message||e)); }   // v0.13.12: the old Delivery Shortages link is now one of the list
   $('tab-dash').dataset.src=''; renderSubnav(); if(curTab==='dash') renderDash(); if(curTab==='options') renderOptions(); if(msg) toast(msg);
 }
+// v0.13.13: a dashboard can be an HTML file of the company / MASTER_DATA folder (type 'file', path = file name) shown inside the HUB, or an embed link (type 'link')
+const dashPathErr = v => { v=String(v||'').trim(); if(!v) return ''; if(/[\\/]/.test(v)) return 'File name only: no folders or slashes (the file is looked for in the company folder, MASTER_DATA, SOP and DOCS)'; if(/^\./.test(v)) return 'The file name can not start with a dot'; if(!/\.html?$/i.test(v)) return 'The HTML file name must end in .html or .htm'; return ''; };
+const dashPathOk = v => !!String(v||'').trim() && !dashPathErr(v);
+const dashFileName = v => String(v||'').trim().split(/[\\/]/).pop();
+const dashFileRx = v => new RegExp('^'+dashFileName(v).replace(/[.*+?^${}()|[\]\\]/g,'\\$&')+'$','i');
+async function dashFileRead(d){ const f=await sopFind(dashFileRx(d.path)); if(!f) return null; return {text:await f.file.text(), path:f.path}; }
 function dashSetUrl(id, v){ const u=biLink(v); if(String(v||'').trim() && !u) return toast('That is not a Power BI (powerbi.com) link');
   const list=dashOwn(); const d=list.find(x=>x.id===id); if(!d) return; d.url=u; return dashWrite(list, u?'Dashboard linked':'Dashboard link removed'); }
 // Ops Data › Crew and Vehicle: planned (see docs/review-plan.md 2.1, 2.2)
 function renderSoon(t){ const el=$('tab-'+t); if(el) el.innerHTML=`<div class="rep"><div class="rep-head"><div><div class="muted small">Ops Data</div><h1>${t==='crew'?'Crew':'Vehicle'}</h1></div></div><div class="card"><div class="empty">Not implemented yet.</div></div></div>`; }
 // ---------- SOP (v0.12.81): Transport-SOP.html, kept in the company folder, shown in its own tab like Delivery Shortages ----------
 const SOP={key:'', text:'', path:''};
-async function sopFind(){
-  const h=FOLDER.handle; if(!h || FOLDER.status!=='ok') return null; const dirs=[h];
+const SOPRX=/^transport[-_ ]?sop.*\.html?$/i;
+async function sopFind(rx){
+  rx=rx||SOPRX; const h=FOLDER.handle; if(!h || FOLDER.status!=='ok') return null; const dirs=[h];
   try{ const md=await subDirIf(h,['MASTER_DATA']); if(md) dirs.push(md); const sd=await subDirIf(h,['SOP','DOCS']); if(sd) dirs.push(sd); }catch(e){}
-  for(const d of dirs){ for await (const [n,x] of d.entries()){ if(x.kind==='file' && /^transport[-_ ]?sop.*\.html?$/i.test(n)){ const f=await x.getFile(); return {name:n, path:(d===h?'':d.name+'/')+n, file:f}; } } }
+  for(const d of dirs){ for await (const [n,x] of d.entries()){ if(x.kind==='file' && rx.test(n)){ const f=await x.getFile(); return {name:n, path:(d===h?'':d.name+'/')+n, file:f}; } } }
   return null;
 }
 async function renderSop(force){
@@ -5044,33 +5072,35 @@ const companyName = () => UCFG ? (UCFG.company || companyFromFile(UCFG.file)) : 
 // ---------- v0.13.10: the version button — the latest files of each type ----------
 const VP={open:false, md:false};
 function verPanelHtml(){
+  const u=cfgUser(FOLDER.user);
+  return `<div class="vp-sec"><b>Transport HUB</b><dl><dt>Version</dt><dd>BETA v${esc(APP_VERSION)}</dd><dt>User</dt><dd>${esc(FOLDER.user||'—')}${u?' · '+esc(ROLE_TXT[u.role]||u.role):''}</dd><dt>Company</dt><dd>${esc(companyName()||'—')}</dd><dt>Company file</dt><dd>${esc(UCFG?UCFG.file:'—')}</dd></dl></div><div class="muted small" style="padding-top:6px">The last reports uploaded: click the company name.</div>`;
+}
+// ---------- v0.13.13: the company name opens the balloon of the last reports uploaded (master files, plan, reports) ----------
+const RP={open:false};
+function repPanelHtml(){
   const L=(S.log||[]).filter(e=>e.type==='load'), last=k=>L.filter(e=>e.kind===k).sort((a,b)=>String(b.ts).localeCompare(String(a.ts)))[0];
-  const tg=e=>e?(e.replaced?'<span class="flag mv">replaced</span>':'<span class="flag ad">loaded</span>'):'';
-  const row=(t,e,dateTxt,extra)=>`<div class="vp-sec"><b>${t}</b>${e||dateTxt?`<dl>${dateTxt!==undefined?`<dt>Date</dt><dd>${dateTxt||'—'}</dd>`:''}${e?`<dt>User</dt><dd>${esc(e.by||'—')}</dd><dt>Tag</dt><dd>${tg(e)}</dd><dt>Uploaded</dt><dd>${esc(fmtTime(e.ts))}</dd>`:''}${extra||''}</dl>`:'<div class="muted small">Nothing yet.</div>'}</div>`;
+  const row=(t,e,dateTxt,extra)=>`<div class="vp-sec"><b>${t}</b>${e||dateTxt?`<dl>${dateTxt!==undefined?`<dt>Date</dt><dd>${dateTxt||'—'}</dd>`:''}${e?`<dt>User</dt><dd>${esc(e.by||'—')}</dd><dt>Uploaded</dt><dd>${esc(fmtTime(e.ts))}</dd>`:''}${extra||''}</dl>`:' <span class="muted small">Nothing yet.</span>'}</div>`;
   const md=MASTER, fx=S.fixed, fxN=fx?[0,1,2,3,4,5,6].map(i=>`${DOW[i]} ${fx.bays.filter(b=>b.days.includes(i)).length}`).filter(x=>!/ 0$/.test(x)).join(' · '):'';
-  const co=companyName()||'Company';
-  let h=`<button type="button" class="vp-co" id="vpCo" aria-expanded="${VP.md}">${esc(co)} ${VP.md?'▾':'›'}</button>`;
-  if(VP.md) h+=`<div class="vp-md"><div class="vp-sec"><b>MASTER DATA</b><dl><dt>Date modified</dt><dd>${md?esc(fmtTime(md.at)):'—'}</dd><dt>Customers</dt><dd>${md?md.list.length:'—'}</dd></dl></div>
-     <div class="vp-sec"><b>FIXED ROUTES</b><dl><dt>Date modified</dt><dd>${fx?esc(fmtTime(fx.at)):'—'}</dd><dt>Fixed routes</dt><dd>${fx?esc(fxN):'—'}</dd></dl></div>
-     <div class="vp-sec"><b>UNITS PER CASE</b><dl><dt>Date modified</dt><dd>${UPC?esc(fmtTime(UPC.at)):'—'}</dd><dt>Products</dt><dd>${UPC?UPC.n:'—'}</dd></dl></div></div>`;
+  let h=`<div class="vp-co">${esc(companyName()||'Company')}</div>`;
+  h+=`<div class="vp-sec"><b>Master files</b><dl><dt>Customers</dt><dd>${md?md.list.length+' · '+esc(fmtTime(md.at)):'—'}</dd><dt>Fixed routes</dt><dd>${fx?esc(fxN)+' · '+esc(fmtTime(fx.at)):'—'}</dd><dt>Units per case</dt><dd>${UPC?UPC.n+' · '+esc(fmtTime(UPC.at)):'—'}</dd></dl></div>`;
   const pi=SAVED&&SAVED.info;
-  h+=`<div class="vp-sec"><b>Planning</b>${pi&&pi.day?`<dl><dt>Date</dt><dd>${esc(dayLbl(pi.day))}</dd><dt>User</dt><dd>${esc(pi.by||'—')}</dd><dt>Tag</dt><dd>${(pi.tags||[]).map(t=>`<span class="flag dup">${esc(t)}</span>`).join(' ')||'—'}</dd><dt>Uploaded</dt><dd>${esc(fmtTime(pi.at||SAVED.at))}</dd></dl>`:'<div class="muted small">No plan saved or opened yet.</div>'}</div>`;
+  h+=`<div class="vp-sec"><b>Planning</b>${pi&&pi.day?`<dl><dt>Date</dt><dd>${esc(dayLbl(pi.day))}</dd><dt>User</dt><dd>${esc(pi.by||'—')}</dd><dt>Uploaded</dt><dd>${esc(fmtTime(pi.at||SAVED.at))}</dd></dl>`:' <span class="muted small">No plan saved or opened yet.</span>'}</div>`;
   const dp=last('day'); h+=row('DIPS Plan',dp,dp&&dp.date?esc(dayLbl(dp.date)):undefined);
   const pr=last('prod'); h+=row('Products',pr,pr?esc(dayLbl(String(pr.ts).slice(0,10))):undefined);
   h+=row('Uplifts',last('upl'));
-  // Resources: the most recent day filled by a Resources report or by hand (not by the planning report)
   const rd=[].concat(Object.keys(S.res||{}).filter(d=>S.res[d]&&(S.res[d].rows||[]).some(r=>r&&(r.driver||r.truck||r.helper))), L.filter(e=>e.kind==='res').map(e=>e.date), UPLOADS.filter(u=>u.res||u.resOnly).map(u=>u.date)).filter(Boolean).sort();
-  h+=`<div class="vp-sec"><b>Resources</b><dl><dt>Most recent day</dt><dd>${rd.length?esc(dayLbl(rd[rd.length-1])):'—'}</dd></dl></div>`;
+  h+=`<div class="vp-sec"><b>Resources</b><dl><dt>Latest day</dt><dd>${rd.length?esc(dayLbl(rd[rd.length-1])):'—'}</dd></dl></div>`;
   h+=row('PODs',last('pod'));
-  h+=`<div class="vp-sec off"><b>Vehicle Walkaround</b><div class="muted small">not implemented yet</div></div>`;
+  h+=`<div class="vp-sec off"><b>Vehicle Walkaround</b> <span class="small">not implemented yet</span></div>`;
   return h;
 }
 function renderVerPanel(){ const el=$('verPanel'); if(!el) return; el.hidden=!VP.open; $('verBtn').setAttribute('aria-expanded',VP.open); if(VP.open) el.innerHTML=verPanelHtml(); }
-document.addEventListener('click',e=>{ const vb=e.target.closest&&e.target.closest('#verBtn');
-  if(vb){ if(EMB) return; VP.open=!VP.open; return renderVerPanel(); }
-  if(e.target.closest&&e.target.closest('#vpCo')){ VP.md=!VP.md; return renderVerPanel(); }
-  if(VP.open && !(e.target.closest&&e.target.closest('#verPanel'))){ VP.open=false; renderVerPanel(); } });
-function renderCompany(){ const el=$('coName'); if(!el) return; const c=EMB?'':companyName(); el.hidden=true;   // v0.13.10: the company is shown in the version panel only
+function renderRepPanel(){ const el=$('repPanel'); if(!el) return; el.hidden=!RP.open; const b=$('coName'); if(b) b.setAttribute('aria-expanded',RP.open); if(RP.open) el.innerHTML=repPanelHtml(); }
+document.addEventListener('click',e=>{ const t=e.target&&e.target.closest?e.target:null; if(!t) return;
+  if(t.closest('#verBtn')){ if(EMB) return; VP.open=!VP.open; RP.open=false; renderRepPanel(); return renderVerPanel(); }
+  if(t.closest('#coName')){ if(EMB) return; RP.open=!RP.open; VP.open=false; renderVerPanel(); return renderRepPanel(); }
+  if((VP.open||RP.open) && !t.closest('#verPanel') && !t.closest('#repPanel')){ VP.open=false; RP.open=false; renderVerPanel(); renderRepPanel(); } });
+function renderCompany(){ const el=$('coName'); if(!el) return; const c=EMB?'':companyName(); el.hidden=!c;   // v0.13.13: the company name opens the balloon of the last reports
    el.textContent=c; el.title=c?'Company: '+c:''; }
 function role(){ if(EMB) return 'VIEWER'; if(GATE) return 'NONE'; const u=cfgUser(FOLDER.user); return u?u.role:'NONE'; }
 const can = a => !!ROLES[role()][a];
@@ -5103,7 +5133,7 @@ function podGroupsParse(v){ return Array.isArray(v)?v.filter(g=>g&&String(g.name
 function setUsersCfg(j, file){
   UCFG = {company:String(j.company||'').trim(), file, at:new Date().toISOString(),
     shareComputers:!!j.shareComputers, bi:biLink(j.deliveryShortagesUrl||''),
-    dash:Array.isArray(j.dashboards)?j.dashboards.filter(d=>d&&d.title).map((d,i)=>({id:String(d.id||('d'+i)), title:String(d.title).trim(), url:biLink(d.url||'')})):undefined,
+    dash:Array.isArray(j.dashboards)?j.dashboards.filter(d=>d&&d.title).map((d,i)=>d.type==='file'?{id:String(d.id||('d'+i)), title:String(d.title).trim(), type:'file', path:String(d.path||'').trim(), url:''}:{id:String(d.id||('d'+i)), title:String(d.title).trim(), url:biLink(d.url||'')}):undefined,
     bays:j.bayColours&&typeof j.bayColours==='object'?Object.assign({},j.bayColours):{},
     podGroups:podGroupsParse(j.podGroups),   // v0.13.11: POD customer groups (name + Ship To numbers)
     users:j.users.map(u=>({name:String(u.name).trim(), role:String(u.role).toUpperCase(), path:String(u.path||'').trim(), device:u.device&&u.device.id?{id:String(u.device.id), since:String(u.device.since||'')}:null}))};
@@ -5293,7 +5323,7 @@ async function enterAs(name, quiet){
 // ---- folder paths (Master: anyone; Manager: themselves, Users and Viewers; others: themselves)
 async function writeUsersFile(){
   const md=await subDirIf(FOLDER.handle,['MASTER_DATA']); if(!md) throw new Error('MASTER_DATA not found');
-  const j=Object.assign({company:companyName()}, UCFG.bi?{deliveryShortagesUrl:UCFG.bi}:{}, Array.isArray(UCFG.dash)?{dashboards:UCFG.dash.map(d=>({id:d.id,title:d.title,url:d.url||''}))}:{}, UCFG.bays&&Object.keys(UCFG.bays).length?{bayColours:UCFG.bays}:{}, UCFG.podGroups&&UCFG.podGroups.length?{podGroups:UCFG.podGroups.map(g=>({name:g.name, ships:g.ships}))}:{}, UCFG.shareComputers?{shareComputers:true}:{}, {users:UCFG.users.map(u=>Object.assign({name:u.name, role:u.role, path:u.path||''}, u.device?{device:u.device}:{}))});
+  const j=Object.assign({company:companyName()}, UCFG.bi?{deliveryShortagesUrl:UCFG.bi}:{}, Array.isArray(UCFG.dash)?{dashboards:UCFG.dash.map(d=>d.type==='file'?{id:d.id,title:d.title,type:'file',path:d.path||''}:{id:d.id,title:d.title,url:d.url||''})}:{}, UCFG.bays&&Object.keys(UCFG.bays).length?{bayColours:UCFG.bays}:{}, UCFG.podGroups&&UCFG.podGroups.length?{podGroups:UCFG.podGroups.map(g=>({name:g.name, ships:g.ships}))}:{}, UCFG.shareComputers?{shareComputers:true}:{}, {users:UCFG.users.map(u=>Object.assign({name:u.name, role:u.role, path:u.path||''}, u.device?{device:u.device}:{}))});
   // v0.13.10: the company file is named after the company; an old users.json (or a file of an earlier name) is replaced by it
   const want=companyName()?safeName(companyName()).replace(/[.]+$/,'')+'.json':UCFG.file, old=UCFG.file;
   const fh=await md.getFileHandle(want,{create:true}); const w=await fh.createWritable(); await w.write(new Blob([JSON.stringify(j,null,2)],{type:'application/json'})); await w.close();
@@ -5739,7 +5769,7 @@ function saveStatusNote(){ const st=saveState(), nm=SAVED&&SAVED.name, n=RW.newe
   return `<div class="note ${st==='ok'?'info':'warn'}" id="saveNote"><span class="savest ${st}" style="margin:0 6px 0 0;vertical-align:-1px"></span>${txt}</div>`; }
 let _sst=0;
 function schedSaveSt(){ clearTimeout(_sst); _sst=setTimeout(updateSaveState,250); }
-function updateSaveState(){ const el=$('saveSt'); if(!el||EMB) return; const st=saveState(); el.className='savest tl '+st; const nm=SAVED&&SAVED.name;
+function updateSaveState(){ const el=$('saveSt'); if(!el||EMB) return; if(typeof RP!=='undefined'&&RP.open) renderRepPanel(); const st=saveState(); el.className='savest tl '+st; const nm=SAVED&&SAVED.name;
   el.title = st==='both' ? `Red + yellow: a more recent plan is in the repository (“${RW.newer.name}”) and you have changes not saved — click to choose` : st==='bad' ? `A more recent plan is in the repository: “${RW.newer.name}” — yours is out of date` : st==='warn' ? 'Last plan, but changes are not saved yet — click 💾 Save' : 'Last plan, nothing to save'+(nm?' — “'+nm+'”':'');
   el.setAttribute('aria-label', st==='both'?'A more recent plan exists and there are unsaved changes':st==='bad'?'A more recent plan exists':st==='warn'?'Unsaved changes':'Saved'); }
 // every 5 minutes the repository is looked at again (a light check: one list of the PLANS folders, file dates only — nothing is read or opened)
