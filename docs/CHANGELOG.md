@@ -8,7 +8,7 @@ What changed in each version, grouped as **Features**, **Bug fixes** and **Edits
 
 ### Features
 - **Reports balloon:** click the **company name** in the header to see the last reports uploaded (master files first, then the plan, DIPS Plan, Products, Uplifts, Resources, PODs). It is shorter and fits without scrolling; the tag option is gone.
-- **Dashboards as HTML files:** in **Options › Dashboards** a Master can add a dashboard as an **HTML file** of the company folder (or MASTER_DATA), opened inside the HUB, or as an **embed link**. Options also shows where the SOP page is loaded from (or that it is missing). Saved in the company file (`dashboards` entries get an optional `type: "file"` and `path`); old entries are links and still work. The HTML pages themselves are never stored in the repository.
+- **Dashboards as HTML files:** in **Options › Dashboards** a Master can add a dashboard as an **HTML file** of the company folder (or MASTER_DATA), opened inside the HUB, or as an **embed link**. Options also shows where the SOP page is loaded from (or that it is missing). Saved in the company file (`dashboards` entries get an optional `type: "file"` and `path`); old entries are links and still work. The HTML pages themselves are never stored in the repository. An HTML file dashboard runs sandboxed: it must be self-contained (no localStorage, no sign-in); Power BI reports go in as embed links.
 
 ### Edits
 - The version button now shows only version things (version, user, company file); the reports list moved to the company name.

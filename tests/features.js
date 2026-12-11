@@ -488,7 +488,11 @@ const ok=(c,m)=>{ console.log((c?'PASS ':'FAIL ')+m); if(!c) process.exitCode=1;
     { await r.setViewportSize({width:1360,height:800}); await r.click('#coName'); await r.waitForSelector('#repPanel:not([hidden])');
       const rp=await r.evaluate(()=>{ const e=document.getElementById('repPanel'); return {h:e.getBoundingClientRect().height, sc:e.scrollHeight>e.clientHeight+1, heads:[...e.querySelectorAll('.vp-sec>b')].map(x=>x.textContent.trim()), txt:e.textContent, ver:document.getElementById('verPanel').hidden}; });
       ok(rp.heads[0]==='Master files' && rp.heads[1]==='Planning' && /DIPS Plan/.test(rp.heads.join('|')) && rp.ver,'Reports balloon: opened by the company name, the Planning line comes right after the master files');
-      ok(!rp.sc && rp.h<600 && !/\bTag\b/.test(rp.txt),'Reports balloon: fits without scrolling and has no tag option ('+Math.round(rp.h)+'px)');
+      await r.setViewportSize({width:1280,height:720}); await r.waitForTimeout(150);
+      const rp2=await r.evaluate(()=>{ const e=document.getElementById('repPanel'), b=e.getBoundingClientRect(); return {bot:b.bottom, right:b.right, sc:e.scrollHeight>e.clientHeight+1, iw:innerWidth, ih:innerHeight}; });
+      ok(!rp.sc && !rp2.sc && rp2.bot<=rp2.ih && rp2.right<=rp2.iw && !/\bTag\b/.test(rp.txt),'Reports balloon: fits inside a 1280x720 window with no scrolling and has no tag option ('+Math.round(rp2.bot)+'px)');
+      await r.setViewportSize({width:360,height:700}); await r.waitForTimeout(150);
+      ok(await r.evaluate(()=>{ const b=document.getElementById('repPanel').getBoundingClientRect(); return b.left>=0 && b.right<=innerWidth; }),'Reports balloon: stays inside a narrow window'); await r.setViewportSize({width:1360,height:800});
       await r.click('#verBtn'); await r.waitForTimeout(100);
       const vp=await r.evaluate(()=>({rep:document.getElementById('repPanel').hidden, txt:document.getElementById('verPanel').textContent, shown:!document.getElementById('verPanel').hidden}));
       ok(vp.shown && vp.rep && /Version/.test(vp.txt) && !/DIPS Plan|Products|Uplifts/.test(vp.txt),'Version balloon keeps only version things (no reports list), and closes the reports balloon'); await r.click('#verBtn'); }
@@ -497,13 +501,16 @@ const ok=(c,m)=>{ console.log((c?'PASS ':'FAIL ')+m); if(!c) process.exitCode=1;
       await r.evaluate(()=>window.__rpNav.show('options')); await r.waitForFunction(()=>/found|missing/.test(document.getElementById('optSop').textContent),null,{timeout:10000});
       ok(/found/.test(await r.textContent('#optSop')) && /Transport-SOP\.html/.test(await r.textContent('#optSop')),'Options › Dashboards shows where the SOP page is loaded from');
       await r.click('[data-opt=dashaddfile]'); await r.fill('[data-dt="0"]','Board'); await r.fill('[data-du="0"]','../secret.html'); await r.dispatchEvent('[data-du="0"]','input'); await r.click('[data-opt=dashsave]'); await r.waitForTimeout(300);
-      ok(/must end in \.html/.test(await r.textContent('#toast')),'an HTML file path that goes up a folder is refused');
+      ok(/File name only/.test(await r.textContent('#toast')),'an HTML file path with folders or slashes is refused (file name only)');
+      await r.click('[data-opt=dashadd]'); ok(/File name only/.test(await r.textContent('#toast')) && (await r.$$('[data-dt]')).length===1 && await r.inputValue('[data-du="0"]')==='../secret.html' && await r.inputValue('[data-dt="0"]')==='Board','a bad row stops "+ Add": a message, the list and the other edits are kept');
       await r.fill('[data-du="0"]','Demo-Board.html'); await r.click('[data-opt=dashsave]'); await r.waitForTimeout(500);
       await r.click('[data-opt=dashadd]'); await r.fill('[data-dt="1"]','Link board'); await r.fill('[data-du="1"]','<iframe src="https://app.powerbi.com/reportEmbed?reportId=demo-1"></iframe>'); await r.click('[data-opt=dashsave]'); await r.waitForTimeout(500);
       const cf=await r.evaluate(()=>{ const t=Object.values(window.__TREE.MASTER_DATA).map(v=>v.text||'').find(x=>/"dashboards"/.test(x)); return t?JSON.parse(t).dashboards:null; });
       ok(cf && cf.length===2 && cf[0].type==='file' && cf[0].path==='Demo-Board.html' && !/Invented board/.test(JSON.stringify(cf)) && !cf[1].type && /powerbi\.com/.test(cf[1].url),'both kinds are saved in the company file (file name only for an HTML file; the page itself is not stored)');
       await r.click('nav [data-nav=overview]'); await r.click('.subnav [data-tab=dashboards]'); ok((await r.$$eval('.subnav [data-dash]',x=>x.map(e=>e.textContent.trim()))).join('|')==='SOP|Board|Link board','the dashboards of both kinds are listed');
       await r.click('.subnav [data-dash] >> nth=1'); await r.waitForSelector('#tab-dash iframe.dashfr',{timeout:10000}); { const fr=await (await r.$('#tab-dash iframe.dashfr')).contentFrame(); ok(/Invented board page/.test(await fr.textContent('body')),'an HTML file dashboard opens inside the HUB'); }  }
+      await r.evaluate(()=>window.__rpNav.show('options')); await r.selectOption('[data-dty="1"]','file'); await r.waitForTimeout(200);
+      ok(await r.inputValue('[data-dty="1"]')==='file' && /\.html/.test(await r.getAttribute('[data-du="1"]','placeholder')) && await r.inputValue('[data-du="1"]')==='' && await r.inputValue('[data-dt="0"]')==='Board','changing a dashboard Type redraws the row to fit the type, other rows keep their edits');
     // heading fits every screen size: wraps instead of hiding options
     for(const w of [1500,1000,600,360]){ await r.setViewportSize({width:w,height:800}); await r.waitForTimeout(250);
       const bad=await r.evaluate(()=>{ const hd=document.querySelector('header'); const els=[...document.querySelectorAll('header nav button, header .hbtn, header .savest')].filter(e=>getComputedStyle(e).display!=='none'&&!e.hidden); const m=document.querySelector('main').getBoundingClientRect();

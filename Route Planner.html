@@ -39,7 +39,7 @@ nav button .n{display:inline-block;min-width:18px;padding:0 5px;margin-left:6px;
 .verpanel dl{display:grid;grid-template-columns:110px 1fr;gap:2px 8px;margin:0}.verpanel dt{color:var(--muted)}.verpanel dd{margin:0}
 .verpanel .vp-sec.off{color:#9aa6b2}
 .brand button.co{background:none;border-top:0;border-right:0;border-bottom:0;cursor:pointer;font-family:inherit;white-space:nowrap}.brand button.co:hover{color:#fff}
-.verpanel.reppanel{left:150px;width:370px;max-height:none;overflow:visible;padding:6px 12px}.reppanel .vp-sec{padding:4px 0}.reppanel .vp-sec>b{display:inline-block;margin:0 0 1px;font-size:12px}.reppanel dl{grid-template-columns:70px 1fr}.reppanel .vp-co{cursor:default;padding:2px 0 5px}
+.verpanel.reppanel{left:min(150px,max(8px,calc(100vw - 386px)));width:370px;max-width:calc(100vw - 16px);max-height:calc(100vh - var(--hh,54px));overflow:auto;padding:6px 12px}.reppanel .vp-sec{padding:4px 0}.reppanel .vp-sec>b{display:inline-block;margin:0 0 1px;font-size:12px}.reppanel dl{grid-template-columns:70px 1fr}.reppanel .vp-co{cursor:default;padding:2px 0 5px}
 .lineage{font-size:11px;color:#9fb3c3;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;cursor:pointer;margin-top:2px}
 .lineage:hover{color:#fff}
 .hbtn{background:#1f3344;border:1px solid #2c4659;color:#dbe5ee;border-radius:6px;padding:6px 10px;cursor:pointer}
@@ -683,7 +683,7 @@ html[data-theme=dark] .hball.none{background:#0a1016;color:#6b7c8c;border-color:
 </head>
 <body>
 <header>
-  <div class="brandwrap"><div class="brand">Transport HUB <button type="button" class="tag vertag" id="verBtn" aria-haspopup="true" aria-expanded="false" title="The latest files of each type">BETA v0.13.12 ▾</button><button type="button" class="co" id="coName" hidden aria-haspopup="true" aria-expanded="false" title="The last reports uploaded"></button></div><div class="verpanel" id="verPanel" hidden></div><div class="verpanel reppanel" id="repPanel" hidden></div><div class="lineage" id="lineage"></div></div>
+  <div class="brandwrap"><div class="brand">Transport HUB <button type="button" class="tag vertag" id="verBtn" aria-haspopup="true" aria-expanded="false" title="Version, user and company file">BETA v0.13.12 ▾</button><button type="button" class="co" id="coName" hidden aria-haspopup="true" aria-expanded="false" title="The last reports uploaded"></button></div><div class="verpanel" id="verPanel" hidden></div><div class="verpanel reppanel" id="repPanel" hidden></div><div class="lineage" id="lineage"></div></div>
   <nav>
     <button data-nav="overview" class="on">Overview</button>
     <button data-nav="plan">Planning</button>
@@ -2740,7 +2740,7 @@ function renderOptions(){
   const dl=dashOwn();
   const dash=`<div class="muted small" id="optSop" style="margin-bottom:8px">SOP page: looking in the company folder…</div><table class="ptbl"><thead><tr><th>Dashboard</th><th>Type</th><th>HTML file name (company folder) or embed link</th><th></th></tr></thead><tbody>
     ${dl.map((d,i)=>{ const fl=d.type==='file'; return `<tr><td>${can('users')?`<input type="text" data-dt="${i}" value="${esc(d.title)}" style="width:100%">`:`<b>${esc(d.title)}</b>`}</td><td>${can('users')?`<select data-dty="${i}"><option value="link" ${fl?'':'selected'}>Embed link</option><option value="file" ${fl?'selected':''}>HTML file</option></select>`:(fl?'HTML file':'Embed link')}</td><td>${can('users')?`<input type="text" data-du="${i}" value="${esc(fl?(d.path||''):(d.url||''))}" placeholder="${fl?'e.g. Fleet-KPIs.html':'&lt;iframe … src=&quot;https://app.powerbi.com/…&quot;&gt;'}" style="width:100%">`:((fl?d.path:d.url)?`<span class="flag ad">${fl?esc(d.path):'linked'}</span>`:'<span class="muted">not linked</span>')}</td><td>${can('users')?`<button class="btn sm ghost" data-dashrm="${i}" title="Remove this dashboard">✕</button>`:''}</td></tr>`; }).join('')||'<tr><td colspan="4" class="muted">No dashboards yet. The company adds its own: <b>+ Add embed link</b> or <b>+ Add HTML file</b>.</td></tr>'}</tbody></table>
-    ${can('users')?`<div class="row" style="margin-top:8px"><button class="btn sm" data-opt="dashadd">+ Add embed link</button><button class="btn sm" data-opt="dashaddfile">+ Add HTML file</button><span class="spacer"></span><button class="btn pri" data-opt="dashsave">Save dashboards</button></div><div class="muted small" style="margin-top:6px">An HTML file is read from the company folder (or MASTER_DATA) and opened inside the HUB: it is never stored in the repository. An embed link is the whole embed code (&lt;iframe …&gt;) or the report link. Both are saved in the company file.</div>`:''}`;
+    ${can('users')?`<div class="row" style="margin-top:8px"><button class="btn sm" data-opt="dashadd">+ Add embed link</button><button class="btn sm" data-opt="dashaddfile">+ Add HTML file</button><span class="spacer"></span><button class="btn pri" data-opt="dashsave">Save dashboards</button></div><div class="muted small" style="margin-top:6px">An HTML file (file name only) is looked for in the company folder, MASTER_DATA, SOP and DOCS and opened inside the HUB: it is never stored in the repository. It must be self-contained (CSS, scripts and images inside the file; no localStorage, no sign-in). Add a Power BI report as an <b>embed link</b>. An embed link is the whole embed code (&lt;iframe …&gt;) or the report link. Both are saved in the company file.</div>`:''}`;
   // v0.13.11: POD customer groups (Staff Cash, Sponsorship…): a filter box each on top of POD, one comment box per order
   const pgl=OPT.podg||(OPT.podg=(UCFG&&UCFG.podGroups||[]).map(g=>({name:g.name, ships:g.ships.join(', ')})));
   const podg=`<div class="muted small" style="margin-bottom:8px">The orders of these customers can be grouped on one line in POD, but each order has its own comment box and history. Each group gets its own filter box on top of POD.</div><table class="ptbl"><thead><tr><th>Group</th><th>Ship To numbers (comma separated)</th><th></th></tr></thead><tbody>
@@ -2766,6 +2766,8 @@ async function optSopLine(){
   $('optSop').innerHTML=err?`📘 <b>SOP page:</b> could not read the company folder (${esc(err)}).`:f?`📘 <b>SOP page:</b> <span class="flag ad">found</span> <code>${esc(FOLDER.name+'/'+f.path)}</code> (shown in Overview › Dashboards › SOP).`:`📘 <b>SOP page:</b> <span class="flag mv">missing</span> put <b>Transport-SOP.html</b> in the company folder <code>${esc(FOLDER.name||'')}</code> or in its <b>MASTER_DATA</b> folder.`;
 }
 const CU={day:null};
+let DASHERR=''; const dashCollect=()=>{ const list=dashOwn(); $('tab-options').querySelectorAll('[data-dt]').forEach(i=>{ const d=list[+i.dataset.dt]; if(d) d.title=i.value.trim()||d.title; });
+    let bad=''; $('tab-options').querySelectorAll('[data-du]').forEach(i=>{ const d=list[+i.dataset.du]; if(!d) return; const ty=$('tab-options').querySelector('[data-dty="'+i.dataset.du+'"]'); if(ty&&ty.value==='file'){ const v=i.value.trim(); if(dashPathErr(v)) bad=bad||dashPathErr(v); d.type='file'; d.path=v; d.url=''; } else { const u=biLink(i.value); if(i.value.trim()&&!u) bad=bad||'Only powerbi.com embed codes or links are accepted'; delete d.type; delete d.path; d.url=u; } }); DASHERR=bad; return bad?null:list; };
 $('tab-options').addEventListener('click',e=>{
   const fo=e.target.closest('[data-optfold]'); if(fo){ const id=fo.dataset.optfold, h=new Set(PREFS.optHide||[]); h.has(id)?h.delete(id):h.add(id); PREFS.optHide=[...h]; savePrefs(); renderOptions(); return; }
   const t=e.target.closest('button[data-theme]'); if(t){ PREFS.theme=t.dataset.theme; savePrefs(); applyTheme(); renderOptions(); return; }
@@ -2779,13 +2781,15 @@ $('tab-options').addEventListener('click',e=>{
   if(e.target.closest('[data-opt=pgadd]')){ if(!can('users')) return; OPT.podg=pgCollect().concat([{name:'',ships:''}]); renderOptions(); return; }
   const pr=e.target.closest('[data-pgrm]'); if(pr){ const l=pgCollect(); l.splice(+pr.dataset.pgrm,1); OPT.podg=l; renderOptions(); return; }
   if(e.target.closest('[data-opt=pgsave]')){ savePodGroups(pgCollect()); return; }
-  let DASHERR=''; const dashCollect=()=>{ const list=dashOwn(); $('tab-options').querySelectorAll('[data-dt]').forEach(i=>{ const d=list[+i.dataset.dt]; if(d) d.title=i.value.trim()||d.title; });
-    let bad=''; $('tab-options').querySelectorAll('[data-du]').forEach(i=>{ const d=list[+i.dataset.du]; if(!d) return; const ty=$('tab-options').querySelector('[data-dty="'+i.dataset.du+'"]'); if(ty&&ty.value==='file'){ const v=i.value.trim(); if(v&&!dashPathOk(v)) bad=bad||'The HTML file name must end in .html or .htm (a file name, no folders going up)'; d.type='file'; d.path=v; d.url=''; } else { const u=biLink(i.value); if(i.value.trim()&&!u) bad=bad||'Only powerbi.com embed codes or links are accepted'; delete d.type; delete d.path; d.url=u; } }); DASHERR=bad; return bad?null:list; };
-  if(e.target.closest('[data-opt=dashadd]')){ if(!can('users')) return; const l=dashCollect()||[]; l.push({id:'d'+Date.now().toString(36), title:'New dashboard', url:''}); UCFG.dash=l; renderOptions(); return; }
-  if(e.target.closest('[data-opt=dashaddfile]')){ if(!can('users')) return; const l=dashCollect()||dashOwn(); l.push({id:'d'+Date.now().toString(36), title:'New dashboard', type:'file', path:'', url:''}); UCFG.dash=l; renderOptions(); return; }
-  const rm=e.target.closest('[data-dashrm]'); if(rm){ const l=dashCollect()||dashOwn(); l.splice(+rm.dataset.dashrm,1); dashWrite(l,'Dashboard removed'); return; }
+  if(e.target.closest('[data-opt=dashadd]')){ if(!can('users')) return; const l=dashCollect(); if(!l) return toast(DASHERR||'Check the dashboards first'); l.push({id:'d'+Date.now().toString(36), title:'New dashboard', url:''}); UCFG.dash=l; renderOptions(); return; }
+  if(e.target.closest('[data-opt=dashaddfile]')){ if(!can('users')) return; const l=dashCollect(); if(!l) return toast(DASHERR||'Check the dashboards first'); l.push({id:'d'+Date.now().toString(36), title:'New dashboard', type:'file', path:'', url:''}); UCFG.dash=l; renderOptions(); return; }
+  const rm=e.target.closest('[data-dashrm]'); if(rm){ const l=dashCollect(); if(!l) return toast(DASHERR||'Check the dashboards first'); l.splice(+rm.dataset.dashrm,1); dashWrite(l,'Dashboard removed'); return; }
   if(e.target.closest('[data-opt=dashsave]')){ const l=dashCollect(); if(!l) return toast(DASHERR||'Only powerbi.com embed codes or links are accepted'); dashWrite(l,'Dashboards saved in the company file'); return; }
 });
+// v0.13.13: changing the Type of a dashboard row redraws the row (placeholder and value fit the type); the other rows keep their edits
+$('tab-options').addEventListener('change',e=>{ const ty=e.target.closest&&e.target.closest('[data-dty]'); if(!ty||!can('users')) return;
+  const inp=$('tab-options').querySelector('[data-du="'+ty.dataset.dty+'"]'); if(inp) inp.value='';
+  const l=dashCollect(); if(!l) return toast(DASHERR||'Check the dashboards first'); UCFG.dash=l; renderOptions(); });
 async function saveBayColours(){
   if(!guard('custom','customize')) return; if(!UCFG||!sessionOk(FOLDER.user)) return toast('Choose your user first');
   const keep=Object.assign({},UCFG.bays||{}); UCFG.bays=Object.assign({},UCFG.bays||{},OPT.draft);
@@ -3048,9 +3052,9 @@ function renderDash(){
   if(d.type==='file'){ const key='file:'+d.path; if(el.dataset.src===key && el.querySelector('iframe')) return; el.dataset.src=key;
     el.innerHTML=`<div class="bi-bar"><h1>📊 ${esc(d.title)}</h1><span class="muted small">${esc(d.path||'')} · company folder</span><span class="spacer"></span><button class="btn" id="dashReload" title="Read the file again">↻ Reload</button></div><div class="bi-empty"><div class="muted">Reading the company folder…</div></div>`;
     const reload=()=>{ el.dataset.src=''; renderDash(); }; $('dashReload').onclick=reload;
-    dashFileRead(d).then(f=>{ if(el.dataset.src!==key) return; if(!f){ el.dataset.src=''; el.querySelector('.bi-empty').innerHTML=`<div class="note warn">The file <b>${esc(dashFileName(d.path)||'(no file name)')}</b> is not in the company folder (or in MASTER_DATA) yet. Put it there and click <b>Reload</b>.</div>`; return; }
-      el.querySelector('.bi-empty').outerHTML='<iframe class="dashfr" title="'+esc(d.title)+'" sandbox="allow-scripts allow-popups allow-forms allow-downloads"></iframe>'; el.querySelector('iframe').srcdoc=f.text; })
-      .catch(err=>{ el.dataset.src=''; el.querySelector('.bi-empty').innerHTML=`<div class="note warn">Could not read the file: ${esc(err&&err.message||err)}</div>`; }); return; }
+    dashFileRead(d).then(f=>{ if(el.dataset.src!==key) return; if(!f){ el.dataset.src=''; const em=el.querySelector('.bi-empty'); if(em) em.innerHTML=`<div class="note warn">The file <b>${esc(dashFileName(d.path)||'(no file name)')}</b> is not in the company folder (or in MASTER_DATA) yet. Put it there and click <b>Reload</b>.</div>`; return; }
+      const em2=el.querySelector('.bi-empty'); if(!em2) return; em2.outerHTML='<iframe class="dashfr" title="'+esc(d.title)+'" sandbox="allow-scripts allow-popups allow-forms allow-downloads"></iframe>'; el.querySelector('iframe').srcdoc=f.text; })
+      .catch(err=>{ el.dataset.src=''; const em=el.querySelector('.bi-empty'); if(em) em.innerHTML=`<div class="note warn">Could not read the file: ${esc(err&&err.message||err)}. An HTML file must be self-contained; add a Power BI report as an embed link.</div>`; }); return; }
   if(!d.url){ el.innerHTML=`<div class="bi-bar"><h1>📊 ${esc(d.title)}</h1></div><div class="bi-empty"><div class="note warn">This dashboard is not linked yet.${can('users')?'':' Ask a Master to add its embed code in <b>Options › Dashboards</b>.'}</div>${can('users')?`<div style="margin-top:12px"><label>Power BI embed code or link</label><div class="muted small" style="margin:2px 0 6px">Paste the whole embed code (&lt;iframe …&gt;) or the report link. Only powerbi.com is accepted. It is saved in the company file for everyone.</div><div class="row"><input type="text" id="dashNew" placeholder="&lt;iframe … src=&quot;https://app.powerbi.com/reportEmbed?reportId=…&quot;&gt;" style="flex:1"><button class="btn pri" id="dashSave">Save link</button></div></div>`:''}</div>`;
     const b=$('dashSave'); if(b) b.onclick=()=>dashSetUrl(d.id,$('dashNew').value); return; }
   if(el.dataset.src===d.url && el.querySelector('iframe')) return;
@@ -3063,7 +3067,8 @@ async function dashWrite(list, msg){
   $('tab-dash').dataset.src=''; renderSubnav(); if(curTab==='dash') renderDash(); if(curTab==='options') renderOptions(); if(msg) toast(msg);
 }
 // v0.13.13: a dashboard can be an HTML file of the company / MASTER_DATA folder (type 'file', path = file name) shown inside the HUB, or an embed link (type 'link')
-const dashPathOk = v => { v=String(v||'').trim(); return !!v && !/\.\./.test(v) && /\.html?$/i.test(v) && !/^[a-z]+:\/\//i.test(v); };
+const dashPathErr = v => { v=String(v||'').trim(); if(!v) return ''; if(/[\\/]/.test(v)) return 'File name only: no folders or slashes (the file is looked for in the company folder, MASTER_DATA, SOP and DOCS)'; if(/^\./.test(v)) return 'The file name can not start with a dot'; if(!/\.html?$/i.test(v)) return 'The HTML file name must end in .html or .htm'; return ''; };
+const dashPathOk = v => !!String(v||'').trim() && !dashPathErr(v);
 const dashFileName = v => String(v||'').trim().split(/[\\/]/).pop();
 const dashFileRx = v => new RegExp('^'+dashFileName(v).replace(/[.*+?^${}()|[\]\\]/g,'\\$&')+'$','i');
 async function dashFileRead(d){ const f=await sopFind(dashFileRx(d.path)); if(!f) return null; return {text:await f.file.text(), path:f.path}; }
@@ -5762,7 +5767,7 @@ function saveStatusNote(){ const st=saveState(), nm=SAVED&&SAVED.name, n=RW.newe
   return `<div class="note ${st==='ok'?'info':'warn'}" id="saveNote"><span class="savest ${st}" style="margin:0 6px 0 0;vertical-align:-1px"></span>${txt}</div>`; }
 let _sst=0;
 function schedSaveSt(){ clearTimeout(_sst); _sst=setTimeout(updateSaveState,250); }
-function updateSaveState(){ const el=$('saveSt'); if(!el||EMB) return; const st=saveState(); el.className='savest tl '+st; const nm=SAVED&&SAVED.name;
+function updateSaveState(){ const el=$('saveSt'); if(!el||EMB) return; if(typeof RP!=='undefined'&&RP.open) renderRepPanel(); const st=saveState(); el.className='savest tl '+st; const nm=SAVED&&SAVED.name;
   el.title = st==='both' ? `Red + yellow: a more recent plan is in the repository (“${RW.newer.name}”) and you have changes not saved — click to choose` : st==='bad' ? `A more recent plan is in the repository: “${RW.newer.name}” — yours is out of date` : st==='warn' ? 'Last plan, but changes are not saved yet — click 💾 Save' : 'Last plan, nothing to save'+(nm?' — “'+nm+'”':'');
   el.setAttribute('aria-label', st==='both'?'A more recent plan exists and there are unsaved changes':st==='bad'?'A more recent plan exists':st==='warn'?'Unsaved changes':'Saved'); }
 // every 5 minutes the repository is looked at again (a light check: one list of the PLANS folders, file dates only — nothing is read or opened)
