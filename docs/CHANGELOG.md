@@ -15,6 +15,8 @@ What changed in each version, grouped as **Features**, **Bug fixes** and **Edits
 ### Edits
 - **Summary sections** are always in this order and start collapsed: New routes · Reallocations between bays · Deferrals (Deferred In on a bay / awaiting a bay, Deferred Out) · Inserted orders · Uplifts planned · Docket type · Customer details changed. The order tables show a **Details** column (CS / EA / KEG and KGS); From / To show the bay and loading.
 - **Customer details changed** is shown to **Dev** users only, grouped by customer, with **Before** and **After** columns.
+- **Summary exports** follow the filters (Deferred In / Out too) and add a **Saved** yes / no column; orders awaiting a bay are exported too.
+- The **Summary** counter in the menu counts customer edits only for **Dev** users (the only ones who see them).
 - "Deferred — not on a bay yet" is now the *awaiting a bay* part of **Deferrals**; the docket finder moved from the top of the Summary into the **Docket type** section.
 
 ## v0.13.12 — 2026-12-08
