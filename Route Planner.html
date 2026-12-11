@@ -5470,11 +5470,12 @@ function envWindow(){
    <div class="mb"><div class="note info">You are working in <b>${envName(cur)}</b>: ${cur==='test'?`the test repository <b>${esc(FOLDER.name)} › ${TESTS_DIR}</b>`:`the main repository <b>${esc(FOLDER.name)}</b>`}. It is the repository of the plan you loaded or saved last. The traffic light only looks at plans of this environment.</div>
     <div class="note warn">Switching to <b>${envName(to)}</b> is like a reset: the plan in the planner is cleared and you start a new plan there. It is not a plan conflict.${dirty?' <b>You have changes not saved.</b>':''}</div></div>
    <div class="mf"><button class="btn" data-act="close">Cancel</button>${dirty?'<button class="btn" data-act="savefirst">Save the plan first</button>':''}<button class="btn warn" data-act="go" id="envGo">Switch to ${envName(to)}</button></div>`,
-   {onAct:a=>{ if(a==='savefirst'){ closeModal(); savePlanFile(false); return; } if(a==='go') switchEnv(to); }});
+   {onAct:async a=>{ if(a==='savefirst'){ closeModal(); await savePlanFile(false,false,cur); if(!savedDirty()) envWindow(); return; } if(a==='go') switchEnv(to); }});
 }
 function switchEnv(to){
+  const prevPrefs=localStorage.getItem(PREFKEY);
+  if(!store(PREFKEY,Object.assign({},PREFS,{lineage:null})) || !store(ENVKEY,to)){ try{ if(prevPrefs!=null) localStorage.setItem(PREFKEY,prevPrefs); }catch(e){} return toast('Browser storage is full — could not switch the environment'); }
   [KEY,UPKEY,SAVEDKEY].forEach(k=>{ try{ localStorage.removeItem(k); }catch(e){} });
-  if(!store(PREFKEY,Object.assign({},PREFS,{lineage:null})) || !store(ENVKEY,to)) return toast('Browser storage is full — could not switch the environment');
   try{ sessionStorage.setItem('rp.msg',`Now in ${to==='test'?'TESTS':'MAIN'} — a new plan`); }catch(e){}
   location.reload();
 }
@@ -5490,10 +5491,11 @@ const repoPre = which => which==='test' ? TESTS_DIR+'/' : '';
 function chooseRepo(what, fresh){
   if(!can('dev')){ WR.repo='main'; return Promise.resolve('main'); }
   if(!fresh && Date.now()-WR.t<20000) return Promise.resolve(WR.repo);
+  const sw=e=>what==='save the plan' && e!==curEnv() ? ` — switches you to ${envName(e)}` : '';   // v0.13.13: saving the plan in the other environment moves you there
   return new Promise(res=>{ let done=false; const fin=v=>{ if(done) return; done=true; if(v){ WR.repo=v; WR.t=Date.now(); } res(v); };
     openModal(`<div class="mh"><h2>Where to ${esc(what)}?</h2><div class="muted small">You are in the <b>Dev</b> group: choose the repository for this ${esc(what)}.</div></div>
-     <div class="mb">${can('dev')?`<div class="muted small" style="margin-bottom:6px">You are working in <b>${envName(curEnv())}</b>. Saving the plan in the other one starts a new plan there (not a conflict).</div>`:''}<div class="grid2"><div class="card2"><b>📁 Main repository</b><div class="muted small">The company folder everybody uses: <b>${esc(FOLDER.name)}</b> › REPORTS, PLANS, CHECK_SHEETS…</div><button class="btn pri" id="repoMain" data-act="main">Main repository</button></div>
-      <div class="card2"><b>🧪 Test repository</b><div class="muted small"><b>${esc(FOLDER.name)} › ${TESTS_DIR}</b> — same layout, only visible to the Dev group. It is created on first use.</div><button class="btn" id="repoTest" data-act="test">TESTS repository</button></div></div></div>
+     <div class="mb">${can('dev')?`<div class="muted small" style="margin-bottom:6px">You are working in <b>${envName(curEnv())}</b>. Saving the plan in the other one starts a new plan there (not a conflict).</div>`:''}<div class="grid2"><div class="card2"><b>📁 Main repository</b><div class="muted small">The company folder everybody uses: <b>${esc(FOLDER.name)}</b> › REPORTS, PLANS, CHECK_SHEETS…</div><button class="btn ${!can('dev')||curEnv()==='main'?'pri':''}" id="repoMain" data-act="main">Main repository${sw('main')}</button></div>
+      <div class="card2"><b>🧪 Test repository</b><div class="muted small"><b>${esc(FOLDER.name)} › ${TESTS_DIR}</b> — same layout, only visible to the Dev group. It is created on first use.</div><button class="btn ${can('dev')&&curEnv()==='test'?'pri':''}" id="repoTest" data-act="test">TESTS repository${sw('test')}</button></div></div></div>
      <div class="mf"><button class="btn" data-act="close">Cancel</button></div>`,
      {onAct:a=>{ if(a==='main'||a==='test'){ fin(a); closeModal(); } }, onClose:()=>fin(null)}); });
 }
@@ -5729,7 +5731,7 @@ async function saveFile(suggested, build, mime, ext, desc, saveAs){
       // work out the final name first so it can be written into the file
       let name=suggested, n=1; for(;;){ try{ await dir.getFileHandle(name+ext); n++; name=`${suggested} (${n})`; }catch(e){ break; } }
       const used=await saveToFolder(dir, name, ext, build(name), mime);
-      return {name:used, picked:true, folder:true, path};
+      return {name:used, picked:true, folder:true, path, repoSave:true};
     } }catch(e){ toast('Could not save to the shared folder — choose where to save instead'); }
   }
   // v0.10.6: Save as chooses only the folder; the file name stays version_date_time_user and can't be changed
@@ -5812,7 +5814,7 @@ function commitMerged(f, plan, merged, nConf){
   try{ sessionStorage.setItem('rp.msg',`Opened “${stripExt(f.name)}” with your changes on top${nConf?` (${nConf} conflict${nConf>1?'s':''} decided)`:''} — save it to share the result`); }catch(e){}
   location.reload();
 }
-function conflictWindow(f, plan){
+function conflictWindow(f, plan, fromOpen){
   const cf=findConflicts(plan), n=RW.newer||{};
   const rows=cf.map((c,i)=>`<div class="cfrow"><div><b>${esc(mkName(c.m,c.k))}</b> <span class="muted small">${esc(MKL[c.m])}</span></div>
     <label><input type="radio" name="cf${i}" value="t" checked> Most recent plan: <b>${esc(mkTxt(c.m,c.theirs))}</b></label>
@@ -5824,8 +5826,8 @@ function conflictWindow(f, plan){
      <div class="mlist cflist" style="max-height:320px;overflow:auto">${rows}</div>`
      :'<div class="note info"><b>No conflicts.</b> Your changes and the most recent plan do not touch the same orders: both are kept.</div>'}
     <div class="muted small" style="margin-top:6px">Your other changes are kept on top of the most recent plan. Uplifts, POD and resources come from the most recent plan. The result is <b>not saved</b> until you press Save (yellow light).</div></div>
-   <div class="mf"><button class="btn" data-act="close">Cancel</button><button class="btn pri" data-act="ok">Open the most recent plan</button></div>`,
-   {onAct:a=>{ const set=v=>$('modal').querySelectorAll(`input[type=radio][value="${v}"]`).forEach(r=>r.checked=true);
+   <div class="mf"><button class="btn" data-act="close">Cancel</button>${fromOpen?'<button class="btn" data-act="replace" title="Opens the plan as it is: what is in your planner now is replaced (you can save it first)">Open it without my changes</button>':''}<button class="btn pri" data-act="ok">Open the most recent plan</button></div>`,
+   {onAct:a=>{ if(a==='replace'){ closeModal(); return handlePlanFile(f,{noMerge:true}); } const set=v=>$('modal').querySelectorAll(`input[type=radio][value="${v}"]`).forEach(r=>r.checked=true);
      if(a==='allt') return set('t'); if(a==='allm') return set('m'); if(a==='allo') return set('o');
      if(a!=='ok') return; const ch=cf.map((c,i)=>(($('modal').querySelector(`input[name=cf${i}]:checked`)||{}).value)||'t'); closeModal(); commitMerged(f,plan,mergePlan(plan,cf,ch),cf.length); }});
   $('modal').classList.add('wide');
@@ -5841,18 +5843,19 @@ function waysWindow(){
   openModal(`<div class="mh"><h2><span class="savest tl both" style="vertical-align:middle;margin-right:8px;cursor:default"><i class="r"></i><i class="y"></i><i class="g"></i></span>A more recent plan exists</h2></div>
    <div class="mb"><div class="note warn">The repository has <b>“${esc(n.name)}”</b> (${esc(fmtTime(new Date(n.mod).toISOString()))}), more recent than the plan you are working on (${nm?'“'+esc(nm)+'”':'no name'}) — and you have changes not saved. What do you want to do?</div>
     <div class="card2"><b>1 · Keep doing changes</b><div class="muted small">Nothing changes now; the light stays red + yellow.</div><div class="row"><button class="btn" data-act="keep">Keep working</button></div></div>
-    <div class="card2"><b>2 · Load the most recent plan</b><div class="muted small">Your changes are compared with it. If the same order or customer was changed in both, you choose which to keep: the most recent plan, the one you are working on, or the original status.</div><div class="row"><button class="btn pri" data-act="load">Load it…</button></div></div>
+    <div class="card2"><b>2 · Load the most recent plan</b><div class="muted small">Your changes are compared with it. If the same order or customer was changed in both, you choose which to keep: the most recent plan, the one you are working on, or the original status.</div><div class="row"><button class="btn pri" data-act="load">Load it…</button><button class="btn" data-act="other">Open another plan…</button></div></div>
     <div class="card2"><b>3 · Save my plan anyway</b><div class="muted small">Saved as usual, but tagged <b>⚠ needs review</b> (like “loaded” / “not loaded”) so the conflict is checked by whoever opens it.</div><div class="row"><button class="btn" data-act="save">Save…</button></div></div></div>
    <div class="mf"><button class="btn" data-act="close">Close</button></div>`,
-   {onAct:a=>{ if(a==='keep') closeModal(); else if(a==='load'){ closeModal(); openNewer(); } else if(a==='save'){ closeModal(); saveWindow(); } }});
+   {onAct:a=>{ if(a==='keep') closeModal(); else if(a==='other'){ closeModal(); $('openBtn').click(); } else if(a==='load'){ closeModal(); openNewer(); } else if(a==='save'){ closeModal(); saveWindow(); } }});
 }
 document.addEventListener('click',e=>{ if(e.target.closest('[data-saveway]')){ e.preventDefault(); waysWindow(); } });
 // v0.13.13: the lamps call the features of the heading: green = refresh the repository (the other lamps turn on if needed) ·
-// yellow = the Save button · red, or red + yellow = the Open plan (Load plan) button
+// yellow = the Save button · red = the Open plan (Load plan) button · red + yellow = the three ways (waysWindow), which also offers Open another plan
 $('saveSt').addEventListener('click',async()=>{
   const st=saveState();
   if(st==='warn') return $('saveBtn').click();
-  if(st==='bad'||st==='both') return $('openBtn').click();
+  if(st==='both') return waysWindow();   // red + yellow: the three ways (load the most recent plan / another plan, keep working, save as needs review)
+  if(st==='bad') return $('openBtn').click();
   toast('Checking the repository…'); try{ await checkRepo(); }catch(e){}
   const now=saveState(); toast(now==='ok' ? 'Up to date: this is the most recent plan and there is nothing to save' : RW.newer ? 'A more recent plan is in the repository: “'+RW.newer.name+'” — the light beside Save shows red' : 'Changes not saved — the light beside Save shows yellow');
 });
@@ -5865,7 +5868,7 @@ async function savePlanFile(saveAs, confirmed, rp){
   const prev=lineage(); let plan=null;
   const r=await saveFile(defaultFileName(), name=>{ plan=planObject(name); if(review){ plan.needsReview=true; plan.tags=['needs review']; } return JSON.stringify(plan); }, 'application/json', '.json', 'Transport HUB plan', saveAs);
   if(!r){ toast('Save cancelled'); return; }
-  setLineage('Saved', r.name, plan.history); SAVED={sig:planSig(), name:r.name, at:new Date().toISOString(), mod:Date.now(), repo:/^TESTS\//.test(r.path||'')?'test':'main', info:planInfoOf(plan)}; RW.newer=null; store(SAVEDKEY,SAVED); store(ENVKEY,SAVED.repo); updateSaveState();
+  setLineage('Saved', r.name, plan.history); SAVED={sig:planSig(), name:r.name, at:new Date().toISOString(), mod:Date.now(), repo:r.repoSave?(/^TESTS\//.test(r.path||'')?'test':'main'):curEnv(), info:planInfoOf(plan)}; RW.newer=null; store(SAVEDKEY,SAVED); store(ENVKEY,SAVED.repo); updateSaveState();   /* v0.13.13: Save as (another folder or Downloads) keeps the environment */
   toast(r.folder ? `Saved to 📁 ${r.path}: “${r.name}.json”` : r.picked ? `Saved “${r.name}.json”` : `“${r.name}.json” saved to your Downloads folder — move it to the SharePoint folder`);
 }
 async function saveSnapshot(saveAs){
@@ -5900,10 +5903,10 @@ function saveWindow(){
    {onAct:a=>{ if(a==='json'||a==='jsonas') savePlanFile(a==='jsonas'); if(a==='snap'||a==='snapas') saveSnapshot(a==='snapas'); }});
   $('modal').classList.add('wide');
 }
-$('openBtn').onclick=()=>{ if(saveState()==='both') return waysWindow(); if(can('dev')) FB.repo=curEnv(); openFolderBrowser('plan'); };   // v0.13.13: red + yellow = the three ways first
+$('openBtn').onclick=()=>{ if(can('dev')) FB.repo=curEnv(); openFolderBrowser('plan'); };   /* v0.13.13: Dev: opens on the plans of the environment being worked in */
 // v0.13.10: what the header says about a plan: the most recent day open in it, who saved it, its tags, when
 function planInfoOf(plan){ const ds=[].concat((plan.state&&plan.state.days)||[], (plan.uploads||[]).map(u=>u.date)).filter(Boolean).sort(); return {day:ds.length?ds[ds.length-1]:'', by:plan.savedBy||'', tags:plan.tags||(plan.needsReview?['needs review']:[]), at:plan.savedAt||''}; }
-async function handlePlanFile(f){
+async function handlePlanFile(f, opts){
   let plan=null;
   try{
     const txt=await f.text();
@@ -5913,7 +5916,9 @@ async function handlePlanFile(f){
   if(!plan || plan.app!=='route-planner' || !plan.state){ manualAlert('Not a Transport HUB plan','“'+esc(f.name)+'” is not a Transport HUB plan (.json) or snapshot (.html) file.'); return; }
   const frepo = can('dev') ? (f.rpPath ? (/^TESTS\//.test(f.rpPath)?'test':'main') : curEnv()) : 'main', envSw = frepo!==curEnv();
   // v0.13.13: a plan more recent than the one being worked on, in the same environment, with changes not saved: the conflict check (as from the red light)
-  if(!envSw && SAVED && SAVED.mod && f.lastModified>SAVED.mod+1000 && stripExt(f.name)!==SAVED.name && savedDirty()) return conflictWindow(f,plan);
+  // the plan's own saved time (inside the file) decides "more recent"; the file date only when the plan has none (a file copied or dropped gets a new date)
+  const pAt = plan.savedAt && !isNaN(Date.parse(plan.savedAt)) ? Date.parse(plan.savedAt) : f.lastModified;
+  if(!(opts&&opts.noMerge) && !envSw && SAVED && SAVED.mod && pAt>SAVED.mod+1000 && stripExt(f.name)!==SAVED.name && savedDirty()) return conflictWindow(f,plan,true);
   const inc=planSummary(plan.state,plan.uploads), cur=planSummary(S,UPLOADS);
   openModal(`<div class="mh"><h2>Open plan</h2><div class="muted small">${esc(f.name)}</div></div>
    <div class="mb"><div class="note info">Saved by <b>${esc(plan.savedBy||'(no name)')}</b> on <b>${esc(fmtTime(plan.savedAt))}</b>${plan.day?` · viewing ${esc(plan.day)}`:''} · v${esc(plan.version||'?')}${plan.history&&plan.history[0]?`<br>Based on: <b>${esc(plan.history[0])}</b>`:''}</div>
@@ -7033,8 +7038,8 @@ function clearPlanFilters(){ P.q=''; P.flt=''; $('pSearch').value=''; P.hidden.c
 addSearchClear('cSearch',clearCustFilters); addSearchClear('pSearch',clearPlanFilters); addSearchClear('rSearch',clearRepFilters);
 addSearchClear('jpSearch',()=>{ JS.q=''; JS.tf=''; JS.issueFilter='all'; $('jpSearch').value=''; renderPrint(); });
 addSearchClear('jpQuery',()=>{ $('jpQuery').value=''; JS.rpLoad=''; jpRenderReprint(); });
-if(SAVED&&SAVED.pending){ SAVED={sig:SAVED.dirty?'merged-unsaved':planSig(), name:SAVED.name||'', at:new Date().toISOString(), mod:SAVED.mod, repo:SAVED.repo, info:SAVED.info||null}; store(SAVEDKEY,SAVED); store(ENVKEY,SAVED.repo||'main');
-  { const k=lastDipsDay(); if(k){ FIRST.day=k; ['plan','res','print','upl','report'].forEach(t=>FIRST.tabs.add(t)); P.day=k; daySel.value=k; } } }
+if(SAVED&&SAVED.pending){ SAVED={sig:SAVED.dirty?'merged-unsaved':planSig(), name:SAVED.name||'', at:new Date().toISOString(), mod:SAVED.mod, repo:SAVED.repo, info:SAVED.info||null}; store(SAVEDKEY,SAVED); store(ENVKEY,SAVED.repo||'main'); }
+{ const k=lastDipsDay(); if(k){ FIRST.day=k; ['plan','res','print','upl','report'].forEach(t=>FIRST.tabs.add(t)); P.day=k; daySel.value=k; } }   // v0.13.13: every start with a plan (opened or still in the browser): the last open day with a DIPS planning
 startRepoWatch();
 updateSaveState();
 { const hd=document.querySelector('header'); const setH=()=>document.documentElement.style.setProperty('--hh',hd.offsetHeight+'px'); setH(); if(window.ResizeObserver) new ResizeObserver(setH).observe(hd); window.addEventListener('resize',setH); }
