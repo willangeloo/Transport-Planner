@@ -40,6 +40,8 @@ nav button .n{display:inline-block;min-width:18px;padding:0 5px;margin-left:6px;
 .verpanel .vp-sec.off{color:#9aa6b2}
 .lineage{font-size:11px;color:#9fb3c3;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;cursor:pointer;margin-top:2px}
 .lineage:hover{color:#fff}
+.envrow{display:flex;align-items:center;gap:6px;min-width:0;margin-top:2px}.envrow .lineage{margin-top:0;min-width:0}
+.envtag{flex:none;border:0;cursor:pointer;font-family:inherit;font-size:10px;font-weight:700;letter-spacing:.06em;padding:1px 7px;border-radius:99px;background:#0ea5e9;color:#0b1720}.envtag.test{background:#a855f7;color:#fff}
 .hbtn{background:#1f3344;border:1px solid #2c4659;color:#dbe5ee;border-radius:6px;padding:6px 10px;cursor:pointer}
 .hbtn:hover{background:#294257}
 main{height:calc(100% - var(--hh,54px))}
@@ -681,7 +683,7 @@ html[data-theme=dark] .hball.none{background:#0a1016;color:#6b7c8c;border-color:
 </head>
 <body>
 <header>
-  <div class="brandwrap"><div class="brand">Transport HUB <button type="button" class="tag vertag" id="verBtn" aria-haspopup="true" aria-expanded="false" title="The latest files of each type">BETA v0.13.12 ▾</button><span class="co" id="coName" hidden></span></div><div class="verpanel" id="verPanel" hidden></div><div class="lineage" id="lineage"></div></div>
+  <div class="brandwrap"><div class="brand">Transport HUB <button type="button" class="tag vertag" id="verBtn" aria-haspopup="true" aria-expanded="false" title="The latest files of each type">BETA v0.13.12 ▾</button><span class="co" id="coName" hidden></span></div><div class="verpanel" id="verPanel" hidden></div><div class="envrow"><button type="button" class="envtag" id="envTag" hidden title="The environment you are working in (Dev group): click to switch"></button><div class="lineage" id="lineage"></div></div></div>
   <nav>
     <button data-nav="overview" class="on">Overview</button>
     <button data-nav="plan">Planning</button>
@@ -3138,7 +3140,12 @@ $('subnav').addEventListener('click',e=>{ const b=e.target.closest('button'); if
   if(b.dataset.dash){ const d=dashList().find(x=>x.id===b.dataset.dash); if(!d) return; if(d.tab==='dash') DASH.cur=d.id; return showTab(d.tab); }
   if(b.dataset.tab==='dashboards'){ const d=dashList()[0]; return showTab(d.tab); }
   if(b.dataset.tab) showTab(b.dataset.tab); });
+// v0.13.13: the first time each screen is entered after loading a plan it shows the last open day with a DIPS planning uploaded
+const FIRST={day:null, tabs:new Set()};
+function lastDipsDay(){ const ds=UPLOADS.filter(u=>!u.resOnly && dayKeyForDate(u.date)).map(u=>u.date).sort(); return ds.length?dayKeyForDate(ds[ds.length-1]):null; }
 function showTab(t){
+  const fd = FIRST.day && FIRST.tabs.delete(t) && dayMap[FIRST.day] ? FIRST.day : null;
+  if(fd){ if(t==='upl') UC.day=fd; if(t==='report') R.day=fd; if(t==='plan' && P.day!==fd){ if(pInit) selectDay(fd); else { P.day=fd; daySel.value=fd; } } }
   curTab=t; if(SUBTAB[t]) NAVG=SUBTAB[t]; else NAVG=null;
   renderSubnav();
   if(pMap) setTimeout(()=>pMap.invalidateSize(),0);
@@ -3153,8 +3160,8 @@ function showTab(t){
   if(t==='home') renderHome();
   if(t==='upl') renderUplCtl();
   if(t==='pod') renderPod();
-  if(t==='res'){ RS.day=P.day; RS.browse=false; renderResources(); }
-  if(t==='print'){ JS.day=P.day; renderPrint(); }
+  if(t==='res'){ RS.day=fd||P.day; RS.browse=false; renderResources(); }
+  if(t==='print'){ JS.day=fd||P.day; renderPrint(); }
 }
 function toast(msg){ const t=$('toast'); t.textContent=msg; t.classList.add('on'); clearTimeout(t._h); t._h=setTimeout(()=>t.classList.remove('on'),2800); }
 
@@ -5078,7 +5085,7 @@ function applyRole(){ document.body.dataset.role=role(); if(curTab==='res') rend
 function canSetPath(target){ const me=cfgUser(FOLDER.user); const t=cfgUser(target); if(!me||!t) return false; if(me.name===t.name) return true;
   if(RANK[me.role]>=RANK.MASTER) return true; if(me.role==='MANAGER') return RANK[t.role]<RANK.MANAGER; return false; }
 // lock / unlock the whole tool: header and page are inert, the gate window can't be closed
-function setGate(on){ GATE=on; ['header','main'].forEach(sel=>{ const el=document.querySelector(sel); if(!el) return; if(on) el.setAttribute('inert',''); else el.removeAttribute('inert'); });
+function setGate(on){ GATE=on; try{ renderEnvTag(); }catch(e){} ['header','main'].forEach(sel=>{ const el=document.querySelector(sel); if(!el) return; if(on) el.setAttribute('inert',''); else el.removeAttribute('inert'); });
   document.body.classList.toggle('gated',on); applyRole(); }
 function gateModal(html){ openModal(html,arguments[1]||{}); modalOpts.lock=true; }
 
@@ -5125,7 +5132,7 @@ async function folderCheck(h, ask){
 async function subDirIf(dir, names){ const want=names.map(x=>x.toLowerCase()); for await (const [n,h] of dir.entries()) if(h.kind==='directory' && want.includes(n.toLowerCase())) return h; return null; }
 const leafOf = p => String(p||'').split(/[\\/]+/).filter(Boolean).pop()||'';
 function renderUserBtn(){
-  renderCompany(); const b=$('userBtn'); if(!b) return;
+  renderCompany(); renderEnvTag(); const b=$('userBtn'); if(!b) return;
   if(EMB){ b.innerHTML='📸 <span>Snapshot · view only</span>'; return; }
   b.innerHTML = FOLDER.user ? `👤 <span>${esc(FOLDER.user)}</span>` : '👤 <span>No user</span>';
   b.title = FOLDER.user ? `${companyName()?companyName()+' · ':''}${FOLDER.user} · ${ROLE_TXT[role()]} · folder “${FOLDER.name}”. Click for your folder, users or to switch user.` : 'Choose your user';
@@ -5155,7 +5162,7 @@ async function gateHome(msg){
   // the Reset button of the first windows: the planner's saved data in this browser is cleared (the theme, the folder link and this computer's registration are kept)
   const resetBtn='<button class="btn" data-act="reset" style="margin-right:auto" title="Clears everything this browser saved for the planner. Only the theme, the registration of this computer and the folder link stay.">↺ Reset</button>';
   const resetNote='<div class="muted small" style="margin-top:8px">↺ <b>Reset</b> clears <b>everything</b> this browser saved for the planner: plan, days, customer master, fixed routes, users list, preferences. Only your theme, the registration of this computer and the folder link stay. The master data is read again from the folder after you choose your user.</div>';
-  const onReset=btn=>{ if(btn.dataset.sure!=='1'){ btn.dataset.sure='1'; btn.textContent='↺ Click again to reset'; btn.classList.add('warn'); return; } fullReset(true); };
+  const onReset=()=>fullReset(true);   // v0.13.13: the Reset of the start windows resets straight away (the Reset of the heading asks first)
   const acts=(a,el)=>{ if(a==='reset') return onReset(el); if(a==='link'||a==='relink') return linkRoot(); };
   if(!h) return gateModal(`<div class="mh"><h2>Allow access to the company folder</h2><div class="muted small">Once per computer</div></div><div class="mb">${msg?`<div class="note warn">${msg}</div>`:''}<div class="note info">Choose the shared <b>Route_planning</b> folder as it appears on this computer (synced OneDrive / SharePoint). The users file, the reports and the plans are all read from it.</div>${resetNote}</div>
     <div class="mf">${resetBtn}<button class="btn pri" data-act="link">📁 Choose folder…</button></div>`,{onAct:(a,el)=>acts(a,el)});
@@ -5450,6 +5457,28 @@ function openStartWindow(){
 // ---------- v0.12.9: the TESTS repository (./TESTS/ in the company folder, same layout as the main one). Only the Dev group can browse, save or upload there. ----------
 // Whenever a Dev user saves or uploads, a window asks where: the main repository or TESTS. Everybody else always uses the main one.
 const TESTS_DIR='TESTS';
+// v0.13.13: the environment a Dev user works in = the repository of the plan loaded or last saved (MAIN or TESTS);
+// with no plan loaded or saved yet, the environment chosen last (the tag below the version tag). Everybody else is always in MAIN.
+const ENVKEY='routePlannerBeta.v082.env'+NS;
+const curEnv = () => !can('dev') ? 'main' : ((SAVED&&SAVED.repo) || (load(ENVKEY,'main')==='test'?'test':'main'));
+const envName = e => e==='test' ? '🧪 TESTS' : '📁 MAIN';
+function renderEnvTag(){ const el=$('envTag'); if(!el) return; const on=!EMB && !GATE && can('dev'); el.hidden=!on; if(!on) return; const e=curEnv();
+  el.textContent=envName(e); el.className='envtag '+e; el.title=`Environment: ${e==='test'?'TESTS (the test repository '+FOLDER.name+' › '+TESTS_DIR+')':'MAIN (the company folder everybody uses)'} — click to switch`; }
+function envWindow(){
+  if(!can('dev')) return; const cur=curEnv(), to=cur==='test'?'main':'test', dirty=savedDirty();
+  openModal(`<div class="mh"><h2>Environment: ${envName(cur)}</h2><div class="muted small">Dev group only</div></div>
+   <div class="mb"><div class="note info">You are working in <b>${envName(cur)}</b>: ${cur==='test'?`the test repository <b>${esc(FOLDER.name)} › ${TESTS_DIR}</b>`:`the main repository <b>${esc(FOLDER.name)}</b>`}. It is the repository of the plan you loaded or saved last. The traffic light only looks at plans of this environment.</div>
+    <div class="note warn">Switching to <b>${envName(to)}</b> is like a reset: the plan in the planner is cleared and you start a new plan there. It is not a plan conflict.${dirty?' <b>You have changes not saved.</b>':''}</div></div>
+   <div class="mf"><button class="btn" data-act="close">Cancel</button>${dirty?'<button class="btn" data-act="savefirst">Save the plan first</button>':''}<button class="btn warn" data-act="go" id="envGo">Switch to ${envName(to)}</button></div>`,
+   {onAct:a=>{ if(a==='savefirst'){ closeModal(); savePlanFile(false); return; } if(a==='go') switchEnv(to); }});
+}
+function switchEnv(to){
+  [KEY,UPKEY,SAVEDKEY].forEach(k=>{ try{ localStorage.removeItem(k); }catch(e){} });
+  if(!store(PREFKEY,Object.assign({},PREFS,{lineage:null})) || !store(ENVKEY,to)) return toast('Browser storage is full — could not switch the environment');
+  try{ sessionStorage.setItem('rp.msg',`Now in ${to==='test'?'TESTS':'MAIN'} — a new plan`); }catch(e){}
+  location.reload();
+}
+$('envTag').onclick=envWindow;
 const WR={repo:'main', t:0};
 async function repoDir(which, create){
   if(which!=='test') return FOLDER.handle;
@@ -5463,7 +5492,7 @@ function chooseRepo(what, fresh){
   if(!fresh && Date.now()-WR.t<20000) return Promise.resolve(WR.repo);
   return new Promise(res=>{ let done=false; const fin=v=>{ if(done) return; done=true; if(v){ WR.repo=v; WR.t=Date.now(); } res(v); };
     openModal(`<div class="mh"><h2>Where to ${esc(what)}?</h2><div class="muted small">You are in the <b>Dev</b> group: choose the repository for this ${esc(what)}.</div></div>
-     <div class="mb"><div class="grid2"><div class="card2"><b>📁 Main repository</b><div class="muted small">The company folder everybody uses: <b>${esc(FOLDER.name)}</b> › REPORTS, PLANS, CHECK_SHEETS…</div><button class="btn pri" id="repoMain" data-act="main">Main repository</button></div>
+     <div class="mb">${can('dev')?`<div class="muted small" style="margin-bottom:6px">You are working in <b>${envName(curEnv())}</b>. Saving the plan in the other one starts a new plan there (not a conflict).</div>`:''}<div class="grid2"><div class="card2"><b>📁 Main repository</b><div class="muted small">The company folder everybody uses: <b>${esc(FOLDER.name)}</b> › REPORTS, PLANS, CHECK_SHEETS…</div><button class="btn pri" id="repoMain" data-act="main">Main repository</button></div>
       <div class="card2"><b>🧪 Test repository</b><div class="muted small"><b>${esc(FOLDER.name)} › ${TESTS_DIR}</b> — same layout, only visible to the Dev group. It is created on first use.</div><button class="btn" id="repoTest" data-act="test">TESTS repository</button></div></div></div>
      <div class="mf"><button class="btn" data-act="close">Cancel</button></div>`,
      {onAct:a=>{ if(a==='main'||a==='test'){ fin(a); closeModal(); } }, onClose:()=>fin(null)}); });
@@ -5737,12 +5766,12 @@ function saveStatusNote(){ const st=saveState(), nm=SAVED&&SAVED.name, n=RW.newe
   return `<div class="note ${st==='ok'?'info':'warn'}" id="saveNote"><span class="savest ${st}" style="margin:0 6px 0 0;vertical-align:-1px"></span>${txt}</div>`; }
 let _sst=0;
 function schedSaveSt(){ clearTimeout(_sst); _sst=setTimeout(updateSaveState,250); }
-function updateSaveState(){ const el=$('saveSt'); if(!el||EMB) return; const st=saveState(); el.className='savest tl '+st; const nm=SAVED&&SAVED.name;
+function updateSaveState(){ renderEnvTag(); const el=$('saveSt'); if(!el||EMB) return; const st=saveState(); el.className='savest tl '+st; const nm=SAVED&&SAVED.name;
   el.title = st==='both' ? `Red + yellow: a more recent plan is in the repository (“${RW.newer.name}”) and you have changes not saved — click to choose` : st==='bad' ? `A more recent plan is in the repository: “${RW.newer.name}” — yours is out of date` : st==='warn' ? 'Last plan, but changes are not saved yet — click 💾 Save' : 'Last plan, nothing to save'+(nm?' — “'+nm+'”':'');
   el.setAttribute('aria-label', st==='both'?'A more recent plan exists and there are unsaved changes':st==='bad'?'A more recent plan exists':st==='warn'?'Unsaved changes':'Saved'); }
 // every 5 minutes the repository is looked at again (a light check: one list of the PLANS folders, file dates only — nothing is read or opened)
 async function repoPlans(){
-  const h=await repoDir(SAVED&&SAVED.repo==='test'&&can('dev')?'test':'main',false); if(!h) return []; const pl=await subDirIf(h,['PLANS']); if(!pl) return [];
+  const h=await repoDir(curEnv(),false); /* v0.13.13: only plans of the environment being worked in */ if(!h) return []; const pl=await subDirIf(h,['PLANS']); if(!pl) return [];
   const dirs=[], out=[]; for await (const [n,x] of pl.entries()){ if(x.kind==='directory'){ const m=n.match(/(\d{1,2})/); dirs.push({x,w:m?+m[1]:0}); } else if(/\.json$/i.test(n)){ const f=await x.getFile(); out.push({name:n.replace(/\.json$/i,''), mod:f.lastModified, h:x}); } }
   dirs.sort((a,b)=>b.w-a.w);
   for(const d of dirs.slice(0,3)){ for await (const [n,x] of d.x.entries()){ if(x.kind==='file' && /\.json$/i.test(n)){ const f=await x.getFile(); out.push({name:n.replace(/\.json$/i,''), mod:f.lastModified, h:x}); } } await new Promise(r=>setTimeout(r,0)); }   // lets the page breathe between folders
@@ -5805,8 +5834,7 @@ async function openNewer(){
   const n=RW.newer; if(!n||!n.h) return toast('The most recent plan could not be read — use Open plan');
   let f=null, plan=null; try{ f=await n.h.getFile(); plan=JSON.parse(await f.text()); }catch(e){}
   if(!plan||plan.app!=='route-planner'||!plan.state) return manualAlert('Plan not readable','Could not read “'+esc(n.name)+'”. Use <b>Open plan</b>.');
-  if(!savedDirty()) return handlePlanFile(f);
-  conflictWindow(f,plan);
+  handlePlanFile(f);   // v0.13.13: a more recent plan of the same environment + changes not saved = the conflict check
 }
 function waysWindow(){
   const n=RW.newer, nm=SAVED&&SAVED.name; if(!n) return saveWindow();
@@ -5819,25 +5847,25 @@ function waysWindow(){
    {onAct:a=>{ if(a==='keep') closeModal(); else if(a==='load'){ closeModal(); openNewer(); } else if(a==='save'){ closeModal(); saveWindow(); } }});
 }
 document.addEventListener('click',e=>{ if(e.target.closest('[data-saveway]')){ e.preventDefault(); waysWindow(); } });
-// v0.13.05: clicking the light first refreshes the repository (looks for a more recent plan), then answers by the colour it shows now:
-// green = nothing to do (no window) · yellow = the Save window · red = open the most recent plan · red + yellow = the three ways
+// v0.13.13: the lamps call the features of the heading: green = refresh the repository (the other lamps turn on if needed) ·
+// yellow = the Save button · red, or red + yellow = the Open plan (Load plan) button
 $('saveSt').addEventListener('click',async()=>{
+  const st=saveState();
+  if(st==='warn') return $('saveBtn').click();
+  if(st==='bad'||st==='both') return $('openBtn').click();
   toast('Checking the repository…'); try{ await checkRepo(); }catch(e){}
-  const st=saveState(); updateSaveState();
-  if(st==='ok') return toast('Up to date: this is the most recent plan and there is nothing to save');
-  if(st==='both') return waysWindow();
-  if(st==='warn') return saveWindow();
-  const n=RW.newer; openModal(`<div class="mh"><h2>A more recent plan exists</h2></div><div class="mb"><div class="note warn">The repository has <b>“${esc(n.name)}”</b> (${esc(fmtTime(new Date(n.mod).toISOString()))}), more recent than the plan you are working on. You have no unsaved changes.</div></div><div class="mf"><button class="btn" data-act="close">Close</button><button class="btn pri" data-act="open">Open the most recent plan</button></div>`,{onAct:a=>{ if(a==='open'){ closeModal(); openNewer(); } }});
+  const now=saveState(); toast(now==='ok' ? 'Up to date: this is the most recent plan and there is nothing to save' : RW.newer ? 'A more recent plan is in the repository: “'+RW.newer.name+'” — the light beside Save shows red' : 'Changes not saved — the light beside Save shows yellow');
 });
-async function savePlanFile(saveAs, confirmed){
+async function savePlanFile(saveAs, confirmed, rp){
   if(!guard('edit','save plans')) return;
-  const review=saveState()==='both';   // v0.13.04: saving over a more recent plan = the file is tagged "needs review"
-  if(review && !confirmed){ const n=RW.newer; openModal(`<div class="mh"><h2>⚠ Conflict warning</h2></div><div class="mb"><div class="note warn">A more recent plan, <b>“${esc(n.name)}”</b>, is in the repository and you have changes not saved. If you save now, your file is tagged <b>⚠ needs review</b>: whoever opens it must check it against the other plan. You can also load the most recent plan first and decide the conflicts.</div></div><div class="mf"><button class="btn" data-act="close">Cancel</button><button class="btn" data-act="load">Load the most recent plan…</button><button class="btn pri" data-act="go">Save, needs review</button></div>`,{onAct:a=>{ if(a==='go'){ closeModal(); savePlanFile(saveAs,true); } else if(a==='load'){ closeModal(); openNewer(); } }}); return; }
-  if(!saveAs){ const rp=await chooseRepo('save the plan',true); if(!rp) return toast('Save cancelled'); }
+  if(!saveAs && !rp){ rp=await chooseRepo('save the plan',true); if(!rp) return toast('Save cancelled'); }
+  // v0.13.04: saving over a more recent plan = the file is tagged "needs review" · v0.13.13: not when it is saved in the other environment (a new plan there)
+  const review=saveState()==='both' && (saveAs || rp===curEnv());
+  if(review && !confirmed){ const n=RW.newer; openModal(`<div class="mh"><h2>⚠ Conflict warning</h2></div><div class="mb"><div class="note warn">A more recent plan, <b>“${esc(n.name)}”</b>, is in the repository and you have changes not saved. If you save now, your file is tagged <b>⚠ needs review</b>: whoever opens it must check it against the other plan. You can also load the most recent plan first and decide the conflicts.</div></div><div class="mf"><button class="btn" data-act="close">Cancel</button><button class="btn" data-act="load">Load the most recent plan…</button><button class="btn pri" data-act="go">Save, needs review</button></div>`,{onAct:a=>{ if(a==='go'){ closeModal(); savePlanFile(saveAs,true,rp); } else if(a==='load'){ closeModal(); openNewer(); } }}); return; }
   const prev=lineage(); let plan=null;
   const r=await saveFile(defaultFileName(), name=>{ plan=planObject(name); if(review){ plan.needsReview=true; plan.tags=['needs review']; } return JSON.stringify(plan); }, 'application/json', '.json', 'Transport HUB plan', saveAs);
   if(!r){ toast('Save cancelled'); return; }
-  setLineage('Saved', r.name, plan.history); SAVED={sig:planSig(), name:r.name, at:new Date().toISOString(), mod:Date.now(), repo:/^TESTS\//.test(r.path||'')?'test':'main', info:planInfoOf(plan)}; RW.newer=null; store(SAVEDKEY,SAVED); updateSaveState();
+  setLineage('Saved', r.name, plan.history); SAVED={sig:planSig(), name:r.name, at:new Date().toISOString(), mod:Date.now(), repo:/^TESTS\//.test(r.path||'')?'test':'main', info:planInfoOf(plan)}; RW.newer=null; store(SAVEDKEY,SAVED); store(ENVKEY,SAVED.repo); updateSaveState();
   toast(r.folder ? `Saved to 📁 ${r.path}: “${r.name}.json”` : r.picked ? `Saved “${r.name}.json”` : `“${r.name}.json” saved to your Downloads folder — move it to the SharePoint folder`);
 }
 async function saveSnapshot(saveAs){
@@ -5872,7 +5900,7 @@ function saveWindow(){
    {onAct:a=>{ if(a==='json'||a==='jsonas') savePlanFile(a==='jsonas'); if(a==='snap'||a==='snapas') saveSnapshot(a==='snapas'); }});
   $('modal').classList.add('wide');
 }
-$('openBtn').onclick=()=>openFolderBrowser('plan');
+$('openBtn').onclick=()=>{ if(saveState()==='both') return waysWindow(); if(can('dev')) FB.repo=curEnv(); openFolderBrowser('plan'); };   // v0.13.13: red + yellow = the three ways first
 // v0.13.10: what the header says about a plan: the most recent day open in it, who saved it, its tags, when
 function planInfoOf(plan){ const ds=[].concat((plan.state&&plan.state.days)||[], (plan.uploads||[]).map(u=>u.date)).filter(Boolean).sort(); return {day:ds.length?ds[ds.length-1]:'', by:plan.savedBy||'', tags:plan.tags||(plan.needsReview?['needs review']:[]), at:plan.savedAt||''}; }
 async function handlePlanFile(f){
@@ -5883,10 +5911,14 @@ async function handlePlanFile(f){
     else { const m=txt.match(/<script id="embeddedPlan" type="application\/json">([\s\S]*?)<\/script>/); if(m) plan=JSON.parse(m[1]); }
   }catch(e){ plan=null; }
   if(!plan || plan.app!=='route-planner' || !plan.state){ manualAlert('Not a Transport HUB plan','“'+esc(f.name)+'” is not a Transport HUB plan (.json) or snapshot (.html) file.'); return; }
+  const frepo = can('dev') ? (f.rpPath ? (/^TESTS\//.test(f.rpPath)?'test':'main') : curEnv()) : 'main', envSw = frepo!==curEnv();
+  // v0.13.13: a plan more recent than the one being worked on, in the same environment, with changes not saved: the conflict check (as from the red light)
+  if(!envSw && SAVED && SAVED.mod && f.lastModified>SAVED.mod+1000 && stripExt(f.name)!==SAVED.name && savedDirty()) return conflictWindow(f,plan);
   const inc=planSummary(plan.state,plan.uploads), cur=planSummary(S,UPLOADS);
   openModal(`<div class="mh"><h2>Open plan</h2><div class="muted small">${esc(f.name)}</div></div>
    <div class="mb"><div class="note info">Saved by <b>${esc(plan.savedBy||'(no name)')}</b> on <b>${esc(fmtTime(plan.savedAt))}</b>${plan.day?` · viewing ${esc(plan.day)}`:''} · v${esc(plan.version||'?')}${plan.history&&plan.history[0]?`<br>Based on: <b>${esc(plan.history[0])}</b>`:''}</div>
     ${plan.needsReview||/needs[-_ ]review/i.test(f.name)?'<div class="note warn">⚠ <b>Needs review</b>: this plan was saved while a more recent plan existed. Check it against the other plan.</div>':''}
+    ${envSw?`<div class="note info" id="envSwNote">This plan is in <b>${envName(frepo)}</b>: opening it switches you to that environment (a new plan, not a conflict).</div>`:''}
     <div><label>This file contains</label>${summaryHtml(inc)}</div>
     ${cur.total||cur.days.length?`<div class="note warn">Opening it <b>replaces</b> what is in your planner now (${cur.days.length} uploaded day${cur.days.length!==1?'s':''}, ${cur.total} logged change${cur.total!==1?'s':''}). Save your current plan first if you want to keep it.</div>`:''}</div>
    <div class="mf"><button class="btn" data-act="close">Cancel</button>${cur.total||cur.days.length?'<button class="btn" data-act="savefirst">Save my current plan first</button>':''}<button class="btn pri" data-act="ok">Open this plan</button></div>`,
@@ -5899,7 +5931,7 @@ async function handlePlanFile(f){
      if(plan.customers && Array.isArray(plan.customers.list) && (!MASTER || String(plan.customers.at||'')>String(MASTER.at||''))) store(CUSTKEY,plan.customers);
      const ok = store(KEY,Object.assign(freshState(),plan.state)) && store(UPKEY,plan.uploads||[]) && store(PREFKEY,Object.assign({},PREFS,{hideSample:!!(plan.prefs&&plan.prefs.hideSample), lineage:lin}));
      if(!ok){ toast('Browser storage is full — could not open the plan'); return; }
-     store(SAVEDKEY,{pending:true, name:stripExt(f.name), mod:f.lastModified, repo:FB.repo==='test'?'test':'main', info:planInfoOf(plan)});   // after the reload the plan that was opened is the saved baseline
+     store(SAVEDKEY,{pending:true, name:stripExt(f.name), mod:f.lastModified, repo:frepo, info:planInfoOf(plan)}); store(ENVKEY,frepo);   // after the reload the plan that was opened is the saved baseline
      try{ sessionStorage.setItem('rp.msg',`Opened “${stripExt(f.name)}”${plan.savedBy?' saved by '+plan.savedBy:''}`); }catch(e){}
      location.reload();
    }});
@@ -7001,7 +7033,8 @@ function clearPlanFilters(){ P.q=''; P.flt=''; $('pSearch').value=''; P.hidden.c
 addSearchClear('cSearch',clearCustFilters); addSearchClear('pSearch',clearPlanFilters); addSearchClear('rSearch',clearRepFilters);
 addSearchClear('jpSearch',()=>{ JS.q=''; JS.tf=''; JS.issueFilter='all'; $('jpSearch').value=''; renderPrint(); });
 addSearchClear('jpQuery',()=>{ $('jpQuery').value=''; JS.rpLoad=''; jpRenderReprint(); });
-if(SAVED&&SAVED.pending){ SAVED={sig:SAVED.dirty?'merged-unsaved':planSig(), name:SAVED.name||'', at:new Date().toISOString(), mod:SAVED.mod, repo:SAVED.repo, info:SAVED.info||null}; store(SAVEDKEY,SAVED); }
+if(SAVED&&SAVED.pending){ SAVED={sig:SAVED.dirty?'merged-unsaved':planSig(), name:SAVED.name||'', at:new Date().toISOString(), mod:SAVED.mod, repo:SAVED.repo, info:SAVED.info||null}; store(SAVEDKEY,SAVED); store(ENVKEY,SAVED.repo||'main');
+  { const k=lastDipsDay(); if(k){ FIRST.day=k; ['plan','res','print','upl','report'].forEach(t=>FIRST.tabs.add(t)); P.day=k; daySel.value=k; } } }
 startRepoWatch();
 updateSaveState();
 { const hd=document.querySelector('header'); const setH=()=>document.documentElement.style.setProperty('--hh',hd.offsetHeight+'px'); setH(); if(window.ResizeObserver) new ResizeObserver(setH).observe(hd); window.addEventListener('resize',setH); }

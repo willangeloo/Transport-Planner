@@ -264,8 +264,7 @@ const ok=(c,m)=>{ console.log((c?'PASS ':'FAIL ')+m); if(!c) process.exitCode=1;
     await q.evaluate(()=>{ localStorage.setItem('routePlannerBeta.old','x'); localStorage.setItem('routePlannerBeta.usersConfig','{}'); localStorage.setItem('routePlannerBeta.v082.customers','{}'); sessionStorage.setItem('rp.user','x'); localStorage.setItem('routePlannerBeta.v082.prefs',JSON.stringify({theme:'dark',name:'Someone'})); }); await q.reload(); await q.waitForSelector('#modal [data-act=link]');
     await q.evaluate(async()=>{ __rpGate.setRoot(await window.showDirectoryPicker()); __rpGate.home(); });
     await q.waitForSelector('#modal [data-act=allow]'); ok(/Allow access to “Route_planning”/.test(await q.textContent('#modal')) && await q.isVisible('#modal [data-act=reset]'),'a remembered folder is the first window too: “Allow access to Route_planning”, with Reset');
-    await q.click('#modal [data-act=reset]'); ok(/Click again/.test(await q.textContent('#modal [data-act=reset]')),'Reset asks for a second click');
-    await Promise.all([q.waitForEvent('load'),q.click('#modal [data-act=reset]')]); await q.waitForSelector('#modal [data-act=link]');
+    await Promise.all([q.waitForEvent('load'),q.click('#modal [data-act=reset]')]); await q.waitForSelector('#modal [data-act=link]'); ok(true,'v0.13.13: Reset of the Allow access window resets straight away (no second click)');
     ok(await q.evaluate(()=>localStorage.getItem('routePlannerBeta.old')===null && localStorage.getItem('routePlannerBeta.usersConfig')===null && localStorage.getItem('routePlannerBeta.v082.customers')===null && sessionStorage.getItem('rp.user')===null && !!localStorage.getItem('routePlannerDevice') && JSON.parse(localStorage.getItem('routePlannerBeta.v082.prefs')||'{}').theme==='dark' && !JSON.parse(localStorage.getItem('routePlannerBeta.v082.prefs')||'{}').name),'Reset at start clears all the browser\'s saved data (plan, customers, users list, session) and keeps only the theme and the computer id');
     await q.evaluate(async()=>{ __rpGate.setRoot(await window.showDirectoryPicker()); __rpGate.home(); }); await q.waitForSelector('#modal [data-act=allow]'); await q.click('#modal [data-act=allow]'); await q.waitForSelector('[data-act="u:Alex"]');
     ok(true,'Allow access goes on to “Who is planning?”'); await c3.close(); }
@@ -516,18 +515,36 @@ const ok=(c,m)=>{ console.log((c?'PASS ':'FAIL ')+m); if(!c) process.exitCode=1;
     ok(await r.evaluate(()=>__rpRepo.every)===300000,'the repository is refreshed every 5 minutes');
     ok(/ok/.test(await r.getAttribute('#saveSt','class')),'green = last plan and no changes');
     await r.click('#saveSt'); await r.waitForTimeout(900); ok(!(await r.evaluate(()=>document.getElementById('scrim').classList.contains('on'))) && /Up to date/.test(await r.textContent('#toast')),'v0.13.05: clicking a green light refreshes the repository and opens no window');
-    await r.click('[data-ucc] >> nth=0'); await r.waitForTimeout(500); ok(/warn/.test(await r.getAttribute('#saveSt','class')),'yellow = last plan and changes to be saved'); await r.click('[data-ucu] >> nth=0'); await r.waitForTimeout(500);
+    await r.click('[data-ucc] >> nth=0'); await r.waitForTimeout(500); ok(/warn/.test(await r.getAttribute('#saveSt','class')),'yellow = last plan and changes to be saved');
+    await r.click('#saveSt'); await r.waitForSelector('#modal [data-act=json]',{timeout:5000}).catch(()=>{}); ok(/Save \/ share this plan/.test(await r.textContent('#modal h2')),'v0.13.13: clicking the yellow lamp = the Save button (the Save window)'); await r.click('#modal [data-act=close]'); await r.click('[data-ucu] >> nth=0'); await r.waitForTimeout(500);
     await r.evaluate(()=>{ window.__TREE.PLANS=window.__TREE.PLANS||{}; const w=window.__TREE.PLANS.week_46=window.__TREE.PLANS.week_46||{}; w['v0.12.91_2026-11-11_09.00_Sam.json']={text:'{}',mod:Date.now()+600000}; });
     const chk=r.evaluate(()=>__rpRepo.check()); await r.waitForSelector('#repoBusy:not([hidden])',{timeout:3000});
     ok(await r.evaluate(()=>{ const b=document.getElementById('repoBusy').getBoundingClientRect(); return b.right>innerWidth-40 && b.bottom>innerHeight-40 && /Refreshing/.test(document.getElementById('repoBusy').textContent); }),'while looking at the repository: a small window at the bottom right says it is refreshing');
     await chk; await r.waitForTimeout(1300); ok(/bad/.test(await r.getAttribute('#saveSt','class')) && await r.isHidden('#repoBusy'),'a plan more recent than the one being worked on: red (and the refresh window goes away)');
     // v0.13.04: traffic light — red + yellow, the three ways
     ok(await r.evaluate(()=>{ const e=document.getElementById('saveSt'), on=c=>+getComputedStyle(e.querySelector('i.'+c)).opacity===1; return e.querySelectorAll('i').length===3 && on('r') && !on('y') && !on('g'); }),'traffic light: only red on when a more recent plan exists');
+    await r.click('#saveSt'); await r.waitForSelector('#saveNote',{timeout:8000}).catch(()=>{}); ok(/Saved Plans/.test(await r.textContent('#modal .fbtab.on').catch(()=>'')) && /more recent plan/.test(await r.textContent('#saveNote').catch(()=>'')),'v0.13.13: clicking the red lamp = the Open plan button (the window of saved plans)'); await r.click('#modal [data-act=close]');
     await r.click('[data-ucc] >> nth=0'); await r.waitForTimeout(500);
     ok(await r.evaluate(()=>{ const e=document.getElementById('saveSt'), on=c=>+getComputedStyle(e.querySelector('i.'+c)).opacity===1; return /both/.test(e.className) && on('r') && on('y') && !on('g'); }),'traffic light: yellow and red on = a more recent plan AND changes to save');
-    await r.click('#saveSt'); await r.waitForSelector('#modal [data-act=keep]'); { const t=await r.textContent('#modal'); ok(/Keep doing changes/.test(t) && /Load the most recent plan/.test(t) && /needs review/.test(t),'red + yellow: the window offers the three ways (keep working, load the most recent plan, save as needs review)'); }
+    await r.click('#saveSt'); await r.waitForSelector('#modal [data-act=keep]'); { const t=await r.textContent('#modal'); ok(/Keep doing changes/.test(t) && /Load the most recent plan/.test(t) && /needs review/.test(t),'red + yellow (= the Open plan button): the window offers the three ways (keep working, load the most recent plan, save as needs review)'); }
     await r.click('#modal [data-act=keep]'); await r.click('[data-ucu] >> nth=0'); await r.waitForTimeout(500);
     await r.click('#openBtn'); await r.waitForSelector('#saveNote'); ok(/more recent plan/.test(await r.textContent('#saveNote')),'the window of plans says which plan is more recent'); await r.click('#modal [data-act=close]');
+    // v0.13.13: the Reset of the heading asks first
+    await r.click('#resetBtn'); await r.waitForSelector('#modal [data-act=ok]'); ok(/Reset the planner\?/.test(await r.textContent('#modal h2')),'v0.13.13: Reset in the heading asks for confirmation'); await r.click('#modal [data-act=close]');
+    // v0.13.13: after loading a plan, each screen first shows the last open day with a DIPS planning (Fri 13.11, not today)
+    await r.click('#openBtn'); await r.waitForSelector('input[name=fb]');
+    const mine=await r.evaluate(()=>{ const i=[...document.querySelectorAll('input[name=fb]')].find(x=>!/Sam/.test(x.value)); if(i) i.click(); return i?i.value:''; });
+    ok(!!mine,'the saved plan is listed'); await r.click('#fbOk'); await r.waitForSelector('#modal [data-act=ok]'); await Promise.all([r.waitForEvent('load'),r.click('#modal [data-act=ok]')]); ok(await enter(r,'Alex'),'back in after opening the plan'); await r.clock.setFixedTime(new Date('2026-11-11T07:30:00'));
+    await r.evaluate(()=>window.__rpNav.show('plan')); ok(await r.inputValue('#pDay')==='D2026-11-13','v0.13.13: after loading a plan, Planning shows the last day with a DIPS planning (13.11, not today)');
+    await r.selectOption('#pDay','D2026-11-09'); await r.evaluate(()=>window.__rpNav.show('print')); ok(await r.$eval('#jpDay',e=>e.value)==='D2026-11-13','… Printing too, the first time it is entered (even after another day was picked in Planning)');
+    await r.evaluate(()=>window.__rpNav.show('upl')); await r.click('[data-ucv=days]'); ok(await r.$eval('#dbUpl .rs-day.on',e=>e.dataset.dbday).catch(()=>'')==='D2026-11-13','… and Uplift');
+    await r.evaluate(()=>window.__rpNav.show('print')); await r.click('#dbPrint [data-dbday="D2026-11-10"]'); await r.evaluate(()=>window.__rpNav.show('plan')); await r.evaluate(()=>window.__rpNav.show('print')); ok(await r.$eval('#jpDay',e=>e.value)==='D2026-11-10','… only the first time: a day picked later stays');
+    // v0.13.13: opening a plan more recent than the one being worked on (same environment, changes not saved) runs the conflict check
+    await r.evaluate(p=>{ const parts=p.split('/'); let n=window.__TREE; parts.forEach(k=>n=n[k]); const w=window.__TREE.PLANS.week_46; w['2026-11-12_11.00.json']={text:n.text,mod:Date.now()+900000}; }, mine);
+    await r.evaluate(()=>window.__rpNav.show('upl')); await r.click('#dbUpl [data-dbday="D2026-11-11"]'); await r.click('[data-ucc] >> nth=0'); await r.waitForTimeout(500);
+    ok(/warn/.test(await r.getAttribute('#saveSt','class')),'a change on the plan opened: yellow');
+    await r.click('#openBtn'); await r.waitForSelector('input[name=fb]'); await r.evaluate(()=>{ const i=[...document.querySelectorAll('input[name=fb]')].find(x=>/11\.00/.test(x.value)); if(i) i.click(); }); await r.click('#fbOk');
+    await r.waitForSelector('#modal h2'); await r.waitForTimeout(300); ok(/Load the most recent plan/.test(await r.textContent('#modal h2')) && /conflict/i.test(await r.textContent('#modal')),'v0.13.13: opening a more recent plan with changes not saved = the conflict check (as from the red light)'); await r.click('#modal [data-act=close]');
     ok(!e11.length,'no script errors (v0.12.81)'+(e11.length?': '+e11.join(' | '):'')); await c11.close(); }
   // ---------- v0.12.9: the DEV group and the TESTS repository ----------
   { const D6=path.join(TMP,'dev'); fs.cpSync(DEMO,D6,{recursive:true}); const uf=path.join(D6,'MASTER_DATA','users.json'); const uj=JSON.parse(fs.readFileSync(uf,'utf8'));
@@ -535,6 +552,7 @@ const ok=(c,m)=>{ console.log((c?'PASS ':'FAIL ')+m); if(!c) process.exitCode=1;
     const PC2=path.join(TMP,'pc2'); fs.mkdirSync(PC2,{recursive:true}); fs.copyFileSync(path.join(D6,'REPORTS','week_46','RES_Fri.xlsx'),path.join(PC2,'res_a.xlsx')); fs.copyFileSync(path.join(D6,'REPORTS','week_46','RES_Thu.xlsx'),path.join(PC2,'res_b.xlsx'));
     const c12=await demoContext(b,D6); const r=await c12.newPage(); const e12=[]; r.on('pageerror',e=>e12.push(e.message)); await r.goto('file://'+APP); ok(await enter(r,'Dana'),'Dana (Dev group) is in');
     ok(/Dev/.test(await r.textContent('#userBtn')) || await r.evaluate(()=>document.body.dataset.role==='DEV'),'the role of Dana is DEV');
+    ok(await r.isVisible('#envTag') && /MAIN/.test(await r.textContent('#envTag')) && await r.evaluate(()=>{ const v=document.getElementById('verBtn').getBoundingClientRect(), e=document.getElementById('envTag').getBoundingClientRect(); return e.top>=v.bottom-1; }),'v0.13.13: Dev sees the environment tag below the version tag: 📁 MAIN');
     await r.click('#reportsBtn'); await r.waitForSelector('input[name=fb], .fbmain'); ok(await r.$('[data-act="repo:test"]') && await r.$('[data-act="repo:main"]'),'Dev: the Reports window has a repository switch (Main | TESTS)'); await r.click('#modal [data-act=close]');
     // saving a plan: a window asks where
     await r.click('#saveBtn'); await r.click('#modal [data-act=json]'); await r.waitForSelector('#repoTest'); ok(await r.$('#repoMain'),'Dev: saving a plan pops up a window asking for the main or the test repository');
@@ -548,9 +566,20 @@ const ok=(c,m)=>{ console.log((c?'PASS ':'FAIL ')+m); if(!c) process.exitCode=1;
     ok(await r.evaluate(()=>{ const t=window.__TREE.TESTS&&window.__TREE.TESTS.REPORTS; return !!t && Object.keys(t.week_46||{}).some(f=>/ - Dana - /.test(f)); }),'Dev: an upload chosen for TESTS is saved in TESTS/REPORTS/week_XX');
     await r.evaluate(()=>document.getElementById('scrim').classList.remove('on')); await r.click('#reportsBtn'); await r.waitForSelector('[data-act="repo:test"]'); await r.click('[data-act="repo:test"]'); await r.waitForSelector('input[name=fb]');
     ok(/TESTS/.test(await r.textContent('#modal h2')) && /Dana/.test(await r.textContent('#modal')) && !/DIPS_Plan_Mon/.test(await r.textContent('#modal')),'Dev: the Reports window lists the TESTS repository on its own'); await r.click('#modal [data-act=close]');
+    ok(/TESTS/.test(await r.textContent('#envTag')),'v0.13.13: after saving the plan in TESTS the tag says 🧪 TESTS');
+    // the red light only looks at plans of the same environment
+    await r.evaluate(()=>{ const t=window.__TREE; t.PLANS=t.PLANS||{}; const w=t.PLANS.week_46=t.PLANS.week_46||{}; w['2026-11-12_23.00.json']={text:'{}',mod:Date.now()+900000}; }); await r.evaluate(()=>__rpRepo.check()); await r.waitForTimeout(400);
+    ok(!/bad|both/.test(await r.getAttribute('#saveSt','class')),'v0.13.13: a more recent plan in MAIN does not turn the light red while working in TESTS');
+    await r.evaluate(()=>{ const P=window.__TREE.TESTS.PLANS, w=P[Object.keys(P)[0]]; w['2026-11-12_23.30.json']={text:'{}',mod:Date.now()+900000}; }); await r.evaluate(()=>__rpRepo.check()); await r.waitForTimeout(400);
+    ok(/bad|both/.test(await r.getAttribute('#saveSt','class')),'… a more recent plan in TESTS does');
+    // switching the environment = a reset and a new plan, not a conflict
+    await r.click('#envTag'); await r.waitForSelector('#envGo'); ok(/like a reset/.test(await r.textContent('#modal')),'the tag opens the environment window: switching is like a reset');
+    await Promise.all([r.waitForEvent('load'),r.click('#envGo')]); ok(await enter(r,'Dana'),'back in after switching');
+    await r.evaluate(()=>__rpRepo.check()); await r.waitForTimeout(400);
+    ok(/MAIN/.test(await r.textContent('#envTag')) && /not saved yet/.test(await r.textContent('#lineage')) && !/bad|both/.test(await r.getAttribute('#saveSt','class')) && !(await r.isVisible('#modal [data-act=keep]')),'v0.13.13: after switching to MAIN: a new plan, no red light, no conflict window');
     ok(!e12.length,'no script errors (Dev)'+(e12.length?': '+e12.join(' | '):'')); await c12.close();
     // a Master: no repository choice, no TESTS; assigns a user to the Dev group, can't change a Dev user
-    const c13=await demoContext(b,D6); const m=await c13.newPage(); await m.goto('file://'+APP); ok(await enter(m,'Alex'),'Alex (Master) is in');
+    const c13=await demoContext(b,D6); const m=await c13.newPage(); await m.goto('file://'+APP); ok(await enter(m,'Alex'),'Alex (Master) is in'); ok(await m.isHidden('#envTag'),'v0.13.13: no environment tag for a Master');
     await m.click('#reportsBtn'); await m.waitForSelector('.fbmain'); ok(!(await m.$('[data-act="repo:test"]')),'Master: no TESTS repository in the Reports window');
     await m.click('#modal [data-act=close]'); await m.click('#saveBtn'); await m.click('#modal [data-act=json]'); await m.waitForTimeout(1200); ok(!(await m.$('#repoTest')) && await m.evaluate(()=>!!window.__TREE.PLANS && !window.__TREE.TESTS),'Master: saving goes straight to the main PLANS (no window, nothing in TESTS)'); await m.evaluate(()=>document.getElementById('scrim').classList.remove('on'));
     await m.click('nav [data-tab=options]'); await m.waitForSelector('#opt-users [data-ua^="role:"]');

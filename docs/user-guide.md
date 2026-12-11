@@ -90,7 +90,7 @@ The planner is **locked** when it opens. Nothing can be used, viewed or changed 
 
 **📘 SOP** (next to Delivery Shortages, same style): shows **Transport-SOP.html**, the standard operating procedures page, inside the planner. The file lives in the **company folder** (or in `MASTER_DATA`); **↻ Reload** reads it again and **Open in a new window** opens it on its own. If the file isn't there yet the tab says where to put it.
 
-**Saved or not (the small icon beside 💾 Save).** Three colours: **🟢 green** = you are working on the last plan and there is nothing to save; **🟡 yellow** = the last plan, with changes that are not saved yet; **🔴 red** = another plan, **more recent** than the one you are working on, is in the repository. The planner compares the work with the plan that was loaded or last saved, so a change that you undo later turns the icon green again. **Every 5 minutes** the planner looks at the repository again (while the tab is open and visible) and, if a more recent plan was saved by someone else, turns the icon red and says which plan; while it looks, a small **Refreshing the repository…** window shows at the bottom right. The window of saved plans (**⤒ Open plan**) shows the same status at the top. The check is light: it lists the file dates of the PLANS folders (the latest weeks) and does not read or open any plan, so it does not slow the planner down.
+**Saved or not (the small icon beside 💾 Save).** Three colours: **🟢 green** = you are working on the last plan and there is nothing to save; **🟡 yellow** = the last plan, with changes that are not saved yet; **🔴 red** = another plan, **more recent** than the one you are working on, is in the repository. The planner compares the work with the plan that was loaded or last saved, so a change that you undo later turns the icon green again. **Clicking a lamp** uses the buttons of the heading: **green** refreshes the repository at once (the other lamps turn on if needed), **yellow** = **💾 Save**, **red** or **red + yellow** = **⤒ Open plan**. **Every 5 minutes** the planner looks at the repository again (while the tab is open and visible) and, if a more recent plan was saved by someone else, turns the icon red and says which plan; while it looks, a small **Refreshing the repository…** window shows at the bottom right. The window of saved plans (**⤒ Open plan**) shows the same status at the top. The check is light: it lists the file dates of the PLANS folders (the latest weeks) and does not read or open any plan, so it does not slow the planner down.
 
 **✕ Clear filters.** Every search box (customers map, planning map, change report and its sections, uplift summary, printing and reprint) has a small **✕** beside it: it clears the search **and every filter of that page** (e.g. in Customers: the days, area, bay and *missing location*).
 
@@ -152,6 +152,8 @@ Every file loaded is listed in **Options › Files loaded**: day, file, what cha
 1. Click **⤒ Open plan** (top right).
 2. Pick the week, then the plan file (`.json`) from `PLANS/week_XX`, and click **Open plan**. Only plans in `PLANS` are listed.
 3. Check who saved it and when, then click **Open this plan**. It replaces what's in your planner, so save your own work first if you need it.
+4. If the plan is **more recent** than the one you are working on and you have changes not saved, the conflict window opens instead (as from the red light): choose for each order or customer changed in both plans.
+5. After opening, each screen (Planning, Resources, Printing, Uplift, Summary) first shows the **last open day with a DIPS planning** uploaded.
 
 > A **snapshot** (`.html`) opens with a double-click on any computer, without the start window. It's strictly view-only, for people who just need to look at or print the plan.
 
@@ -280,7 +282,7 @@ The **Change report** tab lists every change, with the order numbers staff need 
 - customer edits;
 - the customer master and fixed routes, which are read again from `MASTER_DATA` as soon as you continue.
 
-The company folder link and the users file are **kept**, and the laptop stays registered to its owner. The app goes straight back to **Who is planning?**. Files in the shared folder aren't touched, so save first if you want to keep the plan.
+The company folder link and the users file are **kept**, and the laptop stays registered to its owner. The app goes straight back to **Who is planning?**. Files in the shared folder aren't touched, so save first if you want to keep the plan. **↺ Reset** in the heading always asks first; the **↺ Reset** of the *Allow access* window resets straight away.
 
 ## 14. Resources (routes, crews and trucks)
 
@@ -370,6 +372,8 @@ The **Options** tab has these sections. **Theme is always the last one**: any se
 **Dev** is a group above Master: everything a Master can do, plus the **TESTS repository** (below). A **Master assigns** a user to the Dev group (Options › Users › Manage users › Role = Dev); once a user is Dev, only a Dev user can change or remove them.
 
 **The TESTS repository.** `TESTS/` in the company folder holds a second copy of the layout (`TESTS/REPORTS/week_XX`, `TESTS/PLANS/week_XX`, `TESTS/CHECK_SHEETS/…`), for trying things without touching the real files. **Only the Dev group** can see it, save or upload there. Whenever a Dev user **saves a plan or a snapshot, uploads reports or files, or saves an organised PDF**, a window asks: **Main repository** or **TESTS repository** (one window per action; a batch of files asks once). In **📁 Reports** a Dev user also has a **Repository: Main | TESTS** switch to browse and import from either. Everybody else always uses the main repository and never sees TESTS.
+
+**Environment tag (Dev).** Below the version tag a Dev user sees **📁 MAIN** or **🧪 TESTS**: the repository of the plan loaded or last saved (before any plan, the one chosen last). The red light only looks at plans of that environment. Click the tag to switch: like a reset, the plan in the planner is cleared and a new plan starts in the other environment. Saving or opening a plan in the other environment also moves you there, as a new plan (no conflict window, no *needs review* tag).
 
 A **Viewer** sees the planner like a snapshot, with no editing buttons. Roles are guardrails for this prototype, not security; see [backend-blueprint.md](backend-blueprint.md).
 
