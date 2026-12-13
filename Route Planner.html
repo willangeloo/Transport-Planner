@@ -6012,9 +6012,9 @@ function cfMerge(M, T, ctx, ch, now, by){
   const remap=v=>idmap.has(v)?idmap.get(v):v;
   added.forEach(x=>{ if(x.part!=null) x.part=remap(x.part); if(x.undone&&x.undone.ref!=null) x.undone.ref=remap(x.undone.ref); });
   st.log.forEach(t=>{ if(t.undone&&t.undone._m){ delete t.undone._m; if(t.undone.ref!=null) t.undone.ref=remap(t.undone.ref); } });
-  const byId=new Map(st.log.map(e=>[cfId(e),e])), lost=new Map(), choiceOf=new Map(), cfl=new Set(det.conflicts.map(u=>u.id));
+  const byId=new Map(st.log.map(e=>[cfId(e),e])), lost=new Map(), cfl=new Set(det.conflicts.map(u=>u.id));
   det.all.forEach(s=>{ if(s.res==='same'){ if(s.na.length&&s.nb.length) s.na.forEach(x=>{ if(x.undo) return; const e=byId.get(x.id); if(!e) return; let l=lost.get(e); if(!l) lost.set(e,l=new Set()); l.add(s.k); }); return; }   // made in both plans the same way: the most recent plan's entry is the record
-    const c=cfl.has(cfUnit(s.k))?((ch&&ch[cfUnit(s.k)])||'t'):s.res;   // a line in conflict follows the choice for all its parts (what the table shows) choiceOf.set(s.k,c);
+    const c=cfl.has(cfUnit(s.k))?((ch&&ch[cfUnit(s.k)])||'t'):s.res;   /* a line in conflict follows the choice for all its parts (what the table shows) */
     if(c==='m') cfPut(st,s.k,cfRaw(m,s.k)); else if(c==='o') cfPut(st,s.k,s.k[0]==='a'?(cfRaw(m,s.k)||cfRaw(T,s.k)):null);   // original: as imported (an inserted order stays where it was inserted)
     const losers=c==='m'?s.nb:c==='t'?s.na:s.na.concat(s.nb);
     losers.forEach(x=>{ const e=byId.get(x.id.replace(/^U~/,'')); if(!e) return;
