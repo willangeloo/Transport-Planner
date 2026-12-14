@@ -32,6 +32,17 @@ const ok=(c,m)=>{ console.log((c?'PASS ':'FAIL ')+m); if(!c) process.exitCode=1;
   // paste it two rows lower
   await p.click(cell(2,2)); await clip.paste(tsv); await p.waitForTimeout(200);
   ok(await txt(2,2)===await txt(0,2) && await txt(3,3)===await txt(1,3),'Ctrl+V pastes the block (group of cells)');
+  // fix: a click on a cell selects only that cell and never scrolls the page (the #tab-res panel); arrows keep the cell visible inside the sheet
+  { const vs=p.viewportSize()||{width:1280,height:800}; const sy=()=>p.$eval('#tab-res',e=>e.scrollTop); await p.setViewportSize({width:1000,height:500}); await p.waitForTimeout(200);
+    await p.$eval('#tab-res',e=>{ e.scrollTop=80; }); await p.waitForTimeout(150);
+    const wsc=await p.$eval('#rsWrap',e=>[e.scrollTop,e.scrollLeft]); const y0=await sy(); const bb=await (await p.$(cell(1,3))).boundingBox();
+    ok(y0>0 && bb.y+bb.height>440 && bb.y+bb.height<500,'Resources test set-up: panel scrolled, clicked cell sits near the bottom edge ('+y0+', '+Math.round(bb.y+bb.height)+')');
+    await p.mouse.click(bb.x+bb.width/2, bb.y+bb.height/2); await p.waitForTimeout(250);
+    ok(await p.$$eval('#rsGrid td.sel',x=>x.length)===1 && await p.$$eval('#rsGrid td.cur',x=>x.length)===1,'Resources: a click selects only the clicked cell');
+    ok(await sy()===y0,'Resources: clicking a cell does not scroll the page');
+    const n=await nRows(); for(let i=0;i<n+2;i++) await p.keyboard.press('ArrowDown');
+    ok(await p.evaluate(()=>{ const w=document.getElementById('rsWrap').getBoundingClientRect(), c=document.querySelector('#rsGrid td.cur').getBoundingClientRect(); return c.top>=w.top-1 && c.bottom<=w.bottom+1; }) && await sy()===y0,'Resources: arrow keys keep the current cell visible inside the sheet without scrolling the page');
+    await p.setViewportSize(vs); await p.$eval('#tab-res',e=>{ e.scrollTop=0; }); await p.$eval('#rsWrap',(e,sc)=>{ e.scrollTop=sc[0]; e.scrollLeft=sc[1]; },wsc); }
   ok(/Edited in the planner/.test(await p.textContent('.rs-tools')),'first edit stores the table with the plan');
   // a block from Excel larger than the table adds rows
   await p.click(cell(rows0-1,0)); await clip.paste('74699901\tBAY 09\tExcel Driver\n74699902\tbay 9b\tExcel Driver 2\n74699903\tBAY 10\tExcel Driver 3');
@@ -51,7 +62,7 @@ const ok=(c,m)=>{ console.log((c?'PASS ':'FAIL ')+m); if(!c) process.exitCode=1;
   { const d0=await txt(0,5), k0=await txt(0,6); await p.click(cell(0,5)); await p.keyboard.type('99'); await p.keyboard.press('Enter'); ok(await txt(0,5)===d0 && await txt(0,6)===k0 && await p.$eval(cell(0,5),e=>e.classList.contains('ro')),'Drops and Kgs are read-only: they come from the plan'); }
   // rows: add and delete
   await p.click(cell(1,0)); await p.click('[data-rs=addrow]'); ok(await nRows()===rows0+3 && await txt(2,0)==='','＋ Row adds an empty row below the selected cell');
-  ok(await p.evaluate(()=>{ const a=document.querySelector('[data-rs=addrow]').getBoundingClientRect(), g=document.getElementById('rsGrid').getBoundingClientRect(), c=document.querySelector('[data-rs=addcol]').getBoundingClientRect(); return a.top>=g.bottom-1 && c.left>=g.right-1; }),'＋ Row is below the table, ＋ Column on its right side');
+  ok(await p.evaluate(()=>{ const a=document.querySelector('[data-rs=addrow]').getBoundingClientRect(), g=document.getElementById('rsWrap').getBoundingClientRect(), c=document.querySelector('[data-rs=addcol]').getBoundingClientRect(); return a.top>=g.bottom-1 && c.left>=g.right-1; }),'＋ Row is below the table, ＋ Column on its right side');
   await p.click(cell(2,1)); await p.click('[data-rs=delrows]'); ok(await nRows()===rows0+2,'− Delete rows removes the selected row');
   // a row whose load has orders asks first
   await p.click(cell(0,0)); await p.click('[data-rs=delrows]'); ok((await p.textContent('#modal')).includes('Delete rows with orders?'),'deleting a route that has orders asks first'); await p.click('#modal [data-act=close]');
@@ -221,6 +232,17 @@ const ok=(c,m)=>{ console.log((c?'PASS ':'FAIL ')+m); if(!c) process.exitCode=1;
     await p.selectOption('#pDay','D2026-11-09'); await p.click('#expAll'); const all=await p.$$eval('#pRoutes .drop:not(.dh)',x=>x.length); await p.click('#pKdin'); await p.waitForTimeout(200);
     ok(all>0 && await p.$$eval('#pRoutes .drop:not(.dh)',x=>x.length)===0 && +await p.textContent('#pK5')===0,'… on a day with none deferred in, the list is empty ('+all+' orders hidden)');
     await p.click('#pKdin'); ok(await p.$$eval('#pRoutes .drop:not(.dh)',x=>x.length)===all,'… pressing it again shows every order'); }
+  // fix: a day opened only by a deferral has nothing loaded, so Upload Checking says New (not "Replaces loaded day") and the deferred order stays on it
+  { const logN=()=>p.evaluate(()=>(JSON.parse(localStorage.getItem('routePlannerBeta.v082.state')).log||[]).length); const n0=await logN();
+    const tf=path.join(TMP,'plan_17.xlsx'); { const wb=XLSX.readFile(path.join(DEMO,'REPORTS','week_46','DIPS_Plan_Tue.xlsx')); const rows=XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]],{header:1}); const dv=rows[1][6]; for(let i=1;i<rows.length;i++) rows[i][6]=typeof dv==='number'?dv+7:String(dv).replace('2026-11-10','2026-11-17').replace('10/11/2026','17/11/2026'); const w2=XLSX.utils.book_new(); XLSX.utils.book_append_sheet(w2,XLSX.utils.aoa_to_sheet(rows),'Sheet1'); XLSX.writeFile(w2,tf); }
+    await p.click('#reportsBtn'); await p.waitForSelector('#fbDropFile',{state:'attached'}); await p.setInputFiles('#fbDropFile',tf); await p.waitForSelector('[data-act=add]',{timeout:30000});
+    const st=(await p.textContent('.ptbl:not(.uptbl)')).replace(/\s+/g,' '); ok(/New · keeps 1 deferred-in order/.test(st) && !/Replaces/.test(st),'fix: the day opened only by a deferral shows "New · keeps 1 deferred-in order", not "Replaces loaded day" ('+st.slice(-90)+')');
+    await p.click('[data-act=add]'); await p.waitForTimeout(1500); if(await p.$('#modal [data-act=ok]')) await p.click('#modal [data-act=ok]').catch(()=>{}); await p.waitForTimeout(500);
+    await p.evaluate(()=>window.__rpNav.show('plan')); await p.selectOption('#pDay','D2026-11-17'); await p.click('#expAll');
+    ok(await p.$$eval('#pRoutes .drop:not(.dh)',x=>x.some(e=>/deferred in/.test(e.textContent))) && await logN()>=n0,'… after loading that day, the deferred order is still on it (deferred in) and its change is still logged');
+    await p.evaluate(()=>window.__rpNav.show('report')); ok(/17\.11|Tue/.test(await p.textContent('#tab-report')) && await logN()>=n0,'… and still in the Summary');
+    await p.click('#reportsBtn'); await p.waitForSelector('#fbDropFile',{state:'attached'}); await p.setInputFiles('#fbDropFile',tf); await p.waitForSelector('[data-act=add]',{timeout:30000});
+    ok(/Replaces loaded day/.test(await p.textContent('.ptbl:not(.uptbl)')),'a day with a real planning upload still says "Replaces loaded day"'); await p.click('#modal [data-act=close]'); await p.evaluate(()=>window.__rpNav.show('plan')); }
   // the day of a PDF is its DELIVERY date: this one was ordered on Monday 09.11 but is delivered on Tuesday 10.11
   { const od=path.join(TMP,'order_vs_delivery.pdf'); fs.writeFileSync(od, await checkSheetPdf([{load:String(tue[0][0]),order:'5688001',name:'ORDER DATE TEST BAR',date:'10/11/2026',orderDate:'09/11/2026'}],{}));
     await p.evaluate(()=>window.__rpNav.show('print')); await p.selectOption('#jpDay','D2026-11-09'); await p.setInputFiles('#jpFile',od); await p.waitForFunction(()=>document.getElementById('jpDay').value==='D2026-11-10',null,{timeout:30000});
@@ -498,6 +520,33 @@ const ok=(c,m)=>{ console.log((c?'PASS ':'FAIL ')+m); if(!c) process.exitCode=1;
     // SOP: a heading tab, same format as Delivery Shortages
     await r.click('nav [data-nav=overview]'); await r.click('.subnav [data-tab=dashboards]'); ok((await r.$$eval('.subnav [data-dash]',x=>x.map(e=>e.textContent.trim()))).join('|')==='SOP','v0.13.12: Overview › Dashboards: no predefined dashboards (only the SOP page of the company folder)');
     await r.click('.subnav [data-dash=sop]'); await r.waitForSelector('#sopFrame',{timeout:15000}); { const fr=await (await r.$('#sopFrame')).contentFrame(); ok(/SOP demo page/.test(await fr.textContent('body')) && await r.$('#tab-sop .bi-bar'),'the SOP tab shows Transport-SOP.html from the company folder'); }
+    // v0.13.13: the company name heading opens the balloon of the last reports; the version balloon keeps only version things
+    { await r.setViewportSize({width:1360,height:800}); await r.click('#coName'); await r.waitForSelector('#repPanel:not([hidden])');
+      const rp=await r.evaluate(()=>{ const e=document.getElementById('repPanel'); return {h:e.getBoundingClientRect().height, sc:e.scrollHeight>e.clientHeight+1, heads:[...e.querySelectorAll('.vp-sec>b')].map(x=>x.textContent.trim()), txt:e.textContent, ver:document.getElementById('verPanel').hidden}; });
+      ok(rp.heads[0]==='Master files' && rp.heads[1]==='Planning' && /DIPS Plan/.test(rp.heads.join('|')) && rp.ver,'Reports balloon: opened by the company name, the Planning line comes right after the master files');
+      await r.setViewportSize({width:1280,height:720}); await r.waitForTimeout(150);
+      const rp2=await r.evaluate(()=>{ const e=document.getElementById('repPanel'), b=e.getBoundingClientRect(); return {bot:b.bottom, right:b.right, sc:e.scrollHeight>e.clientHeight+1, iw:innerWidth, ih:innerHeight}; });
+      ok(!rp.sc && !rp2.sc && rp2.bot<=rp2.ih && rp2.right<=rp2.iw && !/\bTag\b/.test(rp.txt),'Reports balloon: fits inside a 1280x720 window with no scrolling and has no tag option ('+Math.round(rp2.bot)+'px)');
+      await r.setViewportSize({width:360,height:700}); await r.waitForTimeout(150);
+      ok(await r.evaluate(()=>{ const b=document.getElementById('repPanel').getBoundingClientRect(); return b.left>=0 && b.right<=innerWidth; }),'Reports balloon: stays inside a narrow window'); await r.setViewportSize({width:1360,height:800});
+      await r.click('#verBtn'); await r.waitForTimeout(100);
+      const vp=await r.evaluate(()=>({rep:document.getElementById('repPanel').hidden, txt:document.getElementById('verPanel').textContent, shown:!document.getElementById('verPanel').hidden}));
+      ok(vp.shown && vp.rep && /Version/.test(vp.txt) && !/DIPS Plan|Products|Uplifts/.test(vp.txt),'Version balloon keeps only version things (no reports list), and closes the reports balloon'); await r.click('#verBtn'); }
+    // v0.13.13: Options › Dashboards: SOP path + dashboards as an HTML file of the company folder or as an embed link, kept in the company file
+    { await r.evaluate(()=>{ window.__TREE.MASTER_DATA['Demo-Board.html']={text:'<!doctype html><html><body><h1 id="dbmark">Invented board page</h1></body></html>'}; });
+      await r.evaluate(()=>window.__rpNav.show('options')); await r.waitForFunction(()=>/found|missing/.test(document.getElementById('optSop').textContent),null,{timeout:10000});
+      ok(/found/.test(await r.textContent('#optSop')) && /Transport-SOP\.html/.test(await r.textContent('#optSop')),'Options › Dashboards shows where the SOP page is loaded from');
+      await r.click('[data-opt=dashaddfile]'); await r.fill('[data-dt="0"]','Board'); await r.fill('[data-du="0"]','../secret.html'); await r.dispatchEvent('[data-du="0"]','input'); await r.click('[data-opt=dashsave]'); await r.waitForTimeout(300);
+      ok(/File name only/.test(await r.textContent('#toast')),'an HTML file path with folders or slashes is refused (file name only)');
+      await r.click('[data-opt=dashadd]'); ok(/File name only/.test(await r.textContent('#toast')) && (await r.$$('[data-dt]')).length===1 && await r.inputValue('[data-du="0"]')==='../secret.html' && await r.inputValue('[data-dt="0"]')==='Board','a bad row stops "+ Add": a message, the list and the other edits are kept');
+      await r.fill('[data-du="0"]','Demo-Board.html'); await r.click('[data-opt=dashsave]'); await r.waitForTimeout(500);
+      await r.click('[data-opt=dashadd]'); await r.fill('[data-dt="1"]','Link board'); await r.fill('[data-du="1"]','<iframe src="https://app.powerbi.com/reportEmbed?reportId=demo-1"></iframe>'); await r.click('[data-opt=dashsave]'); await r.waitForTimeout(500);
+      const cf=await r.evaluate(()=>{ const t=Object.values(window.__TREE.MASTER_DATA).map(v=>v.text||'').find(x=>/"dashboards"/.test(x)); return t?JSON.parse(t).dashboards:null; });
+      ok(cf && cf.length===2 && cf[0].type==='file' && cf[0].path==='Demo-Board.html' && !/Invented board/.test(JSON.stringify(cf)) && !cf[1].type && /powerbi\.com/.test(cf[1].url),'both kinds are saved in the company file (file name only for an HTML file; the page itself is not stored)');
+      await r.click('nav [data-nav=overview]'); await r.click('.subnav [data-tab=dashboards]'); ok((await r.$$eval('.subnav [data-dash]',x=>x.map(e=>e.textContent.trim()))).join('|')==='SOP|Board|Link board','the dashboards of both kinds are listed');
+      await r.click('.subnav [data-dash] >> nth=1'); await r.waitForSelector('#tab-dash iframe.dashfr',{timeout:10000}); { const fr=await (await r.$('#tab-dash iframe.dashfr')).contentFrame(); ok(/Invented board page/.test(await fr.textContent('body')),'an HTML file dashboard opens inside the HUB'); }  }
+      await r.evaluate(()=>window.__rpNav.show('options')); await r.selectOption('[data-dty="1"]','file'); await r.waitForTimeout(200);
+      ok(await r.inputValue('[data-dty="1"]')==='file' && /\.html/.test(await r.getAttribute('[data-du="1"]','placeholder')) && await r.inputValue('[data-du="1"]')==='' && await r.inputValue('[data-dt="0"]')==='Board','changing a dashboard Type redraws the row to fit the type, other rows keep their edits');
     // heading fits every screen size: wraps instead of hiding options
     for(const w of [1500,1000,600,360]){ await r.setViewportSize({width:w,height:800}); await r.waitForTimeout(250);
       const bad=await r.evaluate(()=>{ const hd=document.querySelector('header'); const els=[...document.querySelectorAll('header nav button, header .hbtn, header .savest')].filter(e=>getComputedStyle(e).display!=='none'&&!e.hidden); const m=document.querySelector('main').getBoundingClientRect();
@@ -512,7 +561,7 @@ const ok=(c,m)=>{ console.log((c?'PASS ':'FAIL ')+m); if(!c) process.exitCode=1;
     // saved / unsaved status beside the Save button
     ok(await r.evaluate(()=>{ const a=document.getElementById('saveBtn').getBoundingClientRect(), d=document.getElementById('saveSt').getBoundingClientRect(); return d.left>=a.right-1 && Math.abs((d.top+d.height/2)-(a.top+a.height/2))<6; }) && /green|ok/.test(await r.getAttribute('#saveSt','class')),'a small area beside Save: green when there is nothing to save');
     await r.click('#reportsBtn'); await r.waitForSelector('input[name=fb]'); for(const wd of ['Mon','Tue','Wed','Thu','Fri']) for(const k of ['DIPS_Plan','RES','PROD']) await r.check(`input[value="REPORTS/week_46/${k}_${wd}.xlsx"]`);
-    await r.click('#modal [data-act="m:delivery"]'); await r.check('input[value="REPORTS/week_46/UPLIFTS_Wed_AM.xlsx"]'); await r.click('#fbOk'); await r.waitForSelector('[data-act=add]'); await r.click('[data-act=add]'); await r.waitForTimeout(1200);
+    await r.click('#modal [data-act="m:delivery"]'); await r.check('input[value="REPORTS/week_46/UPLIFTS_Wed_AM.xlsx"]'); await r.click('#fbOk'); await r.waitForSelector('[data-act=add]:visible'); await r.click('[data-act=add]:visible'); await r.waitForTimeout(1200);
     ok(/warn/.test(await r.getAttribute('#saveSt','class')),'loading days and reports = unsaved work: yellow icon');
     await r.click('#openBtn'); await r.waitForSelector('#saveNote'); ok(/Changes not saved/.test(await r.textContent('#saveNote')),'the window of plans also says there are unsaved changes'); await r.click('#modal [data-act=close]');
     await r.click('#saveBtn'); await r.click('#modal [data-act=json]'); await r.waitForTimeout(1200); await r.evaluate(()=>{ const m=document.getElementById('scrim'); m.classList.remove('on'); });
