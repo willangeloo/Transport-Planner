@@ -6,6 +6,29 @@ What changed in each version, grouped as **Features**, **Bug fixes** and **Edits
 
 ## Unreleased
 
+## v0.13.14 — 2026-12-14
+
+Spec 13.14, built on one branch (not the staging flow of 13.13).
+
+### Features
+- **Day box** (Planning, Uplift › Planned days, Resources, Printing, Summary): two weeks at a time, the week number on the left, Mon–Sun across, **↑ / ↓** to move a week (back only to the first week open, forward freely), **All Days**, **One day** / **Multi-days**. The three looks stay (DIPS plan loaded / orders, no DIPS plan / no plan yet). The selection is **shared by the screens**; Planning, Resources and Printing show one day (the most recent selected) and grey out Multi-days, the week numbers and All Days. A week number or All Days selects those days and turns Multi-days on; in Multi-days the last day can't be taken out; back to One day keeps the most recent day.
+- **Uplift › Planned days** and **Summary** show several days at once (with a **Day** column in Uplift; confirm / cancel / restore act on the row's own day).
+- **Summary: Excel-like headings** on every table (sort ▲ / ▼, funnel with the values to tick), as in POD and Uplift; the **Day** columns open the small calendar. The page ✕ clears them.
+- **Files window** (was *Reports*): a fifth box, **Printing**, with **Delivery** and **Uplift**, each split **before organise** (`CHECK_SHEETS/JDE`, `CHECK_SHEETS/UPLIFTS`) and **after organise** (`CHECK_SHEETS/Organised`, `CHECK_SHEETS/UPLIFTS/Organised`). Click a PDF to open it. The window keeps its size when another box is chosen. Files can be dropped on the **📁 Files** button.
+- **Company balloon:** **Planning** line = the working file (click it for the file history); **Master files** opens on click (type, items, last time edited); **Other reports** is a table with **Date · User (tag) · Uploaded · Check** (✓ the most recent of its type in the repository, ✗ a more recent one is there). The details are of the last file uploaded of each type.
+- **User group colours:** the five groups (Dev, Master, Manager, User, Viewer) get their colour on the 127-tile honeycomb in **Options › Customize** (Master and Dev), saved in the company file as `roleColours`. The user button has a border in the group colour.
+
+### Bug fixes
+- **Saving the users list** (Options › Users configuration) no longer drops the bay colours, dashboards and POD customer groups of the company file.
+
+### Edits
+- The **company name** moved under *Transport HUB* and the version, in the small font of the working-file line (the header is no taller); the working-file line moved into the company balloon.
+- The **version balloon** shows version, user and company (no company file).
+- **Open plan** left the header: open a plan from **Files › Saved Plans**. **Reports** is called **Files**.
+- Colours are **per group, not per user**: the per-user colour (`users[].color`, Dev only) is no longer used or saved.
+- **Organised uplift PDFs** are saved in `CHECK_SHEETS/UPLIFTS/Organised` (deliveries stay in `CHECK_SHEETS/Organised`).
+- **Options:** every section and sub-section is folded each time Options is opened; **Files uploaded** is grouped as **Master files** (Customers, Fixed routes, Units per case), **Planning** (DIPS, Products, Resources) and **Delivery Control** (POD outstanding, Uplift).
+
 ## v0.13.13 — 2026-12-14
 
 Spec 13.13. Each feature was built on its own branch, tested together on `staging` and merged into `main` with its own pull request (#29–#38).
