@@ -624,7 +624,7 @@ const ok=(c,m)=>{ console.log((c?'PASS ':'FAIL ')+m); if(!c) process.exitCode=1;
     ok(!e11.length,'no script errors (v0.12.81)'+(e11.length?': '+e11.join(' | '):'')); await c11.close(); }
   // ---------- v0.12.9: the DEV group and the TESTS repository ----------
   { const D6=path.join(TMP,'dev'); fs.cpSync(DEMO,D6,{recursive:true}); const uf=path.join(D6,'MASTER_DATA','users.json'); const uj=JSON.parse(fs.readFileSync(uf,'utf8'));
-    uj.users.push({name:'Dana',role:'DEV',path:uj.users[0].path}); fs.writeFileSync(uf,JSON.stringify(uj,null,2));
+    uj.users.push({name:'Dana',role:'DEV',path:uj.users[0].path}); { const cz=uj.users.find(u=>u.name==='Casey'); if(cz) cz.color='#abcdef'; const vw=uj.users.find(u=>u.role==='VIEWER'); if(vw) vw.color='red;background:url(x)'; } fs.writeFileSync(uf,JSON.stringify(uj,null,2));   /* v0.13.13: a stored colour and a bad one */
     const PC2=path.join(TMP,'pc2'); fs.mkdirSync(PC2,{recursive:true}); fs.copyFileSync(path.join(D6,'REPORTS','week_46','RES_Fri.xlsx'),path.join(PC2,'res_a.xlsx')); fs.copyFileSync(path.join(D6,'REPORTS','week_46','RES_Thu.xlsx'),path.join(PC2,'res_b.xlsx'));
     const c12=await demoContext(b,D6); const r=await c12.newPage(); const e12=[]; r.on('pageerror',e=>e12.push(e.message)); await r.goto('file://'+APP); ok(await enter(r,'Dana'),'Dana (Dev group) is in');
     ok(/Dev/.test(await r.textContent('#userBtn')) || await r.evaluate(()=>document.body.dataset.role==='DEV'),'the role of Dana is DEV');
@@ -677,9 +677,39 @@ const ok=(c,m)=>{ console.log((c?'PASS ':'FAIL ')+m); if(!c) process.exitCode=1;
     await m.click('nav [data-tab=options]'); await m.waitForSelector('#opt-users [data-ua^="role:"]');
     const ix=await m.evaluate(()=>{ const f=n=>[...document.querySelectorAll('[data-ua^="name:"]')].findIndex(i=>i.value===n); return {casey:f('Casey'), dana:f('Dana')}; });
     ok((await m.$$eval(`[data-ua="role:${ix.casey}"] option`,o=>o.map(x=>x.textContent))).includes('Dev') && await m.isDisabled(`[data-ua="role:${ix.dana}"]`),'Master: can assign the Dev group; the role of a Dev user is locked');
+    { const cu=n=>m.evaluate(n=>{ const e=Object.entries(window.__TREE.MASTER_DATA).find(([k,v])=>/\.json$/.test(k)&&v.text&&/"users"/.test(v.text)); const x=JSON.parse(e[1].text).users.find(u=>u.name===n); return x?(x.color||''):null; },n);
+      await m.fill(`[data-ua="name:${ix.casey}"]`,'Casey2'); await m.click('#opt-users [data-act=save]'); await m.waitForTimeout(800);
+      ok(await cu('Casey2')==='#abcdef' && await cu('Casey')===null,'v0.13.13: a non-Dev save keeps the stored colours, even when a user is renamed (Casey → Casey2)');
+      ok(await m.evaluate(()=>!Object.values(window.__TREE.MASTER_DATA).some(v=>/url\(x\)/.test(v.text||''))),'v0.13.13: a bad colour in the company file is dropped (never written back)');
+      await m.click('nav [data-tab=options]'); await m.waitForSelector('#opt-users [data-ua^="role:"]');
+      const i2=await m.evaluate(()=>[...document.querySelectorAll('[data-ua^="name:"]')].findIndex(i=>i.value==='Casey2')); await m.fill(`[data-ua="name:${i2}"]`,'Casey'); await m.click('#opt-users [data-act=save]'); await m.waitForTimeout(800);
+      ok(await cu('Casey')==='#abcdef','… and renamed back, the colour is still there'); }
+    await m.click('nav [data-tab=options]'); await m.waitForSelector('#opt-users [data-ua^="role:"]');
+    ix.casey=await m.evaluate(()=>[...document.querySelectorAll('[data-ua^="name:"]')].findIndex(i=>i.value==='Casey'));
     await m.selectOption(`[data-ua="role:${ix.casey}"]`,'DEV'); await m.click('#opt-users [data-act=save]'); await m.waitForTimeout(800);
     ok(await m.evaluate(()=>Object.entries(window.__TREE.MASTER_DATA).some(([k,v])=>/\.json$/.test(k)&&/"name": "Casey",\s*"role": "DEV"/.test(v.text||''))),'Master: Casey is now in the Dev group (saved in users.json)');
-    await c13.close(); }
+    ok(!(await m.$('#opt-users input[type=color]')),'v0.13.13: Master: no colour picker for user icons (Dev only)');
+    await c13.close();
+    { const c14=await demoContext(b,D6); const dv=await c14.newPage(); await dv.goto('file://'+APP); ok(await enter(dv,'Dana'),'Dana (Dev) is in');
+      await dv.click('nav [data-tab=options]'); await dv.waitForSelector('#opt-users [data-ua^="role:"]');
+      ok(await dv.$$eval('#opt-users input[type=color]',x=>x.length>0),'v0.13.13: Dev: Options › users has a colour picker for each user');
+      const ix=await dv.evaluate(()=>[...document.querySelectorAll('[data-ua^="name:"]')].findIndex(i=>i.value==='Dana'));
+      await dv.$eval(`[data-ua="color:${ix}"]`,e=>{ e.value='#12ab34'; e.dispatchEvent(new Event('input',{bubbles:true})); });
+      await dv.click('#opt-users [data-act=save]'); await dv.waitForTimeout(800);
+      ok(await dv.evaluate(()=>Object.entries(window.__TREE.MASTER_DATA).some(([k,v])=>/\.json$/.test(k)&&/"color": "#12ab34"/.test(v.text||''))),'v0.13.13: Dev: the colour of a user is saved in the company file (optional key "color")');
+      ok(/rgb\(18, 171, 52\)/.test(await dv.$eval('#userBtn span',e=>getComputedStyle(e).color)),'v0.13.13: the user icon takes the chosen colour');
+      const dcol=()=>dv.evaluate(()=>{ const e=Object.entries(window.__TREE.MASTER_DATA).find(([k,v])=>/\.json$/.test(k)&&v.text&&/"users"/.test(v.text)); const x=JSON.parse(e[1].text).users.find(u=>u.name==='Dana'); return x?(x.color||''):null; });
+      const reopen=async()=>{ await dv.click('nav [data-tab=home]').catch(()=>{}); await dv.click('nav [data-tab=options]'); await dv.waitForSelector('#opt-users [data-ua^="role:"]'); return dv.evaluate(()=>[...document.querySelectorAll('[data-ua^="name:"]')].findIndex(i=>i.value==='Dana')); };
+      let i3=await reopen(); ok(await dv.$(`[data-act="cr:${i3}"]`)!==null,'v0.13.13: Dev: a user with a colour has a Reset (group colour) button');
+      await dv.click(`[data-act="cr:${i3}"]`); await dv.click('#opt-users [data-act=save]'); await dv.waitForTimeout(800);
+      ok(await dcol()==='' && /rgb\(124, 58, 237\)/.test(await dv.$eval('#userBtn span',e=>getComputedStyle(e).color)),'v0.13.13: Dev: Reset goes back to the group colour (key removed from the company file)');
+      i3=await reopen(); await dv.$eval(`[data-ua="color:${i3}"]`,e=>{ e.value='#7c3aed'; e.dispatchEvent(new Event('input',{bubbles:true})); }); await dv.click('#opt-users [data-act=save]'); await dv.waitForTimeout(800);
+      ok(await dcol()==='','v0.13.13: a colour equal to the group colour is not stored (it follows role changes)');
+      await dv.evaluate(()=>__rpGate.picker()); await dv.waitForSelector('#modal [data-act^="u:"]');
+      const grp=await dv.evaluate(()=>[...document.querySelectorAll('#modal .mb > div')].map(d=>({l:(d.querySelector('label')||{}).textContent,c:[...d.querySelectorAll('[data-act^="u:"]')].filter(b=>!/Casey/.test(b.textContent)).map(b=>b.style.color),i:[...d.querySelectorAll('[data-act^="u:"]')].every(b=>/👤/.test(b.textContent))})).filter(g=>g.c.length));
+      ok(grp.length>=3 && grp.every(g=>g.i && new Set(g.c).size===1) && new Set(grp.map(g=>g.c[0])).size===grp.length,'v0.13.13: start window: the icon stays and each group has its own default colour ('+grp.map(g=>g.l).join(', ')+')');
+      ok(grp.some(g=>/Viewer/.test(g.l)),'v0.13.13: a bad colour in the company file is dropped: the Viewer shows the group colour like the others');
+      await c14.close(); } }
   // ---------- v0.13.0: Transport HUB — application review (rename, toolbar, Google Maps, same driver, products, EMO, processes) ----------
   { const D7=path.join(TMP,'review'); fs.cpSync(DEMO,D7,{recursive:true});
     { const f=path.join(D7,'REPORTS','week_46','RES_Wed.xlsx'); const wb=XLSX.readFile(f); const n=wb.SheetNames[0]; const rows=XLSX.utils.sheet_to_json(wb.Sheets[n],{header:1}); rows[2][2]=rows[1][2]; wb.Sheets[n]=XLSX.utils.aoa_to_sheet(rows); XLSX.writeFile(wb,f); }   // BAY 01 and BAY 02 with the same driver
@@ -738,6 +768,14 @@ const ok=(c,m)=>{ console.log((c?'PASS ':'FAIL ')+m); if(!c) process.exitCode=1;
     await r.uncheck('#pRoutes .route .rhead [data-act=tickroute] >> nth=0'); ok(await r.isDisabled('#hMove'),'… and clears them');
     { const t0=await r.$eval('.drop .flag[data-dkswap] >> nth=0',e=>e.textContent.trim()); await r.$eval('.drop .flag[data-dkswap] >> nth=0',e=>e.click()); await r.waitForTimeout(300); const t1=await r.$eval('.drop .flag[data-dkswap] >> nth=0',e=>e.textContent.trim());
       ok(/swapped/.test(await r.textContent('#toast')) && t0!==t1 && ['P&W','Check Sheet'].includes(t1),`Planning: clicking the docket tag swaps it (${t0} → ${t1})`); }
+    // v0.13.13: the docket tag works on every screen (one handler for the whole page); the user tag has no icon and carries the user's colour
+    await r.evaluate(()=>window.__rpNav.show('report')); await r.waitForSelector('#tab-report [data-dk]');
+    { const t0=await r.$eval('#tab-report [data-dk] >> nth=0',e=>e.textContent.trim()); await r.evaluate(()=>{ document.getElementById('toast').textContent=''; }); await r.$eval('#tab-report [data-dk] >> nth=0',e=>e.click()); await r.waitForTimeout(400);
+      const msg=await r.textContent('#toast'); ok(/swapped/.test(msg) && msg.includes(t0==='P&W'?'Check Sheet':'P&W'),`v0.13.13: Summary: clicking a docket tag changes the docket type (${t0} → ${/Check Sheet/.test(msg)?'Check Sheet':'P&W'})`);
+      const o2=await r.evaluate(()=>{ const e=document.querySelector('#tab-report [data-dk]'); const uid=e.dataset.dk, before=e.textContent.trim(); document.getElementById('toast').textContent=''; const b=document.createElement('span'); b.className='flag dk-pw'; b.dataset.dk=uid; b.textContent='x'; document.body.appendChild(b); b.click(); b.remove(); return {before, msg:document.getElementById('toast').textContent}; });
+      ok(/swapped/.test(o2.msg) && !/No change/.test(o2.msg) && o2.msg.includes(o2.before==='P&W'?'Check Sheet':'P&W'),'v0.13.13: a docket tag on any other screen is handled by the same page-wide click handler (changes the type)'); }
+    ok(await r.$$eval('#tab-report .byflag',x=>x.length>0 && x.every(e=>!/👤/.test(e.textContent) && e.dataset.utag===e.textContent.trim() && /color/.test(e.getAttribute('style')))),'v0.13.13: the user tag in the Summary list shows the name only (no icon), in the user colour');
+    await r.evaluate(()=>window.__rpNav.show('plan'));
     // the kind of a report can be changed when it is loaded; the planner says if the file fits
     await r.click('#reportsBtn'); await r.waitForSelector('input[name=fb]'); await r.check('input[value="REPORTS/week_46/PROD_Thu.xlsx"]'); await r.click('#fbOk'); await r.waitForSelector('select.kindsel');
     ok(await r.$eval('select.kindsel',e=>e.value)==='prod','a Products report with Ship To and Ln Ty columns is identified as Products (not as an uplift report)');

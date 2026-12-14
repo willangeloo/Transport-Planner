@@ -36,6 +36,10 @@ What changed in each version, grouped as **Features**, **Bug fixes** and **Edits
 - **Traffic light:** each lamp now uses the features of the heading: green = refresh the repository (the other lamps turn on if needed), yellow = **💾 Save**, red = **⤒ Open plan**, red + yellow = the three ways (keep working, load the most recent plan, save as needs review), which now also offers **Open another plan…**.
 - **Red light per environment:** only plans of the same environment (MAIN or TESTS) turn the light red. Saving the plan in the other environment is a new plan there, never tagged *needs review*; in the Dev save window the current environment is the main button and the other says it switches you. **Save as** (another folder) keeps the environment.
 - **Reset:** the Reset of the Allow access window resets straight away (no second click); the Reset of the heading still asks first.
+- **User tag:** the tag with a user's name (Summary, history lists, Saved by) no longer shows the 👤 icon. It has the colour of the user's icon. The start window (Who is planning?) keeps the icon and each group (Dev, Master, Manager, User, Viewer) has its own colour.
+- **User colours:** a Dev user can choose the colour of each user in Options › Users (new *Colour* column). It is saved in the company file (optional `color` key; old company files still open).
+- **Docket type tag:** one page-wide handler now covers every docket tag (any screen that shows one), so clicking it changes the docket type (same rules as before: Viewers can't, and the change is logged).
+- **User colours:** a colour equal to the group colour is not stored, so it follows role changes; Dev has a *Reset* button per user to go back to the group colour. Renaming a user keeps the colour.
 
 ## v0.13.12 — 2026-12-08
 
