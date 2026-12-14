@@ -22,7 +22,7 @@
 Run from `tests/`:
 - Test setup: `npm i --no-save leaflet xlsx pdfjs-dist pdf-lib` (the checks run offline against local packages). Delete any local `playwright` afterwards: use the one preinstalled in the container (`export NODE_PATH=/opt/node22/lib/node_modules`), and never run `playwright install`.
 - All checks: `export NODE_PATH=/opt/node22/lib/node_modules && node run.js` (**about 15 min**). Or run `folder.js`, `features.js` and `demo/walkthrough.js` separately. Run long suites in the background.
-- Last known results: all pass (524 checks at v0.13.12, 2026-12-08).
+- Last known results: all pass (785 checks at v0.13.13, 2026-12-14).
 - `npm run screenshots` regenerates `docs/img` (it also runs the walkthrough). `npm run demo` rebuilds the demo month.
 - To try the app by hand: open `Route Planner.html` in Chrome/Edge and pick `demo/Route_planning` (see `demo/README.md`).
 
