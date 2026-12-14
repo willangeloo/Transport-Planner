@@ -1179,8 +1179,9 @@ const ok=(c,m)=>{ console.log((c?'PASS ':'FAIL ')+m); if(!c) process.exitCode=1;
     { const edit=async nm=>{ await r.evaluate(s=>__rpUndo.editCust(s),A.ship); await r.waitForSelector('#eName'); await r.fill('#eName',nm); await r.dispatchEvent('#eName','input'); await r.click('#modal [data-act=ok]'); await r.waitForTimeout(300); return (await last()).id; };
       const c1=await edit('UNDO TEST NAME A'), c2=await edit('UNDO TEST NAME B');
       await undo(c2); ok(!!(await r.$('#undoPrev')) && /the details before this edit/.test(await r.textContent('#undoPrev')),'customer edited twice: Undo of the second edit asks previous or original'); await r.click('#undoPrev'); await r.waitForTimeout(300);
-      await summary(); ok(/UNDO TEST NAME A/.test(await r.textContent('[data-sec=cust]')) && await navN()==='1','… previous status: the first edit stays');
-      await undo(c1); ok(!(await modalOn()) && await navN()==='0' && !(await r.$('[data-sec=cust]')),'… undoing the first edit: no question, back to the master file'); }
+      /* staging: customer changes show in the Summary for Dev users only (Alex is a Master), so the log is checked */ const custLive=()=>r.evaluate(()=>window.__rpUndo.log().filter(e=>e.type==='cust'&&!e.undone).map(e=>JSON.stringify(e)));
+      { const l=await custLive(); ok(l.length===1 && /UNDO TEST NAME A/.test(l[0]),'… previous status: the first edit stays'); }
+      await undo(c1); ok(!(await modalOn()) && (await custLive()).length===0,'… undoing the first edit: no question, back to the master file'); }
     // 8. defer then allocate on the other day: undoing the deferral also undoes the allocation (listed first)
     { await plan(); await tickA(); await r.click('#hDefer'); await r.waitForSelector('#dCal'); await r.click('#dCal [data-d="2026-11-13"]'); await r.click('#dOk'); await r.waitForTimeout(300); const df=(await last()).id;
       await r.selectOption('#pDay','D2026-11-13'); await r.click('#expAll'); const kd=await r.$eval(`.route.deferred .drop[data-k$="|${A.ship}|"]`,e=>e.dataset.k); await r.check(`.drop[data-k="${kd}"] [data-act=tick]`); await r.click('#hMove'); await r.waitForSelector('#mTo');
