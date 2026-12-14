@@ -636,6 +636,12 @@ const ok=(c,m)=>{ console.log((c?'PASS ':'FAIL ')+m); if(!c) process.exitCode=1;
       ok(!e10.length,'no script errors (uplift attempts)'+(e10.length?': '+e10.join(' | '):'')); await c10.close(); }
   // ---------- v0.12.81: SOP tab, responsive heading, clear-filter buttons, saved / unsaved status ----------
   { const D5=path.join(TMP,'sop'); fs.cpSync(DEMO,D5,{recursive:true}); fs.writeFileSync(path.join(D5,'MASTER_DATA','Transport-SOP.html'),'<!doctype html><html><body><h1 id="sopmark">SOP demo page</h1></body></html>');
+    { const cb=await demoContext(b,DEMO); const q=await cb.newPage(); await q.goto('file://'+APP); ok(await enter(q,'Alex'),'Alex is in (company balloon)');   /* v0.13.14: the User and Check columns of the company balloon */
+      await q.click('#reportsBtn'); await q.waitForSelector('input[name=fb]'); await q.check('input[value="REPORTS/week_46/DIPS_Plan_Mon.xlsx"]'); await q.click('#fbOk'); await q.waitForSelector('[data-act=add]'); await q.click('[data-act=add]'); await q.waitForTimeout(500);
+      await q.click('#coName'); await q.waitForSelector('#repPanel:not([hidden])'); await q.waitForFunction(()=>!/…/.test(document.getElementById('repPanel').textContent),null,{timeout:10000}).catch(()=>{});
+      ok(await q.$$eval('#repPanel tbody tr',x=>x.filter(t=>/DIPS Plan/.test(t.textContent)).some(t=>t.querySelector('.utag') && /Alex/.test(t.textContent))),'v0.13.14: the User column shows the user tag (in the group colour)');
+      ok(await q.$$eval('#repPanel tbody tr',x=>x.filter(t=>/DIPS Plan/.test(t.textContent)).some(t=>t.querySelector('.rp-ok, .rp-no'))),'v0.13.14: the Check column compares the report with the newest of its type in the repository (✓ / ✗)');
+      await cb.close(); }
     const c11=await demoContext(b,D5); const r=await c11.newPage(); const e11=[]; r.on('pageerror',e=>e11.push(e.message)); await r.goto('file://'+APP); ok(await enter(r,'Alex'),'Alex is in (v0.12.81)'); await r.clock.setFixedTime(new Date('2026-11-11T07:30:00'));
     // SOP: a heading tab, same format as Delivery Shortages
     await r.click('nav [data-nav=overview]'); await r.click('.subnav [data-tab=dashboards]'); ok((await r.$$eval('.subnav [data-dash]',x=>x.map(e=>e.textContent.trim()))).join('|')==='SOP','v0.13.12: Overview › Dashboards: no predefined dashboards (only the SOP page of the company folder)');
@@ -645,9 +651,7 @@ const ok=(c,m)=>{ console.log((c?'PASS ':'FAIL ')+m); if(!c) process.exitCode=1;
       const rp=await r.evaluate(()=>{ const e=document.getElementById('repPanel'); return {h:e.getBoundingClientRect().height, sc:e.scrollHeight>e.clientHeight+1, heads:[...e.querySelectorAll('.vp-sec>b')].map(x=>x.textContent.trim()), txt:e.textContent, ver:document.getElementById('verPanel').hidden}; });
       ok(rp.heads[0]==='Planning' && rp.ver && /^(Saved|Opened|Uploaded|Working file)/.test(await lineTxt(r)),'v0.13.14: company balloon: opened by the company name (under the version); the working file is its Planning line');
       ok(await r.$eval('#repPanel thead tr',e=>[...e.children].map(c=>c.textContent.trim()).join('|'))==='Other reports|Date|User|Uploaded|Check' && await r.$$eval('#repPanel tbody tr th',x=>x.map(e=>e.textContent.trim()).filter(t=>/^(DIPS Plan|Products|Resources|Uplifts|PODs)$/.test(t)).length)===5,'v0.13.14: Other reports: bold sub-title with the columns Date, User, Uploaded, Check on the same line; one row per report');
-      ok(await r.$$eval('#repPanel tbody tr',x=>x.filter(t=>/DIPS Plan/.test(t.textContent)).some(t=>t.querySelector('.utag'))),'v0.13.14: the User column shows the user tag (in the group colour)');
-      await r.waitForFunction(()=>!/…/.test(document.getElementById('repPanel').textContent),null,{timeout:10000}).catch(()=>{});
-      ok(await r.$$eval('#repPanel .rp-ck .rp-ok, #repPanel .rp-ck .rp-no',x=>x.length)>0,'v0.13.14: the Check column compares each report with the newest of its type in the repository (✓ / ✗)');
+
       ok(!(await r.$('#repPanel .rp-tbl th')) || !(/Master File Type/.test(await r.textContent('#repPanel'))),'v0.13.14: Master files starts folded'); await r.click('#rpMd');
       ok(/Master File Type[\s\S]*Last time edited/.test(await r.textContent('#repPanel')) && /Customers[\s\S]*Fixed routes[\s\S]*Units per case/.test(await r.textContent('#repPanel')),'v0.13.14: clicking Master files shows each master file type and when it was last edited'); await r.click('#rpMd');
       await r.setViewportSize({width:1280,height:720}); await r.waitForTimeout(150);
