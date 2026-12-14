@@ -1278,8 +1278,9 @@ const ok=(c,m)=>{ console.log((c?'PASS ':'FAIL ')+m); if(!c) process.exitCode=1;
       ok(/both/.test(await r.getAttribute('#saveSt','class')),'merge set-up: a more recent plan and a change not saved (red + yellow)');
       await r.click('#saveSt'); await r.waitForSelector('#modal [data-act=load]'); await r.click('#modal [data-act=load]'); await r.waitForSelector('#modal [data-act=ok]');
       await Promise.all([r.waitForEvent('load',{timeout:15000}).catch(()=>null), r.click('#modal [data-act=ok]')]); await enter(r,'Dana');
-      await r.click('nav [data-tab=report]'); await r.waitForTimeout(300); const L=await lay();
-      ok(/warn|both/.test(await r.getAttribute('#saveSt','class')) && L.includes('new:defer') && L.includes('saved:defer') && await r.$$eval('#rBody [data-part=new][data-sec=defer] tbody tr',x=>x.length)===2,'after the merge: my change not saved is under Not saved (In + Out), the changes of the plan under Saved ('+L.join(' ')+')'); }
+      await r.click('nav [data-tab=report]'); await r.waitForTimeout(300); await r.click('#dbRep [data-dball]'); await r.waitForTimeout(300); const L=await lay();   /* the reload opens the Summary on one day: pick All days again (the Out row is on Mon) */
+      const lt=await r.getAttribute('#saveSt','class'), nr=await r.$$eval('#rBody [data-part=new][data-sec=defer] tbody tr',x=>x.length);
+      ok(/warn|both/.test(lt) && L.includes('new:defer') && L.includes('saved:defer') && nr===2,'after the merge: my change not saved is under Not saved (In + Out), the changes of the plan under Saved ('+L.join(' ')+'; light '+lt+', '+nr+' rows)'); }
     ok(!e13.length,'no script errors (Summary)'+(e13.length?': '+e13.join(' | '):'')); await c13.close(); }
   ok(!errs.length,'no script errors'+(errs.length?': '+errs.join(' | '):''));
   await b.close();
