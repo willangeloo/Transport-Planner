@@ -1,7 +1,7 @@
 // Full-feature walkthrough on the DEMO folder (made-up data). It is both the regression test for every feature
 // and the source of the screenshots in docs/img (run on the small one-week data set from make-demo.js; npm run screenshots). The published demo plans are made by make-plans.js.
 // Usage: node walkthrough.js [app.html] [demoFolder] [screenshotFolder]
-const {chromium}=require('playwright'); const fs=require('fs'); const path=require('path');
+const {chromium}=require('playwright'); const fs=require('fs'); const path=require('path'); const {optOpen, lineTxt, openPlans}=require('../lib/harness');
 const APP=path.resolve(process.argv[2]||path.join(__dirname,'..','..','Route Planner.html'));
 const DEMO=path.resolve(process.argv[3]||path.join(__dirname,'..','..','demo','Route_planning'));
 const IMG=process.argv[4]===undefined?path.join(__dirname,'..','..','docs','img'):(process.argv[4]?path.resolve(process.argv[4]):null);
@@ -93,7 +93,16 @@ let fails=0, n=0; const ok=(c,m)=>{ console.log((c?'PASS ':'FAIL ')+m); if(!c){ 
 
   // the Reports window: Master Data | Planning Data (by week) | Saved Plans (by week)
   { await p.click('#reportsBtn'); await p.waitForSelector('.fbmain'); const labels=async()=>p.$$eval('#modal .mb > div > label:not(.upbtn)',x=>x.map(e=>e.textContent.replace(/\s+/g,' ').trim()));
-    ok((await p.$$eval('.fbmain .fbtab',x=>x.map(e=>e.textContent.trim()))).join('|')==='Master Data|Planning Data|Delivery Control|Saved Plans','Reports: four main groups on top (Master Data, Planning Data, Delivery Control, Saved Plans)');
+    ok((await p.$$eval('.fbmain .fbtab',x=>x.map(e=>e.textContent.trim()))).join('|')==='Master Data|Planning Data|Delivery Control|Printing|Saved Plans','v0.13.14: Files: five main groups on top (Master Data, Planning Data, Delivery Control, Printing, Saved Plans)');
+    ok(/· Files/.test(await p.textContent('#modal h2')) && /Files/.test(await p.textContent('#reportsBtn')) && !(await p.$('#openBtn')),'v0.13.14: the Reports button and window are called Files; no Open plan button in the header');
+    { const h0=await p.evaluate(()=>{ const r=document.querySelector('#modal').getBoundingClientRect(); return [Math.round(r.width),Math.round(r.height)]; });
+      await p.click('#modal [data-act="m:print"]'); await p.waitForSelector('#modal .fbsec');
+      ok((await p.$$eval('#modal .fbsec h3',x=>x.map(e=>e.textContent.replace(/\s+/g,' ').trim()))).join('|')==='🖨 Delivery|↩ Uplift' && (await p.$$eval('#modal .fbsec label',x=>x.map(e=>e.textContent.split(' ')[0]))).join('|')==='Before|After|Before|After','v0.13.14: Files › Printing: Delivery and Uplift, each split before / after organise');
+      const h1=await p.evaluate(()=>{ const r=document.querySelector('#modal').getBoundingClientRect(); return [Math.round(r.width),Math.round(r.height)]; });
+      ok(h0.join('x')===h1.join('x'),'v0.13.14: the Files window keeps its size when another box is chosen ('+h0.join('x')+' / '+h1.join('x')+')');
+      ok(await p.$$eval('#modal [data-pdf]',x=>x.length)>0 && !(await p.isVisible('#fbOk')),'v0.13.14: Printing lists the check sheet PDFs of the repository (no import button)');
+      const [pop]=await Promise.all([p.waitForEvent('popup',{timeout:5000}).catch(()=>null), p.click('#modal [data-pdf] >> nth=0')]); ok(!!pop,'v0.13.14: clicking a PDF opens it'); if(pop) await pop.close().catch(()=>{});
+      await p.click('#modal [data-act="m:data"]'); }
     ok(/Week 46/.test(await p.textContent('#modal .chips')) && (await labels()).join('|')==='📋 DIPS Plan|📦 Products|🚚 Resources','Planning Data: grouped by weeks; sections DIPS Plan, Products, Resources (v0.13.10 order)');
     ok((await p.$$eval('#modal .fbhead span',x=>x.map(e=>e.textContent.trim()).filter(Boolean))).slice(0,7).join('|')==='Date|User|Repo path|Tag|File name|Saved|Size' && await p.evaluate(()=>document.getElementById('modal').getBoundingClientRect().width>1000),'Reports window: wide, with the columns Date, User, Repo path, Tag, File name, Saved and Size');
     await p.click('#modal [data-act="m:delivery"]'); ok((await labels()).join('|')==='↩ Uplifts outstanding|✍ POD outstanding' && await p.$$eval('#modal .fbrow input[disabled]',x=>x.length)===0,'Delivery Control: sections Uplifts and POD — both can be imported');
@@ -205,29 +214,34 @@ let fails=0, n=0; const ok=(c,m)=>{ console.log((c?'PASS ':'FAIL ')+m); if(!c){ 
   await openSec('dock','saved'); await p.fill('#dkFind',monOrder); await p.click('#dkGo'); await p.click('#dkNew [data-dkv=PW]'); await p.click('#dkOk');
   ok((await p.textContent('[data-sec=dock]')).includes(monOrder),`docket of order ${monOrder} changed to Pink & White from the report`);
   // sort by customer (click the heading)
-  await openSec('move'); await p.click('[data-sec=move] th[data-sort="move:1"]'); const names=await p.$$eval('[data-sec=move] tbody tr td:nth-child(2) b',x=>x.map(e=>e.textContent));
-  ok(names.join('|')===[...names].sort((a,b)=>a.localeCompare(b,'en',{sensitivity:'base'})).join('|'),'clicking a heading sorts the section A→Z');
+  await openSec('move'); await p.click('[data-sec=move] [data-xfs][data-xfk="c1"] >> nth=0'); const names=await p.$eval('[data-sec=move]',c=>[...c.querySelectorAll('tbody tr td:nth-child(2) b')].map(e=>e.textContent));
+  ok(names.length>1 && names.join('|')===[...names].sort((a,b)=>a.localeCompare(b,'en',{sensitivity:'base'})).join('|') && /▲/.test(await p.textContent('[data-sec=move] th.xf-on')),'v0.13.14: Summary: clicking a heading sorts the section A→Z (Excel-like heading, ▲ on the sorted column)');
+  { await p.click('[data-sec=move] [data-xff][data-xfk="c1"] >> nth=0'); await p.waitForSelector('#xfPop .xf-list'); const v=await p.$$eval('#xfPop .xf-list input',x=>x.map(e=>e.value));
+    await p.click('#xfPop [data-xfall]'); await p.check(`#xfPop .xf-list input[value="${v[0].replace(/"/g,'\\"')}"]`); await p.click('#xfPop [data-xfa=ok]');
+    const n2=await p.$eval('[data-sec=move]',c=>[...c.querySelectorAll('tbody tr td:nth-child(2) b')].map(e=>e.textContent)); ok(v.length>1 && n2.length>=1 && n2.every(t=>v[0].startsWith(t)),'v0.13.14: Summary: the funnel of a column filters it to the values ticked ('+v[0]+')');
+    await p.click('[data-sec=move] [data-xff][data-xfk="c0"] >> nth=0'); ok(!!(await p.$('#xfPop .mc-grid')),'v0.13.14: Summary: the Day column filter is the small calendar'); await p.click('#xfPop [data-mca=cancel]');
+    await p.click('[data-sec=move] [data-xff][data-xfk="c1"] >> nth=0'); await p.click('#xfPop [data-xfa=clear]'); }
   ok(await p.$$eval('#rBody table:not([data-tbl=pend]):not([data-tbl=uplr]) tbody tr',rs=>rs.length>0 && rs.every(r=>/Alex/.test(r.textContent) && !/👤/.test(r.textContent))),'every change in the report shows who made it (Alex tag, no icon) in the Logged column');
   await shot('report-after');
   const [dl]=await Promise.all([p.waitForEvent('download'), p.click('#xlsBtn')]); ok(/Route changes .*\.xlsx$/.test(dl.suggestedFilename()),'full report exported to Excel: '+dl.suggestedFilename());
 
   // 11. CUSTOMIZE — theme (everyone) and bay colours (Master); route names moved to the Resources tab
-  ok(await p.isVisible('nav [data-tab=options]'),'Options tab visible'); await p.click('nav [data-tab=options]'); ok(await p.isVisible('#opt-customize') && await p.isVisible('#opt-users') && await p.isVisible('#opt-files'),'Options: Customize, Users (Master) and Files loaded sections'); ok(!!(await p.$('.thopt.on[data-theme=system]')),'the default theme is “Same as the browser”'); ok((await p.$$eval('#tab-options .card',x=>x.map(e=>e.id))).slice(-1)[0]==='opt-theme' && await p.$eval('#opt-theme',e=>!!e.querySelector('.thopt')),'Options: the Theme section is the last one');
+  ok(await p.isVisible('nav [data-tab=options]'),'Options tab visible'); await p.click('nav [data-tab=options]'); await optOpen(p); ok(await p.isVisible('#opt-customize') && await p.isVisible('#opt-users') && await p.isVisible('#opt-files'),'Options: Customize, Users (Master) and Files loaded sections'); ok(!!(await p.$('.thopt.on[data-theme=system]')),'the default theme is “Same as the browser”'); ok((await p.$$eval('#tab-options .card',x=>x.map(e=>e.id))).slice(-1)[0]==='opt-theme' && await p.$eval('#opt-theme',e=>!!e.querySelector('.thopt')),'Options: the Theme section is the last one');
   // DELIVERY SHORTAGES: the Power BI report embedded; its link is kept in users.json (set once by a Master)
   { await p.evaluate(()=>window.__rpNav.show('shortages')); ok(/not set up yet/.test(await p.textContent('#tab-shortages')) && await p.isVisible('#biNew'),'Delivery Shortages tab: a Master can set the report link');
     await p.fill('#biNew','https://evil.example.com/report'); await p.click('#biSave'); await p.waitForTimeout(300); ok(!(await p.$('#biFrame')) && /not a Power BI/.test(await p.textContent('#toast')),'only powerbi.com links are accepted');
     const code='<iframe title="IRLDeliveryShortages" width="1140" height="541.25" src="https://app.powerbi.com/reportEmbed?reportId=00000000-0000-0000-0000-000000000000&amp;autoAuth=true&ctid=11111111-1111-1111-1111-111111111111" frameborder="0" allowFullScreen="true"></iframe>';
     await p.fill('#biNew',code); await p.click('#biSave'); await p.waitForSelector('#biFrame');
     ok((await p.getAttribute('#biFrame','src'))==='https://app.powerbi.com/reportEmbed?reportId=00000000-0000-0000-0000-000000000000&autoAuth=true&ctid=11111111-1111-1111-1111-111111111111' && await p.evaluate(()=>(()=>{const m=window.__TREE.MASTER_DATA;const k=Object.keys(m).find(k=>/\.json$/i.test(k)&&/"users"\s*:\s*\[/.test(m[k].text||''));return JSON.parse(m[k].text);})().deliveryShortagesUrl.startsWith('https://app.powerbi.com/reportEmbed')),'the embed code is accepted: the report is embedded and its link saved in users.json');
-    await shot('delivery-shortages'); await p.click('nav [data-tab=options]'); }
+    await shot('delivery-shortages'); await p.click('nav [data-tab=options]'); await optOpen(p); }
   await p.click('[data-cubay="BAY 01"]'); await p.click('svg.honey polygon >> nth=40'); await p.click('[data-opt=cusave]'); await p.waitForTimeout(400); ok(await p.evaluate(()=>!!(()=>{const m=window.__TREE.MASTER_DATA;const k=Object.keys(m).find(k=>/\.json$/i.test(k)&&/"users"\s*:\s*\[/.test(m[k].text||''));return JSON.parse(m[k].text);})().bayColours),'Customize: a bay colour picked on the honeycomb is saved in the company file');
   ok(!(await p.$('#cuDay')) && !(await p.$('input[data-cuname]')),'Customize: the route-names section is gone');
   await p.click('.thopt[data-theme=dark]'); ok(await p.evaluate(()=>document.documentElement.dataset.theme)==='dark','dark theme applied'); await shot('customize-dark');
   await p.evaluate(()=>window.__rpNav.show('plan')); await p.selectOption('#pDay','D2026-11-09'); await shot('plan-dark');
-  await p.click('nav [data-tab=options]'); await p.click('.thopt[data-theme=system]'); ok(await p.evaluate(()=>JSON.parse(localStorage.getItem('routePlannerBeta.v082.prefs')).theme==='system' && document.documentElement.dataset.theme===(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light')),'“Same as the browser” theme follows the browser'); await p.click('.thopt[data-theme=light]'); ok(await p.evaluate(()=>document.documentElement.dataset.theme==='light' && JSON.parse(localStorage.getItem('routePlannerBeta.v082.prefs')).theme==='light'),'light theme back, kept in this browser'); await shot('customize');
+  await p.click('nav [data-tab=options]'); await optOpen(p); await p.click('.thopt[data-theme=system]'); ok(await p.evaluate(()=>JSON.parse(localStorage.getItem('routePlannerBeta.v082.prefs')).theme==='system' && document.documentElement.dataset.theme===(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light')),'“Same as the browser” theme follows the browser'); await p.click('.thopt[data-theme=light]'); ok(await p.evaluate(()=>document.documentElement.dataset.theme==='light' && JSON.parse(localStorage.getItem('routePlannerBeta.v082.prefs')).theme==='light'),'light theme back, kept in this browser'); await shot('customize');
 
   // 11b. RESOURCES — the day's routes as a sheet: rename a route, add a comment
-  await p.evaluate(()=>window.__rpNav.show('res')); await p.click('#rsDays [data-rsday=\"D2026-11-09\"]');
+  await p.evaluate(()=>window.__rpNav.show('res')); await p.click('#rsDays [data-dbday=\"D2026-11-09\"]');
   ok(await p.isVisible('#rsGrid th .rs-star[title="DIPS calculation. not updated after reallocations"]'),'Resources: * on DIPS km / estimated time with the hint');
   const bayCell='#rsGrid td[data-r="0"][data-c="1"]'; await p.click(bayCell); await p.keyboard.type('City Express'); await p.keyboard.press('Enter');
   ok((await p.textContent(bayCell)).trim()==='CITY EXPRESS','Resources: route renamed by typing in the Route / Bay cell');
@@ -260,7 +274,7 @@ let fails=0, n=0; const ok=(c,m)=>{ console.log((c?'PASS ':'FAIL ')+m); if(!c){ 
   // 11d. UPLIFTS and HOME (v0.12.0)
   await p.clock.setFixedTime(new Date('2026-11-11T07:30:00'));   // “today” = Wed 11.11: matches today or later are to confirm
   // Planning › Uplift Control: the matches with Wednesday's deliveries are confirmed in Planned days
-  await p.evaluate(()=>window.__rpNav.show('plan')); await p.evaluate(()=>window.__rpNav.show('upl')); await p.click('[data-ucv=days]'); await p.click('#dbUpl [data-dbwk="2026-11-09"]'); await p.click('#dbUpl [data-dbday="D2026-11-11"]');
+  await p.evaluate(()=>window.__rpNav.show('plan')); await p.evaluate(()=>window.__rpNav.show('upl')); await p.click('[data-ucv=days]'); await p.click('#dbUpl [data-dbday="D2026-11-11"]');
   ok(await p.$$eval('table[data-tbl=upld] .flag.dup',x=>x.length)===6,'Uplift Control › Planned days: Wednesday has 6 deliveries with an uplift to confirm'); await shot('uplift-days');
   await p.click('[data-uc=confall]'); ok(Object.values(await p.evaluate(()=>__rpUpl.plan())).filter(x=>x.date==='2026-11-11'&&!x.manual).length===6,'… “Confirm all”: the 6 are planned (Auto)'); await p.click('[data-ucv=sum]');
   await p.evaluate(()=>window.__rpNav.show('home')); ok(await p.$$eval('.hball:not(.none)',x=>x.length)===5 && /Deferred out/.test(await p.textContent('.hball')) && await p.evaluate(()=>{ const b=[...document.querySelectorAll('.hball')]; return b.length===5 && b.every(x=>Math.abs(x.getBoundingClientRect().width-b[0].getBoundingClientRect().width)<2) && b[1].getBoundingClientRect().top>b[0].getBoundingClientRect().top+20; }),'Home: the five days one above the other, each as wide as the page, with their totals'); await shot('home');
@@ -273,7 +287,7 @@ let fails=0, n=0; const ok=(c,m)=>{ console.log((c?'PASS ':'FAIL ')+m); if(!c){ 
   ok((await p.$$eval('#jpUpFiles tbody tr',x=>x.length))===7,'Printing › Uplift: the uplift dockets PDF (CHECK_SHEETS › UPLIFTS) is matched with the report, docket by docket'); await shot('uplift-dockets');
   await p.click('#jpUpGo'); await p.waitForSelector('#jpUpOut:not([hidden])',{timeout:60000}); await p.waitForTimeout(1500);
   ok(/5 covers and 5 dockets \(5 JDE pages\)/.test(await p.textContent('#jpUpInfo')),'Printing › Uplift: the uplift dockets of Wednesday, a cover per route, the JDE pages in plan order'); await shot('print-uplift');
-  await p.click('[data-jpmode=organise]'); await p.click('nav [data-tab=report]'); await p.click('#dbRep [data-dbwk="2026-11-09"]'); await p.click('#dbRep [data-dbday="D2026-11-11"]'); await p.click('#rKpis [data-fk=upl]'); await p.evaluate(()=>document.querySelector('[data-sec=upl]').scrollIntoView()); await shot('report-uplifts'); await p.click('#rKpis [data-fk=upl]');
+  await p.click('[data-jpmode=organise]'); await p.click('nav [data-tab=report]'); await p.click('#dbRep [data-dbday="D2026-11-11"]'); await p.click('#rKpis [data-fk=upl]'); await p.evaluate(()=>document.querySelector('[data-sec=upl]').scrollIntoView()); await shot('report-uplifts'); await p.click('#rKpis [data-fk=upl]');
   await p.click('#dbRep [data-dball]'); await p.evaluate(()=>window.__rpNav.show('plan'));
 
   // 12. SAVE — straight into PLANS/week_46; then one plan per day of the week
@@ -283,7 +297,7 @@ let fails=0, n=0; const ok=(c,m)=>{ console.log((c?'PASS ':'FAIL ')+m); if(!c){ 
   await at('2026-11-06T16:05:00'); await saveNow();
   let saved=await p.evaluate(()=>Object.keys((window.__TREE.PLANS||{}).week_47||{}));
   ok(saved.includes('2026-11-06_16.05.json'),'v0.13.10: Save wrote the plan into PLANS/week_47 (the week of the last day open, 16.11 - Mon) as yyyy-mm-dd_HH.MM.json: '+saved.join(', '));
-  ok(/Saved: "2026-11-06_16\.05/.test(await p.textContent('#lineage')) && !(await p.textContent('#lineage')).includes('Previous'),'header shows only the current file');
+  ok(/Saved: "2026-11-06_16\.05/.test(await lineTxt(p)) && !(await lineTxt(p)).includes('Previous'),'header shows only the current file');
   await at('2026-11-06T16:07:00'); await p.click('#saveBtn');
   ok(!(await p.isVisible('#shName')) && /Saved by\s*Alex/.test(await modalText()),'Save as / share: “saved by” is the user who is in, not editable');
   await p.click('[data-act=snap]'); await p.waitForTimeout(500); await closeModal();
@@ -302,8 +316,8 @@ let fails=0, n=0; const ok=(c,m)=>{ console.log((c?'PASS ':'FAIL ')+m); if(!c){ 
   await switchTo('Warehouse');
   await p.evaluate(()=>window.__rpNav.show('plan')); await p.click('#expAll');
   ok(!(await p.isVisible('.drop [data-act=move] >> nth=0')) && !(await p.isVisible('#saveBtn')),'Viewer: no move / save');
-  await p.click('nav [data-tab=options]'); ok(/Only Master users can change the colours/.test(await p.textContent('#opt-customize')) && await p.isVisible('.thopt') && !(await p.$('#opt-users')),'Viewer: can pick a theme, cannot change bay colours, no Users section');
-  await p.evaluate(()=>window.__rpNav.show('shortages')); ok(!!(await p.$('#biFrame')) && !(await p.$('#biNew')),'Viewer: sees the embedded Delivery Shortages report (opens with the account signed in to the browser), cannot change the link'); await p.click('nav [data-tab=options]');
+  await p.click('nav [data-tab=options]'); await optOpen(p); ok(/Only Master users can change the colours/.test(await p.textContent('#opt-customize')) && await p.isVisible('.thopt') && !(await p.$('#opt-users')),'Viewer: can pick a theme, cannot change bay colours, no Users section');
+  await p.evaluate(()=>window.__rpNav.show('shortages')); ok(!!(await p.$('#biFrame')) && !(await p.$('#biNew')),'Viewer: sees the embedded Delivery Shortages report (opens with the account signed in to the browser), cannot change the link'); await p.click('nav [data-tab=options]'); await optOpen(p);
   await shot('viewer');
   // Jordan has no folder: the check fails and there is NO way to set it from the start window
   await p.click('#userBtn'); await p.click('#modal [data-act=switch]'); await p.click('#modal [data-act="u:Jordan"]');
@@ -311,17 +325,17 @@ let fails=0, n=0; const ok=(c,m)=>{ console.log((c?'PASS ':'FAIL ')+m); if(!c){ 
   ok(bad.includes('Check failed') && bad.includes('No folder is defined') && bad.includes('Ask a Master') && !(await p.isVisible('#modal [data-act=go]')) && !(await p.isVisible('#pPath')),'Jordan: no folder → blocked, cannot set a folder from the start window'); await shot('folder-check-failed');
   // a Master (inside the planner) sets Jordan's folder, then Jordan can get in
   await p.click('#modal [data-act=back]'); await enter('Alex');
-  await p.click('nav [data-tab=options]'); await p.waitForSelector('#opt-users [data-ua="path:2"]'); await shot('options');
+  await p.click('nav [data-tab=options]'); await optOpen(p); await p.waitForSelector('#opt-users [data-ua="path:2"]'); await shot('options');
   await p.fill('[data-ua="path:2"]','C:\\Users\\jordan\\OneDrive - Demo Transport\\Transport\\Route_planning'); await p.fill('#uaCo','Demo Transport Group'); await shot('master-sets-folder'); await p.click('#opt-users [data-act=save]'); await p.waitForTimeout(300);
   ok((await p.textContent('#coName')).includes('Demo Transport Group') && await p.evaluate(()=>(()=>{const m=window.__TREE.MASTER_DATA;const k=Object.keys(m).find(k=>/\.json$/i.test(k)&&/"users"\s*:\s*\[/.test(m[k].text||''));return JSON.parse(m[k].text);})().company==='Demo Transport Group') && await p.evaluate(()=>!!window.__TREE.MASTER_DATA['Demo Transport Group.json'] && !window.__TREE.MASTER_DATA['users.json'] && !window.__TREE.MASTER_DATA['Demo Transport Ltd.json']),'Master changed the company name: saved in the company file, renamed Demo Transport Group.json');
   ok(await p.evaluate(()=>(()=>{const m=window.__TREE.MASTER_DATA;const k=Object.keys(m).find(k=>/\.json$/i.test(k)&&/"users"\s*:\s*\[/.test(m[k].text||''));return JSON.parse(m[k].text);})().users.find(u=>u.name==='Jordan').path.endsWith('Route_planning')),"Master saved Jordan's folder into the company file");
   await switchTo('Jordan');
   await p.click('nav [data-tab=report]'); await p.click('#rBody [data-tog] >> nth=0'); ok(await p.$$eval('#rBody .rsec:not(.collapsed) [data-undo]',x=>x.length>0 && x.every(e=>!e.offsetParent)) && await p.isVisible('#rBody'),'User: no undo (cannot remove changes)');
-  await p.click('nav [data-tab=options]'); ok((await p.textContent('#opt-files')).includes('DIPS_Plan_Fri.xlsx'),'Options › Files loaded lists every report loaded, incl. the replaced Friday'); await p.click('nav [data-tab=report]');
+  await p.click('nav [data-tab=options]'); await optOpen(p); ok((await p.textContent('#opt-files')).includes('DIPS_Plan_Fri.xlsx'),'Options › Files loaded lists every report loaded, incl. the replaced Friday'); await p.click('nav [data-tab=report]');
   { const nav=+(await p.textContent('#navCount')); const real=await p.evaluate(()=>JSON.parse(localStorage.getItem('routePlannerBeta.v082.state')).log.filter(e=>e.type!=='load'&&e.type!=='resupd'&&e.type!=='cust'&&!e.undone).length);   // customer edits count for Dev users only
     ok(nav===real && !(await p.$('[data-sec=load]')) && !(await p.$('[data-sec=res]')),'files loaded (now in Options) and resources edits are not in the change report or its count'); }
   await switchTo('Sam');
-  await p.click('nav [data-tab=options]'); ok(!(await p.$('#opt-users')) && !(await p.$('#opt-users [data-ua]')) && await p.isVisible('#opt-customize'),'Manager: no user control (Master only)'); await p.click('#userBtn'); ok(!(await p.$('#modal [data-act=admin]')),'Manager: no “Manage users” in the user menu'); await p.keyboard.press('Escape'); await p.waitForTimeout(200);
+  await p.click('nav [data-tab=options]'); await optOpen(p); ok(!(await p.$('#opt-users')) && !(await p.$('#opt-users [data-ua]')) && await p.isVisible('#opt-customize'),'Manager: no user control (Master only)'); await p.click('#userBtn'); ok(!(await p.$('#modal [data-act=admin]')),'Manager: no “Manage users” in the user menu'); await p.keyboard.press('Escape'); await p.waitForTimeout(200);
   // the saved plans (collected before the full reset below)
   const plans=await p.evaluate(()=>window.__TREE.PLANS.week_47);
 

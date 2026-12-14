@@ -43,4 +43,9 @@ async function enter(p, name, opts){ const keep=!!(opts&&opts.keepStart);
   if(okIn && !(opts&&opts.realClock)) await p.clock.setFixedTime(new Date('2026-11-12T09:00:00')).catch(()=>{});
   return okIn;
 }
-module.exports={libs, readTree, MOCK, demoContext, enter};
+// v0.13.14: Options opens with every section folded; the tests unfold them all (one click at a time: each click redraws the page)
+async function optOpen(p){ for(let i=0;i<60;i++){ const n=await p.evaluate(()=>{ const e=[...document.querySelectorAll('#tab-options [data-optfold]')].find(x=>(x.querySelector('.optcar')||{}).textContent==='›'); if(e) e.click(); return !!e; }); if(!n) break; } }
+// v0.13.14: the working-file line moved into the company balloon; the Open plan button left the header (Files › Saved Plans)
+async function lineTxt(p){ const open=await p.evaluate(()=>!document.getElementById('repPanel').hidden); if(!open) await p.$eval('#coName',e=>e.click()); const t=await p.textContent('#lineage'); if(!open) await p.$eval('#coName',e=>e.click()); return t; }
+async function openPlans(p){ await p.$eval('#reportsBtn',e=>e.click()); await p.waitForSelector('#modal [data-act="m:plan"]'); await p.$eval('#modal [data-act="m:plan"]',e=>e.click()); await p.waitForSelector('#modal .fbtab.on[data-act="m:plan"]'); }
+module.exports={libs, readTree, MOCK, demoContext, enter, optOpen, lineTxt, openPlans};
