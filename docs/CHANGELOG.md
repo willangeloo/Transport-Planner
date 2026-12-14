@@ -30,6 +30,12 @@ What changed in each version, grouped as **Features**, **Bug fixes** and **Edits
 - **Summary exports** follow the filters (Deferred In / Out too) and add a **Saved** yes / no column; orders awaiting a bay are exported too.
 - The **Summary** counter in the menu counts customer edits only for **Dev** users (the only ones who see them).
 - "Deferred — not on a bay yet" is now the *awaiting a bay* part of **Deferrals**; the docket finder moved from the top of the Summary into the **Docket type** section.
+- **Environment tag (Dev group):** below the version tag a Dev user sees where they are working: **📁 MAIN** or **🧪 TESTS**. The environment is the repository of the plan loaded or last saved (before any plan, the one chosen last). Click the tag to switch: like a reset, the plan in the planner is cleared and a new plan starts in the other environment (not a conflict).
+- **First screen after loading a plan:** the first time Planning, Resources, Printing, Uplift or Summary is opened after loading a plan (or starting the app with a plan in the browser), it shows the last open day that has a DIPS planning uploaded.
+- **Open plan runs the conflict check:** opening a plan more recent than the one being worked on (same environment, changes not saved; *more recent* = the time saved inside the plan) opens the conflict window, as from the red light. The window also offers **Open it without my changes** (the usual Open plan window, with *Save my current plan first*).
+- **Traffic light:** each lamp now uses the features of the heading: green = refresh the repository (the other lamps turn on if needed), yellow = **💾 Save**, red = **⤒ Open plan**, red + yellow = the three ways (keep working, load the most recent plan, save as needs review), which now also offers **Open another plan…**.
+- **Red light per environment:** only plans of the same environment (MAIN or TESTS) turn the light red. Saving the plan in the other environment is a new plan there, never tagged *needs review*; in the Dev save window the current environment is the main button and the other says it switches you. **Save as** (another folder) keeps the environment.
+- **Reset:** the Reset of the Allow access window resets straight away (no second click); the Reset of the heading still asks first.
 
 ## v0.13.12 — 2026-12-08
 
