@@ -46,7 +46,8 @@ Run from `tests/`:
 
 ## 6. How the user works
 - Specs arrive as Obsidian `.md` files, or as bullets in the message. The expected loop: build → test → regenerate screenshots → update docs and changelog → commit → push → short summary that lists your interpretations and **what was not done**.
-- They prefer answers in the summary over questions up front. When a spec is ambiguous, pick the safe reading, say so, and offer the alternative.
+- **New version spec (`.md` upload): grill the user first** (asked 2026-12-14). Every time the user uploads a `.md` file with instructions for a new version, question them **before any planning or coding** until every edit is clear: which functions change, which screens (and where on them), and how each feature should behave, including edge cases and what stays as it is. Ask in rounds of short, numbered questions, one topic at a time; quote the spec line each question is about. Start building only when the answers leave nothing open.
+- Outside new-version specs, they prefer answers in the summary over questions up front. When a small request is ambiguous, pick the safe reading, say so, and offer the alternative.
 - They upload real company files (snapshots, workbooks) for diagnosis. Use them **only in the scratchpad, never commit them** (the repo is public). A real snapshot once revealed a real bug (uplifts listed twice), so read them for clues.
 - "Just plan now" means a plan only; "develop what is possible" on the test branch means build it.
 - Short asks are common: "merge the PR" → merge it with `gh api`; "open a PR into main" → open it and stop; "give a brief summary of what was done on v0.13.0x so I can manual test" → a short list of what to click and what to expect, not the changelog.
