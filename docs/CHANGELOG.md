@@ -4,6 +4,11 @@ What changed in each version, grouped as **Features**, **Bug fixes** and **Edits
 
 > Versions before 0.9.1 were built before this repository existed. They contained company data, so they aren't published or documented here.
 
+## Unreleased
+
+### Bug fixes
+- **Resources:** clicking a cell no longer scrolls the page down or selects several cells. Only the clicked cell is selected; scroll yourself if you want to see more. Arrow keys still keep the cell in view inside the sheet.
+
 ## v0.13.12 — 2026-12-08
 
 Follow-up of task 13.11.

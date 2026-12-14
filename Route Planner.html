@@ -6048,16 +6048,23 @@ function renderResources(){
 }
 function resCell(r,c){ return $('rsGrid') && $('rsGrid').querySelector(`td[data-r="${r}"][data-c="${c}"]`); }
 function resRange(){ if(!RS.a||!RS.f) return null; return {r0:Math.min(RS.a.r,RS.f.r), r1:Math.max(RS.a.r,RS.f.r), c0:Math.min(RS.a.c,RS.f.c), c1:Math.max(RS.a.c,RS.f.c)}; }
-function resPaintSel(){
+function resPaintSel(noScroll){
   const g=$('rsGrid'); if(!g) return; g.querySelectorAll('td.sel,td.cur').forEach(td=>td.classList.remove('sel','cur'));
   const R=resRange(); if(!R) return;
   for(let r=R.r0;r<=R.r1;r++) for(let c=R.c0;c<=R.c1;c++){ const td=resCell(r,c); if(td) td.classList.add('sel'); }
-  const td=resCell(RS.f.r,RS.f.c); if(td){ td.classList.add('cur'); td.scrollIntoView({block:'nearest',inline:'nearest'}); }
+  const td=resCell(RS.f.r,RS.f.c); if(td){ td.classList.add('cur'); if(!noScroll) resReveal(td); }
 }
-function resSelect(r,c,extend){
+/* keep a cell visible by scrolling only inside the sheet (never the page), clear of the sticky header row and row-number column */
+function resReveal(td){
+  const w=$('rsWrap'); if(!w||!td) return; const wr=w.getBoundingClientRect(), tr=td.getBoundingClientRect();
+  const th=w.querySelector('thead'), hh=th?th.getBoundingClientRect().height:0, rn=w.querySelector('th.rs-rn'), rw=rn?rn.getBoundingClientRect().width:0;
+  if(tr.top<wr.top+hh) w.scrollTop-=(wr.top+hh-tr.top); else if(tr.bottom>wr.bottom) w.scrollTop+=(tr.bottom-wr.bottom);
+  if(tr.left<wr.left+rw) w.scrollLeft-=(wr.left+rw-tr.left); else if(tr.right>wr.right) w.scrollLeft+=(tr.right-wr.right);
+}
+function resSelect(r,c,extend,noScroll){
   const rows=resTable(RS.day)||[], n=resCols().length; if(!rows.length) return;
   r=Math.max(0,Math.min(rows.length-1,r)); c=Math.max(0,Math.min(n-1,c));
-  RS.f={r,c}; if(!extend||!RS.a) RS.a={r,c}; resPaintSel();
+  RS.f={r,c}; if(!extend||!RS.a) RS.a={r,c}; resPaintSel(noScroll);
 }
 
 // ---------- editing ----------
@@ -6089,8 +6096,8 @@ function resEditStart(initial){
   td.textContent=''; td.appendChild(inp); inp.focus(); if(initial==null) inp.select();
   RS.edit={r:RS.f.r, c:RS.f.c, k:col.k, inp};
   inp.addEventListener('keydown',e=>{
-    if(e.key==='Enter'||e.key==='Tab'){ e.preventDefault(); const dr=e.key==='Enter'?(e.shiftKey?-1:1):0, dc=e.key==='Tab'?(e.shiftKey?-1:1):0; resEditEnd(true); resSelect(RS.f.r+dr,RS.f.c+dc); $('rsWrap').focus(); }
-    else if(e.key==='Escape'){ e.preventDefault(); resEditEnd(false); $('rsWrap').focus(); }
+    if(e.key==='Enter'||e.key==='Tab'){ e.preventDefault(); const dr=e.key==='Enter'?(e.shiftKey?-1:1):0, dc=e.key==='Tab'?(e.shiftKey?-1:1):0; resEditEnd(true); resSelect(RS.f.r+dr,RS.f.c+dc); $('rsWrap').focus({preventScroll:true}); }
+    else if(e.key==='Escape'){ e.preventDefault(); resEditEnd(false); $('rsWrap').focus({preventScroll:true}); }
     e.stopPropagation();
   });
   inp.addEventListener('blur',()=>{ if(RS.edit&&RS.edit.inp===inp) resEditEnd(true); });
@@ -6131,7 +6138,7 @@ function resDeleteRows(){
 }
 function resAddRow(){
   if(!guard('edit','edit resources')) return; const t=resMaterialize(RS.day); const at=RS.f?Math.min(t.rows.length,RS.f.r+1):t.rows.length;
-  t.rows.splice(at,0,{rid:++t.seq, id:'', x:{}}); save(); renderResources(); resSelect(at,1); $('rsWrap').focus();
+  t.rows.splice(at,0,{rid:++t.seq, id:'', x:{}}); save(); renderResources(); resSelect(at,1); $('rsWrap').focus({preventScroll:true});
 }
 function resAddCol(){
   if(!guard('edit','edit resources')) return;
@@ -6246,13 +6253,13 @@ async function resUpload(file){
       if(a==='export') resExport(); if(a==='addrow') resAddRow(); if(a==='delrows') resDeleteRows(); if(a==='addcol') resAddCol(); if(a==='cols') resColsModal(); if(a==='reset') resReset();
       if(a==='loadday') $('uploadBtn').onclick(); if(a==='newday') openNewDay(); return; }
     const x=e.target.closest('[data-rshide]'); if(x){ e.stopPropagation(); resHideCol(x.dataset.rshide); return; }
-    if(e.target.closest('[data-rsall]')){ const n=(resTable(RS.day)||[]).length; if(n){ RS.a={r:0,c:0}; RS.f={r:n-1,c:resCols().length-1}; resPaintSel(); $('rsWrap').focus(); } return; }
-    const th=e.target.closest('thead th[data-col]'); if(th){ const n=(resTable(RS.day)||[]).length; if(n){ const c=+th.dataset.col; RS.a={r:0,c}; RS.f={r:n-1,c}; resPaintSel(); $('rsWrap').focus(); } return; }
-    const rn=e.target.closest('th[data-row]'); if(rn){ const r=+rn.dataset.row; if(!(e.shiftKey&&RS.a)) RS.a={r,c:0}; RS.f={r,c:resCols().length-1}; resPaintSel(); $('rsWrap').focus(); }
+    if(e.target.closest('[data-rsall]')){ const n=(resTable(RS.day)||[]).length; if(n){ RS.a={r:0,c:0}; RS.f={r:n-1,c:resCols().length-1}; resPaintSel(); $('rsWrap').focus({preventScroll:true}); } return; }
+    const th=e.target.closest('thead th[data-col]'); if(th){ const n=(resTable(RS.day)||[]).length; if(n){ const c=+th.dataset.col; RS.a={r:0,c}; RS.f={r:n-1,c}; resPaintSel(); $('rsWrap').focus({preventScroll:true}); } return; }
+    const rn=e.target.closest('th[data-row]'); if(rn){ const r=+rn.dataset.row; if(!(e.shiftKey&&RS.a)) RS.a={r,c:0}; RS.f={r,c:resCols().length-1}; resPaintSel(); $('rsWrap').focus({preventScroll:true}); }
   });
   el.addEventListener('mousedown',e=>{ const td=e.target.closest('td[data-r]'); if(!td||e.target.closest('.rs-in')) return; e.preventDefault(); if(RS.edit) resEditEnd(true);
-    resSelect(+td.dataset.r,+td.dataset.c,e.shiftKey); dragging=true; $('rsWrap').focus(); });
-  el.addEventListener('mouseover',e=>{ if(!dragging) return; const td=e.target.closest('td[data-r]'); if(td) resSelect(+td.dataset.r,+td.dataset.c,true); });
+    resSelect(+td.dataset.r,+td.dataset.c,e.shiftKey,true); dragging=true; $('rsWrap').focus({preventScroll:true}); });
+  el.addEventListener('mouseover',e=>{ if(!dragging) return; const td=e.target.closest('td[data-r]'); if(td) resSelect(+td.dataset.r,+td.dataset.c,true,true); });
   window.addEventListener('mouseup',()=>{ dragging=false; });
   el.addEventListener('dblclick',e=>{ const td=e.target.closest('td[data-r]'); if(td&&!RS.edit){ resSelect(+td.dataset.r,+td.dataset.c); resEditStart(); } });
   el.addEventListener('keydown',e=>{
