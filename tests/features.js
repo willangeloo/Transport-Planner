@@ -32,6 +32,17 @@ const ok=(c,m)=>{ console.log((c?'PASS ':'FAIL ')+m); if(!c) process.exitCode=1;
   // paste it two rows lower
   await p.click(cell(2,2)); await clip.paste(tsv); await p.waitForTimeout(200);
   ok(await txt(2,2)===await txt(0,2) && await txt(3,3)===await txt(1,3),'Ctrl+V pastes the block (group of cells)');
+  // fix: a click on a cell selects only that cell and never scrolls the page (the #tab-res panel); arrows keep the cell visible inside the sheet
+  { const vs=p.viewportSize()||{width:1280,height:800}; const sy=()=>p.$eval('#tab-res',e=>e.scrollTop); await p.setViewportSize({width:1000,height:500}); await p.waitForTimeout(200);
+    await p.$eval('#tab-res',e=>{ e.scrollTop=80; }); await p.waitForTimeout(150);
+    const wsc=await p.$eval('#rsWrap',e=>[e.scrollTop,e.scrollLeft]); const y0=await sy(); const bb=await (await p.$(cell(1,3))).boundingBox();
+    ok(y0>0 && bb.y+bb.height>440 && bb.y+bb.height<500,'Resources test set-up: panel scrolled, clicked cell sits near the bottom edge ('+y0+', '+Math.round(bb.y+bb.height)+')');
+    await p.mouse.click(bb.x+bb.width/2, bb.y+bb.height/2); await p.waitForTimeout(250);
+    ok(await p.$$eval('#rsGrid td.sel',x=>x.length)===1 && await p.$$eval('#rsGrid td.cur',x=>x.length)===1,'Resources: a click selects only the clicked cell');
+    ok(await sy()===y0,'Resources: clicking a cell does not scroll the page');
+    const n=await nRows(); for(let i=0;i<n+2;i++) await p.keyboard.press('ArrowDown');
+    ok(await p.evaluate(()=>{ const w=document.getElementById('rsWrap').getBoundingClientRect(), c=document.querySelector('#rsGrid td.cur').getBoundingClientRect(); return c.top>=w.top-1 && c.bottom<=w.bottom+1; }) && await sy()===y0,'Resources: arrow keys keep the current cell visible inside the sheet without scrolling the page');
+    await p.setViewportSize(vs); await p.$eval('#tab-res',e=>{ e.scrollTop=0; }); await p.$eval('#rsWrap',(e,sc)=>{ e.scrollTop=sc[0]; e.scrollLeft=sc[1]; },wsc); }
   ok(/Edited in the planner/.test(await p.textContent('.rs-tools')),'first edit stores the table with the plan');
   // a block from Excel larger than the table adds rows
   await p.click(cell(rows0-1,0)); await clip.paste('74699901\tBAY 09\tExcel Driver\n74699902\tbay 9b\tExcel Driver 2\n74699903\tBAY 10\tExcel Driver 3');
@@ -51,7 +62,7 @@ const ok=(c,m)=>{ console.log((c?'PASS ':'FAIL ')+m); if(!c) process.exitCode=1;
   { const d0=await txt(0,5), k0=await txt(0,6); await p.click(cell(0,5)); await p.keyboard.type('99'); await p.keyboard.press('Enter'); ok(await txt(0,5)===d0 && await txt(0,6)===k0 && await p.$eval(cell(0,5),e=>e.classList.contains('ro')),'Drops and Kgs are read-only: they come from the plan'); }
   // rows: add and delete
   await p.click(cell(1,0)); await p.click('[data-rs=addrow]'); ok(await nRows()===rows0+3 && await txt(2,0)==='','＋ Row adds an empty row below the selected cell');
-  ok(await p.evaluate(()=>{ const a=document.querySelector('[data-rs=addrow]').getBoundingClientRect(), g=document.getElementById('rsGrid').getBoundingClientRect(), c=document.querySelector('[data-rs=addcol]').getBoundingClientRect(); return a.top>=g.bottom-1 && c.left>=g.right-1; }),'＋ Row is below the table, ＋ Column on its right side');
+  ok(await p.evaluate(()=>{ const a=document.querySelector('[data-rs=addrow]').getBoundingClientRect(), g=document.getElementById('rsWrap').getBoundingClientRect(), c=document.querySelector('[data-rs=addcol]').getBoundingClientRect(); return a.top>=g.bottom-1 && c.left>=g.right-1; }),'＋ Row is below the table, ＋ Column on its right side');
   await p.click(cell(2,1)); await p.click('[data-rs=delrows]'); ok(await nRows()===rows0+2,'− Delete rows removes the selected row');
   // a row whose load has orders asks first
   await p.click(cell(0,0)); await p.click('[data-rs=delrows]'); ok((await p.textContent('#modal')).includes('Delete rows with orders?'),'deleting a route that has orders asks first'); await p.click('#modal [data-act=close]');
@@ -221,6 +232,17 @@ const ok=(c,m)=>{ console.log((c?'PASS ':'FAIL ')+m); if(!c) process.exitCode=1;
     await p.selectOption('#pDay','D2026-11-09'); await p.click('#expAll'); const all=await p.$$eval('#pRoutes .drop:not(.dh)',x=>x.length); await p.click('#pKdin'); await p.waitForTimeout(200);
     ok(all>0 && await p.$$eval('#pRoutes .drop:not(.dh)',x=>x.length)===0 && +await p.textContent('#pK5')===0,'… on a day with none deferred in, the list is empty ('+all+' orders hidden)');
     await p.click('#pKdin'); ok(await p.$$eval('#pRoutes .drop:not(.dh)',x=>x.length)===all,'… pressing it again shows every order'); }
+  // fix: a day opened only by a deferral has nothing loaded, so Upload Checking says New (not "Replaces loaded day") and the deferred order stays on it
+  { const logN=()=>p.evaluate(()=>(JSON.parse(localStorage.getItem('routePlannerBeta.v082.state')).log||[]).length); const n0=await logN();
+    const tf=path.join(TMP,'plan_17.xlsx'); { const wb=XLSX.readFile(path.join(DEMO,'REPORTS','week_46','DIPS_Plan_Tue.xlsx')); const rows=XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]],{header:1}); const dv=rows[1][6]; for(let i=1;i<rows.length;i++) rows[i][6]=typeof dv==='number'?dv+7:String(dv).replace('2026-11-10','2026-11-17').replace('10/11/2026','17/11/2026'); const w2=XLSX.utils.book_new(); XLSX.utils.book_append_sheet(w2,XLSX.utils.aoa_to_sheet(rows),'Sheet1'); XLSX.writeFile(w2,tf); }
+    await p.click('#reportsBtn'); await p.waitForSelector('#fbDropFile',{state:'attached'}); await p.setInputFiles('#fbDropFile',tf); await p.waitForSelector('[data-act=add]',{timeout:30000});
+    const st=(await p.textContent('.ptbl:not(.uptbl)')).replace(/\s+/g,' '); ok(/New · keeps 1 deferred-in order/.test(st) && !/Replaces/.test(st),'fix: the day opened only by a deferral shows "New · keeps 1 deferred-in order", not "Replaces loaded day" ('+st.slice(-90)+')');
+    await p.click('[data-act=add]'); await p.waitForTimeout(1500); if(await p.$('#modal [data-act=ok]')) await p.click('#modal [data-act=ok]').catch(()=>{}); await p.waitForTimeout(500);
+    await p.evaluate(()=>window.__rpNav.show('plan')); await p.selectOption('#pDay','D2026-11-17'); await p.click('#expAll');
+    ok(await p.$$eval('#pRoutes .drop:not(.dh)',x=>x.some(e=>/deferred in/.test(e.textContent))) && await logN()>=n0,'… after loading that day, the deferred order is still on it (deferred in) and its change is still logged');
+    await p.evaluate(()=>window.__rpNav.show('report')); ok(/17\.11|Tue/.test(await p.textContent('#tab-report')) && await logN()>=n0,'… and still in the Summary');
+    await p.click('#reportsBtn'); await p.waitForSelector('#fbDropFile',{state:'attached'}); await p.setInputFiles('#fbDropFile',tf); await p.waitForSelector('[data-act=add]',{timeout:30000});
+    ok(/Replaces loaded day/.test(await p.textContent('.ptbl:not(.uptbl)')),'a day with a real planning upload still says "Replaces loaded day"'); await p.click('#modal [data-act=close]'); await p.evaluate(()=>window.__rpNav.show('plan')); }
   // the day of a PDF is its DELIVERY date: this one was ordered on Monday 09.11 but is delivered on Tuesday 10.11
   { const od=path.join(TMP,'order_vs_delivery.pdf'); fs.writeFileSync(od, await checkSheetPdf([{load:String(tue[0][0]),order:'5688001',name:'ORDER DATE TEST BAR',date:'10/11/2026',orderDate:'09/11/2026'}],{}));
     await p.evaluate(()=>window.__rpNav.show('print')); await p.selectOption('#jpDay','D2026-11-09'); await p.setInputFiles('#jpFile',od); await p.waitForFunction(()=>document.getElementById('jpDay').value==='D2026-11-10',null,{timeout:30000});
