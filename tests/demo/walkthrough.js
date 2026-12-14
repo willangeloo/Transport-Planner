@@ -191,7 +191,7 @@ let fails=0, n=0; const ok=(c,m)=>{ console.log((c?'PASS ':'FAIL ')+m); if(!c){ 
   ok(await p.$$eval('#rBody [data-sec]',x=>x.length>0 && x.every(e=>e.classList.contains('collapsed'))),'Summary: every section starts collapsed');
   await openSec('defer'); await shot('report');
   ok(!(await p.$('#rBody [data-sec=cust]')),'Summary: “Customer details changed” is for the Dev group only (a Master does not see it)');
-  { const secs=await p.$$eval('#rBody [data-sec]',x=>x.map(e=>e.dataset.sec)); ok(secs.length>0 && secs.every(x=>['defer','move','add','route','dock','cust','upl'].includes(x)),'change report shows only deferred, reallocated, inserted, new routes, docket and customer changes (and the uplifts planned): '+secs.join(', '));
+  { const secs=await p.$$eval('#rBody [data-sec]',x=>x.map(e=>e.dataset.sec)); ok(secs.length>0 && secs.every(x=>['defer','move','add','route','dock','split','cust','upl'].includes(x)),'change report shows only deferred, reallocated, inserted, new routes, docket and customer changes (and the uplifts planned): '+secs.join(', '));
     const n0=await p.$$eval('#rBody tbody tr',x=>x.length); await p.click('#rKpis [data-fk=pw]'); const n1=await p.$$eval('#rBody tbody tr',x=>x.length);
     ok(n1>0 && n1<n0 && !(await p.$('[data-sec=route]')) && /P&W/.test(await p.textContent('#rKpis [data-fb=pw]')),`P&W box filters the report to Pink & White orders (${n0} → ${n1} rows)`); await shot('report-pw'); await p.click('#rKpis [data-fk=pw]'); ok(await p.$$eval('#rBody tbody tr',x=>x.length)===n0,'clicking the P&W box again shows everything'); }
   await openSec('defer'); await p.click('[data-pa=all] >> nth=0'); await p.click('[data-pa=bulk] >> nth=0'); await p.waitForSelector('#aDay');
@@ -318,7 +318,7 @@ let fails=0, n=0; const ok=(c,m)=>{ console.log((c?'PASS ':'FAIL ')+m); if(!c){ 
   await switchTo('Jordan');
   await p.click('nav [data-tab=report]'); await p.click('#rBody [data-tog] >> nth=0'); ok(await p.$$eval('#rBody .rsec:not(.collapsed) [data-undo]',x=>x.length>0 && x.every(e=>!e.offsetParent)) && await p.isVisible('#rBody'),'User: no undo (cannot remove changes)');
   await p.click('nav [data-tab=options]'); ok((await p.textContent('#opt-files')).includes('DIPS_Plan_Fri.xlsx'),'Options › Files loaded lists every report loaded, incl. the replaced Friday'); await p.click('nav [data-tab=report]');
-  { const nav=+(await p.textContent('#navCount')); const real=await p.evaluate(()=>JSON.parse(localStorage.getItem('routePlannerBeta.v082.state')).log.filter(e=>e.type!=='load'&&e.type!=='resupd'&&e.type!=='cust').length);   // customer edits count for Dev users only
+  { const nav=+(await p.textContent('#navCount')); const real=await p.evaluate(()=>JSON.parse(localStorage.getItem('routePlannerBeta.v082.state')).log.filter(e=>e.type!=='load'&&e.type!=='resupd'&&e.type!=='cust'&&!e.undone).length);   // customer edits count for Dev users only
     ok(nav===real && !(await p.$('[data-sec=load]')) && !(await p.$('[data-sec=res]')),'files loaded (now in Options) and resources edits are not in the change report or its count'); }
   await switchTo('Sam');
   await p.click('nav [data-tab=options]'); ok(!(await p.$('#opt-users')) && !(await p.$('#opt-users [data-ua]')) && await p.isVisible('#opt-customize'),'Manager: no user control (Master only)'); await p.click('#userBtn'); ok(!(await p.$('#modal [data-act=admin]')),'Manager: no “Manage users” in the user menu'); await p.keyboard.press('Escape'); await p.waitForTimeout(200);
