@@ -6,9 +6,16 @@ What changed in each version, grouped as **Features**, **Bug fixes** and **Edits
 
 ## Unreleased
 
+### Features
+- **Reports balloon:** click the **company name** in the header to see the last reports uploaded (master files first, then the plan, DIPS Plan, Products, Uplifts, Resources, PODs). It is shorter and fits without scrolling; the tag option is gone.
+- **Dashboards as HTML files:** in **Options › Dashboards** a Master can add a dashboard as an **HTML file** of the company folder (or MASTER_DATA), opened inside the HUB, or as an **embed link**. Options also shows where the SOP page is loaded from (or that it is missing). Saved in the company file (`dashboards` entries get an optional `type: "file"` and `path`); old entries are links and still work. The HTML pages themselves are never stored in the repository. An HTML file dashboard runs sandboxed: it must be self-contained (no localStorage, no sign-in); Power BI reports go in as embed links.
+
 ### Bug fixes
 - **Resources:** clicking a cell no longer scrolls the page down or selects several cells. Only the clicked cell is selected; scroll yourself if you want to see more. Arrow keys still keep the cell in view inside the sheet.
 - **Upload Checking:** a day that only exists because orders were deferred into it (no planning loaded yet) no longer says *Replaces loaded day*. It shows **New · keeps N deferred-in orders**; the deferred orders stay on that day after the planning is loaded. A day with a real planning upload still says *Replaces loaded day*.
+
+### Edits
+- The version button now shows only version things (version, user, company file); the reports list moved to the company name.
 
 ## v0.13.12 — 2026-12-08
 
