@@ -111,7 +111,7 @@ let fails=0, n=0; const ok=(c,m)=>{ console.log((c?'PASS ':'FAIL ')+m); if(!c){ 
   await p.click('#uploadBtn'); await p.waitForSelector('input[name=fb]');
   ok((await p.$$eval('#modal .fbrow',x=>x.map(e=>e.textContent))).some(t=>t.includes('DIPS_Plan_Mon.xlsx')&&t.includes('✓ loaded')) && /PROD_Mon\.xlsx/.test(await modalText()),'loaded reports are tagged “✓ loaded”'); await p.click('#modal [data-act=close]');
   const days=(await p.textContent('#pDay')).replace(/\s+/g,' ');
-  ok(['Mon 09.11','Tue 10.11','Wed 11.11','Thu 12.11','Fri 13.11'].every(d=>days.includes(d)),'all five days loaded: '+days.trim());
+  ok(['09.11 - Mon','10.11 - Tue','11.11 - Wed','12.11 - Thu','13.11 - Fri'].every(d=>days.includes(d)),'all five days loaded: '+days.trim());
   // someone updates Friday's report in the company folder: it is flagged, and replacing the day shows what changes
   await p.evaluate(()=>{ const t=window.__TREE.REPORTS.week_46['DIPS_Plan_Fri.xlsx']; const wb=XLSX.read(t.b64,{type:'base64'}); const n=wb.SheetNames[0];
     const rows=XLSX.utils.sheet_to_json(wb.Sheets[n],{header:1}); rows[1][7]=999; rows.splice(2,1); wb.Sheets[n]=XLSX.utils.aoa_to_sheet(rows); t.b64=XLSX.write(wb,{type:'base64',bookType:'xlsx'}); t.mod=Date.now(); });
@@ -119,7 +119,7 @@ let fails=0, n=0; const ok=(c,m)=>{ console.log((c?'PASS ':'FAIL ')+m); if(!c){ 
   ok((await p.$$eval('#modal .fbrow',x=>x.map(e=>e.textContent))).some(t=>t.includes('DIPS_Plan_Fri.xlsx')&&t.includes('⚠ changed since loaded')),'a report changed in the folder after loading is tagged “⚠ changed since loaded”'); await shot('file-changed');
   await p.check('input[value="REPORTS/week_46/DIPS_Plan_Fri.xlsx"]'); await p.check('input[value="REPORTS/week_46/RES_Fri.xlsx"]'); await p.click('#fbOk'); await p.waitForSelector('[data-act=add]'); await p.click('[data-act=add]');
   await p.waitForSelector('#modal [data-act=go]'); const rep1=await modalText();
-  ok(rep1.includes('Replace what is loaded') && rep1.includes('Fri 13.11') && /−1\s*order/.test(rep1) && /1\s*weight change/.test(rep1),'replacing a day first shows the differences (−1 order, 1 weight change)'); await shot('replace-differences');
+  ok(rep1.includes('Replace what is loaded') && rep1.includes('13.11 - Fri') && /−1\s*order/.test(rep1) && /1\s*weight change/.test(rep1),'replacing a day first shows the differences (−1 order, 1 weight change)'); await shot('replace-differences');
   await p.click('#modal [data-act=go]'); await p.waitForTimeout(300);
   await p.selectOption('#pDay','D2026-11-09'); await p.click('#expAll');
   ok(!(await p.textContent('#pRoutes')).includes('BAY 07'),'fixed routes are only a reference: BAY 07 is not a route on Monday (no RESOURCES for it)'); await shot('plan-monday');
@@ -174,7 +174,7 @@ let fails=0, n=0; const ok=(c,m)=>{ console.log((c?'PASS ':'FAIL ')+m); if(!c){ 
 
   // 8. NEW DAY (Mon 16.11, from fixed routes)
   await p.click('#newDayBtn'); await p.click('#ndCal [data-d="2026-11-16"]'); await shot('new-day'); await p.click('#ndOk');
-  ok((await p.textContent('#pDay')).includes('Mon 16.11') && (await p.$$eval('#pRoutes .route',x=>x.length))===0,'Mon 16.11 created with no routes (routes come only from RESOURCES)'); await p.selectOption('#pDay','D2026-11-09');
+  ok((await p.textContent('#pDay')).includes('16.11 - Mon') && (await p.$$eval('#pRoutes .route',x=>x.length))===0,'16.11 - Mon created with no routes (routes come only from RESOURCES)'); await p.selectOption('#pDay','D2026-11-09');
 
   // 9. CUSTOMERS — fix a missing location, add a new customer
   await p.evaluate(()=>window.__rpNav.show('res')); await p.evaluate(()=>window.__rpNav.show('customers')); await p.click('#cK3box'); await p.click('.crow >> nth=0'); await p.waitForSelector('#eLat');
@@ -192,9 +192,9 @@ let fails=0, n=0; const ok=(c,m)=>{ console.log((c?'PASS ':'FAIL ')+m); if(!c){ 
   await p.click('[data-pa=all]'); await p.click('[data-pa=bulk]'); await p.waitForSelector('#aDay');
   if(!(await p.inputValue('#aBay'))) await p.selectOption('#aBay',{index:1}); await shot('allocate'); await p.click('#aOk'); await p.waitForTimeout(300);
   const defSec=(await p.textContent('[data-sec=defer]')).replace(/\s+/g,' '), movSec=(await p.textContent('[data-sec=move]').catch(()=>'')).replace(/\s+/g,' ');
-  ok(grp.every(g=>defSec.includes(g.name)) && /Wed 11\.11\s*BAY/.test(defSec) && defSec.includes('allocated'),'deferred line updated with the bay it was allocated to');
+  ok(grp.every(g=>defSec.includes(g.name)) && /11\.11 - Wed\s*BAY/.test(defSec) && defSec.includes('allocated'),'deferred line updated with the bay it was allocated to');
     const movRows=await p.$$eval('[data-sec=move] tbody tr',rs=>rs.map(r=>r.textContent.replace(/\s+/g,' ')));
-  ok(!movRows.some(r=>r.startsWith('Wed 11.11') && grp.some(g=>r.includes(g.name))),'allocated deferral not listed again under "Reallocated between bays"');
+  ok(!movRows.some(r=>r.startsWith('11.11 - Wed') && grp.some(g=>r.includes(g.name))),'allocated deferral not listed again under "Reallocated between bays"');
   // docket type of any order, from the report
   const monOrder=await p.evaluate(()=>{ const t=document.querySelector('[data-sec=move] .ords'); return t?t.textContent.trim().split(/\s/)[0]:''; });
   await p.fill('#dkFind',monOrder); await p.click('#dkGo'); await p.click('#dkNew [data-dkv=PW]'); await p.click('#dkOk');
@@ -234,10 +234,10 @@ let fails=0, n=0; const ok=(c,m)=>{ console.log((c?'PASS ':'FAIL ')+m); if(!c){ 
   ok(await p.evaluate(()=>{ const a=document.getElementById('jpExport').getBoundingClientRect(), b=document.getElementById('jpDrop').getBoundingClientRect(), m=document.getElementById('jpOutput').getBoundingClientRect(); return b.top<a.top && a.right<=m.left+1; }),'steps on the left: Import PDF first … Organise (step 4); merged Routes & Organised PDF on the right');
   await p.click('#jpJde'); await p.waitForSelector('input[name=jde]'); await p.waitForFunction(()=>!document.querySelector('#modal [data-jd]')||![...document.querySelectorAll('#modal [data-jd]')].some(e=>/reading/.test(e.textContent)),null,{timeout:60000}); await p.waitForTimeout(400);
   { const rows=await p.$$eval('#modal .fbrow',x=>x.map(r=>({n:r.querySelector('.fn').firstChild.textContent.trim(), t:r.querySelector('[data-jd]').textContent.trim()})));
-    const want={Mon:'Mon 09.11',Tue:'Tue 10.11',Wed:'Wed 11.11',Thu:'Thu 12.11',Fri:'Fri 13.11'}; const nm=require('../lib/checksheet').JDE_NAMES;
+    const want={Mon:'09.11 - Mon',Tue:'10.11 - Tue',Wed:'11.11 - Wed',Thu:'12.11 - Thu',Fri:'13.11 - Fri'}; const nm=require('../lib/checksheet').JDE_NAMES;
     ok(Object.keys(want).every(d=>rows.some(r=>r.n===nm[d] && r.t===want[d])),'JDE folder: the day of each PDF is read from its first pages, not from its name ('+rows.map(r=>r.t).join(', ')+')'); await shot('jde-browser');
     await p.check(`input[value="CHECK_SHEETS/JDE/week_46/${require('../lib/checksheet').JDE_NAMES.Wed}"]`); await p.click('#jdeOk'); await p.waitForSelector('#jpExport:not([disabled])',{timeout:60000});
-    ok(await p.$eval('#jpDay',s=>s.value)==='D2026-11-11','importing a PDF sets the Printing day from the PDF (Wed 11.11)');
+    ok(await p.$eval('#jpDay',s=>s.value)==='D2026-11-11','importing a PDF sets the Printing day from the PDF (11.11 - Wed)');
     await p.click('#jpFiles .remove'); await p.selectOption('#jpDay','D2026-11-09'); await p.click('#jpJde'); await p.waitForSelector('input[name=jde]'); await p.waitForTimeout(800);
     await p.check(`input[value="CHECK_SHEETS/JDE/week_46/${nm.Mon}"]`); await p.click('#jdeOk'); await p.waitForSelector('#jpExport:not([disabled])',{timeout:60000});
     await p.click('#jpJde'); await p.waitForSelector('input[name=jde]'); await p.waitForTimeout(800); ok(/✓ loaded/.test(await p.textContent(`#modal .fbrow:has-text("${nm.Mon}")`)),'the imported PDF is tagged “✓ loaded” in the folder window'); await p.click('#modal [data-act=close]'); }
@@ -277,7 +277,7 @@ let fails=0, n=0; const ok=(c,m)=>{ console.log((c?'PASS ':'FAIL ')+m); if(!c){ 
   const saveNow=async()=>{ await p.click('#saveBtn'); await p.click('#modal [data-act=json]'); await p.waitForTimeout(500); await closeModal(); };
   await at('2026-11-06T16:05:00'); await saveNow();
   let saved=await p.evaluate(()=>Object.keys((window.__TREE.PLANS||{}).week_47||{}));
-  ok(saved.includes('2026-11-06_16.05.json'),'v0.13.10: Save wrote the plan into PLANS/week_47 (the week of the last day open, Mon 16.11) as yyyy-mm-dd_HH.MM.json: '+saved.join(', '));
+  ok(saved.includes('2026-11-06_16.05.json'),'v0.13.10: Save wrote the plan into PLANS/week_47 (the week of the last day open, 16.11 - Mon) as yyyy-mm-dd_HH.MM.json: '+saved.join(', '));
   ok(/Saved: "2026-11-06_16\.05/.test(await p.textContent('#lineage')) && !(await p.textContent('#lineage')).includes('Previous'),'header shows only the current file');
   await at('2026-11-06T16:07:00'); await p.click('#saveBtn');
   ok(!(await p.isVisible('#shName')) && (await modalText()).includes('👤 Alex'),'Save as / share: “saved by” is the user who is in, not editable');
@@ -324,7 +324,12 @@ let fails=0, n=0; const ok=(c,m)=>{ console.log((c?'PASS ':'FAIL ')+m); if(!c){ 
   const snapName=Object.keys(plans).find(f=>f.endsWith('.html')); const snapFile=path.join(require('os').tmpdir(),'rp-snap-'+Date.now()+'.html'); fs.writeFileSync(snapFile,plans[snapName].text);
   { const c2=await b.newContext(); await c2.route('**/*',r=>{ const u=r.request().url(); if(u.startsWith('file:')) return r.continue(); const k=Object.keys(libs).find(k=>u.endsWith('/'+k)); return k?r.fulfill({path:libs[k]}):r.abort(); });
     const s2=await c2.newPage(); await s2.goto('file://'+snapFile); await s2.waitForTimeout(500);
-    ok((await s2.textContent('#userBtn')).includes('view only') && (await s2.textContent('#cBay')).includes('All bays (59)') && !(await s2.isVisible('#modal [data-act=link]')),'snapshot opens on a fresh browser: view-only, with its customers'); await c2.close(); }
+    ok((await s2.textContent('#userBtn')).includes('view only') && (await s2.textContent('#cBay')).includes('All bays (59)') && !(await s2.isVisible('#modal [data-act=link]')),'snapshot opens on a fresh browser: view-only, with its customers'); await c2.close();
+    // v0.13.13: a snapshot saved before the new date format ("day":"Thu 12.11") still opens on its day
+    const RX=/"day":"(\d\d)\.(\d\d) - (Mon|Tue|Wed|Thu|Fri|Sat|Sun)"/, sm=plans[snapName].text.match(RX); ok(!!sm,'the snapshot keeps the day it was viewing ('+(sm?sm[0]:'none')+')');
+    if(sm){ const oldF=snapFile.replace('.html','-old.html'); fs.writeFileSync(oldF,plans[snapName].text.replace(RX,`"day":"${sm[3]} ${sm[1]}.${sm[2]}"`)); const c3=await b.newContext(); await c3.route('**/*',r=>{ const u=r.request().url(); if(u.startsWith('file:')) return r.continue(); const k=Object.keys(libs).find(k=>u.endsWith('/'+k)); return k?r.fulfill({path:libs[k]}):r.abort(); });
+      const s3=await c3.newPage(); const e3=[]; s3.on('pageerror',e=>e3.push(e.message)); await s3.goto('file://'+oldF); await s3.waitForTimeout(500); const want=`${sm[1]}.${sm[2]} - ${sm[3]}`;
+      const shown=await s3.$eval('#pDay',e=>e.selectedOptions[0]?e.selectedOptions[0].textContent:''); ok(shown.includes(want) && !e3.length,`an old snapshot (day “${sm[3]} ${sm[1]}.${sm[2]}”) opens on that day, shown as ${want}: ${shown.trim()}`); await c3.close(); } }
 
   // 15. ONE LAPTOP PER PERSON (the company setting): a laptop is registered to its owner the first time
   { const tree=JSON.parse(JSON.stringify(TREE)); const uj=JSON.parse(Buffer.from(tree.MASTER_DATA['users.json'].b64,'base64').toString()); delete uj.shareComputers; uj.users.forEach(u=>{ if(!u.path) u.path='C:\\Users\\x\\Route_planning'; });
