@@ -45,7 +45,7 @@ The app reads everything at runtime from files the planner chooses. The only spr
 Each user links the shared **Route_planning** folder once (👤 button). After that, the app reads its subfolders:
 
 - **Load day** lists the files by section (DIPS Plan, Resources, Products, Uplifts, POD, Customer master, Fixed routes), with one chip per `week_XX` folder. It opens on the week with the newest files.
-- **Dates:** a report named only with its weekday (`RES_Tue.xlsx`) gets its date from the week folder plus the weekday. For example, `REPORTS/week_45/RES_Tue.xlsx` is Tue 03.11. Planning files still take the date from the *Date Promised Shipment* column.
+- **Dates:** a report named only with its weekday (`RES_Tue.xlsx`) gets its date from the week folder plus the weekday. For example, `REPORTS/week_45/RES_Tue.xlsx` is 03.11 - Tue. Planning files still take the date from the *Date Promised Shipment* column.
 - **Old names:** `Tue - 03.11.xlsx`, `Tue - 03.11 RESOURCES.xlsx` and `… - PRODUCTS.xlsx` are recognised too, and folder names are matched without case (`REPORT` / `REPORTS`, `Week_45` / `week_45`).
 - **Upload Checking (v0.13.10):** files dropped or chosen from your computer are listed with their type and date (both can be changed). Only when you confirm is each one saved in `REPORTS/week_XX` (PDFs in `CHECK_SHEETS/JDE` or `CHECK_SHEETS/UPLIFTS`) as `MM.DD - weekday - type - user - time`, with the type you confirmed, and imported.
 - **Skipped:** `_ARCHIVE`, `_RESTORED` and `PROMPTS` are ignored. POD is listed but can't be imported yet.

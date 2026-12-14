@@ -4,7 +4,7 @@ The Route Planner has no names built in. The list of people, their roles and the
 
 **v0.13.10:**
 - An old `users.json` is still read. The first time a Master saves, it is renamed to the company name.
-- The file also keeps the dashboards (`dashboards`) and the bay colours (`bayColours`) set in **Options**.
+- The file also keeps the dashboards (`dashboards`) and the bay colours (`bayColours`) set in **Options**. A dashboard is `{id, title, url}` (embed link) or `{id, title, type:"file", path}` (an HTML file name only, looked for in the company folder, MASTER_DATA, SOP and DOCS; the page itself is never stored in the file).
 - Since v0.13.11 it also keeps the **POD customer groups** (`podGroups`: a list of `{"name": "…", "ships": ["Ship To", …]}`), set by a Master in **Options › POD customer groups**.
 - Since v0.13.12 **MASTER_DATA** can also hold the **units per case** of the products (`UNITS_PER_CASE.xlsx`: *Item · Description · Units per case*). It is read automatically, like the customer master and the fixed routes. It is company data: never commit it.
 - If the folder has no company file, the start window says **Company not found**, with three choices: **Change Repo**, **Check Again** or **Create new Company**. Creating a company makes the folders (`MASTER_DATA`, `REPORTS`, `PLANS`, `CHECK_SHEETS/JDE`, `CHECK_SHEETS/UPLIFTS`) and a company file with you as the first Master. Master data can be added later.
@@ -34,6 +34,7 @@ Nobody can use the planner without choosing a name from this file and passing th
 | `users[].name` | yes | Shown on the start window, in saved file names and in "saved by". Must be unique |
 | `users[].role` | yes | `DEV`, `MASTER`, `MANAGER`, `USER` or `VIEWER`. At least one user must be `MASTER` (or `DEV`). `DEV` is above `MASTER` and alone can use the `TESTS` repository; a Master can assign it in the app |
 | `users[].path` | for access | The `Route_planning` folder as it appears on that person's laptop. A user with no path can't get in until a Master or Manager sets it |
+| `users[].color` | no | Colour of the user's icon and name tag, as `#rrggbb`. Only a Dev user can set it (Options › Users). If left out, the colour of the user's group is used (Dev purple, Master red, Manager orange, User blue, Viewer grey). Old files without it still open |
 | `users[].device` | written by the app | The laptop registered to that person (a random id plus the date). Added the first time they get in on their laptop. Remove it with **Unregister** in Manage users |
 | `deliveryShortagesUrl` | no | The Power BI report shown in the **Delivery Shortages** tab (a `https://app.powerbi.com/…` link). A Master sets it in the app (**Options › Users**); only powerbi.com is accepted |
 | `shareComputers` | no | `true` lets anyone use any computer. It's **for demos only** (one presenter switching users). Leave it out in the company file |

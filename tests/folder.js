@@ -55,7 +55,7 @@ const ok=(c,m)=>{ console.log((c?'PASS ':'FAIL ')+m); if(!c) process.exitCode=1;
   let m=await p.textContent('#modal');
   ok(/Week 45[\s\S]*Week 44/.test(m),'week chips, newest week first');
   ok(m.includes('DIPS_Plan_Tue.xlsx') && m.includes('REPORTS/week_45') && !m.includes('DIPS_Plan_Thu.xlsx'),'Week 45 shows REPORTS/week_45 files only');
-  ok(m.includes('Tue 03.11') && m.includes('Wed 04.11'),'dates worked out from week folder + weekday (Tue 03.11, Wed 04.11)');
+  ok(m.includes('03.11 - Tue') && m.includes('04.11 - Wed'),'dates worked out from week folder + weekday (03.11 - Tue, 04.11 - Wed)');
   ok(!m.includes('DIPS_Plan_Mon') && !m.includes('Manifest') && !m.includes('Notes.xlsx') && !m.includes('BETA v0.9.0'),'only files in their folders are listed (no _ARCHIVE, manifest, unknown names or main-folder files)');
   ok(!(await p.isDisabled('input[value="REPORTS/week_45/PROD_Tue.xlsx"]')),'Products can be selected (v0.12.0)');
   await p.click('[data-act="m:master"]'); { const mm=await p.textContent('#modal'); ok(mm.includes('MASTER_DEL_DETAILS.xlsx') && mm.includes('MASTER_DATA'),'MASTER_DATA listed (Reports › Master Data)'); await p.check('input[value="MASTER_DATA/MASTER_DEL_DETAILS.xlsx"]'); await p.click('[data-act="m:data"]'); }
@@ -63,19 +63,19 @@ const ok=(c,m)=>{ console.log((c?'PASS ':'FAIL ')+m); if(!c) process.exitCode=1;
   await p.click('#fbOk'); await p.waitForSelector('[data-act=add]');
   m=await p.textContent('#modal');
   ok(!/no matching RESOURCES/.test(m),'RES_Tue matched to DIPS_Plan_Tue (no "no matching RESOURCES" warning)');
-  ok(/RESOURCES only[\s\S]*Wed 04\.11/.test(m),'RES_Wed alone creates Wed 04.11 (date from week_45)');
+  ok(/RESOURCES only[\s\S]*04\.11 - Wed/.test(m),'RES_Wed alone creates 04.11 - Wed (date from week_45)');
   await Promise.all([p.waitForEvent('load'), p.click('[data-act=add]')]); await link();
-  const days=await p.textContent('#pDay'); ok(days.includes('Tue 03.11') && days.includes('Wed 04.11'),'both days in the planner: '+days.replace(/\s+/g,' ').trim());
+  const days=await p.textContent('#pDay'); ok(days.includes('03.11 - Tue') && days.includes('04.11 - Wed'),'both days in the planner: '+days.replace(/\s+/g,' ').trim());
   ok((await p.textContent('#cBay')).includes('All bays (2)'),'customer master loaded from MASTER_DATA');
   await p.evaluate(()=>document.getElementById('uploadBtn').click()); await p.waitForSelector('input[name=fb]');
   ok(/DIPS_Plan_Tue\.xlsx[^✓⚠]{0,120}✓ loaded/.test(await p.textContent('#modal')) && /DIPS_Plan_Thu\.xlsx/.test(await p.textContent('#modal'))===false,'loaded files are tagged “✓ loaded”');
   await p.click('#modal [data-act=close]');
   // week 44
   await p.evaluate(()=>document.getElementById('uploadBtn').click()); await p.waitForSelector('[data-act="w:44"]'); await p.click('[data-act="w:44"]');
-  m=await p.textContent('#modal'); ok(m.includes('DIPS_Plan_Thu.xlsx') && m.includes('Thu 29.10') && !m.includes('DIPS_Plan_Tue'),'Week 44 chip shows week_44 files (Thu 29.10)');
+  m=await p.textContent('#modal'); ok(m.includes('DIPS_Plan_Thu.xlsx') && m.includes('29.10 - Thu') && !m.includes('DIPS_Plan_Tue'),'Week 44 chip shows week_44 files (29.10 - Thu)');
   await p.click('#modal [data-act=close]');
   // save into PLANS/week_45
-  await p.selectOption('#pDay',{label:/Tue 03\.11/}).catch(()=>{});
+  await p.selectOption('#pDay',{label:/03\.11 - Tue/}).catch(()=>{});
   await p.click('#saveBtn'); await p.click('[data-act=json]'); await p.waitForTimeout(800);
   const saved=await p.evaluate(()=>Object.keys(window.__TREE.PLANS.Week_45));
   const mine=saved.find(n=>/^\d{4}-\d{2}-\d{2}_\d{2}\.\d{2}\.json$/.test(n));
