@@ -7,12 +7,24 @@ What changed in each version, grouped as **Features**, **Bug fixes** and **Edits
 ## Unreleased
 
 ### Features
+- **Reports balloon:** click the **company name** in the header to see the last reports uploaded (master files first, then the plan, DIPS Plan, Products, Uplifts, Resources, PODs). It is shorter and fits without scrolling; the tag option is gone.
+- **Dashboards as HTML files:** in **Options › Dashboards** a Master can add a dashboard as an **HTML file** of the company folder (or MASTER_DATA), opened inside the HUB, or as an **embed link**. Options also shows where the SOP page is loaded from (or that it is missing). Saved in the company file (`dashboards` entries get an optional `type: "file"` and `path`); old entries are links and still work. The HTML pages themselves are never stored in the repository. An HTML file dashboard runs sandboxed: it must be self-contained (no localStorage, no sign-in); Power BI reports go in as embed links.
+
+### Bug fixes
+- **Resources:** clicking a cell no longer scrolls the page down or selects several cells. Only the clicked cell is selected; scroll yourself if you want to see more. Arrow keys still keep the cell in view inside the sheet.
+- **Upload Checking:** a day that only exists because orders were deferred into it (no planning loaded yet) no longer says *Replaces loaded day*. It shows **New · keeps N deferred-in orders**; the deferred orders stay on that day after the planning is loaded. A day with a real planning upload still says *Replaces loaded day*.
+- **Dates in file names:** only a file saved by the HUB (`MM.DD - Ddd - type - user - HH.MM`) is read month first; any other name with a date (e.g. `12.03 - Thu RES.xlsx`) is read as day.month (12 March). A date cell with an impossible month (e.g. `11/30/2026`) is read month first when that is the only valid reading, otherwise ignored, so no date shows as “undefined”.
+
+### Edits
+- The version button now shows only version things (version, user, company file); the reports list moved to the company name.
+- **Mini calendar for date filters:** every date filter opens a small calendar to pick the day: the funnel of a date column in POD (*Schedule pick*, *Planning*) and Uplift Control (*Day Planned*, *First seen*, *Last seen*), and the **day planned** filter of the uplift summary. Days with rows are in bold; ‹ › change the month; in the column filters you can pick several days (also in different months). The day buttons of Planning, Uplift, Resources, Printing and Summary stay as they are.
+- **Dates:** every date in the HUB is shown as **DD.MM - Ddd** (e.g. `12.11 - Thu`), with the time after it where there is one (`12.11 - Thu 16:35`): day buttons, lists, histories, reports, the version panel, Upload Checking, the check-sheet PDF stamp. File names on disk keep their format (`RES_Thu 12.11.xlsx`, plan files `yyyy-mm-dd_HH.MM.json`); the text Day columns in exports (Summary, uplifts planned) show the new format; date cells stay real dates.
+- **Dates in POD “Deferred to which day?”** show the day as DD.MM - Ddd beside the date box, like Upload Checking.
+- **Sorting by date** follows the day order everywhere (POD and Uplift Control headings, Summary tables, including *Due on* and *Deferred from* of the orders waiting for a bay), never the alphabetical order of the text: `30.11` comes before `01.12`.
 - **Summary: Not saved / Saved.** The changes not saved yet (yellow light) are listed in a **Not saved** part at the top; below a line, the **Saved** part holds the changes already in the saved plan.
 - **Summary: filter boxes** beside the day buttons, with sub-boxes: Deferrals (In, Out), Allocations (Not allocated – awaiting a bay, Reallocated), Routes added, Orders inserted, Docket changes, P&W orders, Orders (the orders of the day, never changed by a filter) and Uplifts planned. A filter opens the sections with rows to show; clearing it closes them all.
 - **Summary › Docket type:** find any order of the day selected (by order number, customer or Ship To, with a list of the day's orders) and change its docket type.
 - **Summary › Uplifts planned:** Crew (driver + helper, truck), Planned **Auto / Manual** and a Products button that opens and closes each uplift's products.
-
-### Edits
 - **Summary sections** are always in this order and start collapsed: New routes · Reallocations between bays · Deferrals (Deferred In on a bay / awaiting a bay, Deferred Out) · Inserted orders · Uplifts planned · Docket type · Customer details changed. The order tables show a **Details** column (CS / EA / KEG and KGS); From / To show the bay and loading.
 - **Customer details changed** is shown to **Dev** users only, grouped by customer, with **Before** and **After** columns.
 - **Summary exports** follow the filters (Deferred In / Out too) and add a **Saved** yes / no column; orders awaiting a bay are exported too.
