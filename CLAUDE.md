@@ -6,7 +6,7 @@
 ## 1. Overview
 - **Purpose:** **Transport HUB** is a single-file HTML app for a transport department, no backend, runs in Chrome/Edge. Planners load daily planning and RESOURCES Excel files, see drops on a map by bay, move/defer/insert/split orders, produce a change report, organise JDE check-sheet PDFs (Printing), plan uplifts, follow POD and daily processes.
 - **Repo:** https://github.com/willangeloo/Transport-Planner (**public**). The app is one file, `Route Planner.html`. The app is called Transport HUB, but the file name, the plan id `app:'route-planner'` and the check-sheet PDF marker `Route Planner Check Sheets` deliberately stay.
-- **Status:** BETA. The version is `APP_VERSION` in the file (v0.13.12 on `main` when this was written, merged in PR #27 on 2026-12-09; the README's version line can lag, the file is the truth). After that merge every other branch was deleted: GitHub holds only `main`.
+- **Status:** BETA. The version is `APP_VERSION` in the file (v0.13.13 on `main` when this was written: spec 13.13 merged as PRs #29–#38 plus the release PR on 2026-12-14; the README's version line can lag, the file is the truth). After that merge every other branch was deleted: GitHub holds only `main`.
 - **Roles:** Dev (above Master), Master, Manager, User, Viewer, read from the **company file** `MASTER_DATA/<Company name>.json` (an old `users.json` is still read and renamed on the first Master save; `docs/users-config.md`). If the folder has none, the start window says *Company not found* (Change Repo / Check Again / Create new Company).
 
 ## 2. Repository map

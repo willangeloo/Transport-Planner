@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Transport HUB BETA v0.13.12</title>
+<title>Transport HUB BETA v0.13.13</title>
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -739,7 +739,7 @@ html[data-theme=dark] .hball.none{background:#0a1016;color:#6b7c8c;border-color:
 </head>
 <body>
 <header>
-  <div class="brandwrap"><div class="brand">Transport HUB <button type="button" class="tag vertag" id="verBtn" aria-haspopup="true" aria-expanded="false" title="Version, user and company file">BETA v0.13.12 ▾</button><button type="button" class="co" id="coName" hidden aria-haspopup="true" aria-expanded="false" title="The last reports uploaded"></button></div><div class="verpanel" id="verPanel" hidden></div><div class="verpanel reppanel" id="repPanel" hidden></div><div class="envrow"><button type="button" class="envtag" id="envTag" hidden title="The environment you are working in (Dev group): click to switch"></button><div class="lineage" id="lineage"></div></div></div>
+  <div class="brandwrap"><div class="brand">Transport HUB <button type="button" class="tag vertag" id="verBtn" aria-haspopup="true" aria-expanded="false" title="Version, user and company file">BETA v0.13.13 ▾</button><button type="button" class="co" id="coName" hidden aria-haspopup="true" aria-expanded="false" title="The last reports uploaded"></button></div><div class="verpanel" id="verPanel" hidden></div><div class="verpanel reppanel" id="repPanel" hidden></div><div class="envrow"><button type="button" class="envtag" id="envTag" hidden title="The environment you are working in (Dev group): click to switch"></button><div class="lineage" id="lineage"></div></div></div>
   <nav>
     <button data-nav="overview" class="on">Overview</button>
     <button data-nav="plan">Planning</button>
@@ -2190,7 +2190,7 @@ const DATA = {customers:[], days:[]};   // customers come from MASTER_DEL_DETAIL
 <script>
 (function(){
 'use strict';
-const APP_VERSION='0.13.12';
+const APP_VERSION='0.13.13';
 // Pristine copy of this page (taken before the app touches the page) — used to write snapshot files.
 const PRISTINE = (()=>{ const c=document.documentElement.cloneNode(true); const e=c.querySelector('#embeddedPlan'); if(e) e.remove(); return '<!doctype html>\n'+c.outerHTML; })();
 let EMB=null; try{ const el=document.getElementById('embeddedPlan'); if(el) EMB=JSON.parse(el.textContent); }catch(e){ EMB=null; }
