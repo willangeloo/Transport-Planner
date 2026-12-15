@@ -6,7 +6,7 @@
 ## 1. Overview
 - **Purpose:** **Transport HUB** is a single-file HTML app for a transport department, no backend, runs in Chrome/Edge. Planners load daily planning and RESOURCES Excel files, see drops on a map by bay, move/defer/insert/split orders, produce a change report, organise JDE check-sheet PDFs (Printing), plan uplifts, follow POD and daily processes.
 - **Repo:** https://github.com/willangeloo/Transport-Planner (**public**). The app is one file, `Route Planner.html`. The app is called Transport HUB, but the file name, the plan id `app:'route-planner'` and the check-sheet PDF marker `Route Planner Check Sheets` deliberately stay.
-- **Status:** BETA. The version is `APP_VERSION` in the file (v0.13.13 on `main` when this was written: spec 13.13 merged as PRs #29–#38 plus the release PR on 2026-12-14; the README's version line can lag, the file is the truth). After that merge every other branch was deleted: GitHub holds only `main`.
+- **Status:** BETA. The version is `APP_VERSION` in the file (v0.13.14 on branch `claude/confident-dijkstra-d6mqsz` when this was written; v0.13.13 = spec 13.13, merged as PRs #29–#38 plus the release PR on 2026-12-14; the README's version line can lag, the file is the truth). After that merge every other branch was deleted: GitHub holds only `main`.
 - **Roles:** Dev (above Master), Master, Manager, User, Viewer, read from the **company file** `MASTER_DATA/<Company name>.json` (an old `users.json` is still read and renamed on the first Master save; `docs/users-config.md`). If the folder has none, the start window says *Company not found* (Change Repo / Check Again / Create new Company).
 
 ## 2. Repository map
@@ -22,7 +22,7 @@
 Run from `tests/`:
 - Test setup: `npm i --no-save leaflet xlsx pdfjs-dist pdf-lib` (the checks run offline against local packages). Delete any local `playwright` afterwards: use the one preinstalled in the container (`export NODE_PATH=/opt/node22/lib/node_modules`), and never run `playwright install`.
 - All checks: `export NODE_PATH=/opt/node22/lib/node_modules && node run.js` (**about 15 min**). Or run `folder.js`, `features.js` and `demo/walkthrough.js` separately. Run long suites in the background.
-- Last known results: all pass (785 checks at v0.13.13, 2026-12-14).
+- Last known results: all pass (809 checks at v0.13.14, 2026-12-14: folder 19, features 658, walkthrough 132).
 - `npm run screenshots` regenerates `docs/img` (it also runs the walkthrough). `npm run demo` rebuilds the demo month.
 - To try the app by hand: open `Route Planner.html` in Chrome/Edge and pick `demo/Route_planning` (see `demo/README.md`).
 
@@ -98,11 +98,20 @@ Run from `tests/`:
   - **Dashboards:** `DASH_DEFAULT=[]`, `dashOwn()`; an old `deliveryShortagesUrl` shows as one dashboard until the list is saved.
   - Manual routes (`S.routes`) stay out of `allBays()` (Customize). Uplift *Try again* = `uplNotDone` + history line, no Allocate window.
 
+- **v0.13.14** (spec 13.14, details in `docs/CHANGELOG.md`; built on one branch, not the staging flow):
+  - **Colours are per role group**, company file `roleColours` (picked on `honeycombSvg` in Options › Customize, `roleColor(r)`); `users[].color` is ignored and not written back.
+  - **Header:** company name (`#coName`) sits under the brand on the small line; the working-file line `#lineage` lives **inside the company balloon** (`repPanelHtml`, its Planning line). Balloon Check column = `repCheck()` → `repoNewest()` (file dates only; ✗ when a file of the type is newer than the upload + 60 s). No Open plan button: `openPlanFiles()` = Files › Saved Plans. Reports button is called **Files** (`#reportsBtn`), drop target too.
+  - **Files › Printing** (`FB_GROUPS.print`): kinds `jde`, `org`, `ujde`, `uorg` from `CHECK_SHEETS` (scanned up to 3 levels). Organised uplift PDFs are saved in `CHECK_SHEETS/UPLIFTS/Organised`.
+  - **Options** opens fully folded every time (`OPTOPEN`, not remembered; `PREFS.optHide` is no longer used).
+  - **Day box** (`dayBarHtml(sc)`, state `DS`, `dsPick(sc,keys)`, `dsSel(sc)`): shared selection; `upl` and `rep` can be multi (`UC.days`, `R.days` — `R.days=null` = all days, use `rOk(k)` in Summary filters), `plan`/`res`/`print` show the most recent day. The old `#pDay`, `#rDay`, `#jpDay` selects stay (sr-only).
+  - **Summary tables** use the Excel-like headings through `xtbl()` (values = cell text, `data-s` for dates/numbers; Day columns use the mini calendar). XF ids `rep-<table>-<new|saved>`.
+
 ## 10. Test pitfalls
 - The app is wrapped in an IIFE: nothing is global except `__rpUpl`, `__rpRepo`, `__rpPrint`, `__rpMaps`, `__rpGate`.
 - `tests/lib/harness.js` `enter()` fixes the page clock to **2026-11-12 09:00** after login (the checks assume that week). A test that needs another "today" calls `page.clock.setFixedTime` itself.
 - A sticky header can intercept clicks: use `$eval(..., e=>e.click())`.
 - A drop's first child in `.nm` is read by the tests: don't add buttons there (the products toggle lives in `.acts`).
+- v0.13.14: Options starts folded: call `optOpen(page)` (harness) after opening it. `lineTxt(page)` reads the working-file line (it is in the company balloon); `openPlans(page)` opens Files › Saved Plans.
 - **Never run `features.js` alone against `demo/Route_planning`**: that is the month demo and has no `week_46`. `run.js` builds the small fixture with `tests/demo/make-demo.js`.
 - **A timed-out step leaves the browser open, so `run.js` hangs forever.** Watch the log for `TimeoutError`, then `pkill -f tests/features.js; pkill -f chrom`. Lists re-render after each tick, so re-query between clicks.
 - A "completed" notice for a `nohup … &` command only means the launcher exited, not that the tests finished.

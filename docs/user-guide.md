@@ -7,7 +7,7 @@ How to do each task in the Transport HUB (v0.13.10; the file is still `Route Pla
 > - **Uploading:** every upload button (click it or drop files on it) opens **Upload Checking**: check or change the **type** and **date** of each file (✓ fits / ⚠ does not fit), add more files, then **Confirm and upload**. Nothing is saved in the company folder before you confirm. For a planning file, the Status column says **New** (a day not loaded yet, also a day that only has orders deferred into it: they are kept) or **Replaces loaded day** (a planning file is already loaded for that day).
 > - **Company file:** `MASTER_DATA/<Company name>.json` replaces `users.json`. With no company file, the start offers **Change Repo**, **Check Again** or **Create new Company**.
 > - **Plans** are saved as `yyyy-mm-dd_HH.MM.json` in the week of the last day open; the Reports window shows who saved them and with which version.
-> - **The version button** (top left) shows the version, user and company file. **Click the company name** next to it to see the last reports uploaded (master files, plan, DIPS Plan, Products, Uplifts, Resources, PODs).
+> - **The version button** (top left) shows the version, user and company. **Click the company name** under it to see the working file and the last files uploaded (v0.13.14, [section 24](#24-v01314-header-files-day-box-and-colours)).
 > - **Options:** Users configuration on the page, Dashboards, Files uploaded by type, Customize (honeycomb colour picker, saved for everyone), Themes. Sections fold.
 > - **Uplift not done:** choose **Try again** or **Cancel the uplift**.
 
@@ -96,11 +96,13 @@ The planner is **locked** when it opens. Nothing can be used, viewed or changed 
 
 **✕ Clear filters.** Every search box (customers map, planning map, change report and its sections, uplift summary, printing and reprint) has a small **✕** beside it: it clears the search **and every filter of that page** (e.g. in Customers: the days, area, bay and *missing location*).
 
-**📁 Reports** opens the files of the company folder in a **wide window**, with four groups on top:
+**📁 Files** (called *Reports* before v0.13.14) opens the files of the company folder in a **wide window** that keeps its size whichever group is chosen, with five groups on top:
 - **Master Data:** Customer Master and Fixed Routes (**Check master data…** compares them with what is loaded).
 - **Planning Data:** by week; DIPS Plan, Resources, Products.
 - **Delivery Control:** by week; Uplifts and POD. POD is shown but blocked (not used yet), so it can't be uploaded.
+- **Printing:** by week; **Delivery** and **Uplift**, each split **Before organise** (check sheets in `CHECK_SHEETS/JDE`, uplift dockets in `CHECK_SHEETS/UPLIFTS`) and **After organise** (`CHECK_SHEETS/Organised`, `CHECK_SHEETS/UPLIFTS/Organised`). Click a PDF to open it.
 - **Saved Plans:** by week; Saved Plans and Snapshots.
+Files can also be **dropped on the 📁 Files button**: Upload Checking opens, as for a drop anywhere else.
 The **week buttons** run left to right from the highest week to the lowest.
 A **drop area** at the top of the window (not in Saved Plans) takes reports from your computer: drop the files on it, or click it to choose them. They are recognised, saved in `REPORTS › week_XX` and imported, the same as **⤒ Upload from this computer**.
 Each file has its own line with the columns **File name**, **Date modified**, **Tag** (**✓ loaded**, **⚠ changed since loaded** or **not loaded**), **Uploaded** (when the planner loaded it) and **Size**. Ticks are kept when you switch group (not to Saved Plans), so planning and uplift files can be imported together.
@@ -151,7 +153,7 @@ Every file loaded is listed in **Options › Files loaded**: day, file, what cha
 
 ## 3. Open a saved plan
 
-1. Click **⤒ Open plan** (top right).
+1. Click **📁 Files** (top right), then **Saved Plans** (the *Open plan* button left the header in v0.13.14).
 2. Pick the week, then the plan file (`.json`) from `PLANS/week_XX`, and click **Open plan**. Only plans in `PLANS` are listed.
 3. Check who saved it and when, then click **Open this plan**. It replaces what's in your planner, so save your own work first if you need it.
 4. If the plan is **more recent** than the one you are working on and you have changes not saved, the conflict window opens instead (as from the red light): choose for each order or customer changed in both plans, or **Open it without my changes**. *More recent* is the time saved inside the plan, not the file date.
@@ -392,12 +394,14 @@ The **Options** tab has these sections. **Theme is always the last one**: any se
 **Customize**
 
 - **Theme:** **Light**, **Dark** or **Same as the browser** (the default; follows the light / dark setting of the browser or computer), for everyone. **Reset** does not change it. It's kept in your browser (not in the plan). Printing always uses the light theme.
-- **Bay colours** (Master only, saved with the plan): pick a colour for each bay, used on both maps and the route list. **Default** goes back to the automatic colour.
+- **Colours** (Master and Dev, saved in the company file for everyone): pick a **user group** (Dev, Master, Manager, User, Viewer) or a **bay**, then a tile of the 127-tile honeycomb. A group colour is used for the user icon, the border of the user button and every user tag; bays colour both maps and the route list. Colours are per group, not per user.
 - Route names are changed in the **Resources** tab.
 
 **Users** (Master only): the users list with **Manage users…** (roles, folders, laptops, company name).
 
-**Files loaded:** every file loaded into the planner.
+**Files loaded:** every file loaded into the planner, in three groups: **Master files** (Customers, Fixed routes, Units per case), **Planning** (DIPS, Products, Resources) and **Delivery Control** (POD outstanding, Uplift).
+
+Every section and sub-section of Options is **folded each time you open Options**: click a title to open it.
 
 | Options | Dark theme |
 |---|---|
@@ -581,3 +585,24 @@ The application is now called **Transport HUB**. What was added after the applic
 - **Dashboards** start blank: a Master adds the company's own in **Options › Dashboards**, either as an **HTML file** (the file name only, no folders; it is looked for in the company folder, MASTER_DATA, SOP and DOCS and opens inside the HUB) or as an **embed link**. An HTML file must be **self-contained** (CSS, scripts and images inside the file; no localStorage, no sign-in): a **Power BI report** goes in as an embed link. The same section shows where the SOP page is loaded from, or that it is missing.
 - **New route** is only for the day it is made for.
 - **Uplift Not done → Try again** only changes the status and the history; the uplift is matched again when a new planning day has a delivery to that customer.
+
+## 24. v0.13.14: header, Files, day box and colours
+
+**Header.** The company name is under *Transport HUB* and the version, in small letters. Click it for the **company balloon**:
+- **Planning:** the working file (`Saved: "…"`, `Opened: "…"`): click it to see the file history; under it the day, user and time of the plan.
+- **Master files:** click the title to see each master file type, how many items it has and when it was last edited.
+- **Other reports:** DIPS Plan, Products, Resources, Uplifts and PODs with **Date** (the day the file is for), **User** (the tag of who uploaded it), **Uploaded** (when) and **Check**: ✓ green = it is the most recent file of its type in the repository, ✗ red = a more recent one is there, — = no repository. The details are always of the **last** file uploaded of each type.
+
+The **version button** shows the version, the user and the company. The **user button** has a border in the colour of your group. The buttons are 💾 Save, the traffic light, **📁 Files** and ↺ Reset (*Open plan* is now Files › Saved Plans).
+
+**The day box** (Planning, Uplift › Planned days, Resources, Printing, Summary) shows two weeks: the week number on the left, Monday to Sunday across.
+- **↑ / ↓** move one week: back only to the first week with a day open, forward freely.
+- The three looks stay: **DIPS plan loaded**, **orders, no DIPS plan**, **no plan yet** (dashed: click it to open the day).
+- **One day** (the default): a click shows that day. **Multi-days**: a click adds the day or takes it out (one day always stays).
+- **Week number:** every day of that week with a plan. **All Days:** every day of the plan file. Both turn Multi-days on.
+- Planning, Resources and Printing show one day at a time: their Multi-days, week numbers and All Days are greyed out.
+- **The selection is shared:** a day picked on one screen is picked on the others. A screen that shows one day shows the most recent day selected; going back to One day keeps the most recent day.
+- With several days, **Uplift › Planned days** lists the uplifts of every day with a **Day** column, and the **Summary** shows the changes of those days.
+
+**Summary headings** work like POD and Uplift: click a heading to sort (▲ / ▼), click the funnel to tick the values to keep. The **Day** columns open the small calendar. The page **✕** clears them.
+

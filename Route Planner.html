@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Transport HUB BETA v0.13.13</title>
+<title>Transport HUB BETA v0.13.14</title>
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -25,12 +25,12 @@ nav button.on{color:#fff;border-bottom-color:#2dd4bf}
 nav button .n{display:inline-block;min-width:18px;padding:0 5px;margin-left:6px;border-radius:99px;background:#2dd4bf;color:#12212e;font-size:11px;font-weight:700}
 .spacer{flex:1}
 .brandwrap{display:flex;flex-direction:column;justify-content:center;min-width:0;max-width:40vw}
-.brand .co{font-weight:600;font-size:14px;color:#e8eff5;padding-left:12px;margin-left:2px;border-left:1px solid #4a6275;max-width:28vw;overflow:hidden;text-overflow:ellipsis}
+header .co{font-size:11px;color:#9fb3c3;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0;max-width:28vw;background:none;border:0;padding:0;cursor:pointer;font-family:inherit;text-align:left}header .co:hover{color:#fff}
 .modal .mh .coh{font-size:22px;font-weight:700;letter-spacing:.01em;line-height:1.2;margin-bottom:2px}
 .dwgrid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px}
 .dwgrid .fbrow .fn{white-space:normal;overflow:visible;line-height:1.7}
 .dwgrid .fbrow .fn .flag{display:inline-block}
-@media(max-width:760px){.dwgrid{grid-template-columns:1fr}.brand .co{display:none}}
+@media(max-width:760px){.dwgrid{grid-template-columns:1fr}}
 .vertag{border:0;cursor:pointer;font-family:inherit}
 .verpanel{position:absolute;top:calc(var(--hh,54px) - 4px);left:14px;z-index:1500;width:340px;max-height:75vh;overflow:auto;background:var(--card,#fff);color:var(--ink);border:1px solid var(--line);border-radius:12px;box-shadow:0 12px 32px rgba(0,0,0,.25);padding:10px 12px;font-weight:400;font-size:12.5px}
 .verpanel .vp-co{display:block;width:100%;text-align:left;border:0;background:none;font:inherit;font-weight:700;font-size:14px;color:var(--ink);cursor:pointer;padding:4px 0 8px;border-bottom:1px solid var(--line)}
@@ -38,8 +38,10 @@ nav button .n{display:inline-block;min-width:18px;padding:0 5px;margin-left:6px;
 .verpanel .vp-md{padding-left:10px;border-left:3px solid var(--accent-soft)}
 .verpanel dl{display:grid;grid-template-columns:110px 1fr;gap:2px 8px;margin:0}.verpanel dt{color:var(--muted)}.verpanel dd{margin:0}
 .verpanel .vp-sec.off{color:#9aa6b2}
-.brand button.co{background:none;border-top:0;border-right:0;border-bottom:0;cursor:pointer;font-family:inherit;white-space:nowrap}.brand button.co:hover{color:#fff}
-.verpanel.reppanel{left:min(150px,max(8px,calc(100vw - 386px)));width:370px;max-width:calc(100vw - 16px);max-height:calc(100vh - var(--hh,54px));overflow:auto;padding:6px 12px}.reppanel .vp-sec{padding:4px 0}.reppanel .vp-sec>b{display:inline-block;margin:0 0 1px;font-size:12px}.reppanel dl{grid-template-columns:70px 1fr}.reppanel .vp-co{cursor:default;padding:2px 0 5px}
+.reppanel .rp-tbl{width:100%;border-collapse:collapse;font-size:12px}.reppanel .rp-tbl th,.reppanel .rp-tbl td{text-align:left;padding:2px 4px;vertical-align:top;font-weight:400}.reppanel .rp-tbl thead th{color:var(--muted);font-size:11px}.reppanel .rp-tbl thead th.rp-sub{color:var(--ink);font-weight:700;font-size:12px}.reppanel .rp-tbl tbody th{font-weight:600;white-space:nowrap}.reppanel .rp-tbl tr.off{color:#9aa6b2}.reppanel .rp-ck{text-align:center!important;width:42px}
+.rp-ok{color:#16a34a;font-weight:700}.rp-no{color:#dc2626;font-weight:700}
+.reppanel .rp-mdh,.reppanel .rp-lin{border:0;background:none;font:inherit;color:var(--ink);cursor:pointer;padding:0;text-align:left}.reppanel .rp-mdh{font-weight:700;font-size:12px}.reppanel .rp-lin{color:var(--accent);font-size:12px;overflow-wrap:anywhere}.reppanel .rp-lin:hover{text-decoration:underline}
+.verpanel.reppanel{left:14px;width:460px;max-width:calc(100vw - 16px);max-height:calc(100vh - var(--hh,54px));overflow:auto;padding:6px 12px}.reppanel .vp-sec{padding:4px 0}.reppanel .vp-sec>b{display:inline-block;margin:0 0 1px;font-size:12px}.reppanel dl{grid-template-columns:70px 1fr}.reppanel .vp-co{cursor:default;padding:2px 0 5px}
 .lineage{font-size:11px;color:#9fb3c3;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;cursor:pointer;margin-top:2px}
 .lineage:hover{color:#fff}
 .envrow{display:flex;align-items:center;gap:6px;min-width:0;margin-top:2px}.envrow .lineage{margin-top:0;min-width:0}
@@ -373,6 +375,8 @@ nav button.hl.on{color:#fff}
 @media (max-width:1400px){ #userBtn .rolechip{display:none} }
 /* start window */
 .fbmain{display:flex;gap:8px;margin-bottom:12px}
+.modal.fbwin{height:min(820px,90vh);display:flex;flex-direction:column}.modal.fbwin .mh,.modal.fbwin .mf{flex:none}.modal.fbwin .mb{flex:1 1 auto;min-height:0;overflow:auto}.fbsec{border:1px solid var(--line);border-radius:10px;padding:6px 10px 10px;margin-bottom:10px}.fbsec h3{margin:2px 0 6px;font-size:14px}
+button.fbrow.fbpdf{width:100%;border:0;background:none;font:inherit;color:inherit;text-align:left;cursor:pointer}button.fbrow.fbpdf:hover{background:var(--accent-soft,#e0f2fe)}
 .fbtab{flex:1;font:inherit;font-size:14px;font-weight:700;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:var(--card);color:var(--ink);cursor:pointer}
 .fbtab:hover{border-color:var(--accent)}.fbtab.on{background:var(--accent);border-color:var(--accent);color:#fff}
 .sr-only{position:absolute;width:1px;height:1px;opacity:0;overflow:hidden;pointer-events:none}
@@ -391,6 +395,14 @@ nav button.hl.on{color:#fff}
 .rs-day.none:hover{border-color:var(--accent);color:var(--ink)}
 .rs-day.sm{min-width:0;padding:1px 8px;font-size:11px;cursor:default}
 .rs-legend{display:flex;gap:8px;align-items:center}
+/* v0.13.14: the day selection box */
+.dsbox{display:grid;grid-template-columns:38px repeat(7,minmax(38px,1fr));gap:5px;align-items:center;border:1.5px solid var(--line);border-radius:12px;padding:8px;background:var(--card);max-width:520px}
+.dsbox .ds-h{text-align:center;font-size:13px;font-weight:600;color:var(--muted)}
+.dsbox .ds-arr,.dsbox .ds-wk,.dsbox .ds-all,.dsbox .ds-mode button{font:inherit;font-size:12.5px;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:8px;padding:5px 4px;cursor:pointer}
+.dsbox .ds-arr{font-weight:700}.dsbox .ds-wk{font-weight:700}.dsbox .ds-wk.on,.dsbox .ds-all.on,.dsbox .ds-mode button.on{background:var(--ink);color:var(--card);border-color:var(--ink)}
+.dsbox .rs-day.ds-day{min-width:0;padding:5px 0;font-size:11.5px;text-align:center}
+.dsbox .ds-all{grid-column:2/5}.dsbox .ds-mode{grid-column:5/9;display:flex;gap:6px;border:1px solid var(--line);border-radius:10px;padding:3px}.dsbox .ds-mode button{flex:1;font-size:11.5px}
+.dsbox button:disabled{opacity:.4;cursor:not-allowed}
 /* resources */
 .rs-body{display:flex;align-items:stretch;gap:8px;padding:0 12px 12px}.rs-main{flex:1;min-width:0}
 .rs-foot{padding:8px 0 0}
@@ -726,6 +738,9 @@ html[data-theme=dark] .hball.none{background:#0a1016;color:#6b7c8c;border-color:
 .cubay{display:flex;gap:8px;align-items:center;border:1px solid var(--line);background:var(--card,#fff);color:var(--ink);border-radius:8px;padding:6px 10px;cursor:pointer;font:inherit;text-align:left}
 .cubay i{width:18px;height:18px;border-radius:5px;flex:none;border:1px solid rgba(0,0,0,.15)}.cubay small{margin-left:auto;color:var(--warn);font-size:10.5px}
 .cubay.on{outline:2px solid var(--accent);border-color:var(--accent)}
+.cuh{margin:0 0 6px;font-size:13px}.optgrpb{margin-left:18px}.cubays.cugrp{margin-bottom:12px}
+#userBtn.grp{border-width:2px}
+#reportsBtn.over{outline:2px dashed #7dd3fc;outline-offset:2px}
 @media (max-width:820px){ .cuwrap{grid-template-columns:1fr} }
 /* v0.13.10: one upload button everywhere (click or drop), the size of Resources' Upload sheet */
 .upbtn{display:inline-flex;align-items:center;gap:6px;white-space:nowrap;border-style:dashed!important;cursor:pointer;width:auto;flex:none}
@@ -739,7 +754,7 @@ html[data-theme=dark] .hball.none{background:#0a1016;color:#6b7c8c;border-color:
 </head>
 <body>
 <header>
-  <div class="brandwrap"><div class="brand">Transport HUB <button type="button" class="tag vertag" id="verBtn" aria-haspopup="true" aria-expanded="false" title="Version, user and company file">BETA v0.13.13 ▾</button><button type="button" class="co" id="coName" hidden aria-haspopup="true" aria-expanded="false" title="The last reports uploaded"></button></div><div class="verpanel" id="verPanel" hidden></div><div class="verpanel reppanel" id="repPanel" hidden></div><div class="envrow"><button type="button" class="envtag" id="envTag" hidden title="The environment you are working in (Dev group): click to switch"></button><div class="lineage" id="lineage"></div></div></div>
+  <div class="brandwrap"><div class="brand">Transport HUB <button type="button" class="tag vertag" id="verBtn" aria-haspopup="true" aria-expanded="false" title="Version, user and company">BETA v0.13.14 ▾</button></div><div class="verpanel" id="verPanel" hidden></div><div class="verpanel reppanel" id="repPanel" hidden></div><div class="envrow"><button type="button" class="envtag" id="envTag" hidden title="The environment you are working in (Dev group): click to switch"></button><button type="button" class="co" id="coName" hidden aria-haspopup="true" aria-expanded="false" title="The last files uploaded"></button></div></div>
   <nav>
     <button data-nav="overview" class="on">Overview</button>
     <button data-nav="plan">Planning</button>
@@ -750,8 +765,7 @@ html[data-theme=dark] .hball.none{background:#0a1016;color:#6b7c8c;border-color:
   <div class="spacer"></div>
   <button class="hbtn" id="userBtn" title="User and shared folder">👤</button>
   <span class="savewrap"><button class="hbtn" id="saveBtn" title="Save the plan: into PLANS/week_XX, save as…, or a snapshot to share">💾 <span>Save</span></button><button type="button" class="savest tl ok" id="saveSt" aria-label="Saved"><i class="r"></i><i class="y"></i><i class="g"></i></button></span>
-  <button class="hbtn" id="reportsBtn" title="Reports: master data, planning data and saved plans in the company folder">📁 <span>Reports</span></button>
-  <button class="hbtn" id="openBtn" title="Open a plan file (.json) or snapshot (.html) saved by someone">⤒ <span>Open plan</span></button>
+  <button class="hbtn" id="reportsBtn" title="Files: master data, planning data, delivery control, printing and saved plans in the company folder. Drop files here to upload them">📁 <span>Files</span></button>
   <button class="hbtn" id="resetBtn" title="Reset the whole application: plan, customer master, fixed routes, users file and folder links">↺ <span>Reset</span></button>
 </header>
 <div class="subnav" id="subnav" hidden></div>
@@ -2190,7 +2204,7 @@ const DATA = {customers:[], days:[]};   // customers come from MASTER_DEL_DETAIL
 <script>
 (function(){
 'use strict';
-const APP_VERSION='0.13.13';
+const APP_VERSION='0.13.14';
 // Pristine copy of this page (taken before the app touches the page) — used to write snapshot files.
 const PRISTINE = (()=>{ const c=document.documentElement.cloneNode(true); const e=c.querySelector('#embeddedPlan'); if(e) e.remove(); return '<!doctype html>\n'+c.outerHTML; })();
 let EMB=null; try{ const el=document.getElementById('embeddedPlan'); if(el) EMB=JSON.parse(el.textContent); }catch(e){ EMB=null; }
@@ -2881,7 +2895,9 @@ function bayShown(b){ const c=colorOfBay(b); if(c!=='#888') return c; for(const 
 function allBays(){ const man=new Set((S.routes||[]).map(r=>r.date+'|'+r.id)); return [...new Set(masterBays.concat(DATA.days.flatMap(d=>d.loads.filter(l=>!l.custom && !man.has(d.date+'|'+l.id)).map(l=>l.bay))).filter(Boolean).map(bayBase))].sort(); }
 // v0.13.10: Options — sections can be folded (kept in this browser), in this order: Users configuration · Dashboards · Files uploaded · Customize · Themes
 const OPT={hex:null, bay:'', draft:null};
-function optHidden(id){ return (PREFS.optHide||[]).includes(id); }
+/* v0.13.14: every section and sub-section of Options is folded each time the screen is entered (nothing is remembered) */
+const OPTOPEN=new Set();
+function optHidden(id){ return !OPTOPEN.has(id); }
 // a 127-tile hexagonal honeycomb (radius 6): white in the middle, the hues around, darker to the edge
 function hexColors(){ const out=[], R=6; for(let q=-R;q<=R;q++) for(let r=Math.max(-R,-q-R);r<=Math.min(R,-q+R);r++){ const d=Math.max(Math.abs(q),Math.abs(r),Math.abs(-q-r));
     const x=Math.sqrt(3)*(q+r/2), y=1.5*r; let h=Math.round((Math.atan2(y,x)*180/Math.PI+360)%360); const l=d===0?100:Math.round(92-d*8.5), sat=d===0?0:Math.min(100,40+d*12);
@@ -2897,12 +2913,14 @@ function renderOptions(){
   // Themes: just the choice
   const theme=`<div class="thpick">${[['light','Light'],['dark','Dark'],['system','Same as the browser']].map(([v,t])=>`<button class="thopt ${th===v?'on':''}" data-theme="${v}"><b>${t}</b></button>`).join('')}</div>`;
   // Customize: the honeycomb on the left, the bays on the right
-  if(OPT.draft===null) OPT.draft={}; const cur=b=>OPT.draft[b]||bayShown(b);
-  if(!OPT.bay || !bays.includes(OPT.bay)) OPT.bay=bays[0]||'';
+  if(OPT.draft===null) OPT.draft={}; const isR=b=>/^role:/.test(b), cur=b=>OPT.draft[b]||(isR(b)?roleColor(b.slice(5)):bayShown(b));
+  const RG=['DEV','MASTER','MANAGER','USER','VIEWER'];   /* v0.13.14: the user groups get their colour on the same honeycomb */
+  if(!OPT.bay || !(bays.includes(OPT.bay) || isR(OPT.bay))) OPT.bay=bays[0]||'role:USER';
+  const pickName=b=>isR(b)?(ROLE_TXT[b.slice(5)]+' group'):b;
   const cu=can('custom');
-  const customize=`<div class="cuwrap"><div class="cuhex">${honeycombSvg(OPT.bay?cur(OPT.bay):'')}<div class="muted small">${cu?(OPT.bay?`Pick a colour for <b>${esc(OPT.bay)}</b>`:'Choose a bay first'):'Only Master users can change the colours.'}</div></div>
-    <div class="cubays">${bays.map(b=>`<button type="button" class="cubay ${OPT.bay===b?'on':''}" data-cubay="${esc(b)}"><i style="background:${esc(cur(b))}"></i><span>${esc(b)}</span>${OPT.draft[b]?'<small>changed</small>':''}</button>`).join('')||'<div class="muted small">No bays yet.</div>'}</div></div>
-    ${cu?`<div class="row" style="margin-top:12px;justify-content:flex-end"><span class="muted small" style="margin-right:auto">BAY 05A and BAY 05B share the colour of BAY 05. Saved in the company file (MASTER_DATA › ${esc(UCFG?UCFG.file:'users.json')}) for everyone.</span><button class="btn" data-opt="cuundo" ${Object.keys(OPT.draft).length?'':'disabled'}>Undo</button><button class="btn pri" data-opt="cusave" ${Object.keys(OPT.draft).length?'':'disabled'}>Save colours</button></div>`:''}`;
+  const customize=`<div class="cuwrap"><div class="cuhex">${honeycombSvg(OPT.bay?cur(OPT.bay):'')}<div class="muted small">${cu?(OPT.bay?`Pick a colour for <b>${esc(pickName(OPT.bay))}</b>`:'Choose a bay first'):'Only Master users can change the colours.'}</div></div>
+    <div class="curight"><h3 class="cuh">User groups</h3><div class="cubays cugrp">${RG.map(r=>'role:'+r).map(b=>`<button type="button" class="cubay ${OPT.bay===b?'on':''}" data-cubay="${esc(b)}"><i style="background:${esc(cur(b))}"></i><span>${esc(ROLE_TXT[b.slice(5)])}</span>${OPT.draft[b]?'<small>changed</small>':''}</button>`).join('')}</div><h3 class="cuh">Bays</h3><div class="cubays">${bays.map(b=>`<button type="button" class="cubay ${OPT.bay===b?'on':''}" data-cubay="${esc(b)}"><i style="background:${esc(cur(b))}"></i><span>${esc(b)}</span>${OPT.draft[b]?'<small>changed</small>':''}</button>`).join('')||'<div class="muted small">No bays yet.</div>'}</div></div></div>
+    ${cu?`<div class="row" style="margin-top:12px;justify-content:flex-end"><span class="muted small" style="margin-right:auto">Every user of a group shows in the group's colour. BAY 05A and BAY 05B share the colour of BAY 05. Saved in the company file (MASTER_DATA › ${esc(UCFG?UCFG.file:'users.json')}) for everyone.</span><button class="btn" data-opt="cuundo" ${Object.keys(OPT.draft).length?'':'disabled'}>Undo</button><button class="btn pri" data-opt="cusave" ${Object.keys(OPT.draft).length?'':'disabled'}>Save colours</button></div>`:''}`;
   // Users configuration (Master): managed here
   const users=can('users')&&UCFG?`<div id="optUsersBox"></div>`:'';
   // Dashboards: the embeddings shown in Overview › Dashboards
@@ -2917,10 +2935,13 @@ function renderOptions(){
     ${can('users')?`<div class="row" style="margin-top:8px"><button class="btn sm" data-opt="pgadd">+ Add group</button><span class="spacer"></span><button class="btn pri" data-opt="pgsave">Save groups</button></div>`:''}`;
   // Files uploaded: a sub-section per file type
   const loaded=S.log.filter(e=>e.type==='load').slice().sort((a,b)=>b.id-a.id);
-  const KIND_N={upc:'Units per case',day:'Planning day (DIPS Plan)',res:'RESOURCES',prod:'Products',upl:'Uplifts outstanding',pod:'POD outstanding',master:'Customers',fixed:'Fixed routes'};
+  const KIND_N={upc:'Units per case',day:'DIPS',res:'Resources',prod:'Products',upl:'Uplift',pod:'POD outstanding',master:'Customers',fixed:'Fixed routes'};
   const fsub=k=>{ const ls=loaded.filter(e=>e.kind===k); const id='f-'+k, hid=optHidden(id);
     return `<div class="optsub"><h3 data-optfold="${id}" class="opth"><span class="optcar">${hid?'›':'▾'}</span> ${esc(KIND_N[k])} <span class="muted" style="font-weight:400">(${ls.length})</span></h3>${hid?'':(ls.length?`<table data-tbl="load"><thead><tr><th>Day</th><th>File</th><th>Details</th><th>Logged</th></tr></thead><tbody>${ls.map(e=>`<tr><td>${e.day?esc(dayLabel(e.day)):'—'}${e.replaced?'<div class="muted">replaced the loaded version</div>':''}</td><td class="muted">${(e.files||[]).map(esc).join('<br>')}</td><td>${esc(e.summary||'')}</td><td class="muted">${fmtTime(e.ts)}${e.by?`<div>${esc(e.by)}</div>`:''}</td></tr>`).join('')}</tbody></table>`:'<div class="muted small">None yet.</div>')}</div>`; };
-  const files=`<div class="muted small" style="margin:8px 0 10px">Every file loaded into the planner (information only — these are not planning changes).</div>`+Object.keys(KIND_N).map(fsub).join('');
+  /* v0.13.14: the file types in three groups: Master files · Planning · Delivery Control */
+  const FGRP=[['fg-master','Master files',['master','fixed','upc']],['fg-plan','Planning',['day','prod','res']],['fg-dc','Delivery Control',['pod','upl']]];
+  const fgrp=([id,t,ks])=>{ const hid=optHidden(id), n=loaded.filter(e=>ks.includes(e.kind)).length; return `<div class="optsub optgrp"><h3 data-optfold="${id}" class="opth"><span class="optcar">${hid?'›':'▾'}</span> ${esc(t)} <span class="muted" style="font-weight:400">(${n})</span></h3>${hid?'':`<div class="optgrpb">${ks.map(fsub).join('')}</div>`}</div>`; };
+  const files=`<div class="muted small" style="margin:8px 0 10px">Every file loaded into the planner (information only — these are not planning changes).</div>`+FGRP.map(fgrp).join('');
   el.innerHTML=`<div class="rep"><div class="rep-head"><div><div class="muted small">Users, dashboards, files and look of the HUB</div><h1>Options</h1></div></div>
    ${users?sec('users','👥','Users configuration',users):''}${sec('dash','📊','Dashboards',dash)}${sec('podg','✍','POD customer groups',podg)}${sec('files','📥',`Files uploaded <span class="muted" style="font-weight:400">(${loaded.length})</span>`,files)}${sec('customize','🎨','Customize',customize)}
    ${/* RULE: Themes is always the LAST section of Options; any section added later goes above it */''}${sec('theme','🌓','Themes',theme)}</div>`;
@@ -2938,7 +2959,7 @@ const CU={day:null};
 let DASHERR=''; const dashCollect=()=>{ const list=dashOwn(); $('tab-options').querySelectorAll('[data-dt]').forEach(i=>{ const d=list[+i.dataset.dt]; if(d) d.title=i.value.trim()||d.title; });
     let bad=''; $('tab-options').querySelectorAll('[data-du]').forEach(i=>{ const d=list[+i.dataset.du]; if(!d) return; const ty=$('tab-options').querySelector('[data-dty="'+i.dataset.du+'"]'); if(ty&&ty.value==='file'){ const v=i.value.trim(); if(dashPathErr(v)) bad=bad||dashPathErr(v); d.type='file'; d.path=v; d.url=''; } else { const u=biLink(i.value); if(i.value.trim()&&!u) bad=bad||'Only powerbi.com embed codes or links are accepted'; delete d.type; delete d.path; d.url=u; } }); DASHERR=bad; return bad?null:list; };
 $('tab-options').addEventListener('click',e=>{
-  const fo=e.target.closest('[data-optfold]'); if(fo){ const id=fo.dataset.optfold, h=new Set(PREFS.optHide||[]); h.has(id)?h.delete(id):h.add(id); PREFS.optHide=[...h]; savePrefs(); renderOptions(); return; }
+  const fo=e.target.closest('[data-optfold]'); if(fo){ const id=fo.dataset.optfold; OPTOPEN.has(id)?OPTOPEN.delete(id):OPTOPEN.add(id); renderOptions(); return; }
   const t=e.target.closest('button[data-theme]'); if(t){ PREFS.theme=t.dataset.theme; savePrefs(); applyTheme(); renderOptions(); return; }
   if(e.target.closest('[data-opt=users]')){ openUsersAdmin(); return; }
   if(e.target.closest('[data-opt=bi]')){ saveBiLink($('optBi').value); return; }
@@ -2961,9 +2982,11 @@ $('tab-options').addEventListener('change',e=>{ const ty=e.target.closest&&e.tar
   const l=dashCollect(); if(!l) return toast(DASHERR||'Check the dashboards first'); UCFG.dash=l; renderOptions(); });
 async function saveBayColours(){
   if(!guard('custom','customize')) return; if(!UCFG||!sessionOk(FOLDER.user)) return toast('Choose your user first');
-  const keep=Object.assign({},UCFG.bays||{}); UCFG.bays=Object.assign({},UCFG.bays||{},OPT.draft);
-  try{ await writeUsersFile(); }catch(e){ UCFG.bays=keep; return toast('Could not save the company file: '+(e&&e.message||e)); }
-  OPT.draft={}; indexDays(); if(pInit) renderPlan(); if(cInit) renderCustomers(false); renderOptions(); toast('Bay colours saved in the company file');
+  const keep=Object.assign({},UCFG.bays||{}), keepR=Object.assign({},UCFG.roleCol||{}), bd={}, rd={};
+  Object.entries(OPT.draft).forEach(([k,c])=>{ if(/^role:/.test(k)) rd[k.slice(5)]=c; else bd[k]=c; });
+  UCFG.bays=Object.assign({},UCFG.bays||{},bd); UCFG.roleCol=Object.assign({},UCFG.roleCol||{},rd);
+  try{ await writeUsersFile(); }catch(e){ UCFG.bays=keep; UCFG.roleCol=keepR; return toast('Could not save the company file: '+(e&&e.message||e)); }
+  OPT.draft={}; indexDays(); if(pInit) renderPlan(); if(cInit) renderCustomers(false); renderOptions(); renderUserBtn(); if(curTab==='report') renderReport(); toast('Colours saved in the company file');
 }
 async function savePodGroups(list){
   if(!can('users')||!UCFG||!sessionOk(FOLDER.user)) return toast('Only a Master can change the POD customer groups');
@@ -3134,19 +3157,24 @@ function ucWireDrop(){}
 // Planned days: the deliveries of a day that match an outstanding uplift — the planner confirms them (then they are planned, "Auto")
 function ucDaysHtml(cc, ro){
   const dk=ucDayKey(); UC.day=dk; if(!dk) return '<div class="card"><div class="empty">No planning day loaded.</div></div>';
-  const d=dayMap[dk], v=dayView(dk), pl=cc.plan, pr=cc.prop;
+  const d=dayMap[dk], pl=cc.plan, pr=cc.prop;
+  /* v0.13.14: Multi-days: the uplifts of every day selected in the day box, each row on its own day */
+  const dks=(dsSel('upl').length?dsSel('upl'):[dk]).slice().sort((a,b)=>keyDate(a).localeCompare(keyDate(b))), multiD=dks.length>1, VV={}, vOf=k=>VV[k]||(VV[k]=dayView(k));
+  const dTxt=multiD?(dks.length>3?dks.length+' days':dks.map(k=>dayMap[k].label).join(', ')):d.label;
   // v0.12.4: an uplift stays on the day it was planned for: when it is complete (confirmed by the warehouse) or not done the line only changes status
   const all=[];
+  dks.forEach(dk=>{ const d=dayMap[dk];
   uplList().forEach(u=>{
-    if(!u.closed){ const x=pl[u.no]; const y=(x&&x.date===d.date)?x:(!x?(cc.matches[u.no]||[]).find(m=>m.date===d.date):null); if(y) all.push({u,x:y,st:y.cancelled?'canc':y.prop?'prop':y.manual?'man':'auto', dn:!!(S.upl.done[u.no]&&!y.prop&&!y.cancelled)}); }
-    else if(u.closed.date===d.date && u.closed.planned!==false) all.push({u, x:{date:d.date, day:dk, load:u.closed.load||null, manual:u.closed.manual}, st:'comp'});
-    (u.att||[]).forEach((a,i)=>{ if(a.date===d.date) all.push({u, x:{date:d.date, day:dk, load:a.load||null, manual:a.manual, by:a.by}, st:'miss', n:i+1}); }); });
-  const order=v.routes.map(r=>String(r.id||'')); all.sort((a,b)=>order.indexOf(String(a.x.load||''))-order.indexOf(String(b.x.load||''))||a.u.name.localeCompare(b.u.name));
+    if(!u.closed){ const x=pl[u.no]; const y=(x&&x.date===d.date)?x:(!x?(cc.matches[u.no]||[]).find(m=>m.date===d.date):null); if(y) all.push({dk,u,x:y,st:y.cancelled?'canc':y.prop?'prop':y.manual?'man':'auto', dn:!!(S.upl.done[u.no]&&!y.prop&&!y.cancelled)}); }
+    else if(u.closed.date===d.date && u.closed.planned!==false) all.push({dk,u, x:{date:d.date, day:dk, load:u.closed.load||null, manual:u.closed.manual}, st:'comp'});
+    (u.att||[]).forEach((a,i)=>{ if(a.date===d.date) all.push({dk,u, x:{date:d.date, day:dk, load:a.load||null, manual:a.manual, by:a.by}, st:'miss', n:i+1}); }); }); });
+  const ordOf=r=>vOf(r.dk).routes.map(q=>String(q.id||'')).indexOf(String(r.x.load||''));
+  all.sort((a,b)=>keyDate(a.dk).localeCompare(keyDate(b.dk))||ordOf(a)-ordOf(b)||a.u.name.localeCompare(b.u.name));
   const cnt=k=>all.filter(r=>r.st===k).length, nP=cnt('prop');
   const flt=UC.df||'all', rows0=flt==='all'?all:flt==='dn'?all.filter(r=>r.dn):all.filter(r=>r.st===flt), rows=UC.fs?rows0.filter(r=>String(r.u.status==null?'':r.u.status)===UC.fs):rows0;   // v0.12.84: also filtered by the report status
   const stOpts=[...new Set(all.map(r=>r.u.status==null?'':String(r.u.status)).filter(Boolean))].sort((a,b)=>a-b);
   UC.sel=new Set([...UC.sel].filter(no=>all.some(r=>r.st==='prop'&&r.u.no===no)));
-  const tr=({u,x,st,n,dn})=>{ const sh=u.ship; const drop=v.routes.flatMap(r=>r.drops.map(dr=>({r,dr}))).find(o=>o.dr.ship===sh && String(o.dr.load||'')===String(x.load||'')); const li=x.load?loadInfo(dk,x.load):null;
+  const tr=({dk,u,x,st,n,dn})=>{ const v=vOf(dk); const sh=u.ship; const drop=v.routes.flatMap(r=>r.drops.map(dr=>({r,dr}))).find(o=>o.dr.ship===sh && String(o.dr.load||'')===String(x.load||'')); const li=x.load?loadInfo(dk,x.load):null;
     const stH=st==='canc'?'<span class="flag" style="background:#eef1f4;color:#4b5563">cancelled</span>':st==='prop'?'<span class="flag dup">to confirm</span>':st==='comp'?'<span class="flag">complete</span>'+(x.manual?' <span class="flag mv">Manual</span>':''):st==='miss'?'<span class="flag dup" style="background:#fde8ea;color:#b4232f">not done</span>'+(x.manual?' <span class="flag mv">Manual'+(x.by?' · '+esc(x.by):'')+'</span>':''):ucTag(x);
     const att=st==='miss'?`<b>${ordinal(n)}</b>`:`<b>${ordinal((u.att||[]).length+1)}</b>`;
     const lastMiss=st==='miss'&&n===(u.att||[]).length&&u.stk&&u.stk.length&&u.stk[u.stk.length-1].act==='nd';
@@ -3154,19 +3182,19 @@ function ucDaysHtml(cc, ro){
     const undoB=(!ro&&u.stk&&u.stk.length&&(st==='auto'||st==='man'||lastMiss))?` <button class="btn sm" data-uundo="${esc(u.no)}" title="Undo the last change of this uplift, or go back to its status as it came from the report">↶ Undo</button>`:'';
     const dnc=st==='comp'?'<span title="Complete: confirmed by the warehouse">✓</span>':(st==='auto'||st==='man')?`<input type="checkbox" data-udone="${esc(u.no)}" ${dn?'checked':''} ${ro?'disabled':''} title="Collected, not credited yet — the warehouse must confirm it">`:'';
     const act=ro||st==='comp'||st==='miss'?'':st==='canc'?`<button class="btn sm" data-ucr="${esc(u.no)}" title="Put the match back to confirm">Restore</button>`:st==='prop'?`<button class="btn sm pri" data-ucc="${esc(u.no)}">Confirm</button> <button class="btn sm" data-ucx="${esc(u.no)}" title="Cancel this automatic allocation: it is not proposed again for this day (kept in the historic)">Cancel</button>`:(st==='auto'?`<button class="btn sm" data-ucu="${esc(u.no)}">Unconfirm</button>`:`<button class="btn sm" data-uact="alloc" data-no="${esc(u.no)}">Allocate</button>`)+``;
-    return `<tr class="${st==='miss'?'uc-miss':''}"><td>${st==='prop'&&!ro?`<input type="checkbox" data-ucs="${esc(u.no)}" ${UC.sel.has(u.no)?'checked':''}>`:''}</td><td><span class="upl-no">${esc(u.no)}</span>${ucToggle(u)}</td><td>${ucCust(u)}</td>
+    return `<tr class="${st==='miss'?'uc-miss':''}" data-ucday="${esc(dk)}"><td>${st==='prop'&&!ro?`<input type="checkbox" data-ucs="${esc(u.no)}" ${UC.sel.has(u.no)?'checked':''}>`:''}</td>${multiD?`<td style="white-space:nowrap">${esc(dayMap[dk].label)}</td>`:''}<td><span class="upl-no">${esc(u.no)}</span>${ucToggle(u)}</td><td>${ucCust(u)}</td>
       <td><b>${esc(x.load?routeName(dk,x.load):'not on a route')}</b>${li?`<div class="muted">${esc([li.driver,li.helper].filter(Boolean).join(' + ')||'no driver')}${li.truck?' · '+esc(li.truck):''}</div>`:''}${drop?`<div class="muted small">delivery: ${drop.dr.uids.map(x2=>esc(ORD[x2].o)).join(', ')}</div>`:(x.manual&&st!=='miss'&&st!=='comp'?'<div class="muted small">no delivery to this customer on this route (by hand)</div>':'')}</td>
       <td>${stH}${dn?' <span class="flag dn">done</span>':''}</td><td>${u.status!=null?esc(u.status):'—'}</td><td>${att}</td><td style="text-align:center">${dnc}</td><td style="text-align:center">${ndc}</td><td>${infoBtn(u.no)}</td><td class="no-print">${act}${undoB}</td></tr>${ucLines(u,11)}`; };
   const kb=(k,n,t,col)=>`<div class="kpi click ${flt===k?'on2':''}" data-ucdf="${k}"><b${col?` style="color:${col}"`:''}>${n}</b><span>${t}</span></div>`;
   const ST_T={canc:'cancelled',prop:'to confirm',comp:'complete',miss:'not done',auto:'Auto',man:'Manual'};
-  const cols=[{t:''},{k:'no',t:'Uplift',v:r=>r.u.no},{k:'name',t:'Customer',v:r=>r.u.name},{k:'route',t:'Route · delivery',v:r=>r.x.load?routeName(dk,r.x.load):'not on a route'},{k:'st',t:'Status',v:r=>(ST_T[r.st]||r.st)+(r.dn?' · done':'')},
-    {k:'rs',t:'Report status',title:'Next Status of the report',v:r=>r.u.status==null?'':String(r.u.status),s:r=>r.u.status==null?'':(isNaN(+r.u.status)?String(r.u.status):+r.u.status)},{k:'att',t:'Attempt',v:r=>ordinal(r.st==='miss'?r.n:(r.u.att||[]).length+1),s:r=>r.st==='miss'?r.n:(r.u.att||[]).length+1},{t:'Done'},{t:'Not done'},{t:''},{t:'',cls:'no-print'}];
+  const cols=[{t:''}].concat(multiD?[{k:'day',t:'Day',v:r=>dayMap[r.dk].label,s:r=>keyDate(r.dk)}]:[],[{k:'no',t:'Uplift',v:r=>r.u.no},{k:'name',t:'Customer',v:r=>r.u.name},{k:'route',t:'Route · delivery',v:r=>r.x.load?routeName(r.dk,r.x.load):'not on a route'},{k:'st',t:'Status',v:r=>(ST_T[r.st]||r.st)+(r.dn?' · done':'')},
+    {k:'rs',t:'Report status',title:'Next Status of the report',v:r=>r.u.status==null?'':String(r.u.status),s:r=>r.u.status==null?'':(isNaN(+r.u.status)?String(r.u.status):+r.u.status)},{k:'att',t:'Attempt',v:r=>ordinal(r.st==='miss'?r.n:(r.u.att||[]).length+1),s:r=>r.st==='miss'?r.n:(r.u.att||[]).length+1},{t:'Done'},{t:'Not done'},{t:''},{t:'',cls:'no-print'}]);
   const rowsF=xfApply('upld',cols,rows,renderUplCtl);
   return `<div class="rs-daybar" id="dbUpl">${dayBarHtml('upl')}</div>
-   <div class="kpis">${kb('prop',nP,'to confirm','var(--warn)')}${kb('auto',cnt('auto'),'confirmed · auto')}${kb('man',cnt('man'),'manual')}${kb('canc',cnt('canc'),'cancelled')}${kb('dn',all.filter(r=>r.dn).length,'done · not credited yet')}${kb('comp',cnt('comp'),'complete')}${kb('miss',cnt('miss'),'not done')}${kb('all',all.length,'uplifts on '+esc(d.label))}</div>
-   <div class="card"><h2>${esc(d.label)} · deliveries with an uplift <span class="spacer"></span><select id="ucFSt2" class="secf" title="Filter by the status of the report (Next Status)"><option value="">All statuses</option>${stOpts.map(t=>`<option value="${esc(t)}" ${UC.fs===t?'selected':''}>Status ${esc(t)}</option>`).join('')}</select>${ro||!nP?'':`<button class="btn sm" data-uc="confsel" ${UC.sel.size?'':'disabled'}>Confirm selected${UC.sel.size?' ('+UC.sel.size+')':''}</button><button class="btn sm pri" data-uc="confall">Confirm all (${nP})</button>`}</h2>
+   <div class="kpis">${kb('prop',nP,'to confirm','var(--warn)')}${kb('auto',cnt('auto'),'confirmed · auto')}${kb('man',cnt('man'),'manual')}${kb('canc',cnt('canc'),'cancelled')}${kb('dn',all.filter(r=>r.dn).length,'done · not credited yet')}${kb('comp',cnt('comp'),'complete')}${kb('miss',cnt('miss'),'not done')}${kb('all',all.length,'uplifts on '+esc(dTxt))}</div>
+   <div class="card"><h2>${esc(dTxt)} · deliveries with an uplift <span class="spacer"></span><select id="ucFSt2" class="secf" title="Filter by the status of the report (Next Status)"><option value="">All statuses</option>${stOpts.map(t=>`<option value="${esc(t)}" ${UC.fs===t?'selected':''}>Status ${esc(t)}</option>`).join('')}</select>${ro||!nP?'':`<button class="btn sm" data-uc="confsel" ${UC.sel.size?'':'disabled'}>Confirm selected${UC.sel.size?' ('+UC.sel.size+')':''}</button><button class="btn sm pri" data-uc="confall">Confirm all (${nP})</button>`}</h2>
     <p class="muted small" style="margin:0 16px 8px">The customer has a delivery on this day and an uplift outstanding. Confirm to plan it with that delivery (status <b>Auto</b>): it then shows in Planning, Printing › Uplift and the Change report, and follows the delivery if it is moved on this day. Allocate by hand to put an uplift on any other route. An uplift stays on its day: when it is charged it shows <b>complete</b>, when it is still outstanding after the day it shows <b>not done</b> and the next day planned is the next attempt. The boxes filter the list.</p>
-    ${rows.length?`<table class="uc-tbl" data-tbl="upld"><thead><tr>${xfHead('upld',cols)}</tr></thead><tbody>${rowsF.length?rowsF.map(tr).join(''):'<tr><td colspan="11" class="muted">No uplift matches the filters of the headings.</td></tr>'}</tbody></table>`:`<div class="empty small">${all.length?'No uplift with this status on '+esc(d.label)+'.':'No delivery on '+esc(d.label)+' matches an outstanding uplift.'}</div>`}</div>`;
+    ${rows.length?`<table class="uc-tbl" data-tbl="upld"><thead><tr>${xfHead('upld',cols)}</tr></thead><tbody>${rowsF.length?rowsF.map(tr).join(''):`<tr><td colspan="${cols.length}" class="muted">No uplift matches the filters of the headings.</td></tr>`}</tbody></table>`:`<div class="empty small">${all.length?'No uplift with this status on '+esc(dTxt)+'.':'No delivery on '+esc(dTxt)+' matches an outstanding uplift.'}</div>`}</div>`;
 }
 // the history of one uplift order: the reports it was in (snapshots) and what planners did
 function openUplHist(no){
@@ -3196,16 +3224,19 @@ $('tab-upl').addEventListener('click',e=>{
   const df=e.target.closest('[data-ucdf]'); if(df){ UC.df=UC.df===df.dataset.ucdf?'all':df.dataset.ucdf; return renderUplCtl(); }
   const g=e.target.closest('[data-ucgo]'); if(g){ e.preventDefault(); UC.view='days'; if(g.dataset.ucgo) UC.day=g.dataset.ucgo; return renderUplCtl(); }
   const s_=e.target.closest('[data-ucs]'); if(s_){ s_.checked?UC.sel.add(s_.dataset.ucs):UC.sel.delete(s_.dataset.ucs); return renderUplCtl(); }
-  const c=e.target.closest('[data-ucc]'); if(c){ const d=dayMap[ucDayKey()]; const n=uplConfirm([c.dataset.ucc],true,UC.view==='days'&&d?d.date:null); if(n) toast('Uplift '+c.dataset.ucc+' confirmed'); return; }
+  const rowD=el=>{ const t=el.closest('tr[data-ucday]'); return t&&dayMap[t.dataset.ucday]||dayMap[ucDayKey()]; };   /* v0.13.14: with several days, the day of the row */
+  const c=e.target.closest('[data-ucc]'); if(c){ const d=rowD(c); const n=uplConfirm([c.dataset.ucc],true,UC.view==='days'&&d?d.date:null); if(n) toast('Uplift '+c.dataset.ucc+' confirmed'); return; }
   const un=e.target.closest('[data-ucu]'); if(un){ uplConfirm([un.dataset.ucu],false); return; }
-  const cx=e.target.closest('[data-ucx]'); if(cx){ const d=dayMap[ucDayKey()]; const n=uplCancel([cx.dataset.ucx], d?d.date:null); if(n) toast('Uplift '+cx.dataset.ucx+': automatic allocation cancelled (kept in the historic)'); return; }
-  const rs=e.target.closest('[data-ucr]'); if(rs){ const d=dayMap[ucDayKey()]; if(d) uplRestore(rs.dataset.ucr, d.date); return; }
+  const cx=e.target.closest('[data-ucx]'); if(cx){ const d=rowD(cx); const n=uplCancel([cx.dataset.ucx], d?d.date:null); if(n) toast('Uplift '+cx.dataset.ucx+': automatic allocation cancelled (kept in the historic)'); return; }
+  const rs=e.target.closest('[data-ucr]'); if(rs){ const d=rowD(rs); if(d) uplRestore(rs.dataset.ucr, d.date); return; }
   const b=e.target.closest('[data-uc]'); if(!b) return;
   if(b.dataset.uc==='load'){ if(!guard('edit','load reports')) return; return openFolderBrowser('delivery'); }
   if(b.dataset.uc==='export') return uplExportWorkbook();
   if(b.dataset.uc==='print'){ showTab('print'); jpMode('uplift'); return; }
-  if(b.dataset.uc==='confsel'||b.dataset.uc==='confall'){ const cc=uplCalc(), d=dayMap[ucDayKey()]; const nos=b.dataset.uc==='confall'?Object.keys(cc.matches).filter(no=>!cc.plan[no] && d && cc.matches[no].some(m=>m.date===d.date&&!m.cancelled)):[...UC.sel];
-    const n=uplConfirm(nos,true,d&&d.date); UC.sel.clear(); if(n) toast(`${n} uplift${n>1?'s':''} confirmed on ${d?d.label:''}`); renderUplCtl(); }
+  if(b.dataset.uc==='confsel'||b.dataset.uc==='confall'){ const cc=uplCalc(); let n=0; const ds=(UC.view==='days'?dsSel('upl'):[ucDayKey()]).map(k=>dayMap[k]).filter(Boolean), done=new Set();
+    ds.forEach(d=>{ const nos=(b.dataset.uc==='confall'?Object.keys(cc.matches).filter(no=>!cc.plan[no] && cc.matches[no].some(m=>m.date===d.date&&!m.cancelled)):[...UC.sel].filter(no=>(cc.matches[no]||[]).some(m=>m.date===d.date&&!m.cancelled))).filter(no=>!done.has(no));
+      nos.forEach(no=>done.add(no)); if(nos.length) n+=uplConfirm(nos,true,d.date)||0; });
+    UC.sel.clear(); if(n) toast(`${n} uplift${n>1?'s':''} confirmed on ${ds.map(d=>d.label).join(', ')}`); renderUplCtl(); }
 });
 // ---------- Delivery Shortages (v0.11.4): the Power BI report, embedded; it opens with the account signed in to the browser ----------
 const BI={src:''};
@@ -3269,17 +3300,43 @@ async function renderSop(force){
   $('sopOpen').onclick=()=>{ const u=URL.createObjectURL(new Blob([SOP.text],{type:'text/html'})); window.open(u,'_blank','noopener'); setTimeout(()=>URL.revokeObjectURL(u),60000); };
 }
 // ---------- the day selector (weeks + week days as buttons) of Planning, Change report and Printing — same layout as Resources ----------
-const DAYBAR={plan:{wk:'',browse:false},rep:{wk:'',browse:false},print:{wk:'',browse:false},upl:{wk:'',browse:false}}, DB_ID={plan:'dbPlan',rep:'dbRep',print:'dbPrint',upl:'dbUpl'};
-const dayBarCur = sc => sc==='plan'?P.day : sc==='rep'?R.day : sc==='upl'?ucDayKey() : jpDayKey();
+/* ---------- v0.13.14: ONE day selection box for Planning, Uplift, Resources, Printing and Summary ----------
+   Two weeks at a time (week number on the left, Mon–Sun), ↑ / ↓ move a week: back only to the first day open, forward freely.
+   The selection is shared: a day picked on one screen is picked on the others. Planning, Resources and Printing show one day
+   (the most recent selected); Uplift and Summary can show several days (Multi-days), a whole week (its number) or All days. */
+const DS={days:[], top:'', browse:false, mode:{upl:'one', rep:'one'}}, DS_MULTI=['upl','rep'];
+const DB_ID={plan:'dbPlan',rep:'dbRep',print:'dbPrint',upl:'dbUpl',res:'rsDays'};
+const keyDate = k => (dayMap[k]&&dayMap[k].date)||dateOfKey(k)||'';
+const latestKey = ks => ks.slice().sort((a,b)=>keyDate(a).localeCompare(keyDate(b))).pop();
+function dsPlanKeys(){ return DATA.days.filter(d=>dayVariant(d.key)!=='none').map(d=>d.key); }    // "all the days on the plan file": a DIPS plan, or orders
+function dsSel(sc){
+  if(sc==='plan') return P.day&&dayMap[P.day]?[P.day]:[];
+  if(sc==='res'){ const k=resDayKey(); return k?[k]:[]; }
+  if(sc==='print'){ const k=jpDayKey(); return k?[k]:[]; }
+  if(sc==='upl'){ const m=(UC.days||[]).filter(k=>dayMap[k]); if(DS.mode.upl==='multi' && m.length) return m; const k=ucDayKey(); return k?[k]:[]; }
+  if(!R.days) return R.day&&dayMap[R.day]?[R.day]:dsPlanKeys();
+  return R.days.filter(k=>dayMap[k]);
+}
+const dsMultiOk = sc => DS_MULTI.includes(sc);
 function dayBarHtml(sc){
-  if(!DATA.days.length) return ''; const cur=dayBarCur(sc), cd=cur&&dayMap[cur], st=DAYBAR[sc];
-  const ref=cd?cd.date:DATA.days[DATA.days.length-1].date; if(!st.browse||!st.wk) st.wk=weekStart(ref);
-  const weeks=[...new Set(DATA.days.map(d=>weekStart(d.date)).concat(st.wk))].sort();
-  const wk=weeks.map(w=>`<button class="rs-wk ${w===st.wk?'on':''}" data-dbs="${sc}" data-dbwk="${w}" title="Week of ${esc(dayLbl(w))}">Week ${isoWeek(w)}</button>`).join('');
-  const dates=[0,1,2,3,4,5,6].map(i=>addDays(st.wk,i)).filter(d=>dateDow(d)<5 || dayKeyForDate(d));
-  const days=dates.map(d=>{ const k=dayKeyForDate(d), v=k?dayVariant(k):''; return k?`<button class="rs-day ${v} ${k===cur?'on':''}" data-dbs="${sc}" data-dbday="${esc(k)}" title="${v==='has'?'DIPS plan loaded':v==='part'?'No DIPS plan loaded — orders deferred / added to this day':'Open — no DIPS plan and no orders yet'}">${esc(dayLbl(d))}</button>`:`<button class="rs-day none" data-dbs="${sc}" data-dbdate="${d}" title="No plan open for this day yet — click to open one">${esc(dayLbl(d))}</button>`; }).join('');
-  const all=sc==='rep'?`<button class="rs-day has all ${!cur?'on':''}" data-dbs="rep" data-dball="1">All days</button>`:'';
-  return `<div class="rs-wkrow"><button class="rs-nav" data-dbs="${sc}" data-dbnav="-1" title="Previous week" aria-label="Previous week">‹</button>${wk}<button class="rs-nav" data-dbs="${sc}" data-dbnav="1" title="Next week" aria-label="Next week">›</button></div><div class="rs-dayrow">${all}${days}</div><div class="muted small rs-legend"><span class="rs-day has sm">DIPS plan loaded</span> <span class="rs-day part sm">orders, no DIPS plan</span> <span class="rs-day none sm">no plan yet</span></div>`;
+  if(!DATA.days.length) return '';
+  const sel=dsSel(sc), multi=dsMultiOk(sc), mode=multi?DS.mode[sc]:'one', allK=dsPlanKeys();
+  const first=weekStart(DATA.days.map(d=>d.date).sort()[0]), ref=keyDate(latestKey(sel)||'')||DATA.days[DATA.days.length-1].date;
+  if(!DS.browse||!DS.top) DS.top=weekStart(ref); if(DS.top<first) DS.top=first;
+  const allOn=multi && !!allK.length && allK.every(k=>sel.includes(k)) && sel.length===allK.length;
+  const wkRow=wk=>{ const ks=[0,1,2,3,4,5,6].map(i=>dayKeyForDate(addDays(wk,i))).filter(k=>k&&dayVariant(k)!=='none'), on=multi&&ks.length&&ks.every(k=>sel.includes(k))&&sel.length===ks.length;
+    const wkB=`<button type="button" class="ds-wk ${on?'on':''}" data-dbs="${sc}" data-dbwk="${wk}" ${multi?'':'disabled'} title="${multi?`Week ${isoWeek(wk)}: select all its days`:'One day at a time on this screen'}">${isoWeek(wk)}</button>`;
+    return wkB+[0,1,2,3,4,5,6].map(i=>{ const d=addDays(wk,i), k=dayKeyForDate(d), v=k?dayVariant(k):'none';
+      return k?`<button type="button" class="rs-day ds-day ${v} ${sel.includes(k)?'on':''}" data-dbs="${sc}" data-dbday="${esc(k)}" title="${esc(dayLbl(d))} · ${v==='has'?'DIPS plan loaded':v==='part'?'No DIPS plan loaded — orders deferred / added to this day':'Open — no DIPS plan and no orders yet'}">${esc(d.slice(8,10)+'/'+d.slice(5,7))}</button>`
+        :`<button type="button" class="rs-day ds-day none" data-dbs="${sc}" data-dbdate="${d}" title="${esc(dayLbl(d))} · no plan open for this day yet — click to open one">${esc(d.slice(8,10)+'/'+d.slice(5,7))}</button>`; }).join(''); };
+  const w2=addDays(DS.top,7), upOff=DS.top<=first;
+  return `<div class="dsbox" data-ds="${sc}">
+    <button type="button" class="ds-arr" data-dbs="${sc}" data-dbnav="-1" ${upOff?'disabled':''} title="Previous week" aria-label="Previous week">↑</button>${['M','T','W','T','F','S','S'].map((t,i)=>`<span class="ds-h" title="${DOW[i]}">${t}</span>`).join('')}
+    ${wkRow(DS.top)}${wkRow(w2)}
+    <button type="button" class="ds-arr" data-dbs="${sc}" data-dbnav="1" title="Next week" aria-label="Next week">↓</button>
+    <button type="button" class="ds-all ${allOn?'on':''}" data-dbs="${sc}" data-dball="1" ${multi?'':'disabled'} title="${multi?'Select all the days of the plan file':'One day at a time on this screen'}">All Days</button>
+    <div class="ds-mode" role="group" aria-label="Selection"><button type="button" class="${mode==='one'?'on':''}" data-dbs="${sc}" data-dbmode="one" title="Every click on a day selects that day only">One day</button><button type="button" class="${mode==='multi'?'on':''}" data-dbs="${sc}" data-dbmode="multi" ${multi?'':'disabled'} title="${multi?'Every click on a day adds it to the selection, or takes it out':'One day at a time on this screen'}">Multi-days</button></div>
+   </div><div class="muted small rs-legend"><span class="rs-day has sm">DIPS plan loaded</span> <span class="rs-day part sm">orders, no DIPS plan</span> <span class="rs-day none sm">no plan yet</span></div>`;
 }
 // v0.13.11: three looks of a day button — 'has' = a DIPS plan (or routes) loaded · 'part' = no DIPS plan, but orders deferred / added to the day · 'none' = nothing yet
 function dayVariant(k){ const d=dayMap[k]; if(!d) return 'none'; if(d.orders.length || d.loads.some(l=>!l.custom) || (typeof uploadOf==='function' && uploadOf(d.date))) return 'has';
@@ -3291,20 +3348,30 @@ function openDayPlan(date, after){
    <div class="mf"><button class="btn" data-act="close">Cancel</button><button class="btn pri" data-act="ok">Open ${esc(dayLbl(date))}</button></div>`,
    {onAct:a=>{ if(a!=='ok') return; if(!S.days.includes(date)) S.days.push(date); save(); closeModal(); afterDataChange(); const k=dayKeyForDate(date); toast(`${dayLbl(date)} opened — no routes yet`); after(k); }});
 }
-function dbPick(sc,k){
-  if(sc==='plan') selectDay(k);
-  else if(sc==='rep'){ R.day=k; $('rDay').value=k; renderReport(); }
-  else if(sc==='upl'){ UC.day=k; renderUplCtl(); return; }
-  else { jpSetDay(k); jpReplan(); }
+// every screen follows the selection; the screen it was made on is drawn again
+function dsPick(sc, keys){
+  keys=[...new Set(keys)].filter(k=>dayMap[k]); if(!keys.length) return;
+  const last=latestKey(keys), allK=dsPlanKeys(); DS.days=keys; DS.browse=false;
+  R.days=(keys.length===allK.length && allK.every(k=>keys.includes(k)))?null:keys; R.day=keys.length===1?keys[0]:''; if($('rDay')) $('rDay').value=R.day;
+  UC.days=keys; UC.day=last;
+  if(RS.day!==last){ RS.day=last; RS.a=RS.f=null; }
+  if(sc==='print'){ jpSetDay(last); jpReplan(); }
+  else if(P.day!==last){ if(pInit) selectDay(last); else { P.day=last; daySel.value=last; } }
+  if(sc==='upl') renderUplCtl(); else if(sc==='rep') renderReport(); else if(sc==='res') renderResources();
   renderDayBar(sc);
 }
 document.addEventListener('click',e=>{
-  const b=e.target.closest('[data-dbs]'); if(!b) return; const sc=b.dataset.dbs, st=DAYBAR[sc];
-  if(b.dataset.dbday!=null){ st.browse=false; return dbPick(sc,b.dataset.dbday); }
-  if(b.dataset.dball){ st.browse=false; return dbPick('rep',''); }
-  if(b.dataset.dbdate) return openDayPlan(b.dataset.dbdate,k=>{ st.browse=false; dbPick(sc,k); });
-  if(b.dataset.dbnav){ st.wk=addDays(st.wk,7*(+b.dataset.dbnav)); st.browse=true; return renderDayBar(sc); }
-  if(b.dataset.dbwk){ st.wk=b.dataset.dbwk; st.browse=true; const first=DATA.days.find(d=>weekStart(d.date)===st.wk); if(first){ st.browse=false; dbPick(sc,first.key); } else renderDayBar(sc); }
+  const b=e.target.closest('[data-dbs]'); if(!b || b.disabled) return; const sc=b.dataset.dbs, multi=dsMultiOk(sc)&&DS.mode[sc]==='multi';
+  if(b.dataset.dbday!=null){ const k=b.dataset.dbday;
+    if(!multi) return dsPick(sc,[k]);
+    const cur=dsSel(sc); if(cur.includes(k)){ if(cur.length===1) return toast('At least one day stays selected'); return dsPick(sc,cur.filter(x=>x!==k)); }
+    return dsPick(sc,cur.concat(k)); }
+  if(b.dataset.dbmode){ if(!dsMultiOk(sc)) return; DS.mode[sc]=b.dataset.dbmode; if(b.dataset.dbmode==='one'){ const l=latestKey(dsSel(sc)); if(l) return dsPick(sc,[l]); } return sc==='upl'?renderUplCtl():renderDayBar(sc); }
+  if(b.dataset.dball){ if(!dsMultiOk(sc)) return; const ks=dsPlanKeys(); if(!ks.length) return toast('No day with a plan yet'); DS.mode[sc]='multi'; return dsPick(sc,ks); }
+  if(b.dataset.dbdate) return openDayPlan(b.dataset.dbdate,k=>{ if(multi) dsPick(sc,dsSel(sc).concat(k)); else dsPick(sc,[k]); });
+  if(b.dataset.dbnav){ DS.top=addDays(DS.top,7*(+b.dataset.dbnav)); DS.browse=true; return sc==='upl'?renderUplCtl():renderDayBar(sc); }
+  if(b.dataset.dbwk){ if(!dsMultiOk(sc)) return; const ks=[0,1,2,3,4,5,6].map(i=>dayKeyForDate(addDays(b.dataset.dbwk,i))).filter(k=>k&&dayVariant(k)!=='none');
+    if(!ks.length) return toast('No day with a plan in week '+isoWeek(b.dataset.dbwk)); DS.mode[sc]='multi'; const keep=DS.top; dsPick(sc,ks); DS.top=keep; DS.browse=true; return sc==='upl'?renderUplCtl():renderDayBar(sc); }
 });
 // ---------- tabs ----------
 // sub headings (v0.12.1): Planning › Planning | Uplift Control · Resources › Resources sheet | Customers
@@ -3343,7 +3410,8 @@ const FIRST={day:null, tabs:new Set()};
 function lastDipsDay(){ const ds=UPLOADS.filter(u=>!u.resOnly && dayKeyForDate(u.date)).map(u=>u.date).sort(); return ds.length?dayKeyForDate(ds[ds.length-1]):null; }
 function showTab(t){
   const fd = FIRST.day && FIRST.tabs.delete(t) && dayMap[FIRST.day] ? FIRST.day : null;
-  if(fd){ if(t==='upl') UC.day=fd; if(t==='report') R.day=fd; if(t==='plan' && P.day!==fd){ if(pInit) selectDay(fd); else { P.day=fd; daySel.value=fd; } } }
+  if(fd){ if(t==='upl') UC.day=fd; if(t==='report'){ R.day=fd; R.days=null; } if(t==='plan' && P.day!==fd){ if(pInit) selectDay(fd); else { P.day=fd; daySel.value=fd; } } }
+  if(t==='options' && curTab!=='options') OPTOPEN.clear();
   curTab=t; if(SUBTAB[t]) NAVG=SUBTAB[t]; else NAVG=null;
   renderSubnav();
   if(pMap) setTimeout(()=>pMap.invalidateSize(),0);
@@ -4996,7 +5064,11 @@ function afterDataChange(){
 }
 
 // ================= REPORT / SUMMARY (v0.9.0 sections; v0.13.13: "Not saved" and "Saved" parts, filter boxes beside the days, sections in a fixed order, all collapsed) =================
-const R={sel:new Set(), day:'', q:'', flt:new Set(), open:new Set(), fsig:null, uplOpen:new Set(), f:{}};
+const R={sel:new Set(), day:'', days:null, q:'', flt:new Set(), open:new Set(), fsig:null, uplOpen:new Set(), f:{}};
+/* v0.13.14: the Summary can show several days (the day box, Multi-days): R.days = the days picked (null = all days), R.day = the one day when only one is picked */
+const rOk = k => R.days ? R.days.includes(k) : (!R.day || k===R.day);
+const rAll = () => !R.days && !R.day;
+const rDaysTxt = () => R.days ? (R.days.length>3 ? R.days.length+' days' : R.days.map(dayLabel).join(', ')) : R.day ? dayLabel(R.day) : '';
 // the order here is the order on screen. upl = a list (the uplifts planned), not changes; cust = Dev users only
 const SECTIONS=[
   {id:'route', title:'New routes', icon:'🚚', types:['route']},
@@ -5035,7 +5107,7 @@ function buildReportDaySel(){
   $('rDay').innerHTML=`<option value="">All days</option>`+all.map(k=>`<option value="${esc(k)}" ${k===R.day?'selected':''}>${esc(dayLabel(k))}</option>`).join('');
   renderDayBar('rep');
 }
-$('rDay').addEventListener('change',()=>{ R.day=$('rDay').value; renderReport(); });
+$('rDay').addEventListener('change',()=>{ R.day=$('rDay').value; R.days=null; renderReport(); });
 $('rSearch').addEventListener('input',()=>{ R.q=$('rSearch').value.trim().toLowerCase(); renderReport(); });
 // everything searchable about a change, incl. driver / helper / truck of the routes involved
 function logText(e){
@@ -5072,7 +5144,7 @@ const finOf = e => CH.fin.get(e.id) || [{day:e.toDay, load:e.to&&e.to.load}];
 function finTxt(e){ return finOf(e).map(f=>{ const d=dayLabel(f.day); return f.load ? `${d} · ${routeName(f.day,f.load)} · ${loadTxt(f.load)}` : `${d} · no bay yet`; }).join(' | '); }
 function reportLogs(){
   deferChains();
-  return S.log.filter(e=>!CH.absorbed.has(e.id) && isNet(e) && (!R.day || e.type==='cust' || logDays(e).includes(R.day) || (e.type==='defer' && finOf(e).some(f=>f.day===R.day))));
+  return S.log.filter(e=>!CH.absorbed.has(e.id) && isNet(e) && (rAll() || e.type==='cust' || logDays(e).some(rOk) || (e.type==='defer' && finOf(e).some(f=>rOk(f.day)))));
 }
 // does a change involve a Pink & White (P&W) docket order?
 const logHasPW = e => e.type==='dock' ? !!(e.to&&e.to.dk==='PW') : (e.uids||[]).some(u=>ORD[u]&&dockOf(u)==='PW');
@@ -5080,7 +5152,7 @@ const defUniq = rows => new Set(rows.map(r=>r.e?'e'+r.e.id:'p'+r.p.key)).size;  
 function sectionData(){
   const pw=R.flt.has('pw'), isPW=u=>ORD[u]&&dockOf(u)==='PW', dev=repDev();
   const L0=reportLogs().filter(e=>(e.type!=='cust'||dev) && (!R.q || logText(e).includes(R.q)));
-  const pend0=pendingGroups().filter(p=>(!R.day||p.day===R.day) && (!R.q||pendText(p).includes(R.q)));
+  const pend0=pendingGroups().filter(p=>rOk(p.day) && (!R.q||pendText(p).includes(R.q)));
   const pwN=new Set(L0.filter(e=>e.uids).flatMap(e=>e.uids).concat(pend0.flatMap(p=>p.uids)).filter(isPW)).size;
   const L_=pw?L0.filter(logHasPW):L0;
   const sortByDay=(a,b)=>(dateOfKey(a.day)||'').localeCompare(dateOfKey(b.day)||'')||((a.e||a).id||0)-((b.e||b).id||0);
@@ -5091,7 +5163,7 @@ function sectionData(){
     out[id]={total:rows.length, rows:secF(id,rows,logText)}; });
   // Deferrals: Deferred In (on a bay / awaiting a bay) and Deferred Out. With a day selected: In = rescheduled to that day, Out = taken off that day.
   // With "All days" a deferral is listed in both.
-  const dayOk=k=>!R.day||k===R.day, defs=L_.filter(e=>e.type==='defer');
+  const dayOk=rOk, defs=L_.filter(e=>e.type==='defer');
   const inb=[], outR=[];
   defs.forEach(e=>{ const fins=finOf(e).filter(f=>f.load && dayOk(f.day)); if(fins.length) inb.push({kind:'inb', e, fins, day:fins[0].day});
     if(dayOk(e.day)) outR.push({kind:'out', e, day:e.day}); });
@@ -5102,7 +5174,7 @@ function sectionData(){
   const D=out.defer={inb:secF('defer',inb.sort(sortByDay),dTxt), inp:secF('defer',inp,dTxt), out:secF('defer',outR.sort(sortByDay),dTxt), nInb:inb.length, nInp:inp.length, nOut:outR.length};
   D.total=inb.length+inp.length+outR.length; D.rows=D.inb.concat(D.inp,D.out); D.nIn=defUniq(inb.concat(inp)); D.nAll=defUniq(inb.concat(inp,outR));
   const ups=pw?[]:reportUplifts(); out.upl={total:ups.length, rows:ups};
-  out._pw=pwN; out._orders=Object.values(ORD).filter(o=>!R.day||curOf(o.uid).day===R.day).length;
+  out._pw=pwN; out._orders=Object.values(ORD).filter(o=>rOk(curOf(o.uid).day)).length;
   return out;
 }
 function exportRow(e){
@@ -5175,14 +5247,14 @@ function renderReport(){
   // the filter boxes (v0.13.13): the counts follow the day, the search and P&W — not the other boxes; "Orders" never changes with a filter
   const cnt={'defer':D.defer.nAll,'defer.in':D.defer.nIn,'defer.out':D.defer.nOut,'alloc.pend':D.defer.nInp,'alloc.move':D.move.total,route:D.route.total,add:D.add.total,dock:D.dock.total,pw:D._pw,orders:D._orders,upl:D.upl.total};
   $('rKpis').innerHTML=RFB.map(b=>{ const lv=rfbLeaves(b), nOn=b.info?0:lv.filter(k=>R.flt.has(k)).length, n=cnt[b.k]!=null?cnt[b.k]:b.subs.reduce((t,s)=>t+cnt[s.k],0);
-    const tip=b.info?`Orders of ${R.day?esc(dayLabel(R.day)):'all the loaded days'} — information only, it does not change with the filters`:`Show only “${esc(b.lbl)}” — click again to show all`;
+    const tip=b.info?`Orders of ${!rAll()?esc(rDaysTxt()):'all the loaded days'} — information only, it does not change with the filters`:`Show only “${esc(b.lbl)}” — click again to show all`;
     return `<div class="rfb ${b.info?'info':''} ${nOn&&nOn===lv.length?'on':nOn?'part':''}" data-fb="${b.k}"><div class="rfh" data-fk="${b.k}" title="${tip}"><b>${n}</b><span>${esc(b.lbl)}</span></div>${b.subs?`<div class="rfss">${b.subs.map(s=>`<span class="rfs ${R.flt.has(s.k)?'on':''}" data-fk="${s.k}" title="Show only “${esc(b.lbl+' · '+s.lbl)}” — click again to show all"><b>${cnt[s.k]}</b> ${esc(s.lbl)}</span>`).join('')}</div>`:''}</div>`; }).join('');
-  $('rSub').textContent='Planning changes vs. loaded files'+(R.day?' · '+dayLabel(R.day):'')+' · '+DATA.days.length+' day'+(DATA.days.length!==1?'s':'')+' loaded';
+  $('rSub').textContent='Planning changes vs. loaded files'+(!rAll()?' · '+rDaysTxt():'')+' · '+DATA.days.length+' day'+(DATA.days.length!==1?'s':'')+' loaded';
   const files=[...new Set(DATA.days.flatMap(d=>{const u=uploadOf(d.date); return u?u.files:[];}))];
-  $('printMeta').textContent='Generated '+fmtStamp(Date.now())+(R.day?' · Day: '+dayLabel(R.day):'')+(R.q?' · Search: '+R.q:'')+' · Source files: '+files.concat(MASTER?[MASTER.file]:[]).join(', ');
+  $('printMeta').textContent='Generated '+fmtStamp(Date.now())+(!rAll()?' · Day: '+rDaysTxt():'')+(R.q?' · Search: '+R.q:'')+' · Source files: '+files.concat(MASTER?[MASTER.file]:[]).join(', ');
   // all sections start collapsed; a filter (a box or the search) opens the sections with rows to show, clearing it collapses them all again
   const vis=id=>id==='defer'?(defPartOn('inb')?D.defer.inb.length:0)+(defPartOn('inp')?D.defer.inp.length:0)+(defPartOn('out')?D.defer.out.length:0):D[id].rows.length+(id==='dock'&&R.flt.has('dock')?1:0);   // the Docket changes box also opens the order finder
-  const act=R.flt.size>0||!!R.q, sig=JSON.stringify([[...R.flt].sort(),R.q,act?R.day:'']);
+  const act=R.flt.size>0||!!R.q, sig=JSON.stringify([[...R.flt].sort(),R.q,act?(R.days||R.day):'']);
   if(sig!==R.fsig){ R.fsig=sig; R.open=new Set(act?SECTIONS.filter(s=>secOn(s.id)&&(s.id!=='cust'||dev)&&vis(s.id)>0).flatMap(s=>['new:'+s.id,'saved:'+s.id]):[]); }
   R.sel=new Set([...R.sel].filter(k=>D.defer.inp.some(r=>r.p.key===k)));
   const undoBtn=(e,lbl)=>`<button class="btn sm no-print" data-undo="${e.id}" ${canUndo(e)?'':'disabled'} title="Undo this change: back to the previous or the original status (later changes that depend on it are listed first)">${lbl||'Undo'}</button>`;
@@ -5192,7 +5264,17 @@ function renderReport(){
   const ordsU=(orders,uids)=>`<td class="ords">${orders.map((o,i)=>esc(o)+(uids&&uids[i]&&ORD[uids[i]]?' '+dockBadge(uids[i],true):'')).join('<br>')}</td>`, ords=e=>ordsU(e.orders,e.uids);
   const detTd=(uids,w)=>{ const t=prodTot(uids||[]); return `<td class="det" data-s="${w||0}">${t?`<div class="muted">${PROD_UNITS.map(k=>`${k} <b>${t[k]}</b>`).join(' · ')}</div>`:''}<div>KGS <b>${kg(w)}</b></div></td>`; };
   const bayLoad=(bay,load,more)=>`<b>${esc(bay||'—')}</b>${load?`<div class="muted">${esc(loadTxt(load))}</div>`:''}${more||''}`;
-  const tbl=(id,head,rows,rowFn,sortable)=>`<table data-tbl="${id}"><thead><tr>${head.map((h,i)=>h&&sortable!==false?`<th class="sortable" data-sort="${id}:${i}">${h}${sortMark(id,i)}</th>`:`<th>${h}</th>`).join('')}</tr></thead><tbody>${rows.map(rowFn).join('')}</tbody></table>`;
+  /* v0.13.14: Excel-like headings on every Summary table (same rule as POD and Uplift): click a heading to sort, the funnel filters the column;
+     the values are the text of each cell (dates: the day of the cell) and the Day columns open the small calendar */
+  const xtbl=(id,head,rows,rowFn,pt,lead)=>{ const xid='rep-'+id+'-'+(pt||'saved'), tp=document.createElement('template');
+    const items=rows.map(r=>{ const html=rowFn(r); tp.innerHTML='<table><tbody>'+html+'</tbody></table>'; const tr=tp.content.querySelector('tr'), cs=tr?[...tr.cells]:[];
+      return {html, cells:cs.map(td=>({t:td.textContent.replace(/\s+/g,' ').trim(), s:td.dataset.s!=null?td.dataset.s:null}))}; });
+    const off=lead?1:0, cols=(lead?[{t:lead.t,cls:lead.cls}]:[]).concat(head.map((h,i)=>{ const j=i+off; if(!h) return {t:''}; const day=/^(Day|Rescheduled to)$/.test(h);
+      return {k:'c'+j, t:h, v:it=>(it.cells[j]||{}).t||'', s:it=>{ const c=it.cells[j]||{}; return c.s!=null&&c.s!==''?(isFinite(+c.s)?+c.s:c.s):c.t; }, d:day?(it=>{ const s=(it.cells[j]||{}).s; return s&&/^\d{4}-\d\d-\d\d/.test(s)?s.slice(0,10):''; }):undefined}; }));
+    const out=xfApply(xid,cols,items,renderReport);
+    return `<table data-tbl="${id}" data-xid="${xid}"><thead><tr>${xfHead(xid,cols)}</tr></thead><tbody>${out.length?out.map(x=>x.html).join(''):`<tr><td colspan="${cols.length}" class="muted">No change matches the filters of the headings.</td></tr>`}</tbody></table>`; };
+  const tbl=(id,head,rows,rowFn)=>xtbl(id,head,rows,rowFn,TBLPT);
+  let TBLPT='saved';
   const sub=(title,n,extra)=>`<div class="rsub">${title} <span class="muted" style="font-weight:400">(${n})</span><span class="spacer"></span>${extra||''}</div>`;
   const card=(sec,pt,n,body,extra)=>`<div class="card rsec ${R.open.has(pt+':'+sec.id)?'':'collapsed'}" data-sec="${sec.id}" data-part="${pt}"><h2 data-tog="${sec.id}"><span class="chev2">▾</span>${sec.icon} ${esc(sec.title)} <span class="muted" style="font-weight:400">(${n}${R.f[sec.id]?' · filtered':''})</span><span class="spacer"></span>
       ${sec.id==='upl'?'':`<input type="search" class="secf no-print" data-secf="${sec.id}" data-part="${pt}" placeholder="Filter this section…" value="${esc(R.f[sec.id]||'')}"><button type="button" class="sclr no-print" data-secclr="${sec.id}" title="Clear this section's filter" aria-label="Clear filter">✕</button>`}${extra||''}<button class="btn sm no-print" ${sec.id==='upl'?'data-uplx="1"':`data-secx="${sec.id}"`} title="Export this section to Excel">⤓ Export</button></h2><div class="secbody">${body}</div></div>`;
@@ -5224,18 +5306,18 @@ function renderReport(){
     return `<tr><td data-s="${esc(x.date)}">${esc(dayLabel(x.day))}</td><td><span class="upl-no">${esc(x.no)}</span></td><td><b>${esc(x.u.name)}</b><div class="muted">${esc(x.u.ship)}</div></td><td><b>${esc(uplRouteTxt(x))}</b>${x.load?`<div class="muted">${esc(loadTxt(x.load))}</div>`:''}</td><td>${li?`${esc([li.driver,li.helper].filter(Boolean).join(' + ')||'—')}<div class="muted">${esc(li.truck||'')}</div>`:'—'}</td><td>${ucTag(x)}</td><td>${ordinal(uplAttNo(x.u))}</td><td class="no-print">${ls.length?`<button class="btn sm" data-uplp="${esc(x.no)}" aria-expanded="${op}">${op?'▾':'▸'} Products (${ls.length})</button>`:'<span class="muted">—</span>'}</td></tr>`
       +(op&&ls.length?`<tr class="uplp"><td colspan="8">${ls.map(l=>`<div><b>${esc(l.qty!=null?l.qty+' ×':'')}</b> ${esc(l.product||'')}${l.desc&&l.desc!==l.product?' · '+esc(l.desc):''}</div>`).join('')}</td></tr>`:''); };
   // Docket type: find ANY order of the day selected (listed in the Summary or not) and change its docket type
-  const dkTool=()=>`<div id="dkTool" class="dkfind no-print"><input type="search" id="dkFind" list="dkList" placeholder="Order number, customer or Ship To…"><datalist id="dkList">${R.open.has('saved:dock')?Object.values(ORD).filter(o=>!R.day||curOf(o.uid).day===R.day).slice(0,1500).map(o=>`<option value="${esc(o.o)}">${esc(o.n)} · ${esc(o.s)}</option>`).join(''):''}</datalist><button class="btn sm" id="dkGo">Change…</button><span class="muted small">Find any order of ${R.day?'<b>'+esc(dayLabel(R.day))+'</b>':'the loaded days'} — listed in this Summary or not — and change its docket type. In the tables, click an order's tag to change it.</span></div>`;
+  const dkTool=()=>`<div id="dkTool" class="dkfind no-print"><input type="search" id="dkFind" list="dkList" placeholder="Order number, customer or Ship To…"><datalist id="dkList">${R.open.has('saved:dock')?Object.values(ORD).filter(o=>rOk(curOf(o.uid).day)).slice(0,1500).map(o=>`<option value="${esc(o.o)}">${esc(o.n)} · ${esc(o.s)}</option>`).join(''):''}</datalist><button class="btn sm" id="dkGo">Change…</button><span class="muted small">Find any order of ${R.day?'<b>'+esc(dayLabel(R.day))+'</b>':'the loaded days'} — listed in this Summary or not — and change its docket type. In the tables, click an order's tag to change it.</span></div>`;
   R.pendKeys={};
-  const part=pt=>{ let h='', n=0, nr=0; const inPt=r=>(pt==='saved')===rowSaved(r);
+  const part=pt=>{ let h='', n=0, nr=0; const inPt=r=>(pt==='saved')===rowSaved(r); TBLPT=pt;
     SECTIONS.forEach(sec=>{ const id=sec.id; if(!secOn(id) || (id==='cust'&&!dev)) return;
       if(id==='upl'){ if(pt!=='saved' || (!D.upl.rows.length && !uplOpenList().length)) return; n++;
-        h+=card(sec,pt,D.upl.rows.length, D.upl.rows.length?tbl('uplr',['Day','Uplift','Customer','Route','Crew','Planned','Attempt','Products'],D.upl.rows,uplRow,false):`<div class="empty small">${R.flt.has('pw')?'Uplifts are not shown with the P&amp;W filter.':'No uplifts planned '+(R.day?'for '+esc(dayLabel(R.day)):'on the loaded days')+'.'}</div>`); return; }
+        h+=card(sec,pt,D.upl.rows.length, D.upl.rows.length?tbl('uplr',['Day','Uplift','Customer','Route','Crew','Planned','Attempt','Products'],D.upl.rows,uplRow):`<div class="empty small">${R.flt.has('pw')?'Uplifts are not shown with the P&amp;W filter.':'No uplifts planned '+(!rAll()?'for '+esc(rDaysTxt()):'on the loaded days')+'.'}</div>`); return; }
       if(id==='defer'){ const sp={inb:D.defer.inb.filter(inPt), inp:D.defer.inp.filter(inPt), out:D.defer.out.filter(inPt)}; let b='', k=0;
         R.pendKeys[pt]=sp.inp.map(r=>r.p.key);
         if(defPartOn('inb')&&sp.inb.length){ k+=sp.inb.length; b+=sub('Deferred In · on a bay',sp.inb.length)+tbl('defin',DEFH,sp.inb,defRow); }
         if(defPartOn('inp')&&sp.inp.length){ k+=sp.inp.length; const selN=sp.inp.filter(r=>R.sel.has(r.p.key)).length;
           b+=sub('Deferred In · not allocated (awaiting a bay)',sp.inp.length,`<button class="btn sm no-print" data-pa="bulk" ${R.sel.size?'':'disabled'}>Allocate selected${R.sel.size?' ('+R.sel.size+')':''}</button>`)
-           +`<table data-tbl="pend"><thead><tr><th class="no-print" style="width:28px"><input type="checkbox" data-pa="all" data-part="${pt}" ${selN&&selN===sp.inp.length?'checked':''}></th>${DEFH.slice(0,-1).map((x,i)=>`<th class="sortable" data-sort="pend:${i+1}">${x}${sortMark('pend',i+1)}</th>`).join('')}<th class="no-print"></th></tr></thead><tbody>${sp.inp.map(pendRow).join('')}</tbody></table>`; }
+           +xtbl('pend',DEFH.slice(0,-1).concat(['']),sp.inp,pendRow,pt,{t:`<input type="checkbox" data-pa="all" data-part="${pt}" ${selN&&selN===sp.inp.length?'checked':''}>`,cls:'no-print'}); }
         if(defPartOn('out')&&sp.out.length){ k+=sp.out.length; b+=sub('Deferred Out',sp.out.length)+tbl('defout',DEFH,sp.out,defRow); }
         if(!k) return; k=defUniq([].concat(defPartOn('inb')?sp.inb:[],defPartOn('inp')?sp.inp:[],defPartOn('out')?sp.out:[])); n++; nr+=k; h+=card(sec,pt,k,b); return; }
       const rows=D[id].rows.filter(inPt); nr+=rows.length;
@@ -5260,8 +5342,8 @@ function renderReport(){
     +ps.h;
   applySorts();
 }
-function reportUplifts(){ const pl=uplPlan(); const q=R.q; const d=R.day&&dayMap[R.day];
-  return Object.values(pl).filter(x=>x.day && (!d || x.date===d.date)).map(x=>Object.assign({u:S.upl.items[x.no]},x)).filter(x=>x.u)
+function reportUplifts(){ const pl=uplPlan(); const q=R.q;
+  return Object.values(pl).filter(x=>x.day && (rAll() || rOk(dayKeyForDate(x.date)||x.day))).map(x=>Object.assign({u:S.upl.items[x.no]},x)).filter(x=>x.u)
     .filter(x=>!q || [x.no,x.u.name,x.u.ship,uplProducts(x.u),uplRouteTxt(x),x.load&&loadInfo(x.day,x.load).driver].some(v=>String(v||'').toLowerCase().includes(q)))
     .sort((a,b)=>a.date.localeCompare(b.date)||uplRouteTxt(a).localeCompare(uplRouteTxt(b))||a.u.name.localeCompare(b.u.name)); }
 $('rBody').addEventListener('click',e=>{ if(!e.target.closest('[data-uplx]')) return; writeXlsx(reportUplifts().map(x=>{ const li=x.load?loadInfo(x.day,x.load):{}; return {'Day':dayLabel(x.day),'Uplift Number':x.no,'Ship To':x.u.ship,'Customer':x.u.name,'Products':uplProducts(x.u),'Reason':x.u.reason||'','Route':uplRouteTxt(x),'Load':x.load||'','Driver':li.driver||'','Helper':li.helper||'','Truck':li.truck||'','Planned':x.manual?'Manual':'Auto','Attempt':ordinal(uplAttNo(x.u))}; }),`Uplifts_planned_${repTag()}.xlsx`,[12,12,10,28,24,14,16,10,14,14,10,14,9]); });
@@ -5277,7 +5359,7 @@ function applySorts(){
 }
 $('rKpis').addEventListener('click',e=>{ const s=e.target.closest('[data-fk]'); if(!s) return; const k=s.dataset.fk, b=RFB.find(x=>x.k===k); if(b&&b.info) return;
   const lv=b?rfbLeaves(b):[k], all=lv.every(x=>R.flt.has(x)); lv.forEach(x=>all?R.flt.delete(x):R.flt.add(x)); renderReport(); });
-function clearRepFilters(){ R.flt=new Set(); R.day=''; R.q=''; $('rSearch').value=''; R.f={}; renderReport(); }
+function clearRepFilters(){ R.flt=new Set(); R.day=''; R.days=null; R.q=''; $('rSearch').value=''; R.f={}; Object.keys(XF).filter(k=>/^rep-/.test(k)).forEach(k=>delete XF[k]); renderReport(); }
 $('rBody').addEventListener('input',e=>{
   const f=e.target.closest('[data-secf]'); if(!f) return;
   const id=f.dataset.secf, pt=f.dataset.part, pos=f.selectionStart; R.f[id]=f.value; renderReport();
@@ -5389,11 +5471,11 @@ function applyAllocate(groups,toDay,toLoad,reason,note){
 $('printBtn').onclick=()=>{ renderReport(); window.print(); };
 // v0.13.13: Summary › Docket type — any order of the day selected (all loaded days when none): by order number, or by customer name / Ship To
 function dkLookup(){ const inp=$('dkFind'), q=inp?inp.value.trim():''; if(!q) return toast('Type an order number, a customer or a Ship To');
-  const onDay=o=>!R.day||curOf(o.uid).day===R.day, all=Object.values(ORD);
+  const onDay=o=>rOk(curOf(o.uid).day), all=Object.values(ORD);
   let hits=all.filter(o=>String(o.o)===q);
-  if(hits.length){ const h=hits.filter(onDay); if(!h.length) return toast(`Order ${q} is not on ${dayLabel(R.day)} — it is on ${[...new Set(hits.map(o=>dayLabel(curOf(o.uid).day)))].join(', ')}`); return openDockEdit(h.map(o=>o.uid)); }
+  if(hits.length){ const h=hits.filter(onDay); if(!h.length) return toast(`Order ${q} is not on ${rDaysTxt()} — it is on ${[...new Set(hits.map(o=>dayLabel(curOf(o.uid).day)))].join(', ')}`); return openDockEdit(h.map(o=>o.uid)); }
   const ql=q.toLowerCase(); hits=all.filter(o=>onDay(o) && (String(o.s)===q || String(o.n||'').toLowerCase().includes(ql)));
-  if(!hits.length) return toast(`No order “${q}” ${R.day?'on '+dayLabel(R.day):'in the loaded days'}`);
+  if(!hits.length) return toast(`No order “${q}” ${!rAll()?'on '+rDaysTxt():'in the loaded days'}`);
   const ships=[...new Set(hits.map(o=>o.s))]; if(ships.length>1) return toast(`${ships.length} customers match “${q}” — type the order number or the Ship To`);
   openDockEdit(hits.map(o=>o.uid)); }
 
@@ -5409,10 +5491,12 @@ function dkLookup(){ const inp=$('dkFind'), q=inp?inp.value.trim():''; if(!q) re
 const UCFGKEY='routePlannerBeta.usersConfig', UFILEKEY='routePlannerBeta.usersFile';
 const ROLES={DEV:{edit:1,del:1,users:1,custom:1,dev:1}, MASTER:{edit:1,del:1,users:1,custom:1}, MANAGER:{edit:1,del:1}, USER:{edit:1}, VIEWER:{}, NONE:{}};
 const ROLE_TXT={DEV:'Dev',MASTER:'Master',MANAGER:'Manager',USER:'User',VIEWER:'Viewer',NONE:'No user'};
-// v0.13.13: user colours. Every role group has its own default colour; a Dev user can set the colour of each user (company file key users[].color, optional).
+// user colours: one per role group (v0.13.14: picked on the honeycomb, company file key roleColours; the old per-user users[].color is ignored).
 const ROLE_COL={DEV:'#7c3aed',MASTER:'#dc2626',MANAGER:'#d97706',USER:'#2563eb',VIEWER:'#6b7280',NONE:'#6b7280'};
 const colOk = c => /^#[0-9a-f]{6}$/i.test(String(c||''));
-function userColor(name){ const u=(typeof UCFG!=='undefined'&&UCFG&&UCFG.users||[]).find(x=>x.name===name); return u?(colOk(u.color)?u.color:ROLE_COL[u.role]||ROLE_COL.NONE):ROLE_COL.NONE; }
+/* v0.13.14: colours are per role group, not per user: picked on the honeycomb (Options › Customize), saved in the company file as roleColours */
+function roleColor(r){ const m=(typeof UCFG!=='undefined'&&UCFG&&UCFG.roleCol)||{}; return colOk(m[r])?m[r]:(ROLE_COL[r]||ROLE_COL.NONE); }
+function userColor(name){ const u=(typeof UCFG!=='undefined'&&UCFG&&UCFG.users||[]).find(x=>x.name===name); return u?roleColor(u.role):ROLE_COL.NONE; }
 /* the user tag: name only (no icon) in the colour of the user's icon; the tag shows in every list */
 function userTag(name, cls, style){ if(!name) return ''; const c=userColor(name); return `<span class="flag utag ${cls||''}" data-utag="${esc(name)}" style="background:${c}22;color:${c};${style||''}" title="${esc(name)}">${esc(name)}</span>`; }
 const RANK={DEV:5,MASTER:4,MANAGER:3,USER:2,VIEWER:1};
@@ -5427,32 +5511,63 @@ const companyName = () => UCFG ? (UCFG.company || companyFromFile(UCFG.file)) : 
 const VP={open:false, md:false};
 function verPanelHtml(){
   const u=cfgUser(FOLDER.user);
-  return `<div class="vp-sec"><b>Transport HUB</b><dl><dt>Version</dt><dd>BETA v${esc(APP_VERSION)}</dd><dt>User</dt><dd>${esc(FOLDER.user||'—')}${u?' · '+esc(ROLE_TXT[u.role]||u.role):''}</dd><dt>Company</dt><dd>${esc(companyName()||'—')}</dd><dt>Company file</dt><dd>${esc(UCFG?UCFG.file:'—')}</dd></dl></div><div class="muted small" style="padding-top:6px">The last reports uploaded: click the company name.</div>`;
+  return `<div class="vp-sec"><b>Transport HUB</b><dl><dt>Version</dt><dd>BETA v${esc(APP_VERSION)}</dd><dt>User</dt><dd>${esc(FOLDER.user||'—')}${u?' · '+esc(ROLE_TXT[u.role]||u.role):''}</dd><dt>Company</dt><dd>${esc(companyName()||'—')}</dd></dl></div><div class="muted small" style="padding-top:6px">The last reports uploaded: click the company name.</div>`;
 }
-// ---------- v0.13.13: the company name opens the balloon of the last reports uploaded (master files, plan, reports) ----------
-const RP={open:false};
+// ---------- v0.13.13: the company name opens the balloon of the last reports uploaded · v0.13.14: under the version; Planning (working file), Master files, Other reports + Check ----------
+const RP={open:false, md:false, chk:null, busy:false};
 function repPanelHtml(){
-  const L=(S.log||[]).filter(e=>e.type==='load'), last=k=>L.filter(e=>e.kind===k).sort((a,b)=>String(b.ts).localeCompare(String(a.ts)))[0];
-  const row=(t,e,dateTxt,extra)=>`<div class="vp-sec"><b>${t}</b>${e||dateTxt?`<dl>${dateTxt!==undefined?`<dt>Date</dt><dd>${dateTxt||'—'}</dd>`:''}${e?`<dt>User</dt><dd>${esc(e.by||'—')}</dd><dt>Uploaded</dt><dd>${esc(fmtTime(e.ts))}</dd>`:''}${extra||''}</dl>`:' <span class="muted small">Nothing yet.</span>'}</div>`;
+  const L=(S.log||[]).filter(e=>e.type==='load'), last=k=>L.filter(e=>e.kind===k).sort((a,b)=>String(b.ts).localeCompare(String(a.ts))||String(b.date||'').localeCompare(String(a.date||''))||(b.id||0)-(a.id||0))[0];
+  /* v0.13.14: one table: bold sub-title with the column names on the same line; the details are always of the LAST file uploaded of each type */
+  const ck=k=>{ const v=RP.chk&&RP.chk[k]; return v===true?'<span class="rp-ok" title="The most recent of its type in the repository">✓</span>':v===false?'<span class="rp-no" title="A more recent file of this type is in the repository">✗</span>':RP.busy?'<span class="muted">…</span>':'<span class="muted" title="No repository connected">—</span>'; };
+  const tr=(t,e,dateTxt,k,extra)=>`<tr${extra||''}><th>${t}</th><td>${e||dateTxt?(dateTxt||'—'):'<span class="muted">Nothing yet</span>'}</td><td>${e&&e.by?userTag(e.by):e?'—':''}</td><td>${e&&e.ts?esc(fmtTime(e.ts)):''}</td><td class="rp-ck">${e?ck(k):''}</td></tr>`;
   const md=MASTER, fx=S.fixed, fxN=fx?[0,1,2,3,4,5,6].map(i=>`${DOW[i]} ${fx.bays.filter(b=>b.days.includes(i)).length}`).filter(x=>!/ 0$/.test(x)).join(' · '):'';
   let h=`<div class="vp-co">${esc(companyName()||'Company')}</div>`;
-  h+=`<div class="vp-sec"><b>Master files</b><dl><dt>Customers</dt><dd>${md?md.list.length+' · '+esc(fmtTime(md.at)):'—'}</dd><dt>Fixed routes</dt><dd>${fx?esc(fxN)+' · '+esc(fmtTime(fx.at)):'—'}</dd><dt>Units per case</dt><dd>${UPC?UPC.n+' · '+esc(fmtTime(UPC.at)):'—'}</dd></dl></div>`;
-  const pi=SAVED&&SAVED.info;
-  h+=`<div class="vp-sec"><b>Planning</b>${pi&&pi.day?`<dl><dt>Date</dt><dd>${esc(dayLbl(pi.day))}</dd><dt>User</dt><dd>${esc(pi.by||'—')}</dd><dt>Uploaded</dt><dd>${esc(fmtTime(pi.at||SAVED.at))}</dd></dl>`:' <span class="muted small">No plan saved or opened yet.</span>'}</div>`;
-  const dp=last('day'); h+=row('DIPS Plan',dp,dp&&dp.date?esc(dayLbl(dp.date)):undefined);
-  const pr=last('prod'); h+=row('Products',pr,pr?esc(dayLbl(String(pr.ts).slice(0,10))):undefined);
-  h+=row('Uplifts',last('upl'));
-  const rd=[].concat(Object.keys(S.res||{}).filter(d=>S.res[d]&&(S.res[d].rows||[]).some(r=>r&&(r.driver||r.truck||r.helper))), L.filter(e=>e.kind==='res').map(e=>e.date), UPLOADS.filter(u=>u.res||u.resOnly).map(u=>u.date)).filter(Boolean).sort();
-  h+=`<div class="vp-sec"><b>Resources</b><dl><dt>Latest day</dt><dd>${rd.length?esc(dayLbl(rd[rd.length-1])):'—'}</dd></dl></div>`;
-  h+=row('PODs',last('pod'));
-  h+=`<div class="vp-sec off"><b>Vehicle Walkaround</b> <span class="small">not implemented yet</span></div>`;
+  // Planning: the working file (was the line under the brand); clicking it shows the history of the planning file
+  const Ln=lineage(), pi=SAVED&&SAVED.info;
+  h+=`<div class="vp-sec"><b>Planning</b> <button type="button" class="rp-lin" id="lineage" title="Click to see the full file history">${Ln.current?esc((Ln.label||'File')+': "'+Ln.current+'"'):'Working file: not saved yet'}</button>${pi&&pi.day?`<div class="muted small">${esc(dayLbl(pi.day))} · ${pi.by?userTag(pi.by):'—'} · ${esc(fmtTime(pi.at||SAVED.at))} ${ck('plan')}</div>`:''}</div>`;
+  // Master files: the title opens the details (type and last time edited)
+  h+=`<div class="vp-sec"><button type="button" class="rp-mdh" id="rpMd" aria-expanded="${RP.md?'true':'false'}"><span class="optcar">${RP.md?'▾':'›'}</span> Master files</button>${RP.md?`<table class="rp-tbl"><thead><tr><th>Master File Type</th><th>Items</th><th>Last time edited</th><th class="rp-ck">Check</th></tr></thead><tbody>
+    <tr><th>Customers</th><td>${md?md.list.length:'—'}</td><td>${md?esc(fmtTime(md.at)):'—'}</td><td class="rp-ck">${md?ck('cust'):''}</td></tr>
+    <tr><th>Fixed routes</th><td>${fx?esc(fxN):'—'}</td><td>${fx?esc(fmtTime(fx.at)):'—'}</td><td class="rp-ck">${fx?ck('fixed'):''}</td></tr>
+    <tr><th>Units per case</th><td>${UPC?UPC.n:'—'}</td><td>${UPC?esc(fmtTime(UPC.at)):'—'}</td><td class="rp-ck">${UPC?ck('upc'):''}</td></tr></tbody></table>`:''}</div>`;
+  const dp=last('day'), pr=last('prod'), rs=last('res'), up=last('upl'), po=last('pod');
+  const rsD=rs?(rs.date||rs.day&&dateOfKey(rs.day)||String(rs.ts).slice(0,10)):'';
+  h+=`<div class="vp-sec"><table class="rp-tbl"><thead><tr><th class="rp-sub">Other reports</th><th>Date</th><th>User</th><th>Uploaded</th><th class="rp-ck">Check</th></tr></thead><tbody>
+    ${tr('DIPS Plan',dp,dp&&dp.date?esc(dayLbl(dp.date)):dp&&dp.day&&dateOfKey(dp.day)?esc(dayLbl(dateOfKey(dp.day))):'','planning')}
+    ${tr('Products',pr,pr?esc(dayLbl(String(pr.ts).slice(0,10))):'','prod')}
+    ${tr('Resources',rs,rsD?esc(dayLbl(rsD)):'','res')}
+    ${tr('Uplifts',up,up?esc(dayLbl(String(up.ts).slice(0,10))):'','upl')}
+    ${tr('PODs',po,po?esc(dayLbl(String(po.ts).slice(0,10))):'','pod')}
+    <tr class="off"><th>Vehicle Walkaround</th><td colspan="4" class="small">not implemented yet</td></tr></tbody></table></div>`;
   return h;
+}
+/* v0.13.14: the Check column — is the file loaded the most recent of its type in the repository? Only names and dates are read (no file content) */
+const LOGK={day:'planning', prod:'prod', res:'res', upl:'upl', pod:'pod'};
+async function repoNewest(){
+  const h=await repoDir(curEnv(),false); if(!h) return null; const out={};
+  const walk=async(d,top,depth)=>{ for await (const [n,x] of d.entries()){ if(x.kind==='directory'){ if(depth<1) await walk(x,top,depth+1); continue; } const k=fileKind(n,top); if(!k) continue; const f=await x.getFile(); if(!out[k]||f.lastModified>out[k]) out[k]=f.lastModified; } };
+  const md=await subDirIf(h,['MASTER_DATA']); if(md) await walk(md,'MASTER_DATA',1);
+  for(const t of ['REPORTS','REPORT']){ const r=await subDirIf(h,[t]); if(r) await walk(r,t,0); }
+  return out;
+}
+async function repCheck(){
+  if(EMB || FOLDER.status!=='ok' || !FOLDER.handle){ RP.chk=null; return; }
+  RP.busy=true; renderRepPanel();
+  try{ const nw=await repoNewest(); if(!nw){ RP.chk=null; } else {
+      const L=(S.log||[]).filter(e=>e.type==='load'), c={}, at=x=>{ const t=Date.parse(x); return isNaN(t)?0:t; };
+      Object.entries(LOGK).forEach(([lk,fk])=>{ const e=L.filter(x=>x.kind===lk).sort((a,b)=>String(b.ts).localeCompare(String(a.ts)))[0]; if(e) c[fk]=!(nw[fk] && nw[fk]>at(e.ts)+60000); });
+      [['cust',MASTER],['fixed',S.fixed],['upc',UPC]].forEach(([k,o])=>{ if(o) c[k]=!(nw[k] && nw[k]>at(o.at)+60000); });
+      if(SAVED&&SAVED.name) c.plan=!RW.newer;
+      RP.chk=c; } }catch(e){ RP.chk=null; }
+  RP.busy=false; renderRepPanel();
 }
 function renderVerPanel(){ const el=$('verPanel'); if(!el) return; el.hidden=!VP.open; $('verBtn').setAttribute('aria-expanded',VP.open); if(VP.open) el.innerHTML=verPanelHtml(); }
 function renderRepPanel(){ const el=$('repPanel'); if(!el) return; el.hidden=!RP.open; const b=$('coName'); if(b) b.setAttribute('aria-expanded',RP.open); if(RP.open) el.innerHTML=repPanelHtml(); }
 document.addEventListener('click',e=>{ const t=e.target&&e.target.closest?e.target:null; if(!t) return;
   if(t.closest('#verBtn')){ if(EMB) return; VP.open=!VP.open; RP.open=false; renderRepPanel(); return renderVerPanel(); }
-  if(t.closest('#coName')){ if(EMB) return; RP.open=!RP.open; VP.open=false; renderVerPanel(); return renderRepPanel(); }
+  if(t.closest('#coName')){ if(EMB) return; RP.open=!RP.open; VP.open=false; renderVerPanel(); renderRepPanel(); if(RP.open) repCheck(); return; }
+  if(t.closest('#rpMd')){ RP.md=!RP.md; return renderRepPanel(); }
+  if(t.closest('#lineage')){ RP.open=false; renderRepPanel(); return showLineage(); }
   if((VP.open||RP.open) && !t.closest('#verPanel') && !t.closest('#repPanel')){ VP.open=false; RP.open=false; renderVerPanel(); renderRepPanel(); } });
 function renderCompany(){ const el=$('coName'); if(!el) return; const c=EMB?'':companyName(); el.hidden=!c;   // v0.13.13: the company name opens the balloon of the last reports
    el.textContent=c; el.title=c?'Company: '+c:''; }
@@ -5490,7 +5605,8 @@ function setUsersCfg(j, file){
     dash:Array.isArray(j.dashboards)?j.dashboards.filter(d=>d&&d.title).map((d,i)=>d.type==='file'?{id:String(d.id||('d'+i)), title:String(d.title).trim(), type:'file', path:String(d.path||'').trim(), url:''}:{id:String(d.id||('d'+i)), title:String(d.title).trim(), url:biLink(d.url||'')}):undefined,
     bays:j.bayColours&&typeof j.bayColours==='object'?Object.assign({},j.bayColours):{},
     podGroups:podGroupsParse(j.podGroups),   // v0.13.11: POD customer groups (name + Ship To numbers)
-    users:j.users.map(u=>({name:String(u.name).trim(), role:String(u.role).toUpperCase(), path:String(u.path||'').trim(), device:u.device&&u.device.id?{id:String(u.device.id), since:String(u.device.since||'')}:null, color:colOk(u.color)?String(u.color).toLowerCase():''}))};
+    roleCol:j.roleColours&&typeof j.roleColours==='object'?Object.fromEntries(Object.entries(j.roleColours).filter(([r,c])=>ROLE_COL[String(r).toUpperCase()]&&colOk(c)).map(([r,c])=>[String(r).toUpperCase(),String(c).toLowerCase()])):{},   // v0.13.14: one colour per role group
+    users:j.users.map(u=>({name:String(u.name).trim(), role:String(u.role).toUpperCase(), path:String(u.path||'').trim(), device:u.device&&u.device.id?{id:String(u.device.id), since:String(u.device.since||'')}:null}))};
   store(UCFGKEY,UCFG); store(UFILEKEY,file); renderCompany();
 }
 const fsSupported = () => typeof window.showDirectoryPicker==='function' && window.self===window.top && !!window.indexedDB;
@@ -5514,6 +5630,8 @@ function renderUserBtn(){
   renderCompany(); renderEnvTag(); const b=$('userBtn'); if(!b) return;
   if(EMB){ b.innerHTML='📸 <span>Snapshot · view only</span>'; return; }
   b.innerHTML = FOLDER.user ? `<span style="color:${userColor(FOLDER.user)}">👤</span> <span>${esc(FOLDER.user)}</span>` : '👤 <span>No user</span>';
+  b.style.borderColor = FOLDER.user ? userColor(FOLDER.user) : '';   /* v0.13.14: the user button has a border in the colour of the user's group */
+  b.classList.toggle('grp', !!FOLDER.user);
   b.title = FOLDER.user ? `${companyName()?companyName()+' · ':''}${FOLDER.user} · ${ROLE_TXT[role()]} · folder “${FOLDER.name}”. Click for your folder, users or to switch user.` : 'Choose your user';
 }
 
@@ -5677,7 +5795,7 @@ async function enterAs(name, quiet){
 // ---- folder paths (Master: anyone; Manager: themselves, Users and Viewers; others: themselves)
 async function writeUsersFile(){
   const md=await subDirIf(FOLDER.handle,['MASTER_DATA']); if(!md) throw new Error('MASTER_DATA not found');
-  const j=Object.assign({company:companyName()}, UCFG.bi?{deliveryShortagesUrl:UCFG.bi}:{}, Array.isArray(UCFG.dash)?{dashboards:UCFG.dash.map(d=>d.type==='file'?{id:d.id,title:d.title,type:'file',path:d.path||''}:{id:d.id,title:d.title,url:d.url||''})}:{}, UCFG.bays&&Object.keys(UCFG.bays).length?{bayColours:UCFG.bays}:{}, UCFG.podGroups&&UCFG.podGroups.length?{podGroups:UCFG.podGroups.map(g=>({name:g.name, ships:g.ships}))}:{}, UCFG.shareComputers?{shareComputers:true}:{}, {users:UCFG.users.map(u=>Object.assign({name:u.name, role:u.role, path:u.path||''}, u.device?{device:u.device}:{}, colOk(u.color)?{color:u.color}:{}))});
+  const j=Object.assign({company:companyName()}, UCFG.bi?{deliveryShortagesUrl:UCFG.bi}:{}, Array.isArray(UCFG.dash)?{dashboards:UCFG.dash.map(d=>d.type==='file'?{id:d.id,title:d.title,type:'file',path:d.path||''}:{id:d.id,title:d.title,url:d.url||''})}:{}, UCFG.bays&&Object.keys(UCFG.bays).length?{bayColours:UCFG.bays}:{}, UCFG.roleCol&&Object.keys(UCFG.roleCol).length?{roleColours:UCFG.roleCol}:{}, UCFG.podGroups&&UCFG.podGroups.length?{podGroups:UCFG.podGroups.map(g=>({name:g.name, ships:g.ships}))}:{}, UCFG.shareComputers?{shareComputers:true}:{}, {users:UCFG.users.map(u=>Object.assign({name:u.name, role:u.role, path:u.path||''}, u.device?{device:u.device}:{}))});
   // v0.13.10: the company file is named after the company; an old users.json (or a file of an earlier name) is replaced by it
   const want=companyName()?safeName(companyName()).replace(/[.]+$/,'')+'.json':UCFG.file, old=UCFG.file;
   const fh=await md.getFileHandle(want,{create:true}); const w=await fh.createWritable(); await w.write(new Blob([JSON.stringify(j,null,2)],{type:'application/json'})); await w.close();
@@ -5712,13 +5830,12 @@ function openUsersAdmin(host){
       const opts=Object.keys(RANK).filter(r=>master||RANK[r]<RANK.MANAGER||r===u.role).map(r=>`<option value="${r}" ${u.role===r?'selected':''}>${ROLE_TXT[r]}</option>`).join('');
       const pcOk=u.name!==FOLDER.user && (u.role!=='DEV'||me==='DEV') && (master || RANK[u.role]<RANK.MANAGER);
       const pc=u.device?`<span class="flag ad" title="Registered ${esc(fmtTime(u.device.since))}">💻 registered${u.device.id===DEVICE?' (this one)':''}</span>`:'<span class="flag" style="background:#eef1f4;color:#4b5563">not yet</span>';
-      return `<tr><td>${master?`<input type="text" data-ua="name:${i}" value="${esc(u.name)}">`:`<b>${esc(u.name)}</b>`}</td><td><select data-ua="role:${i}" ${lockRole?'disabled':''}>${opts}</select></td><td>${me==='DEV'?`<input type="color" data-ua="color:${i}" value="${esc(colOk(u.color)?u.color:ROLE_COL[u.role]||ROLE_COL.NONE)}" title="Colour of this user's icon and tag (Dev only)"> ${colOk(u.color)?`<button class="btn sm" data-act="cr:${i}" title="Go back to the colour of the ${esc(ROLE_TXT[u.role]||'')} group">Reset</button>`:''}`:`<span class="flag utag" style="background:${esc(colOk(u.color)?u.color:ROLE_COL[u.role]||ROLE_COL.NONE)};color:#fff" title="Only a Dev user can change the colour">&nbsp;&nbsp;&nbsp;</span>`}</td><td><input type="text" data-ua="path:${i}" value="${esc(u.path||'')}" placeholder="C:\\Users\\…\\Route_planning" ${pathOk?'':'disabled'}></td><td style="white-space:nowrap">${pc} ${pcOk&&u.device?`<button class="btn sm" data-act="pc:${i}" title="Lets ${esc(u.name)} register a new computer">Unregister</button>`:''}</td><td>${master&&u.name!==FOLDER.user?`<button class="btn sm" data-act="rm:${i}">Remove</button>`:''}</td></tr>`; }).join('');
+      return `<tr><td>${master?`<input type="text" data-ua="name:${i}" value="${esc(u.name)}">`:`<b>${esc(u.name)}</b>`}</td><td><select data-ua="role:${i}" ${lockRole?'disabled':''}>${opts}</select></td><td><span class="flag utag" style="background:${esc(roleColor(u.role))};color:#fff" title="The colour of the ${esc(ROLE_TXT[u.role]||'')} group: change it in Options › Customize">&nbsp;&nbsp;&nbsp;</span></td><td><input type="text" data-ua="path:${i}" value="${esc(u.path||'')}" placeholder="C:\\Users\\…\\Route_planning" ${pathOk?'':'disabled'}></td><td style="white-space:nowrap">${pc} ${pcOk&&u.device?`<button class="btn sm" data-act="pc:${i}" title="Lets ${esc(u.name)} register a new computer">Unregister</button>`:''}</td><td>${master&&u.name!==FOLDER.user?`<button class="btn sm" data-act="rm:${i}">Remove</button>`:''}</td></tr>`; }).join('');
     const inner=`${master?`<div class="row" style="margin-bottom:8px"><label style="margin:0">Company name</label><input type="text" id="uaCo" value="${esc(draftCo)}" placeholder="Company name" style="flex:1"></div>`:''}<table><thead><tr><th>Name</th><th>Role</th><th>Colour</th><th>Route_planning folder on their computer</th><th>Computer</th><th></th></tr></thead><tbody>${rows}</tbody></table>
       ${master?'<div class="row"><button class="btn sm" data-act="add">+ Add user</button></div>':''}<div id="uaErr"></div>`;
     const onAct=async a=>{
        if(a==='add'){ draft.push({name:'',role:'USER',path:''}); return draw(); }
        if(a.startsWith('rm:')){ draft.splice(+a.slice(3),1); return draw(); }
-       if(a.startsWith('cr:')){ if(me==='DEV') delete draft[+a.slice(3)].color; return draw(); }
        if(a.startsWith('pc:')){ draft[+a.slice(3)].device=null; return draw(); }
        if(a==='save'){ if(master&&$('uaCo')) draftCo=$('uaCo').value.trim(); const j={company:master?draftCo:companyName(), shareComputers:UCFG.shareComputers, users:draft.filter(u=>u.name.trim())}; const err=checkUsersCfg(j); if(err){ $('uaErr').innerHTML=`<div class="note warn">${esc(err)}</div>`; return; }
          if(!j.users.some(u=>u.name===FOLDER.user)){ $('uaErr').innerHTML='<div class="note warn">You can\'t remove yourself.</div>'; return; }
@@ -5726,9 +5843,7 @@ function openUsersAdmin(host){
          // only what this role may change is taken from the draft
          const me0=cfgUser(FOLDER.user); const okTarget=u=>{ const o=UCFG.users.find(x=>x.name===u.name); return master || !o || RANK[o.role]<RANK.MANAGER || o.name===me0.name; };
          if(!master && draft.some((u,i)=>{ const o=UCFG.users[i]; return o && !okTarget(o) && (o.role!==u.role || o.path!==u.path || JSON.stringify(o.device)!==JSON.stringify(u.device)); })){ $('uaErr').innerHTML='<div class="note warn">You can only change Users and Viewers.</div>'; return; }
-         j.users.forEach(u=>{ if(colOk(u.color) && String(u.color).toLowerCase()===(ROLE_COL[u.role]||'').toLowerCase()) u.color=''; });   /* a colour equal to the group colour is not stored: it follows role changes */
-         if(me!=='DEV') j.users.forEach(u=>{ const o=UCFG.users[u._i]; u.color=o&&o.color||''; });   /* only Dev changes colours; matched by the original row, so renaming a user keeps the colour */
-         const keep=UCFG.users; setUsersCfg(j,UCFG.file); try{ await writeUsersFile(); }catch(e){ UCFG.users=keep; $('uaErr').innerHTML=`<div class="note warn">Could not save: ${esc(e&&e.message||e)}</div>`; return; }
+         const keep=UCFG.users, k0=UCFG; setUsersCfg(j,UCFG.file); ['bi','dash','bays','podGroups','roleCol'].forEach(k=>{ UCFG[k]=k0[k]; }); store(UCFGKEY,UCFG);   /* v0.13.14 fix: saving the users kept only users and company; the colours, dashboards and POD groups were dropped */ try{ await writeUsersFile(); }catch(e){ UCFG.users=keep; $('uaErr').innerHTML=`<div class="note warn">Could not save: ${esc(e&&e.message||e)}</div>`; return; }
          if(!host) closeModal(); applyRole(); renderCompany(); toast(`Users saved to MASTER_DATA › ${UCFG.file}`); }
      };
     // v0.13.10: in Options the users are managed on the page itself (no window)
@@ -5918,8 +6033,11 @@ function reportDay(kind, f, wb){
 //   MASTER_DATA/  MASTER_DEL_DETAILS, FIXED_ROUTES_DIPSDATA (and users.json, on the start window)
 //   REPORTS/week_XX/  DIPS_Plan_<wd>, RES_<wd>, PROD_<wd>, UPLIFTS_<wd>, POD_<wd>   (older names "Tue - 03.11.xlsx" … still work)
 //   PLANS/week_XX/  plans (.json) and snapshots (.html)
-function fileKind(n, top){
+function fileKind(n, top, prefix){
   const s=n.toLowerCase(), t=String(top==null?'MASTER_DATA':top).toUpperCase();
+  /* v0.13.14: Files › Printing — check sheets before / after organise: CHECK_SHEETS/JDE · CHECK_SHEETS/Organised · CHECK_SHEETS/UPLIFTS · CHECK_SHEETS/UPLIFTS/Organised */
+  if(t==='CHECK_SHEETS'){ if(!/\.pdf$/.test(s)) return null; const seg=String(prefix||'').split('/').filter(Boolean).map(x=>x.toLowerCase()), i=seg.indexOf('check_sheets'), a=seg[i+1]||'', b=seg[i+2]||'';
+    if(a==='jde') return 'jde'; if(a==='organised'||a==='organized') return 'org'; if(a==='uplifts') return b==='organised'||b==='organized'?'uorg':'ujde'; return null; }
   if(t==='PLANS') return /\.json$/.test(s) ? 'plan' : /\.html?$/.test(s) ? 'snap' : null;
   if(!/\.(xlsx|xls|xlsm)$/.test(s)) return null;
   if(t==='MASTER_DATA'){ if(/units?[ _-]?per[ _-]?case|ea[ _-]?cs[ _-]?conver/.test(s)) return 'upc'; if(s.includes('fixed_routes')||s.includes('fixed routes')) return 'fixed'; if(s.includes('master_del')||s.includes('master del')) return 'cust'; return null; }
@@ -5930,17 +6048,19 @@ function fileKind(n, top){
   return null;
 }
 const FB={mode:'data', files:[], sel:new Set(), week:'', repo:'main'};
-const TOP_DIRS=/^(master_data|reports?|plans)$/i;
+const TOP_DIRS=/^(master_data|reports?|plans|check_sheets)$/i;
+const PRINT_KINDS=['jde','org','ujde','uorg'];
 // the files in MASTER_DATA, REPORTS/week_XX and PLANS/week_XX (nothing else in the folder is listed)
 async function scanFolder(dir, prefix, depth, out, top, skip){
   for await (const [name,h] of dir.entries()){
-    if(h.kind==='directory'){ if(depth===0 && skip && skip.test(name)) continue; if(depth===0 ? TOP_DIRS.test(name) : depth<2) await scanFolder(h, prefix+name+'/', depth+1, out, depth===0?name:top, skip); continue; }
+    if(h.kind==='directory'){ if(depth===0 && skip && skip.test(name)) continue; if(depth===0 ? TOP_DIRS.test(name) : depth<(/^check_sheets$/i.test(top)?3:2)) await scanFolder(h, prefix+name+'/', depth+1, out, depth===0?name:top, skip); continue; }
     if(depth===0) continue;
-    const k=fileKind(name, top); if(!k) continue;
+    const k=fileKind(name, top, prefix); if(!k) continue;
     const f=await h.getFile(); const path=prefix+name;
     try{ f.rpPath=path; }catch(e){}
     const hash=['planning','res','cust','fixed','upl','prod','pod','upc'].includes(k)?await fileHash(f):''; try{ f.rpHash=hash; }catch(e){}
     const e={name, path, dir:prefix.replace(/\/$/,''), week:weekOfPath(path), kind:k, mod:f.lastModified, size:f.size, file:f, hash};
+    if(PRINT_KINDS.includes(k) && !e.week){ const m=name.match(/(\d{4})-(\d\d)-(\d\d)/); e.week=isoWeek(m?m[0]:ymdOf(f.lastModified)); }   /* v0.13.14: organised PDFs are not in week folders: the week of the date in the name (or of the file) */
     if(k==='plan'||k==='snap') e.meta=await planMeta(f);
     out.push(e);
   }
@@ -5969,7 +6089,7 @@ async function openFolderBrowser(mode, opts){
 }
 // weeks that have files for the current mode; the week with the newest file first
 // v0.12.7: in order, left to right, from the highest week to the lowest
-const FB_KINDS={master:['cust','fixed','upc'], data:['planning','res','prod'], delivery:['upl','pod'], plan:['plan','snap']};
+const FB_KINDS={master:['cust','fixed','upc'], data:['planning','res','prod'], delivery:['upl','pod'], print:PRINT_KINDS, plan:['plan','snap']};
 function fbWeeks(){
   const want=FB_KINDS[FB.mode]||[]; const ws=new Set();
   FB.files.forEach(f=>{ if(want.includes(f.kind)&&f.week) ws.add(f.week); });
@@ -5980,8 +6100,9 @@ const FB_GROUPS={
   master:[['cust','👥 Customer Master'],['fixed','🗓 Fixed Routes'],['upc','📏 Units per case']],
   data:[['planning','📋 DIPS Plan'],['prod','📦 Products'],['res','🚚 Resources']],
   delivery:[['upl','↩ Uplifts outstanding'],['pod','✍ POD outstanding']],
+  print:[['jde','Before organise · check sheets (CHECK_SHEETS › JDE)'],['org','After organise · organised PDFs (CHECK_SHEETS › Organised)'],['ujde','Before organise · uplift dockets (CHECK_SHEETS › UPLIFTS)'],['uorg','After organise · organised PDFs (CHECK_SHEETS › UPLIFTS › Organised)']],
   plan:[['plan','📄 Saved Plans (.json) — to keep working'],['snap','📸 Snapshots (.html) — read-only copies']]};
-const FB_TITLE={master:'Master Data',data:'Planning Data',delivery:'Delivery Control',plan:'Saved Plans'};
+const FB_TITLE={master:'Master Data',data:'Planning Data',delivery:'Delivery Control',print:'Printing',plan:'Saved Plans'};
 function renderFolderBrowser(){
   if(!FB_GROUPS[FB.mode]) FB.mode='data';
   const mode=FB.mode, plan=mode==='plan', master=mode==='master';
@@ -5993,7 +6114,7 @@ function renderFolderBrowser(){
   const fmtD=fmtStamp;
   const fmtDT=iso=>fmtStamp(iso)||'—';
   const fmtSz=n=>n>=1048576?(n/1048576).toFixed(1)+' MB':Math.max(1,Math.round(n/1024))+' KB';
-  const delivery=mode==='delivery';
+  const delivery=mode==='delivery', print=mode==='print';
   // v0.13.10: columns — reports: select · Date · User · Repo path · Tag · File name · Saved · Size; plans: select · Saved · User · App version · Repo path · Tag · Size
   const colHead = master ? '<div class="fbrow fbhead"><span style="width:18px"></span><span class="fn">File name</span><span class="c-mod">Date modified</span><span class="c-tag">Tag</span><span class="c-up">Uploaded</span><span class="c-sz">Size</span></div>'
     : plan ? '<div class="fbrow fbhead"><span style="width:18px"></span><span class="c-mod">Saved</span><span class="c-usr">User</span><span class="c-ver">App version</span><span class="fn">Repo path</span><span class="c-tag">Tag</span><span class="c-sz">Size</span></div>'
@@ -6003,6 +6124,8 @@ function renderFolderBrowser(){
       const tracked=['planning','res','cust','fixed','upl','prod','pod','upc'].includes(g), st=tracked?fileStatus(f):'';
       const mt=f.meta||{}, review=plan&&((mt.tags||[]).includes('needs review')||/needs[-_ ]review/i.test(f.name));
       const tag=(tracked?STATUS_FLAG[st]+(st==='new'&&ld&&!delivery?' <span class="flag mv" title="This day is in the planner from another file">day loaded</span>':''):'')+(review?' <span class="flag dup" title="Saved while a more recent plan existed: check it against the other plan">⚠ needs review</span>':'')+(plan?(mt.tags||[]).filter(t=>t!=='needs review').map(t=>` <span class="flag">${esc(t)}</span>`).join(''):'')+(cur?' <span class="flag ad">working on</span>':'');
+      if(print){ const pu=(f.name.match(/_\d\d\.\d\d_([^_.]+)/)||[])[1]||''; const pd=(f.name.match(/\d{4}-\d\d-\d\d/)||[])[0]||ymdOf(f.mod);   /* v0.13.14: a PDF opens on click */
+        return `<button type="button" class="fbrow fbpdf" data-pdf="${esc(f.path)}" title="Open ${esc(f.name)}"><span style="width:18px">📄</span><span class="c-dt small">${esc(dayLbl(pd))}</span><span class="c-usr small">${pu?userTag(pu):'—'}</span><span class="c-dir muted small" title="${esc(f.dir)}">${esc(f.dir)}</span><span class="c-tag"><span class="muted small">PDF</span></span><span class="fn">${esc(f.name)}</span><span class="c-mod muted small">${fmtD(f.mod)}</span>${`<span class="c-sz muted small">${fmtSz(f.size)}</span>`}</button>`; }
       const inp=`<input type="${plan?'radio':'checkbox'}" name="fb" value="${esc(f.path)}" ${off(g)?'disabled':''} ${FB.sel.has(f.path)?'checked':''}>`;
       const tagC=`<span class="c-tag">${tag||'<span class="muted small">—</span>'}</span>`, szC=`<span class="c-sz muted small">${fmtSz(f.size)}</span>`;
       if(master) return `<label class="fbrow ${off(g)?'dis':''}">${inp}<span class="fn" title="${esc(f.path)}">${esc(f.name)} <span class="muted small">${esc(f.dir)}</span></span><span class="c-mod muted small">${fmtD(f.mod)}</span>${tagC}<span class="c-up muted small">${tracked&&st!=='new'?fmtDT(fileLoadedAt(f)):'—'}</span>${szC}</label>`;
@@ -6012,14 +6135,15 @@ function renderFolderBrowser(){
       return `<label class="fbrow ${off(g)?'dis':''}">${inp}<span class="c-dt small">${dd?esc(dayLbl(dd)):'—'}</span><span class="c-usr small">${esc(keptUser(f.name)||'—')}</span><span class="c-dir muted small" title="${esc(f.dir)}">${esc(f.dir)}</span>${tagC}<span class="fn" title="${esc(f.path)}">${esc(f.name)}</span><span class="c-mod muted small">${fmtD(f.mod)}</span>${szC}</label>`; }).join(''); };
   const hasOther=weekly && FB.files.some(f=>(FB_KINDS[mode]||[]).includes(f.kind) && !f.week);
   const weekChips = (weeks.length||hasOther) ? `<div class="chips">${weeks.map(w=>`<button class="chip ${String(w)===FB.week?'on':''}" data-act="w:${w}">Week ${w}</button>`).join('')}${hasOther?`<button class="chip ${FB.week==='other'?'on':''}" data-act="w:other">Main folder</button>`:''}<button class="chip ${FB.week===''?'on':''}" data-act="w:">All</button></div>` : '';
-  const desc={master:'Customer master and fixed routes in MASTER_DATA',data:'DIPS Plan, Products and Resources in REPORTS/week_XX — tick what to import',delivery:'Uplifts and POD in REPORTS/week_XX — tick what to import (uplifts: the newest report decides what is outstanding)',plan:'Plans and snapshots in PLANS/week_XX'}[mode];
-  openModal(`<div class="mh"><h2>📁 ${esc(FOLDER.name)}${FB.repo==='test'?' › TESTS':''} · Reports</h2><div class="muted small">${desc} · newest first · <b>✓ loaded</b> = this exact file is in the planner, <b>⚠ changed</b> = it was changed in the folder after loading</div></div>
-   <div class="mb"><div class="fbmain">${['master','data','delivery','plan'].map(m=>`<button class="fbtab ${mode===m?'on':''}" data-act="m:${m}">${FB_TITLE[m]}</button>`).join('')}</div>
+  const desc={print:'Check sheets and uplift dockets in CHECK_SHEETS, before and after organise — click a PDF to open it',master:'Customer master and fixed routes in MASTER_DATA',data:'DIPS Plan, Products and Resources in REPORTS/week_XX — tick what to import',delivery:'Uplifts and POD in REPORTS/week_XX — tick what to import (uplifts: the newest report decides what is outstanding)',plan:'Plans and snapshots in PLANS/week_XX'}[mode];
+  openModal(`<div class="mh"><h2>📁 ${esc(FOLDER.name)}${FB.repo==='test'?' › TESTS':''} · Files</h2><div class="muted small">${desc} · newest first · <b>✓ loaded</b> = this exact file is in the planner, <b>⚠ changed</b> = it was changed in the folder after loading</div></div>
+   <div class="mb"><div class="fbmain">${['master','data','delivery','print','plan'].map(m=>`<button class="fbtab ${mode===m?'on':''}" data-act="m:${m}">${FB_TITLE[m]}</button>`).join('')}</div>
     ${can('dev')?`<div class="chips" style="margin-bottom:10px"><span class="muted small" style="align-self:center">Repository (Dev):</span><button class="chip ${FB.repo==='main'?'on':''}" data-act="repo:main">📁 Main</button><button class="chip ${FB.repo==='test'?'on':''}" data-act="repo:test">🧪 TESTS</button>${FB.noTests?'<span class="muted small" style="align-self:center">TESTS does not exist yet — it is created on the first save or upload.</span>':''}</div>`:''}
     ${plan?saveStatusNote():''}
     ${weekChips}
     ${!plan&&can('edit')?`<div class="upadd">${dropBtn('fbDrop','Upload files','',true)}<span class="muted small">Reports, check sheet PDFs or plans: you check the type and date of each file before it is saved.</span></div>`:''}
-    ${groups.map(([g,t])=>`<div><label>${t}</label><div class="mlist fblist" style="max-height:${off(g)?130:240}px">${rows(g)}</div>${off(g)?'<div class="muted small">Not used yet — blocked: it can\'t be uploaded.</div>':''}</div>`).join('')}</div>
+    ${print?[['🖨 Delivery',groups.slice(0,2)],['↩ Uplift',groups.slice(2)]].map(([h,gs])=>`<div class="fbsec"><h3>${h}</h3>${gs.map(([g,t])=>`<div><label>${t}</label><div class="mlist fblist" style="max-height:200px">${rows(g)}</div></div>`).join('')}</div>`).join('')
+      :groups.map(([g,t])=>`<div><label>${t}</label><div class="mlist fblist" style="max-height:${off(g)?130:240}px">${rows(g)}</div>${off(g)?'<div class="muted small">Not used yet — blocked: it can\'t be uploaded.</div>':''}</div>`).join('')}</div>
    <div class="mf">${plan?'':master?'<button class="btn" data-act="dmaster" style="margin-right:auto" title="Compare MASTER_DATA with what is loaded and load what is new or changed">Check master data…</button>':'<button class="btn" data-act="days" style="margin-right:auto">Days in the planner…</button>'}<button class="btn" data-act="refresh">↻ Refresh</button><button class="btn" data-act="close">Cancel</button><button class="btn pri" data-act="import" id="fbOk" ${FB.sel.size&&(plan||can('edit'))?'':'disabled'} title="${plan||can('edit')?'':'View only for your role'}">${plan?'Open plan':'Import selected'}</button></div>`,
    {onAct:a=>{
      if(a.startsWith('m:')){ const nm=a.slice(2); if(nm==='plan'||FB.mode==='plan') FB.sel.clear(); FB.mode=nm; const ws=fbWeeks(); FB.week=ws.length?String(ws[0]):''; renderFolderBrowser(); return; }   // ticks in Master Data and Planning Data are kept, so both can be imported together
@@ -6031,11 +6155,15 @@ function renderFolderBrowser(){
      if(a==='import'){ const fs=FB.files.filter(f=>FB.sel.has(f.path)).map(f=>f.file); if(!fs.length) return;
        if(FB.mode==='plan') handlePlanFile(fs[0]); else { UP.files=[]; UP.parsed=null; UP.err=''; renderUpload(); takeFiles(fs); } }
    }});
-  $('modal').classList.add('wide','xwide');
+  $('modal').classList.add('wide','xwide','fbwin');   /* v0.13.14: the Files window keeps its size when another box is chosen */
+  if(print){ const ok=$('fbOk'), dy=$('modal').querySelector('[data-act=days]'); if(ok) ok.hidden=true; if(dy) dy.hidden=true; }
+  $('modal').querySelectorAll('[data-pdf]').forEach(b=>b.addEventListener('click',()=>openRepoPdf(b.dataset.pdf)));
   $('modal').querySelectorAll('input[name=fb]').forEach(i=>i.addEventListener('change',()=>{
     if(plan) FB.sel=new Set([i.value]); else i.checked?FB.sel.add(i.value):FB.sel.delete(i.value);
     $('fbOk').disabled=!FB.sel.size || (!plan && !can('edit')); }));
 }
+function openRepoPdf(path){ const f=FB.files.find(x=>x.path===path); if(!f||!f.file) return toast('Could not open the PDF: refresh the Files window');
+  try{ const u=URL.createObjectURL(f.file.type?f.file:new Blob([f.file],{type:'application/pdf'})); const w=window.open(u,'_blank'); if(!w) toast('The browser blocked the new tab: allow pop-ups to open PDFs'); setTimeout(()=>URL.revokeObjectURL(u),60000); }catch(e){ toast('Could not open the PDF: '+(e&&e.message||e)); } }
 // a subfolder, matched without case ("PLANS" / "Plans", "week_45" / "Week_45"); created if missing
 async function subDir(dir, name, alts){
   const want=[name].concat(alts||[]).map(x=>x.toLowerCase());
@@ -6354,7 +6482,7 @@ function cfRows(cf, T){
   });
 }
 function conflictWindow(f, plan, fromOpen){
-  let cf=[]; try{ cf=findConflicts(plan); }catch(e){ console.warn(e); return manualAlert('Plans not compared','The two plans could not be compared ('+esc(e&&e.message||e)+'). Use <b>Open plan</b> to open the most recent one, or keep working and save yours.'); }
+  let cf=[]; try{ cf=findConflicts(plan); }catch(e){ console.warn(e); return manualAlert('Plans not compared','The two plans could not be compared ('+esc(e&&e.message||e)+'). Use <b>Files › Saved Plans</b> to open the most recent one, or keep working and save yours.'); }
   const T=plan.state||{}, rows=cfRows(cf,T);
   const opt=(i,v,html,on)=>`<td class="cfo ${on?'on':''}" data-cfi="${i}" data-cfv="${v}"><label><input type="radio" name="cf${i}" value="${v}" ${on?'checked':''}> <b>${v==='m'?'A · Mine':v==='t'?'B · Most recent':'Original'}</b></label>${html}</td>`;
   const tbl=rows.map((r,i)=>`<tr data-cfu="${esc(r.u.id)}">${r.head}${opt(i,'m',r.cell('m'),false)}${opt(i,'t',r.cell('t'),true)}${opt(i,'o',r.cell('o'),false)}</tr>`).join('');
@@ -6373,9 +6501,9 @@ function conflictWindow(f, plan, fromOpen){
 }
 function cfMark(r){ const tr=r.closest('tr'); if(tr) tr.querySelectorAll('.cfo').forEach(td=>td.classList.toggle('on',td.contains(r))); }
 async function openNewer(){
-  const n=RW.newer; if(!n||!n.h) return toast('The most recent plan could not be read — use Open plan');
+  const n=RW.newer; if(!n||!n.h) return toast('The most recent plan could not be read — open it from Files › Saved Plans');
   let f=null, plan=null; try{ f=await n.h.getFile(); plan=JSON.parse(await f.text()); }catch(e){}
-  if(!plan||plan.app!=='route-planner'||!plan.state) return manualAlert('Plan not readable','Could not read “'+esc(n.name)+'”. Use <b>Open plan</b>.');
+  if(!plan||plan.app!=='route-planner'||!plan.state) return manualAlert('Plan not readable','Could not read “'+esc(n.name)+'”. Open it from <b>Files › Saved Plans</b>.');
   handlePlanFile(f);   // v0.13.13: a more recent plan of the same environment + changes not saved = the conflict check
 }
 function waysWindow(){
@@ -6386,17 +6514,17 @@ function waysWindow(){
     <div class="card2" style="border-color:var(--accent);box-shadow:0 0 0 2px var(--accent) inset"><b>2 · Load it</b> <span class="muted small">(suggested)</span><div class="muted small">Load the most recent plan with your changes on top. If both plans changed the same order, customer or route differently since they were the same, a table shows each one and you choose: A (mine), B (the most recent plan) or the original status.</div><div class="row"><button class="btn pri" data-act="load" id="waysLoad" autofocus>Load it…</button><button class="btn" data-act="other">Open another plan…</button></div></div>
     <div class="card2"><b>3 · Save</b><div class="muted small">Save my plan anyway: saved as usual, but tagged <b>⚠ needs review</b> so the conflict is checked by whoever opens it.</div><div class="row"><button class="btn" data-act="save">Save…</button></div></div></div>
    <div class="mf"><button class="btn" data-act="close">Close</button></div>`,
-   {onAct:a=>{ if(a==='keep') closeModal(); else if(a==='other'){ closeModal(); $('openBtn').click(); } else if(a==='load'){ closeModal(); openNewer(); } else if(a==='save'){ closeModal(); saveWindow(); } }});
+   {onAct:a=>{ if(a==='keep') closeModal(); else if(a==='other'){ closeModal(); openPlanFiles(); } else if(a==='load'){ closeModal(); openNewer(); } else if(a==='save'){ closeModal(); saveWindow(); } }});
   setTimeout(()=>{ const b=$('waysLoad'); if(b) b.focus(); },30);   // Load it is the default (Enter)
 }
 document.addEventListener('click',e=>{ if(e.target.closest('[data-saveway]')){ e.preventDefault(); waysWindow(); } });
 // v0.13.13: the lamps call the features of the heading: green = refresh the repository (the other lamps turn on if needed) ·
-// yellow = the Save button · red = the Open plan (Load plan) button · red + yellow = the three ways (waysWindow), which also offers Open another plan
+// yellow = the Save button · red = Files › Saved Plans · red + yellow = the three ways (waysWindow), which also offers Open another plan
 $('saveSt').addEventListener('click',async()=>{
   const st=saveState();
   if(st==='warn') return $('saveBtn').click();
   if(st==='both') return waysWindow();   // red + yellow: the three ways (load the most recent plan / another plan, keep working, save as needs review)
-  if(st==='bad') return $('openBtn').click();
+  if(st==='bad') return openPlanFiles();
   toast('Checking the repository…'); try{ await checkRepo(); }catch(e){}
   const now=saveState(); toast(now==='ok' ? 'Up to date: this is the most recent plan and there is nothing to save' : RW.newer ? 'A more recent plan is in the repository: “'+RW.newer.name+'” — the light beside Save shows red' : 'Changes not saved — the light beside Save shows yellow');
 });
@@ -6436,7 +6564,7 @@ function saveWindow(){
     <div><label>What's included</label>${summaryHtml(sm)}</div>
     <div class="muted small">File name: <b>${esc(defaultFileName())}</b>${lineage().current?` · based on <b>${esc(lineage().current)}</b>`:''}</div>
     <div class="grid2">
-      <div class="card2"><b>📄 Plan file (.json)</b><div class="muted small">For planners who will <b>keep working</b> on it. They open the Transport HUB and click <b>Open plan</b>.</div><div class="row" style="gap:6px"><button class="btn pri" data-act="json">💾 Save</button><button class="btn" data-act="jsonas">Save as…</button></div></div>
+      <div class="card2"><b>📄 Plan file (.json)</b><div class="muted small">For planners who will <b>keep working</b> on it. They open the Transport HUB and open it from <b>Files › Saved Plans</b>.</div><div class="row" style="gap:6px"><button class="btn pri" data-act="json">💾 Save</button><button class="btn" data-act="jsonas">Save as…</button></div></div>
       <div class="card2"><b>📸 Snapshot (.html)</b><div class="muted small">For anyone who just needs to <b>view or print</b> it. They open the file directly — no import needed.</div><div class="row" style="gap:6px"><button class="btn" data-act="snap">💾 Save</button><button class="btn" data-act="snapas">Save as…</button></div></div>
     </div>
     <div class="note info">${FOLDER.status==='ok'?`<b>Save</b> puts the file in <b>📁 ${esc(FOLDER.name)} › PLANS › week_XX</b> (the week of the day you are planning). <b>Save as</b> lets you choose another folder. The file name is always <b>${esc(defaultFileName())}</b> (version, date, time, user) and can't be changed.`:canPickSave()?'A <b>Save as</b> window opens so you can choose the shared SharePoint folder (or your synced OneDrive / SharePoint folder).':'This browser can\'t show a Save as window here, so the file goes to your <b>Downloads</b> folder — move it to the SharePoint folder. (Open this file in Chrome or Edge from your computer to choose the folder directly, or turn on “Ask where to save each file” in the browser\'s download settings.)'} Agree who owns each day's plan — files don't merge if two people edit at the same time.</div></div>
@@ -6444,7 +6572,11 @@ function saveWindow(){
    {onAct:a=>{ if(a==='json'||a==='jsonas') savePlanFile(a==='jsonas'); if(a==='snap'||a==='snapas') saveSnapshot(a==='snapas'); }});
   $('modal').classList.add('wide');
 }
-$('openBtn').onclick=()=>{ if(can('dev')) FB.repo=curEnv(); openFolderBrowser('plan'); };   /* v0.13.13: Dev: opens on the plans of the environment being worked in */
+/* v0.13.14: the Open plan button left the header: plans open from Files › Saved Plans */
+function openPlanFiles(){ if(can('dev')) FB.repo=curEnv(); openFolderBrowser('plan'); }   /* v0.13.13: Dev: opens on the plans of the environment being worked in */
+/* v0.13.14: files dropped on the Files button open Upload Checking, like a drop anywhere else */
+{ const rb=$('reportsBtn'); rb.addEventListener('dragover',e=>{ e.preventDefault(); rb.classList.add('over'); }); rb.addEventListener('dragleave',()=>rb.classList.remove('over'));
+  rb.addEventListener('drop',e=>{ e.preventDefault(); e.stopPropagation(); rb.classList.remove('over'); const fs_=Array.from((e.dataTransfer&&e.dataTransfer.files)||[]); if(!fs_.length) return; if(!guard('edit','upload files')) return; uploadFromComputer(fs_); }); }
 // v0.13.10: what the header says about a plan: the most recent day open in it, who saved it, its tags, when
 function planInfoOf(plan){ const ds=[].concat((plan.state&&plan.state.days)||[], (plan.uploads||[]).map(u=>u.date)).filter(Boolean).sort(); return {day:ds.length?ds[ds.length-1]:'', by:plan.savedBy||'', tags:plan.tags||(plan.needsReview?['needs review']:[]), at:plan.savedAt||''}; }
 async function handlePlanFile(f, opts){
@@ -6487,7 +6619,7 @@ function snapshotInfo(){
   openModal(`<div class="mh"><h2>📸 Plan snapshot</h2></div><div class="mb">
     <div class="note info">Saved by <b>${esc(EMB.savedBy||'(no name)')}</b> on <b>${esc(fmtTime(EMB.savedAt))}</b>${EMB.day?` · ${esc(oldLbl(EMB.day))}`:''}.</div>
     <div>${summaryHtml(planSummary(EMB.state,EMB.uploads))}</div>
-    <div class="muted small">You can look around, print the change report or export it to Excel. Changes you make here only stay in this snapshot on your computer — they don't change the planner's file. To continue the plan properly, ask for the plan file (.json) and use <b>Open plan</b> in the Route Planner.</div></div>
+    <div class="muted small">You can look around, print the change report or export it to Excel. Changes you make here only stay in this snapshot on your computer — they don't change the planner's file. To continue the plan properly, ask for the plan file (.json) and open it from <b>Files › Saved Plans</b> in the Transport HUB.</div></div>
     <div class="mf"><button class="btn" data-act="close">Close</button></div>`);
 }
 
@@ -6571,21 +6703,7 @@ function resMerge(date, loads){
 function resDayKey(){ if(RS.day && dayMap[RS.day]) return RS.day; if(P.day && dayMap[P.day]) return P.day; return DATA.days[0]?DATA.days[0].key:null; }
 // weeks and week days as buttons: filled = a plan is open for that day; dashed = no plan yet (opening one asks first)
 const weekStart = date => addDays(date,-dateDow(date));
-function resDaysHtml(dk){
-  const cur=dayMap[dk]; if(!cur) return ''; if(!RS.browse||!RS.wk) RS.wk=weekStart(cur.date);
-  const loadedWeeks=[...new Set(DATA.days.map(d=>weekStart(d.date)))]; const weeks=[...new Set(loadedWeeks.concat(RS.wk))].sort();
-  const wkChips=weeks.map(w=>`<button class="rs-wk ${w===RS.wk?'on':''}" data-rswk="${w}" title="Week of ${esc(dayLbl(w))}">Week ${isoWeek(w)}</button>`).join('');
-  const dates=[0,1,2,3,4,5,6].map(i=>addDays(RS.wk,i)).filter(d=>dateDow(d)<5 || dayKeyForDate(d));
-  const days=dates.map(d=>{ const k=dayKeyForDate(d); return k ? `<button class="rs-day ${dayVariant(k)} ${k===dk?'on':''}" data-rsday="${esc(k)}" title="Plan open — show its resources">${esc(dayLbl(d))}</button>`
-    : `<button class="rs-day none" data-rsdate="${d}" title="No plan open for this day yet — click to open one">${esc(dayLbl(d))}</button>`; }).join('');
-  return `<div class="rs-wkrow"><button class="rs-nav" data-rsnav="-1" title="Previous week" aria-label="Previous week">‹</button>${wkChips}<button class="rs-nav" data-rsnav="1" title="Next week" aria-label="Next week">›</button></div><div class="rs-dayrow">${days}</div><div class="muted small rs-legend"><span class="rs-day has sm">DIPS plan loaded</span> <span class="rs-day part sm">orders, no DIPS plan</span> <span class="rs-day none sm">no plan yet</span></div>`;
-}
-function resOpenDay(date){
-  if(!guard('edit','open a plan for a day')) return;
-  openModal(`<div class="mh"><h2>Open the plan for ${esc(dayLbl(date))}?</h2><div class="muted small">Week ${isoWeek(date)}</div></div><div class="mb"><div class="note info">No plan is open for <b>${esc(dayLbl(date))}</b> yet. Opening it creates the day with <b>no routes</b>: they come from the day's Resources (load its RESOURCES file or add the bays here).</div></div>
-   <div class="mf"><button class="btn" data-act="close">Cancel</button><button class="btn pri" data-act="ok">Open ${esc(dayLbl(date))}</button></div>`,
-   {onAct:a=>{ if(a!=='ok') return; if(!S.days.includes(date)) S.days.push(date); save(); closeModal(); afterDataChange(); const k=dayKeyForDate(date); RS.day=k; RS.browse=false; RS.a=RS.f=null; if(pInit) selectDay(k); else P.day=k; renderResources(); toast(`${dayLbl(date)} opened — no routes yet`); }});
-}
+function resDaysHtml(dk){ return dayBarHtml('res'); }   /* v0.13.14: the shared day box (one day at a time here) */
 // v0.13.02: every upload option is also a drop area: the Resources "Upload sheet" button takes a dropped file
 document.addEventListener('dragover',e=>{ const l=e.target.closest&&e.target.closest('label'); if(l&&l.querySelector('#rsFile')){ e.preventDefault(); l.classList.add('over'); } });
 document.addEventListener('dragleave',e=>{ const l=e.target.closest&&e.target.closest('label'); if(l&&l.querySelector('#rsFile')) l.classList.remove('over'); });
@@ -6823,10 +6941,6 @@ async function resUpload(file){
     if(!guard('edit','edit resources')) return; const t=resMaterialize(RS.day); const [r]=t.rows.splice(g.from,1); t.rows.splice(g.to,0,r); save(); RS.a=RS.f=null; renderResources(); });
   el.addEventListener('click',e=>{
     if(RS.noClick){ e.stopPropagation(); return; }
-    const dbtn=e.target.closest('[data-rsday]'); if(dbtn){ RS.day=dbtn.dataset.rsday; RS.browse=false; RS.a=RS.f=null; if(pInit) selectDay(RS.day); else P.day=RS.day; renderResources(); return; }
-    const nbtn=e.target.closest('[data-rsdate]'); if(nbtn){ resOpenDay(nbtn.dataset.rsdate); return; }
-    const wnav=e.target.closest('[data-rsnav]'); if(wnav){ RS.wk=addDays(RS.wk,7*(+wnav.dataset.rsnav)); RS.browse=true; renderResources(); return; }
-    const wbtn=e.target.closest('[data-rswk]'); if(wbtn){ RS.wk=wbtn.dataset.rswk; RS.browse=true; const first=DATA.days.find(d=>weekStart(d.date)===RS.wk); if(first){ RS.day=first.key; RS.browse=false; RS.a=RS.f=null; if(pInit) selectDay(RS.day); else P.day=RS.day; } renderResources(); return; }
     const b=e.target.closest('[data-rs]'); if(b){ const a=b.dataset.rs;
       if(a==='export') resExport(); if(a==='addrow') resAddRow(); if(a==='delrows') resDeleteRows(); if(a==='addcol') resAddCol(); if(a==='cols') resColsModal(); if(a==='reset') resReset();
       if(a==='loadday') $('uploadBtn').onclick(); if(a==='newday') openNewDay(); return; }
@@ -7581,7 +7695,7 @@ async function jpUplOrganise(){
   try{ jpProgress(prog,.1,'Loading the PDF tools…'); await loadPdfLibs(); jpProgress(prog,.4,'Making the uplift dockets…');
     const res=await uplPdf(dk,groups); res.generatedAt=new Date(); const g=res.generatedAt, z=n=>String(n).padStart(2,'0');
     res.name=safeName(`${g.getFullYear()}-${z(g.getMonth()+1)}-${z(g.getDate())}_${z(g.getHours())}.${z(g.getMinutes())}${FOLDER.user?'_'+FOLDER.user:''}_UPLIFTS`)+'.pdf';
-    if(FOLDER.status==='ok' && FOLDER.handle && can('edit')){ try{ const rp=await chooseRepo('save the organised PDF',true); if(rp){ const cs=await subDir(await repoDir(rp,true),'CHECK_SHEETS'), od=await subDir(cs,'Organised'); const nm=await saveToFolder(od,res.name.replace(/\.pdf$/i,''),'.pdf',res.bytes,'application/pdf'); res.savedAs=repoPre(rp)+'CHECK_SHEETS/Organised/'+nm+'.pdf'; res.name=nm+'.pdf'; } else res.saveErr='cancelled'; }catch(e){ res.saveErr=String(e&&e.message||e); } }
+    if(FOLDER.status==='ok' && FOLDER.handle && can('edit')){ try{ const rp=await chooseRepo('save the organised PDF',true); if(rp){ const cs=await subDir(await repoDir(rp,true),'CHECK_SHEETS'), od=await subDir(await subDir(cs,'UPLIFTS'),'Organised'); /* v0.13.14: organised uplift PDFs have their own folder */ const nm=await saveToFolder(od,res.name.replace(/\.pdf$/i,''),'.pdf',res.bytes,'application/pdf'); res.savedAs=repoPre(rp)+'CHECK_SHEETS/UPLIFTS/Organised/'+nm+'.pdf'; res.name=nm+'.pdf'; } else res.saveErr='cancelled'; }catch(e){ res.saveErr=String(e&&e.message||e); } }
     jpProgress(prog,.8,'Preparing the preview…');
     res.doc=await pdfjsLib.getDocument({data:res.bytes.slice(),isEvalSupported:false}).promise; JU.result=res;
     $('jpUpOut').hidden=false; if($('jpUpOutEmpty')) $('jpUpOutEmpty').hidden=true; $('jpUpTitle').textContent='Uplifts · '+dayLabel(dk);
@@ -7743,7 +7857,7 @@ updateSaveState();
 initCMap();
 showTab('home');
 renderLineage();
-$('lineage').onclick=showLineage;
+
 renderUserBtn();
 if(EMB) applyRole(); else gateHome();
 if(EMB){

@@ -1,6 +1,6 @@
 // Shared-folder check: a fake "Planning app" folder laid out as in File_Arch (MASTER_DATA, REPORTS/week_XX, PLANS/week_XX).
 // The File System Access API is mocked in the page; all spreadsheets are made-up data.
-const {chromium}=require('playwright'); const XLSX=require('xlsx'); const path=require('path');
+const {chromium}=require('playwright'); const XLSX=require('xlsx'); const path=require('path'); const {openPlans}=require('./lib/harness');
 const APP=path.resolve(process.argv[2]||path.join(__dirname,'..','Route Planner.html'));
 const libs={'leaflet.js':require.resolve('leaflet/dist/leaflet.js'),'leaflet.css':require.resolve('leaflet/dist/leaflet.css'),'xlsx.full.min.js':require.resolve('xlsx/dist/xlsx.full.min.js'),
   'pdf.min.js':require.resolve('pdfjs-dist/build/pdf.min.js'),'pdf.worker.min.js':require.resolve('pdfjs-dist/build/pdf.worker.min.js'),'pdf-lib.min.js':require.resolve('pdf-lib/dist/pdf-lib.min.js')};
@@ -83,7 +83,7 @@ const ok=(c,m)=>{ console.log((c?'PASS ':'FAIL ')+m); if(!c) process.exitCode=1;
   ok(!(await p.evaluate(()=>'PLANS ' in window.__TREE || 'week_45' in window.__TREE.PLANS)),'no duplicate folder created (matched Week_45 without case)');
   await p.click('#modal [data-act=close]').catch(()=>{});
   // open plan from the folder
-  await p.click('#openBtn'); await p.waitForSelector('input[name=fb]'); m=await p.textContent('#modal');
+  await openPlans(p); await p.waitForSelector('input[name=fb]'); m=await p.textContent('#modal');
   ok(!!(await p.$(`input[value="PLANS/Week_45/${mine}"]`)) && !!(await p.$('input[value="PLANS/Week_45/v0.9.0 - 2026-11-05 10.40.json"]')) && m.includes('PLANS/Week_45') && m.includes('Tester'),'Saved plans lists PLANS/Week_45 (with the user who saved it)');
   await p.check(`input[value="PLANS/Week_45/${mine}"]`); await p.click('#fbOk'); await p.waitForSelector('[data-act=ok]');
   ok((await p.textContent('#modal')).includes('Saved by'),'plan opens from the folder');
