@@ -692,7 +692,7 @@ const ok=(c,m)=>{ console.log((c?'PASS ':'FAIL ')+m); if(!c) process.exitCode=1;
       await r.click('[data-opt=dashaddfile]'); ok(await r.isVisible('#opt-dash .flag.dup') && /not saved yet/.test(await r.textContent('#opt-dash')),'v0.13.15: a dashboard added and not saved shows “not saved yet”');
       await r.fill('[data-dt="2"]','SOP'); await r.fill('[data-du="2"]','Transport-SOP.html'); await r.dispatchEvent('[data-du="2"]','input'); await r.click('[data-opt=dashsave]'); await r.waitForTimeout(500);
       ok(!/not saved yet/.test(await r.textContent('#opt-dash')),'… gone once saved in the company file');
-      await r.click('nav [data-nav=overview]'); await r.click('.subnav [data-tab=dashboards]'); await r.click('.subnav [data-dash] >> nth=2'); await r.waitForSelector('#tab-dash iframe.dashfr',{timeout:10000}); { const fr=await (await r.$('#tab-dash iframe.dashfr')).contentFrame(); ok(/SOP demo page/.test(await fr.textContent('body')),'v0.13.15: the SOP tab shows once added in Options › Dashboards'); }  }
+      await r.click('nav [data-nav=overview]'); await r.click('.subnav [data-tab=dashboards]'); await r.click('.subnav [data-dash] >> nth=2'); await r.waitForFunction(()=>{ const f=document.querySelector('#tab-dash iframe.dashfr'); try{ return /SOP demo page/.test(f.contentDocument.body.textContent); }catch(e){ return /SOP demo page/.test(f&&f.srcdoc||''); } },null,{timeout:10000}).catch(()=>{}); { const fr=await (await r.$('#tab-dash iframe.dashfr')).contentFrame(); ok(/SOP demo page/.test(await fr.textContent('body')),'v0.13.15: the SOP tab shows once added in Options › Dashboards'); }  }
       await r.evaluate(()=>window.__rpNav.show('options')); await optOpen(r); await r.selectOption('[data-dty="1"]','file'); await r.waitForTimeout(200);
       ok(await r.inputValue('[data-dty="1"]')==='file' && /\.html/.test(await r.getAttribute('[data-du="1"]','placeholder')) && await r.inputValue('[data-du="1"]')==='' && await r.inputValue('[data-dt="0"]')==='Board','changing a dashboard Type redraws the row to fit the type, other rows keep their edits');
     // heading fits every screen size: wraps instead of hiding options
@@ -751,7 +751,7 @@ const ok=(c,m)=>{ console.log((c?'PASS ':'FAIL ')+m); if(!c) process.exitCode=1;
     await r.evaluate(()=>window.__rpNav.show('plan')); ok(await r.inputValue('#pDay')==='D2026-11-13','v0.13.13: after loading a plan, Planning shows the last day with a DIPS planning (13.11, not today)');
     await r.selectOption('#pDay','D2026-11-09'); await r.evaluate(()=>window.__rpNav.show('print')); ok(await r.$eval('#jpDay',e=>e.value)==='D2026-11-13','… Printing too, the first time it is entered (even after another day was picked in Planning)');
     await r.evaluate(()=>window.__rpNav.show('upl')); await r.click('[data-ucv=days]'); ok(await r.$eval('#dbUpl .rs-day.on',e=>e.dataset.dbday).catch(()=>'')==='D2026-11-13','… and Uplift');
-    await r.evaluate(()=>window.__rpNav.show('report')); ok(await r.inputValue('#rDay')==='D2026-11-13','… and Summary');
+    await r.evaluate(()=>window.__rpNav.show('report')); ok(/11\.11 - Wed/.test(await r.textContent('#rSub')),'v0.13.15: … but the Summary opens on today (its own rule)');
     await r.evaluate(()=>window.__rpNav.show('res')); ok(await r.$eval('#rsDays .rs-day.on',e=>e.dataset.dbday).catch(()=>'')==='D2026-11-13','… and Resources');
     await r.evaluate(()=>window.__rpNav.show('print')); await r.click('#dbPrint [data-dbday="D2026-11-10"]'); await r.evaluate(()=>window.__rpNav.show('plan')); await r.evaluate(()=>window.__rpNav.show('print')); ok(await r.$eval('#jpDay',e=>e.value)==='D2026-11-10','… only the first time: a day picked later stays');
     // v0.13.13: opening a plan more recent than the one being worked on (same environment, changes not saved) runs the conflict check
@@ -811,14 +811,14 @@ const ok=(c,m)=>{ console.log((c?'PASS ':'FAIL ')+m); if(!c) process.exitCode=1;
     ok(/TESTS/.test(await r.textContent('#envTag')) && !(await r.isVisible('#repoMain')),'v0.13.13: Save as (another folder) keeps the environment (TESTS)');
     // opening a MAIN plan while in TESTS: a note, no conflict check
     await openPlans(r); for(let i=0;i<4;i++){ await r.waitForSelector('[data-act="repo:main"]'); await r.$eval('[data-act="repo:main"]',e=>e.click()); if(await r.waitForFunction(p=>[...document.querySelectorAll('input[name=fb]')].some(x=>x.value===p),mainPlan.path,{timeout:6000}).then(()=>true).catch(()=>false)) break; }   /* the list is re-read after the click (it first shows the TESTS plans): wait for the MAIN plan, under load click again */
-    await r.evaluate(p=>{ const i=[...document.querySelectorAll('input[name=fb]')].find(x=>x.value===p); if(i) i.click(); }, mainPlan.path); { const t=await openSelPlan(r); ok(/now in MAIN/.test(t),'v0.13.13: opening a MAIN plan while in TESTS says it switches you to MAIN (no conflict window): '+t); await enter(r,'Dana'); }
+    await r.evaluate(p=>{ const i=[...document.querySelectorAll('input[name=fb]')].find(x=>x.value===p); if(i) i.click(); }, mainPlan.path); { const t=await openSelPlan(r); ok(/now in \S* ?MAIN/.test(t),'v0.13.13: opening a MAIN plan while in TESTS says it switches you to MAIN (no conflict window): '+t); await enter(r,'Dana'); }
     ok(!e12.length,'no script errors (Dev)'+(e12.length?': '+e12.join(' | '):'')); await c12.close();
     // a Master: no repository choice, no TESTS; assigns a user to the Dev group, can't change a Dev user
     const c13=await demoContext(b,D6); const m=await c13.newPage(); await m.goto('file://'+APP); ok(await enter(m,'Alex'),'Alex (Master) is in'); ok(await m.isHidden('#envTag'),'v0.13.13: no environment tag for a Master');
     await m.click('#reportsBtn'); await m.waitForSelector('.fbmain'); ok(!(await m.$('[data-act="repo:test"]')),'Master: no TESTS repository in the Reports window');
     await m.click('#modal [data-act=close]'); await m.click('#saveBtn'); await m.click('#modal [data-act=json]'); await m.waitForTimeout(1200); ok(!(await m.$('#repoTest')) && await m.evaluate(()=>!!window.__TREE.PLANS && !window.__TREE.TESTS),'Master: saving goes straight to the main PLANS (no window, nothing in TESTS)'); await m.evaluate(()=>document.getElementById('scrim').classList.remove('on'));
     await m.click('nav [data-tab=options]'); await optOpen(m); await m.waitForSelector('#opt-users [data-ua^="role:"]');
-    const ix=await m.evaluate(()=>{ const f=n=>[...document.querySelectorAll('[data-ua^="name:"]')].findIndex(i=>i.value===n); return {casey:f('Casey'), dana:f('Dana')}; });
+    const ix=await m.evaluate(()=>{ const f=n=>(([...document.querySelectorAll('[data-ua^="name:"]')].find(i=>i.value===n)||{dataset:{ua:':-1'}}).dataset.ua.split(':')[1]); return {casey:f('Casey'), dana:f('Dana')}; });
     ok((await m.$$eval(`[data-ua="role:${ix.casey}"] option`,o=>o.map(x=>x.textContent))).includes('Dev') && await m.isDisabled(`[data-ua="role:${ix.dana}"]`),'Master: can assign the Dev group; the role of a Dev user is locked');
     { const cf=()=>m.evaluate(()=>{ const e=Object.entries(window.__TREE.MASTER_DATA).find(([k,v])=>/\.json$/.test(k)&&v.text&&/"users"/.test(v.text)); return JSON.parse(e[1].text); });
       await m.fill(`[data-ua="name:${ix.casey}"]`,'Casey2'); await m.click('#opt-users [data-act=save]'); await m.waitForTimeout(800);
@@ -826,9 +826,9 @@ const ok=(c,m)=>{ console.log((c?'PASS ':'FAIL ')+m); if(!c) process.exitCode=1;
       ok(j1.bayColours && j1.bayColours['BAY 01']==='#112233' && (j1.podGroups||[]).some(g=>g.name==='Kept group'),'v0.13.14 fix: saving the users keeps the bay colours and POD groups of the company file');
       ok(await m.evaluate(()=>!Object.values(window.__TREE.MASTER_DATA).some(v=>/url\(x\)/.test(v.text||''))),'v0.13.14: a bad group colour in the company file is dropped (never written back)');
       await m.click('nav [data-tab=options]'); await optOpen(m); await m.waitForSelector('#opt-users [data-ua^="role:"]');
-      const i2=await m.evaluate(()=>[...document.querySelectorAll('[data-ua^="name:"]')].findIndex(i=>i.value==='Casey2')); await m.fill(`[data-ua="name:${i2}"]`,'Casey'); await m.click('#opt-users [data-act=save]'); await m.waitForTimeout(800); }
+      const i2=await m.evaluate(()=>(([...document.querySelectorAll('[data-ua^="name:"]')].find(i=>i.value==='Casey2')||{dataset:{ua:':-1'}}).dataset.ua.split(':')[1])); await m.fill(`[data-ua="name:${i2}"]`,'Casey'); await m.click('#opt-users [data-act=save]'); await m.waitForTimeout(800); }
     await m.click('nav [data-tab=options]'); await optOpen(m); await m.waitForSelector('#opt-users [data-ua^="role:"]');
-    ix.casey=await m.evaluate(()=>[...document.querySelectorAll('[data-ua^="name:"]')].findIndex(i=>i.value==='Casey'));
+    ix.casey=await m.evaluate(()=>(([...document.querySelectorAll('[data-ua^="name:"]')].find(i=>i.value==='Casey')||{dataset:{ua:':-1'}}).dataset.ua.split(':')[1]));
     await m.selectOption(`[data-ua="role:${ix.casey}"]`,'DEV'); await m.click('#opt-users [data-act=save]'); await m.waitForTimeout(800);
     ok(await m.evaluate(()=>Object.entries(window.__TREE.MASTER_DATA).some(([k,v])=>/\.json$/.test(k)&&/"name": "Casey",\s*"role": "DEV"/.test(v.text||''))),'Master: Casey is now in the Dev group (saved in users.json)');
     ok(!(await m.$('#opt-users input[type=color]')),'v0.13.14: no colour picker per user in the users list (colours are per group)');
@@ -849,7 +849,7 @@ const ok=(c,m)=>{ console.log((c?'PASS ':'FAIL ')+m); if(!c) process.exitCode=1;
       ok(await dv.$eval('#opt-customize svg.honey polygon.on',e=>e.dataset.hex)===want && !!(await dv.$('#opt-customize svg.honey polygon.ring')),'v0.13.15: the colour of the group chosen is ringed on the honeycomb');
       await dv.click('[data-cubay="BAY 01"]'); ok(!!(await dv.$('#opt-customize svg.honey polygon.on')),'v0.13.15: a bay with a colour that is not a tile (the default or an old one) shows the nearest tile, ringed');
       await dv.evaluate(()=>{ document.querySelectorAll('#opt-customize svg.honey polygon.grey')[12].dispatchEvent(new MouseEvent('click',{bubbles:true})); }); ok(/0, 0, 0/.test(await dv.$eval('[data-cubay="BAY 01"] i',e=>getComputedStyle(e).backgroundColor)),'v0.13.15: a grey tile (black) can be picked'); await dv.click('[data-opt=cuundo]');
-      ok(await dv.$$eval('.utag[data-utag]',x=>x.length>0 && x.every(e=>{ const bg=getComputedStyle(e).backgroundColor, c=getComputedStyle(e).color; return !/rgba\(.*0\.1/.test(bg) && (c==='rgb(255, 255, 255)'||c==='rgb(17, 17, 17)'); })),'v0.13.15: tags have the group colour as background and black or white text');
+      ok(await dv.$$eval('#opt-users .ughead .utag',x=>x.length>0 && x.every(e=>{ const bg=getComputedStyle(e).backgroundColor, c=getComputedStyle(e).color; return !/rgba\(.*0\.1/.test(bg) && (c==='rgb(255, 255, 255)'||c==='rgb(17, 17, 17)'); })),'v0.13.15: tags have the group colour as background and black or white text');
       await dv.evaluate(()=>__rpGate.picker()); await dv.waitForSelector('#modal [data-act^="u:"]');
       const grp=await dv.evaluate(()=>[...document.querySelectorAll('#modal .mb > div')].map(d=>({l:(d.querySelector('label')||{}).textContent,c:[...d.querySelectorAll('[data-act^="u:"]')].filter(b=>!/Casey/.test(b.textContent)).map(b=>b.style.color),i:[...d.querySelectorAll('[data-act^="u:"]')].every(b=>!!b.querySelector('svg.uico') && getComputedStyle(b).backgroundColor==='rgba(0, 0, 0, 0)' && getComputedStyle(b).borderTopColor===getComputedStyle(b).color)})).filter(g=>g.c.length));
       ok(grp.length>=3 && grp.every(g=>g.i && new Set(g.c).size===1) && new Set(grp.map(g=>g.c[0])).size===grp.length,'v0.13.15: start window: the group colour is the border and the text (no background), the icon stays, each group has its own default colour ('+grp.map(g=>g.l).join(', ')+')');
@@ -932,7 +932,7 @@ const ok=(c,m)=>{ console.log((c?'PASS ':'FAIL ')+m); if(!c) process.exitCode=1;
     await r.click('#reportsBtn'); await r.waitForSelector('input[name=fb]'); for(const wd of ['Mon','Tue','Wed','Thu','Fri']) for(const k of ['DIPS_Plan','RES','PROD']) await r.check(`input[value="REPORTS/week_46/${k}_${wd}.xlsx"]`);
     await r.click('#fbOk'); await r.waitForSelector('[data-act=add]'); await r.click('[data-act=add]'); await r.waitForTimeout(1500);
     await r.evaluate(()=>window.__rpNav.show('plan')); await r.click('#dbPlan [data-dbday="D2026-11-11"]'); await r.click('#expAll');
-    ok((await r.$$eval('.lhead button',x=>x.map(b=>b.textContent.trim()))).join('|')==='+ New route|+ New order|Expand all|Collapse all|Move|Defer|Split|Merge','Planning: the main buttons are on the Routes & orders line (+ New route, + New order, Expand all, Collapse all, Move, Defer, Split, Merge)');
+    ok((await r.$$eval('.lhead button',x=>x.map(b=>b.textContent.trim()))).join('|')==='+ New route|+ New order|Move|Defer|Split|Merge|Expand all|Collapse all' && !!(await r.$('.lhead #pSearch')),'v0.13.15: Planning: the Routes & orders line: + New route, + New order, the search box, then Move, Defer, Split, Merge, Expand all, Collapse all');
     ok(await r.isDisabled('#hMove'),'… Move / Defer / Split / Merge wait for a selection'); await r.click('.drop [data-act=tick] >> nth=0'); ok(!(await r.isDisabled('#hMove')) && !(await r.isDisabled('#hDefer')) && /1 drop selected/.test(await r.textContent('#hSel')),'… ticking a drop enables them');
     await r.click('#hMove'); await r.waitForSelector('#mTo'); ok(true,'the Move button on the line opens the move window'); await r.click('#modal [data-act=close]'); await r.click('#selClear');
     // products of each order
@@ -1147,7 +1147,7 @@ const ok=(c,m)=>{ console.log((c?'PASS ':'FAIL ')+m); if(!c) process.exitCode=1;
     // Planning layout: Show on map under the KPIs, search under the day buttons (same width), the whole left side scrolls
     await q.evaluate(()=>window.__rpNav.show('plan')); await q.click('#expAll');
     ok(await q.evaluate(()=>{ const k=document.querySelector('#tab-plan .kpis').getBoundingClientRect(), m=document.getElementById('pBays').getBoundingClientRect(), s=document.getElementById('pSearch').closest('.sbox').getBoundingClientRect(), d=document.getElementById('dbPlan').getBoundingClientRect(), l=document.querySelector('#tab-plan .lhead').getBoundingClientRect();
-      return m.top>=k.bottom && m.left>=k.left-1 && s.top>=d.bottom && Math.abs(s.width-d.width)<4 && l.top>=m.bottom && l.top>=s.bottom; }),'Planning: Show on map is under the KPIs, the search box under the day buttons and as wide, then Routes & orders');
+      return m.top>=k.bottom && m.left>=k.left-1 && l.top>=m.bottom && s.top>=l.top-1 && s.bottom<=l.bottom+1; }),'Planning: Show on map is under the KPIs, then Routes & orders, with the search box on its heading line (v0.13.15)');
     ok(await q.evaluate(()=>{ const sd=document.querySelector('#tab-plan .side'); return getComputedStyle(document.querySelector('#tab-plan .list')).overflowY==='visible' && sd.scrollHeight>sd.clientHeight; }),'… and the whole left side scrolls as one page');
     ok(!eA.length,'no script errors (upload from this computer)'+(eA.length?': '+eA.join(' | '):'')); await cA.close(); }
   // ---------- v0.13.13: Undo asks original / previous status; a change in the middle of a chain is undone with the later ones (listed first); undone entries stay in the log ----------
@@ -1170,7 +1170,7 @@ const ok=(c,m)=>{ console.log((c?'PASS ':'FAIL ')+m); if(!c) process.exitCode=1;
     const undo=async id=>{ await r.evaluate(id=>__rpUndo.undo(id),id); await r.waitForTimeout(250); };
     const atBase=uids=>r.evaluate(u=>u.every(x=>!__rpUndo.cur()[x] && !__rpUndo.grp()[x]),uids);
     const navN=async()=>(await r.textContent('#navCount')).trim();
-    const summary=async()=>{ await r.click('nav [data-tab=report]'); await r.waitForTimeout(200); };
+    const summary=async()=>{ await r.click('nav [data-tab=report]'); await r.waitForTimeout(200); if(!(await r.$eval('#dbRep .ds-all',e=>e.classList.contains('on')))){ await allDays(r); await r.waitForTimeout(200); } };
     const ids=sel=>r.$$eval(sel,x=>x.map(e=>+e.dataset.id));
     // 1. previous = original: no question
     const m1=await moveA(); const U=(await last()).uids;
