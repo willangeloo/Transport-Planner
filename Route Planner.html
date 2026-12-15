@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Transport HUB BETA v0.13.14</title>
+<title>Transport HUB BETA v0.13.15</title>
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -41,7 +41,8 @@ header .co{font-size:11px;color:#9fb3c3;white-space:nowrap;overflow:hidden;text-
 .reppanel .rp-tbl{width:100%;border-collapse:collapse;font-size:12px}.reppanel .rp-tbl th,.reppanel .rp-tbl td{text-align:left;padding:2px 4px;vertical-align:top;font-weight:400}.reppanel .rp-tbl thead th{color:var(--muted);font-size:11px}.reppanel .rp-tbl thead th.rp-sub{color:var(--ink);font-weight:700;font-size:12px}.reppanel .rp-tbl tbody th{font-weight:600;white-space:nowrap}.reppanel .rp-tbl tr.off{color:#9aa6b2}.reppanel .rp-ck{text-align:center!important;width:42px}
 .rp-ok{color:#16a34a;font-weight:700}.rp-no{color:#dc2626;font-weight:700}
 .reppanel .rp-mdh,.reppanel .rp-lin{border:0;background:none;font:inherit;color:var(--ink);cursor:pointer;padding:0;text-align:left}.reppanel .rp-mdh{font-weight:700;font-size:12px}.reppanel .rp-lin{color:var(--accent);font-size:12px;overflow-wrap:anywhere}.reppanel .rp-lin:hover{text-decoration:underline}
-.verpanel.reppanel{left:14px;width:460px;max-width:calc(100vw - 16px);max-height:calc(100vh - var(--hh,54px));overflow:auto;padding:6px 12px}.reppanel .vp-sec{padding:4px 0}.reppanel .vp-sec>b{display:inline-block;margin:0 0 1px;font-size:12px}.reppanel dl{grid-template-columns:70px 1fr}.reppanel .vp-co{cursor:default;padding:2px 0 5px}
+.dwwk{border-bottom:1px solid var(--line);padding:4px 0}.dwday{margin:4px 0 8px 18px}.dwday .rp-tbl td,.dwday .rp-tbl th{white-space:nowrap}.reppanel .rp-tbl td,.reppanel .rp-tbl th{white-space:nowrap}
+.verpanel.reppanel{left:14px;width:620px;max-width:calc(100vw - 16px);max-height:calc(100vh - var(--hh,54px));overflow:auto;padding:6px 12px}.reppanel .vp-sec{padding:4px 0}.reppanel .vp-sec>b{display:inline-block;margin:0 0 1px;font-size:12px}.reppanel dl{grid-template-columns:70px 1fr}.reppanel .vp-co{cursor:default;padding:2px 0 5px}
 .lineage{font-size:11px;color:#9fb3c3;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;cursor:pointer;margin-top:2px}
 .lineage:hover{color:#fff}
 .envrow{display:flex;align-items:center;gap:6px;min-width:0;margin-top:2px}.envrow .lineage{margin-top:0;min-width:0}
@@ -105,6 +106,7 @@ select,input[type=text],textarea{border:1px solid var(--line);border-radius:6px;
 #userBtn span{display:inline}
 @media print{ .rep .card h2 .chev2,.rep .card h2 .secf{display:none} }
 /* v0.13.13 Summary: filter boxes beside the days, Not saved / Saved parts */
+.rs-top{align-items:stretch}.rs-top .kpis{flex:1 1 360px;margin:0;align-content:start}.rs-ro{margin-top:14px;cursor:pointer}.rs-ro .rs-wrap{max-height:340px;overflow:auto}
 .rep-top{display:flex;gap:16px;align-items:flex-start;flex-wrap:wrap;margin:0 0 14px}.rep-top .rs-daybar{margin:0;flex:0 1 auto}
 .rflt{display:flex;flex-wrap:wrap;gap:8px;flex:1 1 420px;align-content:flex-start}
 .rfb{background:var(--card,#fff);border:1px solid var(--line);border-radius:8px;padding:6px 9px;min-width:92px}.rfb .rfh{cursor:pointer;display:flex;flex-direction:column;font-size:11px;color:var(--muted)}.rfb .rfh b{font-size:18px;color:var(--ink)}
@@ -158,11 +160,12 @@ input[type=search]{border:1px solid var(--line);border-radius:6px;padding:7px 9p
 .drop .acts .btn.sm{padding-left:7px;padding-right:7px}
 .drop .c-tw{font-size:12px}
 .drop .acts{justify-content:flex-end}
-.side-top{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px;align-items:start}
+.side-top{display:grid;grid-template-columns:auto minmax(0,1fr);gap:16px;align-items:start}   /* v0.13.15: the day box keeps its size; KPIs and Show on map take the rest */
 /* v0.12.3: Show on map sits under the KPIs, the search under the day buttons, and the whole left side scrolls as one page */
 .side-top .showmap{margin-top:12px}.side-top .psearch{margin-top:10px}.side-top .psearch input{width:100%}
 #tab-plan .side .list{flex:none;overflow:visible}
 .lhead{display:flex;justify-content:space-between;align-items:center;padding:8px 16px;border-bottom:1px solid var(--line);background:#fafbfc;position:sticky;top:0;z-index:2}
+.lhead3{gap:10px;flex-wrap:wrap}.lhead3 .lh-l,.lhead3 .lh-r{gap:4px;flex-wrap:wrap}.lhead3 .lh-r{justify-content:flex-end;align-items:center;margin-left:auto}.lhead3 .lh-m{flex:1 1 220px;min-width:180px;margin:0}.lhead3 .lh-m .sbox,.lhead3 .lh-m input{width:100%}.psn:not(:empty){padding:6px 16px;border-bottom:1px solid var(--line)}
 .lhead h3{margin:0;font-size:11px;letter-spacing:.07em;text-transform:uppercase;color:var(--muted);font-weight:600}
 @media (max-width:1250px){ .drop{grid-template-columns:18px minmax(150px,2fr) 66px 66px 88px 76px 130px} .drop .c-ord{display:none} .side-top{grid-template-columns:1fr} }
 .drop:last-child{border-bottom:0}
@@ -233,7 +236,7 @@ input[type=search]{border:1px solid var(--line);border-radius:6px;padding:7px 9p
 .modal .mb.rep .card h2{position:sticky;top:0;background:#fff;z-index:1}
 .fbhead{position:sticky;top:0;background:var(--card,#fff);font-size:11px!important;text-transform:uppercase;letter-spacing:.04em;color:var(--muted);font-weight:600!important;cursor:default!important;z-index:1}
 .fbrow .c-dt{width:78px;flex:none}.fbrow .c-usr{width:90px;flex:none;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.fbrow .c-ver{width:80px;flex:none}.fbrow .c-dir{width:150px;flex:none;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.fbrow .c-mod{width:110px;flex:none}.fbrow .c-tag{width:200px;flex:none}.fbrow .c-up{width:110px;flex:none}.fbrow .c-sz{width:70px;flex:none;text-align:right}
+.fbrow .c-mod{width:110px;flex:none}.ugbtn{border:0;background:none;font:inherit;font-weight:700;color:var(--ink);cursor:pointer;padding:2px 0;display:flex;gap:6px;align-items:center}.ughead td{background:var(--hover,#f4f6f8)}.fbwin .fbrow .c-tag{flex:1;width:auto;min-width:0}.fbleg{display:flex;flex-wrap:wrap;gap:6px;align-items:center}.devpath{display:inline-flex;align-items:center;gap:3px;font-family:inherit;font-size:11px;font-weight:600;line-height:1.2;color:var(--muted);background:none;border:1px solid var(--line,#d0d5dc);border-radius:10px;padding:1px 7px;margin:2px 0;cursor:pointer;vertical-align:middle}.devpath:hover{color:var(--ink);border-color:var(--muted)}.fbrow .c-tag{width:200px;flex:none}.fbrow .c-up{width:110px;flex:none}.fbrow .c-sz{width:70px;flex:none;text-align:right}
 @media (max-width:900px){ .fbrow .c-tag{width:120px} .fbrow .c-up{display:none} }
 .modal.xwide{width:min(1100px,100%)}
 .uatbl td{padding:4px 6px} .uatbl select{min-width:105px} .uatbl input[data-ua^=name]{width:130px} .uatbl input[data-ua^=path]{min-width:330px}
@@ -318,6 +321,9 @@ th.sortable:hover{text-decoration:underline}
 .rep{max-width:1150px;margin:0 auto;padding:24px}
 .rep-head{display:flex;align-items:flex-end;gap:16px;margin-bottom:18px}
 .rep-head h1{margin:0;font-size:22px}
+/* v0.13.15: no screen titles or the comments above them (the name is on the tab); printing keeps them */
+@media screen{ .rep-head > div:first-child > h1,.rep-head > div:first-child > .muted.small:first-child{display:none} .rep-head{margin-bottom:12px} .bi-bar > h1,.bi-bar > h1 + .muted.small{display:none} }
+.dsbox .rs-day.ds-day.none.on{outline:2px solid var(--ink);outline-offset:-1px;font-weight:700}
 .rep .card{background:#fff;border:1px solid var(--line);border-radius:10px;margin-bottom:18px;overflow:hidden}
 .rep .card h2{margin:0;font-size:14px;padding:12px 16px;border-bottom:1px solid var(--line);display:flex;gap:8px;align-items:center}
 .rep table{border-collapse:collapse;width:100%;font-size:12px}
@@ -396,12 +402,12 @@ button.fbrow.fbpdf{width:100%;border:0;background:none;font:inherit;color:inheri
 .rs-day.sm{min-width:0;padding:1px 8px;font-size:11px;cursor:default}
 .rs-legend{display:flex;gap:8px;align-items:center}
 /* v0.13.14: the day selection box */
-.dsbox{display:grid;grid-template-columns:38px repeat(7,minmax(38px,1fr));gap:5px;align-items:center;border:1.5px solid var(--line);border-radius:12px;padding:8px;background:var(--card);max-width:520px}
+.dsbox{display:grid;grid-template-columns:38px repeat(7,minmax(38px,1fr));gap:5px;align-items:center;border:1.5px solid var(--line);border-radius:12px;padding:8px;background:var(--card);width:384px;max-width:100%;box-sizing:border-box}   /* v0.13.15: the same size on every screen (the Planning one) */
 .dsbox .ds-h{text-align:center;font-size:13px;font-weight:600;color:var(--muted)}
-.dsbox .ds-arr,.dsbox .ds-wk,.dsbox .ds-all,.dsbox .ds-mode button{font:inherit;font-size:12.5px;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:8px;padding:5px 4px;cursor:pointer}
-.dsbox .ds-arr{font-weight:700}.dsbox .ds-wk{font-weight:700}.dsbox .ds-wk.on,.dsbox .ds-all.on,.dsbox .ds-mode button.on{background:var(--ink);color:var(--card);border-color:var(--ink)}
+.dsbox .ds-arr,.dsbox .ds-wk,.dsbox .ds-all,.dsbox .ds-today,.dsbox .ds-multi,.dsbox .ds-mode button{font:inherit;font-size:12.5px;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:8px;padding:5px 4px;cursor:pointer}
+.dsbox .ds-arr{font-weight:700}.dsbox .ds-wk{font-weight:700}.dsbox .ds-wk.on,.dsbox .ds-all.on,.dsbox .ds-multi.on,.dsbox .ds-mode button.on{background:var(--ink);color:var(--card);border-color:var(--ink)}
 .dsbox .rs-day.ds-day{min-width:0;padding:5px 0;font-size:11.5px;text-align:center}
-.dsbox .ds-all{grid-column:2/5}.dsbox .ds-mode{grid-column:5/9;display:flex;gap:6px;border:1px solid var(--line);border-radius:10px;padding:3px}.dsbox .ds-mode button{flex:1;font-size:11.5px}
+.dsbox .ds-all{grid-column:2/4}.dsbox .ds-today{grid-column:4/6}.dsbox .ds-multi{grid-column:6/9;font-size:11.5px}.dsbox .rs-day.ds-day.today{box-shadow:inset 0 -3px 0 var(--accent,#0f766e)}.dsbox .ds-mode{grid-column:5/9;display:flex;gap:6px;border:1px solid var(--line);border-radius:10px;padding:3px}.dsbox .ds-mode button{flex:1;font-size:11.5px}
 .dsbox button:disabled{opacity:.4;cursor:not-allowed}
 /* resources */
 .rs-body{display:flex;align-items:stretch;gap:8px;padding:0 12px 12px}.rs-main{flex:1;min-width:0}
@@ -733,13 +739,15 @@ html[data-theme=dark] .hball.none{background:#0a1016;color:#6b7c8c;border-color:
 .optsub{border:1px solid var(--line);border-radius:10px;margin-bottom:8px;padding:4px 10px}.optsub h3{margin:6px 0;font-size:13px}
 .cuwrap{display:grid;grid-template-columns:auto minmax(0,1fr);gap:22px;align-items:start}
 .cuhex{position:sticky;top:0;display:flex;flex-direction:column;gap:6px;align-items:center}
-.honey polygon{stroke:#fff;stroke-width:1.2;cursor:pointer}.honey polygon:hover{stroke:#12212e;stroke-width:2}.honey polygon.on{stroke:#12212e;stroke-width:3}
+.honey polygon{stroke:#fff;stroke-width:1.2;cursor:pointer}.honey polygon:hover{stroke:#12212e;stroke-width:2}.honey polygon.on{stroke:#12212e;stroke-width:3}.honey polygon.grey{stroke:var(--line)}.honey polygon.ring{fill:none;stroke:var(--ink);stroke-width:6;pointer-events:none}
+/* v0.13.15: dark theme — tags written with a light inline background */
+html[data-theme=dark] .flag[style*="#eef1f4"],html[data-theme=dark] .flag[style*="#f1f5f9"],html[data-theme=dark] .flag[style*="#f3f4f6"]{background:var(--soft)!important;color:var(--muted)!important}.honey polygon.ring2{fill:none;stroke:var(--card,#fff);stroke-width:1.6;pointer-events:none}
 .cubays{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:6px;align-content:start}
 .cubay{display:flex;gap:8px;align-items:center;border:1px solid var(--line);background:var(--card,#fff);color:var(--ink);border-radius:8px;padding:6px 10px;cursor:pointer;font:inherit;text-align:left}
 .cubay i{width:18px;height:18px;border-radius:5px;flex:none;border:1px solid rgba(0,0,0,.15)}.cubay small{margin-left:auto;color:var(--warn);font-size:10.5px}
 .cubay.on{outline:2px solid var(--accent);border-color:var(--accent)}
 .cuh{margin:0 0 6px;font-size:13px}.optgrpb{margin-left:18px}.cubays.cugrp{margin-bottom:12px}
-#userBtn.grp{border-width:2px}
+svg.uico{vertical-align:-2px;flex:none}
 #reportsBtn.over{outline:2px dashed #7dd3fc;outline-offset:2px}
 @media (max-width:820px){ .cuwrap{grid-template-columns:1fr} }
 /* v0.13.10: one upload button everywhere (click or drop), the size of Resources' Upload sheet */
@@ -754,7 +762,7 @@ html[data-theme=dark] .hball.none{background:#0a1016;color:#6b7c8c;border-color:
 </head>
 <body>
 <header>
-  <div class="brandwrap"><div class="brand">Transport HUB <button type="button" class="tag vertag" id="verBtn" aria-haspopup="true" aria-expanded="false" title="Version, user and company">BETA v0.13.14 ▾</button></div><div class="verpanel" id="verPanel" hidden></div><div class="verpanel reppanel" id="repPanel" hidden></div><div class="envrow"><button type="button" class="envtag" id="envTag" hidden title="The environment you are working in (Dev group): click to switch"></button><button type="button" class="co" id="coName" hidden aria-haspopup="true" aria-expanded="false" title="The last files uploaded"></button></div></div>
+  <div class="brandwrap"><div class="brand">Transport HUB <button type="button" class="tag vertag" id="verBtn" aria-haspopup="true" aria-expanded="false" title="Version, user and company">BETA v0.13.15 ▾</button></div><div class="verpanel" id="verPanel" hidden></div><div class="verpanel reppanel" id="repPanel" hidden></div><div class="envrow"><button type="button" class="envtag" id="envTag" hidden title="The environment you are working in (Dev group): click to switch"></button><button type="button" class="co" id="coName" hidden aria-haspopup="true" aria-expanded="false" title="The last files uploaded"></button></div></div>
   <nav>
     <button data-nav="overview" class="on">Overview</button>
     <button data-nav="plan">Planning</button>
@@ -807,8 +815,7 @@ html[data-theme=dark] .hball.none{background:#0a1016;color:#6b7c8c;border-color:
           <h3>Planning day</h3>
           <div class="rs-daybar" id="dbPlan"></div>
           <div class="row"><select id="pDay" class="sr-only" tabindex="-1" aria-hidden="true"></select><button class="btn" id="uploadBtn" title="Load planning + RESOURCES files for one or more days" style="white-space:nowrap">⤒ Load day</button><button class="btn" id="manifestBtn" title="The loading summary of every bay for the drivers (print or Excel)" style="white-space:nowrap">🧾 Manifest</button><button class="btn" id="newDayBtn" title="Create a planning day with its fixed bays, before any files arrive" style="white-space:nowrap">＋ Day</button></div>
-          <div class="muted small" id="pSrc" style="margin-top:6px"></div>
-          <div class="psearch"><input type="search" id="pSearch" placeholder="Search order, Ship To, name, bay, driver, helper or truck…" autocomplete="off"><div id="pSearchN"></div></div>
+          <div class="muted small" id="pSrc" hidden></div>
         </div>
         <div>
         <div class="kpis">
@@ -831,7 +838,7 @@ html[data-theme=dark] .hball.none{background:#0a1016;color:#6b7c8c;border-color:
         </div>
       </div>
       <div id="pBanner"></div>
-      <div class="list"><div class="lhead"><h3>Routes &amp; orders</h3><div class="row" style="gap:4px;flex-wrap:wrap;justify-content:flex-end"><button class="btn sm" id="newRouteBtn" title="Add a route (bay, loading number, crew, truck) to this day">+ New route</button><button class="btn sm pri" id="insBtn" title="Add an order that is not in the planning file">+ New order</button><button class="btn sm" id="expAll">Expand all</button><button class="btn sm" id="colAll">Collapse all</button><span class="muted small" id="hSel" style="align-self:center;margin-left:6px">tick drops to act on them →</span><button class="btn sm" id="hMove" disabled title="Move the selected drops to a bay">Move</button><button class="btn sm" id="hDefer" disabled title="Defer the selected drops to another day">Defer</button><button class="btn sm" id="hSplit" disabled title="Split the orders of the selected drop onto separate lines">Split</button><button class="btn sm" id="hMerge" disabled title="Put split lines back on one line">Merge</button></div></div><div id="pRoutes"></div></div>
+      <div class="list"><div class="lhead lhead3"><h3 class="sr-only">Routes &amp; orders</h3><div class="row lh-l"><button class="btn sm" id="newRouteBtn" title="Add a route (bay, loading number, crew, truck) to this day">+ New route</button><button class="btn sm pri" id="insBtn" title="Add an order that is not in the planning file">+ New order</button></div><div class="psearch lh-m"><input type="search" id="pSearch" placeholder="Search order, Ship To, name, bay, driver, helper or truck…" autocomplete="off"></div><div class="row lh-r"><span class="muted small" id="hSel"></span><button class="btn sm" id="hMove" disabled title="Move the selected drops to a bay">Move</button><button class="btn sm" id="hDefer" disabled title="Defer the selected drops to another day">Defer</button><button class="btn sm" id="hSplit" disabled title="Split the orders of the selected drop onto separate lines">Split</button><button class="btn sm" id="hMerge" disabled title="Put split lines back on one line">Merge</button><button class="btn sm" id="expAll">Expand all</button><button class="btn sm" id="colAll">Collapse all</button></div></div><div id="pSearchN" class="psn"></div><div id="pRoutes"></div></div>
     </aside>
     <div class="mapwrap">
       <div id="pMap" class="map"></div>
@@ -2204,7 +2211,7 @@ const DATA = {customers:[], days:[]};   // customers come from MASTER_DEL_DETAIL
 <script>
 (function(){
 'use strict';
-const APP_VERSION='0.13.14';
+const APP_VERSION='0.13.15';
 // Pristine copy of this page (taken before the app touches the page) — used to write snapshot files.
 const PRISTINE = (()=>{ const c=document.documentElement.cloneNode(true); const e=c.querySelector('#embeddedPlan'); if(e) e.remove(); return '<!doctype html>\n'+c.outerHTML; })();
 let EMB=null; try{ const el=document.getElementById('embeddedPlan'); if(el) EMB=JSON.parse(el.textContent); }catch(e){ EMB=null; }
@@ -2218,7 +2225,7 @@ const NS = EMB ? '.snap.'+EMB.id : '';
 const DOW = ['Mon','Tue','Wed','Thu','Fri','Sat','Sun'];
 const WD = DOW.slice(0,5);
 const MONTHS = ['January','February','March','April','May','June','July','August','September','October','November','December'];
-const PALETTE = ['#e6194b','#2f9e44','#1c7ed6','#f08c00','#862e9c','#0c8599','#d6336c','#8d5524','#5c940d','#364fc7','#e8590c','#0b7285','#a61e4d','#495057','#9c36b5','#2b8a3e','#c92a2a','#1864ab','#e67700','#5f3dc4','#087f5b','#b5651d','#3b5bdb','#868e96'];
+const PALETTE = snapList(['#e6194b','#2f9e44','#1c7ed6','#f08c00','#862e9c','#0c8599','#d6336c','#8d5524','#5c940d','#364fc7','#e8590c','#0b7285','#a61e4d','#495057','#9c36b5','#2b8a3e','#c92a2a','#1864ab','#e67700','#5f3dc4','#087f5b','#b5651d','#3b5bdb','#868e96']);   /* v0.13.15: tile colours only */
 const esc = s => String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const kg = n => Math.round(n||0).toLocaleString('en-IE');
 const $ = id => document.getElementById(id);
@@ -2282,7 +2289,7 @@ Object.keys(S.cust).forEach(applyCust);
 function bayBase(b){ const m=String(b).match(/^(BAY \d+)[AB]$/); return m?m[1]:b; }
 const masterBays = [...new Set(Object.values(BASECUST).map(c=>c.bay))].sort();
 const bayColor = {}; [...new Set(masterBays.map(bayBase))].forEach((b,i)=>{ masterBays.filter(x=>bayBase(x)===b).forEach(x=>bayColor[x]=PALETTE[i%PALETTE.length]); });
-const lookCol = b => (typeof UCFG!=='undefined'&&UCFG&&UCFG.bays&&UCFG.bays[b]) || (S.look&&S.look.colors[b]) || '';   // v0.13.10: the company file (users.json) first, then the plan
+const lookCol = b => snapHex((typeof UCFG!=='undefined'&&UCFG&&UCFG.bays&&UCFG.bays[b]) || (S.look&&S.look.colors[b]) || '');   // v0.13.10: the company file (users.json) first, then the plan
 const colorOfBay = b => lookCol(bayBase(b)) || bayColor[b] || bayColor[bayBase(b)] || bayColor[masterBays.find(x=>bayBase(x)===bayBase(b))] || '#888';
 
 // ---------- days & orders ----------
@@ -2896,16 +2903,29 @@ function allBays(){ const man=new Set((S.routes||[]).map(r=>r.date+'|'+r.id)); r
 // v0.13.10: Options — sections can be folded (kept in this browser), in this order: Users configuration · Dashboards · Files uploaded · Customize · Themes
 const OPT={hex:null, bay:'', draft:null};
 /* v0.13.14: every section and sub-section of Options is folded each time the screen is entered (nothing is remembered) */
-const OPTOPEN=new Set();
+const OPTOPEN=new Set(), UGOPEN=new Set();
 function optHidden(id){ return !OPTOPEN.has(id); }
 // a 127-tile hexagonal honeycomb (radius 6): white in the middle, the hues around, darker to the edge
 function hexColors(){ const out=[], R=6; for(let q=-R;q<=R;q++) for(let r=Math.max(-R,-q-R);r<=Math.min(R,-q+R);r++){ const d=Math.max(Math.abs(q),Math.abs(r),Math.abs(-q-r));
     const x=Math.sqrt(3)*(q+r/2), y=1.5*r; let h=Math.round((Math.atan2(y,x)*180/Math.PI+360)%360); const l=d===0?100:Math.round(92-d*8.5), sat=d===0?0:Math.min(100,40+d*12);
     out.push({x,y,c:hslHex(h,sat,l)}); } return out; }
 function hslHex(h,s,l){ s/=100; l/=100; const k=n=>(n+h/30)%12, a=s*Math.min(l,1-l), f=n=>l-a*Math.max(-1,Math.min(k(n)-3,Math.min(9-k(n),1))); return '#'+[f(0),f(8),f(4)].map(v=>Math.round(v*255).toString(16).padStart(2,'0')).join(''); }
-function honeycombSvg(sel){ const hs=hexColors(), sz=11, w=Math.sqrt(3)*sz; const pts=(cx,cy)=>[0,1,2,3,4,5].map(i=>{ const a=Math.PI/180*(60*i-30); return (cx+sz*Math.cos(a)).toFixed(1)+','+(cy+sz*Math.sin(a)).toFixed(1); }).join(' ');
-  const W=w*13+4, H=sz*1.5*12+sz*2+4, ox=W/2, oy=H/2;
-  return `<svg class="honey" viewBox="0 0 ${W.toFixed(0)} ${H.toFixed(0)}" width="${W.toFixed(0)}" height="${H.toFixed(0)}" role="listbox" aria-label="Colour">${hs.map(t=>`<polygon points="${pts(ox+t.x*sz,oy+t.y*sz)}" fill="${t.c}" data-hex="${t.c}" class="${sel&&sel.toLowerCase()===t.c?'on':''}"><title>${t.c}</title></polygon>`).join('')}</svg>`; }
+/* v0.13.15: a grey scale row under the honeycomb (white to black, as in Excel) */
+function greyColors(){ const n=13; return Array.from({length:n},(_,i)=>{ const v=Math.round(255*(1-i/(n-1))).toString(16).padStart(2,'0'); return {x:Math.sqrt(3)*(i-(n-1)/2), y:11.2, c:'#'+v+v+v, grey:true}; }); }
+function tileColors(){ return hexColors().concat(greyColors()).map(t=>t.c); }
+/* v0.13.15: only the colours of the tiles are used: any other colour (a default, an old plan) is shown as the nearest tile */
+function hexLab(h){ const f=v=>{ v/=255; return v>0.04045?Math.pow((v+0.055)/1.055,2.4):v/12.92; }; const [r,g,b]=[1,3,5].map(i=>f(parseInt(h.slice(i,i+2),16)));
+  const x=(r*0.4124+g*0.3576+b*0.1805)/0.9505, y=r*0.2126+g*0.7152+b*0.0722, z=(r*0.0193+g*0.1192+b*0.9505)/1.089, k=t=>t>0.008856?Math.cbrt(t):7.787*t+16/116;
+  return [116*k(y)-16, 500*(k(x)-k(y)), 200*(k(y)-k(z))]; }
+function snapHex(c, avoid){ c=String(c||'').toLowerCase(); if(!/^#[0-9a-f]{6}$/.test(c)) return c; const m=snapHex.m||(snapHex.m={}); if(!avoid && m[c]) return m[c];
+  const ts=snapHex.t||(snapHex.t=tileColors()); if(ts.includes(c)) return m[c]=c; const a=hexLab(c), chroma=Math.hypot(a[1],a[2]); let best=ts[0], bd=1e9;
+  ts.forEach(t=>{ if(avoid&&avoid.has(t)) return; const b=hexLab(t); if(chroma>12 && Math.hypot(b[1],b[2])<6) return;   /* a colour stays a colour, a grey stays a grey */
+    const d=(a[0]-b[0])**2+(a[1]-b[1])**2+(a[2]-b[2])**2; if(d<bd){ bd=d; best=t; } }); return avoid?best:(m[c]=best); }
+/* the default bay colours: each the nearest tile not used by an earlier one, so bays stay different */
+function snapList(cs){ const used=new Set(); return cs.map(c=>{ const t=snapHex(c,used); used.add(t); return t; }); }
+function honeycombSvg(sel){ const hs=hexColors().concat(greyColors()), sz=11, w=Math.sqrt(3)*sz; const pts=(cx,cy)=>[0,1,2,3,4,5].map(i=>{ const a=Math.PI/180*(60*i-30); return (cx+sz*Math.cos(a)).toFixed(1)+','+(cy+sz*Math.sin(a)).toFixed(1); }).join(' ');
+  const W=w*13+4, oy=sz*1.5*6+sz+2, H=oy+sz*11.2+sz+4, ox=W/2; sel=sel?snapHex(sel):''; const on=hs.find(t=>t.c===sel);
+  return `<svg class="honey" viewBox="0 0 ${W.toFixed(0)} ${H.toFixed(0)}" width="${W.toFixed(0)}" height="${H.toFixed(0)}" role="listbox" aria-label="Colour">${hs.map(t=>`<polygon points="${pts(ox+t.x*sz,oy+t.y*sz)}" fill="${t.c}" data-hex="${t.c}" class="${t===on?'on':''}${t.grey?' grey':''}"><title>${t.c}</title></polygon>`).join('')}${on?`<polygon class="ring" points="${pts(ox+on.x*sz,oy+on.y*sz)}"/><polygon class="ring2" points="${pts(ox+on.x*sz,oy+on.y*sz)}"/>`:''}</svg>`; }
 function renderOptions(){
   const el=$('tab-options'); const th=PREFS.theme==='dark'||PREFS.theme==='light'?PREFS.theme:'system';
   const bays=allBays();
@@ -2927,7 +2947,7 @@ function renderOptions(){
   const dl=dashOwn();
   const dash=`<div class="muted small" id="optSop" style="margin-bottom:8px">SOP page: looking in the company folder…</div><table class="ptbl"><thead><tr><th>Dashboard</th><th>Type</th><th>HTML file name (company folder) or embed link</th><th></th></tr></thead><tbody>
     ${dl.map((d,i)=>{ const fl=d.type==='file'; return `<tr><td>${can('users')?`<input type="text" data-dt="${i}" value="${esc(d.title)}" style="width:100%">`:`<b>${esc(d.title)}</b>`}</td><td>${can('users')?`<select data-dty="${i}"><option value="link" ${fl?'':'selected'}>Embed link</option><option value="file" ${fl?'selected':''}>HTML file</option></select>`:(fl?'HTML file':'Embed link')}</td><td>${can('users')?`<input type="text" data-du="${i}" value="${esc(fl?(d.path||''):(d.url||''))}" placeholder="${fl?'e.g. Fleet-KPIs.html':'&lt;iframe … src=&quot;https://app.powerbi.com/…&quot;&gt;'}" style="width:100%">`:((fl?d.path:d.url)?`<span class="flag ad">${fl?esc(d.path):'linked'}</span>`:'<span class="muted">not linked</span>')}</td><td>${can('users')?`<button class="btn sm ghost" data-dashrm="${i}" title="Remove this dashboard">✕</button>`:''}</td></tr>`; }).join('')||'<tr><td colspan="4" class="muted">No dashboards yet. The company adds its own: <b>+ Add embed link</b> or <b>+ Add HTML file</b>.</td></tr>'}</tbody></table>
-    ${can('users')?`<div class="row" style="margin-top:8px"><button class="btn sm" data-opt="dashadd">+ Add embed link</button><button class="btn sm" data-opt="dashaddfile">+ Add HTML file</button><span class="spacer"></span><button class="btn pri" data-opt="dashsave">Save dashboards</button></div><div class="muted small" style="margin-top:6px">An HTML file (file name only) is looked for in the company folder, MASTER_DATA, SOP and DOCS and opened inside the HUB: it is never stored in the repository. It must be self-contained (CSS, scripts and images inside the file; no localStorage, no sign-in). Add a Power BI report as an <b>embed link</b>. An embed link is the whole embed code (&lt;iframe …&gt;) or the report link. Both are saved in the company file.</div>`:''}`;
+    ${can('users')?`<div class="row" style="margin-top:8px"><button class="btn sm" data-opt="dashadd">+ Add embed link</button><button class="btn sm" data-opt="dashaddfile">+ Add HTML file</button><span class="spacer"></span>${OPT.dashDirty?'<span class="flag dup" title="Only saved dashboards are in the company file, for every user">⚠ not saved yet</span>':''}<button class="btn pri" data-opt="dashsave">Save dashboards</button></div><div class="muted small" style="margin-top:6px">An HTML file (file name only) is looked for in the company folder, MASTER_DATA, SOP and DOCS and opened inside the HUB: it is never stored in the repository. It must be self-contained (CSS, scripts and images inside the file; no localStorage, no sign-in). Add a Power BI report as an <b>embed link</b>. An embed link is the whole embed code (&lt;iframe …&gt;) or the report link. Both are saved in the company file.</div>`:''}`;
   // v0.13.11: POD customer groups (Staff Cash, Sponsorship…): a filter box each on top of POD, one comment box per order
   const pgl=OPT.podg||(OPT.podg=(UCFG&&UCFG.podGroups||[]).map(g=>({name:g.name, ships:g.ships.join(', ')})));
   const podg=`<div class="muted small" style="margin-bottom:8px">The orders of these customers can be grouped on one line in POD, but each order has its own comment box and history. Each group gets its own filter box on top of POD.</div><table class="ptbl"><thead><tr><th>Group</th><th>Ship To numbers (comma separated)</th><th></th></tr></thead><tbody>
@@ -2936,8 +2956,13 @@ function renderOptions(){
   // Files uploaded: a sub-section per file type
   const loaded=S.log.filter(e=>e.type==='load').slice().sort((a,b)=>b.id-a.id);
   const KIND_N={upc:'Units per case',day:'DIPS',res:'Resources',prod:'Products',upl:'Uplift',pod:'POD outstanding',master:'Customers',fixed:'Fixed routes'};
-  const fsub=k=>{ const ls=loaded.filter(e=>e.kind===k); const id='f-'+k, hid=optHidden(id);
-    return `<div class="optsub"><h3 data-optfold="${id}" class="opth"><span class="optcar">${hid?'›':'▾'}</span> ${esc(KIND_N[k])} <span class="muted" style="font-weight:400">(${ls.length})</span></h3>${hid?'':(ls.length?`<table data-tbl="load"><thead><tr><th>Day</th><th>File</th><th>Details</th><th>Logged</th></tr></thead><tbody>${ls.map(e=>`<tr><td>${e.day?esc(dayLabel(e.day)):'—'}${e.replaced?'<div class="muted">replaced the loaded version</div>':''}</td><td class="muted">${(e.files||[]).map(esc).join('<br>')}</td><td>${esc(e.summary||'')}</td><td class="muted">${fmtTime(e.ts)}${e.by?`<div>${esc(e.by)}</div>`:''}</td></tr>`).join('')}</tbody></table>`:'<div class="muted small">None yet.</div>')}</div>`; };
+  /* v0.13.15: sorted by week (newest first), then by file name */
+  const wkOf=e=>{ const d=e.date||(e.day&&dateOfKey(e.day))||String(e.ts||'').slice(0,10); return d?isoWeek(d):0; };
+  const MFK={master:'cust',fixed:'fixed',upc:'upc'}, mfOk=RANK[role()]>=RANK.MASTER;
+  const mfLine=k=>{ const fk=MFK[k]; if(!fk) return ''; const cur=(UCFG&&UCFG.mfiles&&UCFG.mfiles[fk])||(fk==='cust'?MASTER&&MASTER.file:fk==='upc'?UPC&&UPC.file:S.fixed&&S.fixed.file)||'';
+    return `<div class="row mfrow"><span class="muted small">File used: ${cur?`<b>${esc(cur)}</b>`:'none yet'}${UCFG&&UCFG.mfiles&&UCFG.mfiles[fk]?' <span class="flag ad" title="Chosen in Options: read whatever its name">chosen</span>':''}</span>${mfOk?`<button class="btn sm" data-mfpick="${fk}" title="Choose the file in MASTER_DATA to use as ${esc(KIND_N[k])} (a file from another folder is copied into MASTER_DATA)">📂 Change file…</button>`:''}</div>`; };
+  const fsub=k=>{ const ls=loaded.filter(e=>e.kind===k).sort((a,b)=>wkOf(b)-wkOf(a)||String((a.files||[])[0]||'').localeCompare(String((b.files||[])[0]||''))||b.id-a.id); const id='f-'+k, hid=optHidden(id);
+    return `<div class="optsub"><h3 data-optfold="${id}" class="opth"><span class="optcar">${hid?'›':'▾'}</span> ${esc(KIND_N[k])} <span class="muted" style="font-weight:400">(${ls.length})</span></h3>${hid?'':mfLine(k)+(ls.length?`<table data-tbl="load"><thead><tr><th>Week</th><th>Day</th><th>File</th><th>Details</th><th>Logged</th></tr></thead><tbody>${ls.map(e=>`<tr><td>${wkOf(e)||'—'}</td><td>${e.day?esc(dayLabel(e.day)):'—'}${e.replaced?'<div class="muted">replaced the loaded version</div>':''}</td><td class="muted">${(e.files||[]).map(esc).join('<br>')}</td><td>${esc(e.summary||'')}</td><td class="muted">${fmtTime(e.ts)}${e.by?`<div>${esc(e.by)}</div>`:''}</td></tr>`).join('')}</tbody></table>`:'<div class="muted small">None yet.</div>')}</div>`; };
   /* v0.13.14: the file types in three groups: Master files · Planning · Delivery Control */
   const FGRP=[['fg-master','Master files',['master','fixed','upc']],['fg-plan','Planning',['day','prod','res']],['fg-dc','Delivery Control',['pod','upl']]];
   const fgrp=([id,t,ks])=>{ const hid=optHidden(id), n=loaded.filter(e=>ks.includes(e.kind)).length; return `<div class="optsub optgrp"><h3 data-optfold="${id}" class="opth"><span class="optcar">${hid?'›':'▾'}</span> ${esc(t)} <span class="muted" style="font-weight:400">(${n})</span></h3>${hid?'':`<div class="optgrpb">${ks.map(fsub).join('')}</div>`}</div>`; };
@@ -2953,12 +2978,15 @@ async function optSopLine(){
   const el=$('optSop'); if(!el) return; let f=null, err='';
   try{ f=await sopFind(); }catch(e){ err=e&&e.message||String(e); }
   if(!$('optSop')) return;
-  $('optSop').innerHTML=err?`📘 <b>SOP page:</b> could not read the company folder (${esc(err)}).`:f?`📘 <b>SOP page:</b> <span class="flag ad">found</span> <code>${esc(FOLDER.name+'/'+f.path)}</code> (shown in Overview › Dashboards › SOP).`:`📘 <b>SOP page:</b> <span class="flag mv">missing</span> put <b>Transport-SOP.html</b> in the company folder <code>${esc(FOLDER.name||'')}</code> or in its <b>MASTER_DATA</b> folder.`;
+  $('optSop').innerHTML=err?`📘 <b>SOP page:</b> could not read the company folder (${esc(err)}).`:f?`📘 <b>SOP page:</b> <span class="flag ad">found</span> <code>${esc(FOLDER.name+'/'+f.path)}</code>${dashOwn().some(d=>d.type==='file'&&String(d.path||'').toLowerCase()===String(f.path.split('/').pop()).toLowerCase())?' (in the list below)':' — to show it as a tab, click <b>+ Add HTML file</b> and type its file name'}.`:`📘 <b>SOP page:</b> <span class="flag mv">missing</span> put <b>Transport-SOP.html</b> in the company folder <code>${esc(FOLDER.name||'')}</code> or in its <b>MASTER_DATA</b> folder.`;
 }
 const CU={day:null};
+/* v0.13.15: a dashboard id is unique in the list (two quick adds could share the clock time) */
+const dashNewId=l=>{ let n=l.length, id; do{ id='d'+Date.now().toString(36)+'_'+(n++); }while(l.some(d=>d.id===id)); return id; };
 let DASHERR=''; const dashCollect=()=>{ const list=dashOwn(); $('tab-options').querySelectorAll('[data-dt]').forEach(i=>{ const d=list[+i.dataset.dt]; if(d) d.title=i.value.trim()||d.title; });
     let bad=''; $('tab-options').querySelectorAll('[data-du]').forEach(i=>{ const d=list[+i.dataset.du]; if(!d) return; const ty=$('tab-options').querySelector('[data-dty="'+i.dataset.du+'"]'); if(ty&&ty.value==='file'){ const v=i.value.trim(); if(dashPathErr(v)) bad=bad||dashPathErr(v); d.type='file'; d.path=v; d.url=''; } else { const u=biLink(i.value); if(i.value.trim()&&!u) bad=bad||'Only powerbi.com embed codes or links are accepted'; delete d.type; delete d.path; d.url=u; } }); DASHERR=bad; return bad?null:list; };
 $('tab-options').addEventListener('click',e=>{
+  const mp=e.target.closest('[data-mfpick]'); if(mp){ pickMasterFile(mp.dataset.mfpick); return; }
   const fo=e.target.closest('[data-optfold]'); if(fo){ const id=fo.dataset.optfold; OPTOPEN.has(id)?OPTOPEN.delete(id):OPTOPEN.add(id); renderOptions(); return; }
   const t=e.target.closest('button[data-theme]'); if(t){ PREFS.theme=t.dataset.theme; savePrefs(); applyTheme(); renderOptions(); return; }
   if(e.target.closest('[data-opt=users]')){ openUsersAdmin(); return; }
@@ -2971,15 +2999,15 @@ $('tab-options').addEventListener('click',e=>{
   if(e.target.closest('[data-opt=pgadd]')){ if(!can('users')) return; OPT.podg=pgCollect().concat([{name:'',ships:''}]); renderOptions(); return; }
   const pr=e.target.closest('[data-pgrm]'); if(pr){ const l=pgCollect(); l.splice(+pr.dataset.pgrm,1); OPT.podg=l; renderOptions(); return; }
   if(e.target.closest('[data-opt=pgsave]')){ savePodGroups(pgCollect()); return; }
-  if(e.target.closest('[data-opt=dashadd]')){ if(!can('users')) return; const l=dashCollect(); if(!l) return toast(DASHERR||'Check the dashboards first'); l.push({id:'d'+Date.now().toString(36), title:'New dashboard', url:''}); UCFG.dash=l; renderOptions(); return; }
-  if(e.target.closest('[data-opt=dashaddfile]')){ if(!can('users')) return; const l=dashCollect(); if(!l) return toast(DASHERR||'Check the dashboards first'); l.push({id:'d'+Date.now().toString(36), title:'New dashboard', type:'file', path:'', url:''}); UCFG.dash=l; renderOptions(); return; }
+  if(e.target.closest('[data-opt=dashadd]')){ if(!can('users')) return; const l=dashCollect(); if(!l) return toast(DASHERR||'Check the dashboards first'); l.push({id:dashNewId(l), title:'New dashboard', url:''}); UCFG.dash=l; OPT.dashDirty=true; renderOptions(); return; }
+  if(e.target.closest('[data-opt=dashaddfile]')){ if(!can('users')) return; const l=dashCollect(); if(!l) return toast(DASHERR||'Check the dashboards first'); OPT.dashDirty=true; l.push({id:dashNewId(l), title:'New dashboard', type:'file', path:'', url:''}); UCFG.dash=l; renderOptions(); return; }
   const rm=e.target.closest('[data-dashrm]'); if(rm){ const l=dashCollect(); if(!l) return toast(DASHERR||'Check the dashboards first'); l.splice(+rm.dataset.dashrm,1); dashWrite(l,'Dashboard removed'); return; }
   if(e.target.closest('[data-opt=dashsave]')){ const l=dashCollect(); if(!l) return toast(DASHERR||'Only powerbi.com embed codes or links are accepted'); dashWrite(l,'Dashboards saved in the company file'); return; }
 });
 // v0.13.13: changing the Type of a dashboard row redraws the row (placeholder and value fit the type); the other rows keep their edits
 $('tab-options').addEventListener('change',e=>{ const ty=e.target.closest&&e.target.closest('[data-dty]'); if(!ty||!can('users')) return;
   const inp=$('tab-options').querySelector('[data-du="'+ty.dataset.dty+'"]'); if(inp) inp.value='';
-  const l=dashCollect(); if(!l) return toast(DASHERR||'Check the dashboards first'); UCFG.dash=l; renderOptions(); });
+  const l=dashCollect(); if(!l) return toast(DASHERR||'Check the dashboards first'); UCFG.dash=l; OPT.dashDirty=true; renderOptions(); });
 async function saveBayColours(){
   if(!guard('custom','customize')) return; if(!UCFG||!sessionOk(FOLDER.user)) return toast('Choose your user first');
   const keep=Object.assign({},UCFG.bays||{}), keepR=Object.assign({},UCFG.roleCol||{}), bd={}, rd={};
@@ -3267,7 +3295,7 @@ function renderDash(){
 async function dashWrite(list, msg){
   if(!can('users')||!UCFG||!sessionOk(FOLDER.user)) return toast('Only a Master can change the dashboards');
   const keep=UCFG.dash, keepBi=UCFG.bi; UCFG.dash=list; UCFG.bi=''; try{ await writeUsersFile(); }catch(e){ UCFG.dash=keep; UCFG.bi=keepBi; return toast('Could not save the company file: '+(e&&e.message||e)); }   // v0.13.12: the old Delivery Shortages link is now one of the list
-  $('tab-dash').dataset.src=''; renderSubnav(); if(curTab==='dash') renderDash(); if(curTab==='options') renderOptions(); if(msg) toast(msg);
+  OPT.dashDirty=false; $('tab-dash').dataset.src=''; renderSubnav(); if(curTab==='dash') renderDash(); if(curTab==='options') renderOptions(); if(msg) toast(msg);
 }
 // v0.13.13: a dashboard can be an HTML file of the company / MASTER_DATA folder (type 'file', path = file name) shown inside the HUB, or an embed link (type 'link')
 const dashPathErr = v => { v=String(v||'').trim(); if(!v) return ''; if(/[\\/]/.test(v)) return 'File name only: no folders or slashes (the file is looked for in the company folder, MASTER_DATA, SOP and DOCS)'; if(/^\./.test(v)) return 'The file name can not start with a dot'; if(!/\.html?$/i.test(v)) return 'The HTML file name must end in .html or .htm'; return ''; };
@@ -3304,38 +3332,46 @@ async function renderSop(force){
    Two weeks at a time (week number on the left, Mon–Sun), ↑ / ↓ move a week: back only to the first day open, forward freely.
    The selection is shared: a day picked on one screen is picked on the others. Planning, Resources and Printing show one day
    (the most recent selected); Uplift and Summary can show several days (Multi-days), a whole week (its number) or All days. */
-const DS={days:[], top:'', browse:false, mode:{upl:'one', rep:'one'}}, DS_MULTI=['upl','rep'];
+/* v0.13.15: Multi-days is one switch, shared by the screens that can show several days (Uplift, Resources, Summary); only a click on it turns it on or off.
+   The two weeks shown move only with ↑ / ↓ (and Today). Multi off: a week number picks its last day with a DIPS plan (else with orders); All is greyed. */
+const DS={days:[], top:'', multi:false}, DS_MULTI=['upl','rep','res'];
 const DB_ID={plan:'dbPlan',rep:'dbRep',print:'dbPrint',upl:'dbUpl',res:'rsDays'};
 const keyDate = k => (dayMap[k]&&dayMap[k].date)||dateOfKey(k)||'';
 const latestKey = ks => ks.slice().sort((a,b)=>keyDate(a).localeCompare(keyDate(b))).pop();
 function dsPlanKeys(){ return DATA.days.filter(d=>dayVariant(d.key)!=='none').map(d=>d.key); }    // "all the days on the plan file": a DIPS plan, or orders
+const dsMultiOk = sc => DS_MULTI.includes(sc);
+const dsMulti = sc => dsMultiOk(sc) && DS.multi;
 function dsSel(sc){
   if(sc==='plan') return P.day&&dayMap[P.day]?[P.day]:[];
-  if(sc==='res'){ const k=resDayKey(); return k?[k]:[]; }
   if(sc==='print'){ const k=jpDayKey(); return k?[k]:[]; }
-  if(sc==='upl'){ const m=(UC.days||[]).filter(k=>dayMap[k]); if(DS.mode.upl==='multi' && m.length) return m; const k=ucDayKey(); return k?[k]:[]; }
+  if(sc==='res'){ const m=(RS.days||[]).filter(k=>dayMap[k]); if(DS.multi && m.length) return m; const k=resDayKey(); return k?[k]:[]; }
+  if(sc==='upl'){ const m=(UC.days||[]).filter(k=>dayMap[k]); if(DS.multi && m.length) return m; const k=ucDayKey(); return k?[k]:[]; }
+  if(R.none) return [];
   if(!R.days) return R.day&&dayMap[R.day]?[R.day]:dsPlanKeys();
   return R.days.filter(k=>dayMap[k]);
 }
-const dsMultiOk = sc => DS_MULTI.includes(sc);
+const weekKeys = wk => [0,1,2,3,4,5,6].map(i=>dayKeyForDate(addDays(wk,i))).filter(k=>k&&dayVariant(k)!=='none');
+/* the day a week number picks with Multi off: its last day with a DIPS plan, else its last day with orders */
+function weekPick(wk){ const ds=[0,1,2,3,4,5,6].map(i=>addDays(wk,i)); const dips=ds.filter(d=>{ const u=uploadOf(d); return u&&!u.resOnly&&dayKeyForDate(d); });
+  if(dips.length) return dayKeyForDate(dips[dips.length-1]); const ks=weekKeys(wk); return ks.length?latestKey(ks):null; }
 function dayBarHtml(sc){
-  if(!DATA.days.length) return '';
-  const sel=dsSel(sc), multi=dsMultiOk(sc), mode=multi?DS.mode[sc]:'one', allK=dsPlanKeys();
-  const first=weekStart(DATA.days.map(d=>d.date).sort()[0]), ref=keyDate(latestKey(sel)||'')||DATA.days[DATA.days.length-1].date;
-  if(!DS.browse||!DS.top) DS.top=weekStart(ref); if(DS.top<first) DS.top=first;
-  const allOn=multi && !!allK.length && allK.every(k=>sel.includes(k)) && sel.length===allK.length;
-  const wkRow=wk=>{ const ks=[0,1,2,3,4,5,6].map(i=>dayKeyForDate(addDays(wk,i))).filter(k=>k&&dayVariant(k)!=='none'), on=multi&&ks.length&&ks.every(k=>sel.includes(k))&&sel.length===ks.length;
-    const wkB=`<button type="button" class="ds-wk ${on?'on':''}" data-dbs="${sc}" data-dbwk="${wk}" ${multi?'':'disabled'} title="${multi?`Week ${isoWeek(wk)}: select all its days`:'One day at a time on this screen'}">${isoWeek(wk)}</button>`;
-    return wkB+[0,1,2,3,4,5,6].map(i=>{ const d=addDays(wk,i), k=dayKeyForDate(d), v=k?dayVariant(k):'none';
-      return k?`<button type="button" class="rs-day ds-day ${v} ${sel.includes(k)?'on':''}" data-dbs="${sc}" data-dbday="${esc(k)}" title="${esc(dayLbl(d))} · ${v==='has'?'DIPS plan loaded':v==='part'?'No DIPS plan loaded — orders deferred / added to this day':'Open — no DIPS plan and no orders yet'}">${esc(d.slice(8,10)+'/'+d.slice(5,7))}</button>`
-        :`<button type="button" class="rs-day ds-day none" data-dbs="${sc}" data-dbdate="${d}" title="${esc(dayLbl(d))} · no plan open for this day yet — click to open one">${esc(d.slice(8,10)+'/'+d.slice(5,7))}</button>`; }).join(''); };
+  const multiOk=dsMultiOk(sc), multi=dsMulti(sc), sel=dsSel(sc), allK=dsPlanKeys(), tdy=todayStr();
+  const dates=DATA.days.map(d=>d.date).sort(), first=weekStart(dates[0]||tdy);
+  if(!DS.top){ const ref=keyDate(latestKey(sel)||'')||dates[dates.length-1]||tdy; DS.top=weekStart(ref); } if(DS.top<first) DS.top=first;
+  const allOn=multi && !!allK.length && allK.every(k=>sel.includes(k)) && sel.length===allK.length, noneOn=sc==='rep'&&R.none;
+  const wkRow=wk=>{ const ks=weekKeys(wk), on=!!ks.length&&ks.every(k=>sel.includes(k))&&(multi||sel.length===ks.length);
+    const wkB=`<button type="button" class="ds-wk ${on?'on':''}" data-dbs="${sc}" data-dbwk="${wk}" title="${multi?`Week ${isoWeek(wk)}: select / unselect all its days`:`Week ${isoWeek(wk)}: its last day with a DIPS plan`}">${isoWeek(wk)}</button>`;
+    return wkB+[0,1,2,3,4,5,6].map(i=>{ const d=addDays(wk,i), k=dayKeyForDate(d), v=k?dayVariant(k):'none', td=d===tdy?' today':'';
+      return k?`<button type="button" class="rs-day ds-day ${v}${td} ${sel.includes(k)?'on':''}" data-dbs="${sc}" data-dbday="${esc(k)}" title="${esc(dayLbl(d))}${td?' · today':''} · ${v==='has'?'DIPS plan loaded':v==='part'?'No DIPS plan loaded — orders deferred / added to this day':'Open — no DIPS plan and no orders yet'}">${esc(d.slice(8,10)+'/'+d.slice(5,7))}</button>`
+        :`<button type="button" class="rs-day ds-day none${td} ${noneOn===d?'on':''}" data-dbs="${sc}" data-dbdate="${d}" title="${esc(dayLbl(d))}${td?' · today':''} · no plan open for this day yet — click to open one">${esc(d.slice(8,10)+'/'+d.slice(5,7))}</button>`; }).join(''); };
   const w2=addDays(DS.top,7), upOff=DS.top<=first;
   return `<div class="dsbox" data-ds="${sc}">
     <button type="button" class="ds-arr" data-dbs="${sc}" data-dbnav="-1" ${upOff?'disabled':''} title="Previous week" aria-label="Previous week">↑</button>${['M','T','W','T','F','S','S'].map((t,i)=>`<span class="ds-h" title="${DOW[i]}">${t}</span>`).join('')}
     ${wkRow(DS.top)}${wkRow(w2)}
     <button type="button" class="ds-arr" data-dbs="${sc}" data-dbnav="1" title="Next week" aria-label="Next week">↓</button>
-    <button type="button" class="ds-all ${allOn?'on':''}" data-dbs="${sc}" data-dball="1" ${multi?'':'disabled'} title="${multi?'Select all the days of the plan file':'One day at a time on this screen'}">All Days</button>
-    <div class="ds-mode" role="group" aria-label="Selection"><button type="button" class="${mode==='one'?'on':''}" data-dbs="${sc}" data-dbmode="one" title="Every click on a day selects that day only">One day</button><button type="button" class="${mode==='multi'?'on':''}" data-dbs="${sc}" data-dbmode="multi" ${multi?'':'disabled'} title="${multi?'Every click on a day adds it to the selection, or takes it out':'One day at a time on this screen'}">Multi-days</button></div>
+    <button type="button" class="ds-all ${allOn?'on':''}" data-dbs="${sc}" data-dball="1" ${multi?'':'disabled'} title="${multi?'Select all the days of the plan file':multiOk?'Turn Multi-days on to select all the days':'One day at a time on this screen'}">All</button>
+    <button type="button" class="ds-today" data-dbs="${sc}" data-dbtoday="1" title="Today, one day (turns Multi-days off)">Today</button>
+    <button type="button" class="ds-multi ${multi?'on':''}" data-dbs="${sc}" data-dbmulti="1" aria-pressed="${multi}" ${multiOk?'':'disabled'} title="${multiOk?(multi?'Multi-days is on: every day or week clicked is added or removed. Click to go back to one day (the most recent stays)':'Click to select several days'):'One day at a time on this screen'}">Multi-days</button>
    </div><div class="muted small rs-legend"><span class="rs-day has sm">DIPS plan loaded</span> <span class="rs-day part sm">orders, no DIPS plan</span> <span class="rs-day none sm">no plan yet</span></div>`;
 }
 // v0.13.11: three looks of a day button — 'has' = a DIPS plan (or routes) loaded · 'part' = no DIPS plan, but orders deferred / added to the day · 'none' = nothing yet
@@ -3348,30 +3384,39 @@ function openDayPlan(date, after){
    <div class="mf"><button class="btn" data-act="close">Cancel</button><button class="btn pri" data-act="ok">Open ${esc(dayLbl(date))}</button></div>`,
    {onAct:a=>{ if(a!=='ok') return; if(!S.days.includes(date)) S.days.push(date); save(); closeModal(); afterDataChange(); const k=dayKeyForDate(date); toast(`${dayLbl(date)} opened — no routes yet`); after(k); }});
 }
-// every screen follows the selection; the screen it was made on is drawn again
+// every screen follows the selection; the screen it was made on is drawn again (v0.13.15: the two weeks shown do not move)
 function dsPick(sc, keys){
   keys=[...new Set(keys)].filter(k=>dayMap[k]); if(!keys.length) return;
-  const last=latestKey(keys), allK=dsPlanKeys(); DS.days=keys; DS.browse=false;
+  const last=latestKey(keys), allK=dsPlanKeys(); DS.days=keys; R.none=null;
   R.days=(keys.length===allK.length && allK.every(k=>keys.includes(k)))?null:keys; R.day=keys.length===1?keys[0]:''; if($('rDay')) $('rDay').value=R.day;
-  UC.days=keys; UC.day=last;
+  UC.days=keys; UC.day=last; RS.days=keys;
   if(RS.day!==last){ RS.day=last; RS.a=RS.f=null; }
   if(sc==='print'){ jpSetDay(last); jpReplan(); }
   else if(P.day!==last){ if(pInit) selectDay(last); else { P.day=last; daySel.value=last; } }
   if(sc==='upl') renderUplCtl(); else if(sc==='rep') renderReport(); else if(sc==='res') renderResources();
   renderDayBar(sc);
 }
+const dsRedraw = sc => sc==='upl'?renderUplCtl():sc==='res'?renderResources():sc==='rep'?renderReport():renderDayBar(sc);
 document.addEventListener('click',e=>{
-  const b=e.target.closest('[data-dbs]'); if(!b || b.disabled) return; const sc=b.dataset.dbs, multi=dsMultiOk(sc)&&DS.mode[sc]==='multi';
+  const b=e.target.closest('[data-dbs]'); if(!b || b.disabled) return; const sc=b.dataset.dbs, multi=dsMulti(sc);
   if(b.dataset.dbday!=null){ const k=b.dataset.dbday;
     if(!multi) return dsPick(sc,[k]);
     const cur=dsSel(sc); if(cur.includes(k)){ if(cur.length===1) return toast('At least one day stays selected'); return dsPick(sc,cur.filter(x=>x!==k)); }
     return dsPick(sc,cur.concat(k)); }
-  if(b.dataset.dbmode){ if(!dsMultiOk(sc)) return; DS.mode[sc]=b.dataset.dbmode; if(b.dataset.dbmode==='one'){ const l=latestKey(dsSel(sc)); if(l) return dsPick(sc,[l]); } return sc==='upl'?renderUplCtl():renderDayBar(sc); }
-  if(b.dataset.dball){ if(!dsMultiOk(sc)) return; const ks=dsPlanKeys(); if(!ks.length) return toast('No day with a plan yet'); DS.mode[sc]='multi'; return dsPick(sc,ks); }
+  if(b.dataset.dbmulti){ if(!dsMultiOk(sc)) return; DS.multi=!DS.multi; if(!DS.multi){ const l=latestKey(dsSel(sc)); if(l) return dsPick(sc,[l]); } else { const cur=dsSel(sc); if(cur.length) return dsPick(sc,cur); } return dsRedraw(sc); }
+  if(b.dataset.dball){ if(!multi) return; const ks=dsPlanKeys(); if(!ks.length) return toast('No day with a plan yet'); return dsPick(sc,ks); }
+  if(b.dataset.dbtoday){ DS.multi=false; const t=todayStr(), k=dayKeyForDate(t); DS.top=weekStart(t); if(k) return dsPick(sc,[k]); dsRedraw(sc); return openDayPlan(t,k2=>dsPick(sc,[k2])); }
   if(b.dataset.dbdate) return openDayPlan(b.dataset.dbdate,k=>{ if(multi) dsPick(sc,dsSel(sc).concat(k)); else dsPick(sc,[k]); });
-  if(b.dataset.dbnav){ DS.top=addDays(DS.top,7*(+b.dataset.dbnav)); DS.browse=true; return sc==='upl'?renderUplCtl():renderDayBar(sc); }
-  if(b.dataset.dbwk){ if(!dsMultiOk(sc)) return; const ks=[0,1,2,3,4,5,6].map(i=>dayKeyForDate(addDays(b.dataset.dbwk,i))).filter(k=>k&&dayVariant(k)!=='none');
-    if(!ks.length) return toast('No day with a plan in week '+isoWeek(b.dataset.dbwk)); DS.mode[sc]='multi'; const keep=DS.top; dsPick(sc,ks); DS.top=keep; DS.browse=true; return sc==='upl'?renderUplCtl():renderDayBar(sc); }
+  if(b.dataset.dbnav){ DS.top=addDays(DS.top,7*(+b.dataset.dbnav)); return dsRedraw(sc); }
+  if(b.dataset.dbwk){ const wk=b.dataset.dbwk;
+    if(!multi){ const k=weekPick(wk); if(!k) return toast('No day with a plan in week '+isoWeek(wk)); return dsPick(sc,[k]); }
+    const ks=weekKeys(wk); if(!ks.length) return toast('No day with a plan in week '+isoWeek(wk));
+    const cur=dsSel(sc); if(ks.every(k=>cur.includes(k))){ const left=cur.filter(k=>!ks.includes(k)); if(left.length) return dsPick(sc,left);
+      /* v0.13.15: the only week selected is unselected: back to today */
+      const t=todayStr(), tk=dayKeyForDate(t); if(tk) return dsPick(sc,[tk]);
+      if(sc==='rep'){ R.none=t; R.day=''; R.days=null; return renderReport(); }
+      return toast('No plan for today ('+dayLbl(t)+'): the week stays selected'); }
+    return dsPick(sc,cur.concat(ks)); }
 });
 // ---------- tabs ----------
 // sub headings (v0.12.1): Planning › Planning | Uplift Control · Resources › Resources sheet | Customers
@@ -3386,7 +3431,31 @@ const DASH={cur:''};
 // earlier version (deliveryShortagesUrl) is shown as an ordinary dashboard of the list (kept until the list is saved again).
 const DASH_DEFAULT=[];
 function dashOwn(){ const own=(UCFG&&Array.isArray(UCFG.dash))?UCFG.dash.map(d=>Object.assign({},d)):[]; if(UCFG&&UCFG.bi&&!own.some(d=>d.url===UCFG.bi)) own.unshift({id:'shortages', title:'Delivery Shortages', url:UCFG.bi}); return own; }
-function dashList(){ const own=dashOwn(); return [{id:'sop',title:'SOP',tab:'sop'}].concat(own.map(d=>Object.assign({tab:'dash'},d))); }
+/* v0.13.15: no automatic SOP tab: only the dashboards added in Options › Dashboards (the SOP page is added there as an HTML file) */
+/* v0.13.15: Dev / Master choose which file of MASTER_DATA is a master type: the explorer opens in MASTER_DATA; a file from elsewhere is copied in */
+async function pickMasterFile(k){
+  if(RANK[role()]<RANK.MASTER || !sessionOk(FOLDER.user)) return toast('Only a Master or Dev user can choose the master files');
+  if(FOLDER.status!=='ok'||!FOLDER.handle) return toast('Choose your user first');
+  const T={cust:'Customer master',fixed:'Fixed routes',upc:'Units per case'}[k];
+  let md; try{ md=await subDir(FOLDER.handle,'MASTER_DATA'); }catch(e){ return manualAlert('MASTER_DATA not available','Could not open MASTER_DATA: '+esc(e&&e.message||e)); }
+  if(typeof window.showOpenFilePicker!=='function') return manualAlert('Not available','This browser can not open the file explorer. Use Chrome or Edge.');
+  let h; try{ [h]=await window.showOpenFilePicker({id:'rpmaster', startIn:md, multiple:false, types:[{description:'Excel',accept:{'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet':['.xlsx','.xls','.xlsm']}}]}); }catch(e){ if(e&&e.name==='AbortError') return; return toast('Could not open the file: '+(e&&e.message||e)); }
+  let f; try{ f=await h.getFile(); }catch(e){ return toast('Could not read the file: '+(e&&e.message||e)); }
+  /* v0.13.15: a file that does not fit the type is refused with a warning: it must read as that type and hold at least one item */
+  const KN={cust:'Customer master',fixed:'Fixed routes',upc:'Units per case',plan:'DIPS Plan',res:'Resources',prod:'Products',upl:'Uplifts report'};
+  try{ const wb=await readWorkbook(f), got=classifyWorkbook(wb), p=(k==='cust'?parseCust:k==='fixed'?parseFixed:parseUpc)({name:f.name, wb});
+    const n=!p?0:k==='cust'?(p.list||[]).length:k==='fixed'?(p.bays||[]).length:p.n;
+    if(got!==k || !n) return manualAlert('This file is not a '+T+' file',`“${esc(f.name)}” ${got&&got!==k?`looks like a <b>${esc(KN[got]||got)}</b> file`:!p?`does not have the columns of a ${esc(T)} file`:`has no ${esc(T)} rows`}. Nothing was changed: <b>${esc(T)}</b> still uses the file it had.`); }
+  catch(e){ return manualAlert('File not read','Could not read “'+esc(f.name)+'”: '+esc(e&&e.message||e)+'. Nothing was changed.'); }
+  let name=null; try{ for await (const [n,x] of md.entries()){ if(x.kind==='file' && await x.isSameEntry(h)){ name=n; break; } } }catch(e){}
+  if(!name){ try{ const ext=(f.name.match(/\.[a-z0-9]+$/i)||['.xlsx'])[0]; name=(await saveToFolder(md, f.name.replace(/\.[a-z0-9]+$/i,''), ext, await f.arrayBuffer(), f.type||'application/octet-stream'))+ext; toast('Copied into MASTER_DATA: '+name); }
+    catch(e){ return toast('Could not copy the file into MASTER_DATA: '+(e&&e.message||e)); } }
+  const keep=Object.assign({},UCFG.mfiles||{}); UCFG.mfiles=Object.assign({},keep,{[k]:name});
+  try{ await writeUsersFile(); }catch(e){ UCFG.mfiles=keep; return toast('Could not save the company file: '+(e&&e.message||e)); }
+  store(UCFGKEY,UCFG); try{ sessionStorage.removeItem('rp.skip.'+k); }catch(e){}
+  toast(`${T}: “${name}” is used for everyone (saved in the company file)`); renderOptions(); autoRef(false);
+}
+function dashList(){ return dashOwn().map(d=>Object.assign({tab:'dash'},d)); }
 const dashOn = d => d.tab==='dash' ? (curTab==='dash' && DASH.cur===d.id) : curTab===d.tab;
 function renderSubnav(){
   const g=NAVG, sn=SUBNAV[g]; $('subnav').hidden=!sn; document.body.classList.toggle('hassub',!!sn);
@@ -3403,15 +3472,16 @@ document.querySelector('header nav').addEventListener('click',e=>{ const b=e.tar
   NAVG=b.dataset.nav; renderSubnav(); });
 $('subnav').addEventListener('click',e=>{ const b=e.target.closest('button'); if(!b||b.disabled) return;
   if(b.dataset.dash){ const d=dashList().find(x=>x.id===b.dataset.dash); if(!d) return; if(d.tab==='dash') DASH.cur=d.id; return showTab(d.tab); }
-  if(b.dataset.tab==='dashboards'){ const d=dashList()[0]; return showTab(d.tab); }
+  if(b.dataset.tab==='dashboards'){ const d=dashList()[0]; return showTab(d?d.tab:'dash'); }   /* v0.13.15: no dashboards yet: the page says how to add them */
   if(b.dataset.tab) showTab(b.dataset.tab); });
 // v0.13.13: the first time each screen is entered after loading a plan it shows the last open day with a DIPS planning uploaded
 const FIRST={day:null, tabs:new Set()};
 function lastDipsDay(){ const ds=UPLOADS.filter(u=>!u.resOnly && dayKeyForDate(u.date)).map(u=>u.date).sort(); return ds.length?dayKeyForDate(ds[ds.length-1]):null; }
 function showTab(t){
   const fd = FIRST.day && FIRST.tabs.delete(t) && dayMap[FIRST.day] ? FIRST.day : null;
-  if(fd){ if(t==='upl') UC.day=fd; if(t==='report'){ R.day=fd; R.days=null; } if(t==='plan' && P.day!==fd){ if(pInit) selectDay(fd); else { P.day=fd; daySel.value=fd; } } }
-  if(t==='options' && curTab!=='options') OPTOPEN.clear();
+  if(t==='report' && !R.seen){ R.seen=true; const td=todayStr(), tk=dayKeyForDate(td); R.days=null; if(tk){ R.day=tk; R.none=null; } else { R.day=''; R.none=td; } DS.top=weekStart(td); }   /* v0.13.15: the first Summary after the HUB opens shows today; then the last selection */
+  if(fd){ if(t==='upl') UC.day=fd; if(t==='plan' && P.day!==fd){ if(pInit) selectDay(fd); else { P.day=fd; daySel.value=fd; } } }
+  if(t==='options' && curTab!=='options'){ OPTOPEN.clear(); UGOPEN.clear(); }
   curTab=t; if(SUBTAB[t]) NAVG=SUBTAB[t]; else NAVG=null;
   renderSubnav();
   if(pMap) setTimeout(()=>pMap.invalidateSize(),0);
@@ -3901,7 +3971,7 @@ function renderSelBar(){
   $('selTxt').innerHTML = `<b>${keys.length}</b> drop${keys.length!==1?'s':''} selected · ${kg(kgs)} kg`;
   $('selBar').classList.toggle('on',keys.length>0);
   // v0.13.0: the same actions on the Routes & orders line
-  const ds=keys.map(k=>view.drops[k]); $('hSel').textContent=keys.length?`${keys.length} drop${keys.length!==1?'s':''} selected · ${kg(kgs)} kg`:'tick drops to act on them →';
+  const ds=keys.map(k=>view.drops[k]); $('hSel').textContent=keys.length?`${keys.length} drop${keys.length!==1?'s':''} selected · ${kg(kgs)} kg`:'';
   $('hMove').disabled=$('hDefer').disabled=!keys.length; $('hSplit').disabled=!(keys.length===1&&ds[0].uids.length>1&&!ds[0].grp); $('hMerge').disabled=!(ds.some(d=>d.grp)||selBays().length>1);
 }
 $('hMove').onclick=()=>openMove([...P.sel]); $('hDefer').onclick=()=>openDefer([...P.sel]);
@@ -4933,15 +5003,22 @@ async function uploadFromComputer(fileList, opts){
   await addUploadFiles(fs_, opts);
 }
 // a window of its own for what the Upload Checking window does not show any more: the days in the planner, fixed routes, customers
+/* v0.13.15: one section per week (click to open / close; the newest week open); each day shows the last report of each type loaded for it (as the company balloon) */
+const DW={open:null};
+function dayLoads(date){ const L=(S.log||[]).filter(e=>e.type==='load'), dOf=e=>e.date||(e.day&&dateOfKey(e.day))||String(e.ts||'').slice(0,10);
+  const fk=n=>fileKindRep(String(n).toLowerCase(),'REPORTS');   /* a day loaded with its RESOURCES file: the RES file is in the DIPS Plan entry */
+  const last=k=>L.filter(e=>dOf(e)===date && (e.kind===k || (k==='res' && e.kind==='day' && (e.files||[]).some(n=>fk(n)==='res')))).sort((a,b)=>String(b.ts).localeCompare(String(a.ts)))[0];
+  return [['DIPS Plan','day'],['Products','prod'],['Resources','res'],['Uplifts','upl'],['PODs','pod']].map(([t,k])=>{ let e=last(k); if(e&&e.files&&e.kind==='day') e=Object.assign({},e,{files:e.files.filter(n=>fk(n)===(k==='res'?'res':'planning')||!fk(n))}); return `<tr><th>${t}</th><td>${e?esc(dayLbl(date)):'<span class="muted">Nothing yet</span>'}</td><td>${e&&e.by?userTag(e.by):e?'—':''}</td><td>${e&&e.ts?esc(fmtTime(e.ts)):''}</td><td class="muted small">${e&&e.files&&e.files.length?esc(e.files.join(', ')):''}</td></tr>`; }).join(''); }
 function openDaysWindow(){
-  const loaded = DATA.days.map(d=>{ const u=uploadOf(d.date);
-      const src = u ? (u.orders.length?`${d.orders.length} orders · uploaded ${esc(fmtTime(u.at))}`:`RESOURCES only · ${esc(fmtTime(u.at))}`) : 'created in the planner (fixed bays)';
-      return `<div class="wk"><span><b>${esc(d.label)}</b> <span class="muted">· Week ${esc(d.week)} · ${src}</span></span><button class="btn sm" data-act="rm:${esc(d.date)}" title="Removes this day and any changes made to its orders">Remove</button></div>`; }).join('')
+  const wks=[...new Set(DATA.days.map(d=>d.week))].sort((a,b)=>b-a); if(!DW.open) DW.open=new Set(wks.slice(0,1).map(String));
+  const loaded = wks.map(w=>{ const on=DW.open.has(String(w)), ds=DATA.days.filter(d=>d.week===w);
+      return `<div class="dwwk"><button type="button" class="rp-mdh" data-act="dw:${w}" aria-expanded="${on}"><span class="optcar">${on?'▾':'›'}</span> Week ${esc(w)} <span class="muted small">· ${ds.length} day${ds.length!==1?'s':''}</span></button>${on?ds.map(d=>{ const u=uploadOf(d.date);
+        const src = u ? (u.orders.length?`${d.orders.length} orders`:`RESOURCES only`) : 'created in the planner (fixed bays)';
+        return `<div class="dwday"><div class="wk"><span><b>${esc(d.label)}</b> <span class="muted">· ${src}</span></span><button class="btn sm" data-act="rm:${esc(d.date)}" title="Removes this day and any changes made to its orders">Remove</button></div>
+          <table class="rp-tbl"><thead><tr><th class="rp-sub">Report</th><th>Date</th><th>User</th><th>Uploaded</th><th>File</th></tr></thead><tbody>${dayLoads(d.date)}</tbody></table></div>`; }).join(''):''}</div>`; }).join('')
     || '<div class="muted small">No days loaded yet.</div>';
-  let body=`<div><label>Days in the planner</label>${loaded}</div>`;
-  body+=`<div><label>Fixed routes</label>${S.fixed?`<div class="wk"><span><b>${S.fixed.bays.length} bays</b> <span class="muted">· ${esc(S.fixed.file)} · loaded ${esc(fmtTime(S.fixed.at))}</span></span><button class="btn sm" data-act="rmfixed">Remove</button></div>`:'<div class="muted small">Not loaded.</div>'}</div>`;
-  body+=`<div><label>Customers</label>${MASTER?`<div class="wk"><span><b>${MASTER.list.length} customers</b> <span class="muted">· ${esc(MASTER.file)} · loaded ${esc(fmtTime(MASTER.at))}</span></span></div>`:'<div class="muted small">Not loaded.</div>'}</div>`;
-  openModal(`<div class="mh"><h2>Days in the planner</h2></div><div class="mb">${body}</div><div class="mf"><button class="btn" data-act="close">Close</button></div>`,{onAct:a=>uploadAct(a,true)}); $('modal').classList.add('wide');
+  let body=`<div class="reppanel">${loaded}</div>`;
+  openModal(`<div class="mh"><h2>Days in the planner</h2></div><div class="mb">${body}</div><div class="mf"><button class="btn" data-act="close">Close</button></div>`,{onAct:a=>{ if(a.startsWith('dw:')){ const w=a.slice(3); DW.open.has(w)?DW.open.delete(w):DW.open.add(w); return openDaysWindow(); } return uploadAct(a,true); }}); $('modal').classList.add('wide');
 }
 // saves the files from this computer in the repository, with the type and date the user confirmed
 async function upSaveLocals(){
@@ -5064,11 +5141,12 @@ function afterDataChange(){
 }
 
 // ================= REPORT / SUMMARY (v0.9.0 sections; v0.13.13: "Not saved" and "Saved" parts, filter boxes beside the days, sections in a fixed order, all collapsed) =================
-const R={sel:new Set(), day:'', days:null, q:'', flt:new Set(), open:new Set(), fsig:null, uplOpen:new Set(), f:{}};
+const R={sel:new Set(), day:'', days:null, none:null, seen:false, q:'', flt:new Set(), open:new Set(), fsig:null, uplOpen:new Set(), f:{}};
 /* v0.13.14: the Summary can show several days (the day box, Multi-days): R.days = the days picked (null = all days), R.day = the one day when only one is picked */
-const rOk = k => R.days ? R.days.includes(k) : (!R.day || k===R.day);
-const rAll = () => !R.days && !R.day;
-const rDaysTxt = () => R.days ? (R.days.length>3 ? R.days.length+' days' : R.days.map(dayLabel).join(', ')) : R.day ? dayLabel(R.day) : '';
+/* v0.13.15: R.none = a day picked that has no plan (the first Summary of a session opens on today): nothing is listed */
+const rOk = k => R.none ? false : R.days ? R.days.includes(k) : (!R.day || k===R.day);
+const rAll = () => !R.none && !R.days && !R.day;
+const rDaysTxt = () => R.none ? dayLbl(R.none) : R.days ? (R.days.length>3 ? R.days.length+' days' : R.days.map(dayLabel).join(', ')) : R.day ? dayLabel(R.day) : '';
 // the order here is the order on screen. upl = a list (the uplifts planned), not changes; cust = Dev users only
 const SECTIONS=[
   {id:'route', title:'New routes', icon:'🚚', types:['route']},
@@ -5107,7 +5185,7 @@ function buildReportDaySel(){
   $('rDay').innerHTML=`<option value="">All days</option>`+all.map(k=>`<option value="${esc(k)}" ${k===R.day?'selected':''}>${esc(dayLabel(k))}</option>`).join('');
   renderDayBar('rep');
 }
-$('rDay').addEventListener('change',()=>{ R.day=$('rDay').value; R.days=null; renderReport(); });
+$('rDay').addEventListener('change',()=>{ R.day=$('rDay').value; R.days=null; R.none=null; renderReport(); });
 $('rSearch').addEventListener('input',()=>{ R.q=$('rSearch').value.trim().toLowerCase(); renderReport(); });
 // everything searchable about a change, incl. driver / helper / truck of the routes involved
 function logText(e){
@@ -5258,7 +5336,7 @@ function renderReport(){
   if(sig!==R.fsig){ R.fsig=sig; R.open=new Set(act?SECTIONS.filter(s=>secOn(s.id)&&(s.id!=='cust'||dev)&&vis(s.id)>0).flatMap(s=>['new:'+s.id,'saved:'+s.id]):[]); }
   R.sel=new Set([...R.sel].filter(k=>D.defer.inp.some(r=>r.p.key===k)));
   const undoBtn=(e,lbl)=>`<button class="btn sm no-print" data-undo="${e.id}" ${canUndo(e)?'':'disabled'} title="Undo this change: back to the previous or the original status (later changes that depend on it are listed first)">${lbl||'Undo'}</button>`;
-  const dayTd=k=>`<td data-s="${esc(dateOfKey(k)||'')}">${esc(dayLabel(k))}</td>`, tsTd=e=>`<td class="muted" data-s="${esc(e.ts)}">${fmtTime(e.ts)}${e.by?`<div>${userTag(e.by,'byflag')}</div>`:''}</td>`;
+  const dayTd=k=>`<td data-s="${esc(dateOfKey(k)||'')}">${esc(dayLabel(k))}</td>`, tsTd=e=>`<td class="muted" data-s="${esc(e.ts)}" data-f="${esc(e.by||'')}">${fmtTime(e.ts)}${e.by?`<div>${userTag(e.by,'byflag')}</div>`:''}</td>`;
   const cust=e=>`<td><b>${esc(e.name)}</b><div class="muted">${esc(e.ship)}</div></td>`;
   const why=e=>`<td>${esc(e&&e.reason||'')}${e&&e.note?`<div class="muted">${esc(e.note)}</div>`:''}</td>`;
   const ordsU=(orders,uids)=>`<td class="ords">${orders.map((o,i)=>esc(o)+(uids&&uids[i]&&ORD[uids[i]]?' '+dockBadge(uids[i],true):'')).join('<br>')}</td>`, ords=e=>ordsU(e.orders,e.uids);
@@ -5268,7 +5346,7 @@ function renderReport(){
      the values are the text of each cell (dates: the day of the cell) and the Day columns open the small calendar */
   const xtbl=(id,head,rows,rowFn,pt,lead)=>{ const xid='rep-'+id+'-'+(pt||'saved'), tp=document.createElement('template');
     const items=rows.map(r=>{ const html=rowFn(r); tp.innerHTML='<table><tbody>'+html+'</tbody></table>'; const tr=tp.content.querySelector('tr'), cs=tr?[...tr.cells]:[];
-      return {html, cells:cs.map(td=>({t:td.textContent.replace(/\s+/g,' ').trim(), s:td.dataset.s!=null?td.dataset.s:null}))}; });
+      return {html, cells:cs.map(td=>({t:td.dataset.f!=null?td.dataset.f:td.textContent.replace(/\s+/g,' ').trim(), s:td.dataset.s!=null?td.dataset.s:null}))}; });   /* v0.13.15: data-f = the value of the filter list (Logged: the user only) */
     const off=lead?1:0, cols=(lead?[{t:lead.t,cls:lead.cls}]:[]).concat(head.map((h,i)=>{ const j=i+off; if(!h) return {t:''}; const day=/^(Day|Rescheduled to)$/.test(h);
       return {k:'c'+j, t:h, v:it=>(it.cells[j]||{}).t||'', s:it=>{ const c=it.cells[j]||{}; return c.s!=null&&c.s!==''?(isFinite(+c.s)?+c.s:c.s):c.t; }, d:day?(it=>{ const s=(it.cells[j]||{}).s; return s&&/^\d{4}-\d\d-\d\d/.test(s)?s.slice(0,10):''; }):undefined}; }));
     const out=xfApply(xid,cols,items,renderReport);
@@ -5359,7 +5437,7 @@ function applySorts(){
 }
 $('rKpis').addEventListener('click',e=>{ const s=e.target.closest('[data-fk]'); if(!s) return; const k=s.dataset.fk, b=RFB.find(x=>x.k===k); if(b&&b.info) return;
   const lv=b?rfbLeaves(b):[k], all=lv.every(x=>R.flt.has(x)); lv.forEach(x=>all?R.flt.delete(x):R.flt.add(x)); renderReport(); });
-function clearRepFilters(){ R.flt=new Set(); R.day=''; R.days=null; R.q=''; $('rSearch').value=''; R.f={}; Object.keys(XF).filter(k=>/^rep-/.test(k)).forEach(k=>delete XF[k]); renderReport(); }
+function clearRepFilters(){ R.flt=new Set(); R.day=''; R.days=null; R.none=null; R.q=''; $('rSearch').value=''; R.f={}; Object.keys(XF).filter(k=>/^rep-/.test(k)).forEach(k=>delete XF[k]); renderReport(); }
 $('rBody').addEventListener('input',e=>{
   const f=e.target.closest('[data-secf]'); if(!f) return;
   const id=f.dataset.secf, pt=f.dataset.part, pos=f.selectionStart; R.f[id]=f.value; renderReport();
@@ -5495,10 +5573,14 @@ const ROLE_TXT={DEV:'Dev',MASTER:'Master',MANAGER:'Manager',USER:'User',VIEWER:'
 const ROLE_COL={DEV:'#7c3aed',MASTER:'#dc2626',MANAGER:'#d97706',USER:'#2563eb',VIEWER:'#6b7280',NONE:'#6b7280'};
 const colOk = c => /^#[0-9a-f]{6}$/i.test(String(c||''));
 /* v0.13.14: colours are per role group, not per user: picked on the honeycomb (Options › Customize), saved in the company file as roleColours */
-function roleColor(r){ const m=(typeof UCFG!=='undefined'&&UCFG&&UCFG.roleCol)||{}; return colOk(m[r])?m[r]:(ROLE_COL[r]||ROLE_COL.NONE); }
-function userColor(name){ const u=(typeof UCFG!=='undefined'&&UCFG&&UCFG.users||[]).find(x=>x.name===name); return u?roleColor(u.role):ROLE_COL.NONE; }
-/* the user tag: name only (no icon) in the colour of the user's icon; the tag shows in every list */
-function userTag(name, cls, style){ if(!name) return ''; const c=userColor(name); return `<span class="flag utag ${cls||''}" data-utag="${esc(name)}" style="background:${c}22;color:${c};${style||''}" title="${esc(name)}">${esc(name)}</span>`; }
+function roleColor(r){ const m=(typeof UCFG!=='undefined'&&UCFG&&UCFG.roleCol)||{}; return snapHex(colOk(m[r])?m[r]:(ROLE_COL[r]||ROLE_COL.NONE)); }
+function userColor(name){ const u=(typeof UCFG!=='undefined'&&UCFG&&UCFG.users||[]).find(x=>x.name===name); return u?roleColor(u.role):roleColor('NONE'); }
+/* v0.13.15: the text on a coloured background: black or white, whichever reads best */
+function inkOn(c){ c=String(c||''); if(!/^#[0-9a-f]{6}$/i.test(c)) return '#fff'; const [r,g,b]=[1,3,5].map(i=>parseInt(c.slice(i,i+2),16)); return (r*0.299+g*0.587+b*0.114)>150?'#111':'#fff'; }
+/* the user icon (a person) in a colour: an emoji can not take a colour */
+const userIco = c => `<svg class="uico" viewBox="0 0 16 16" width="15" height="15" aria-hidden="true" style="color:${c||'currentColor'}"><circle cx="8" cy="5" r="3.2" fill="currentColor"/><path d="M2 15c0-3.4 2.7-5.6 6-5.6s6 2.2 6 5.6z" fill="currentColor"/></svg>`;
+/* the user tag: name only, on the colour of the user's group (v0.13.15: the colour is the background; the text black or white) */
+function userTag(name, cls, style){ if(!name) return ''; const c=userColor(name); return `<span class="flag utag ${cls||''}" data-utag="${esc(name)}" style="background:${c};color:${inkOn(c)};${style||''}" title="${esc(name)}">${esc(name)}</span>`; }
 const RANK={DEV:5,MASTER:4,MANAGER:3,USER:2,VIEWER:1};
 let UCFG=null;                 // read fresh from MASTER_DATA every time the app opens
 let GATE=!EMB;                 // true = locked (no user has passed the folder check yet)
@@ -5524,15 +5606,16 @@ function repPanelHtml(){
   let h=`<div class="vp-co">${esc(companyName()||'Company')}</div>`;
   // Planning: the working file (was the line under the brand); clicking it shows the history of the planning file
   const Ln=lineage(), pi=SAVED&&SAVED.info;
-  h+=`<div class="vp-sec"><b>Planning</b> <button type="button" class="rp-lin" id="lineage" title="Click to see the full file history">${Ln.current?esc((Ln.label||'File')+': "'+Ln.current+'"'):'Working file: not saved yet'}</button>${pi&&pi.day?`<div class="muted small">${esc(dayLbl(pi.day))} · ${pi.by?userTag(pi.by):'—'} · ${esc(fmtTime(pi.at||SAVED.at))} ${ck('plan')}</div>`:''}</div>`;
+  const envP=curEnv()==='test'?TESTS_DIR+'/':'';   /* v0.13.15: Dev users see the folder of each section */
+  h+=`<div class="vp-sec"><b>Planning</b>${devPathHtml(envP+'PLANS')} <button type="button" class="rp-lin" id="lineage" title="Click to see the full file history">${Ln.current?esc((Ln.label||'File')+': "'+Ln.current+'"'):'Working file: not saved yet'}</button>${pi&&pi.day?`<div class="muted small">${esc(dayLbl(pi.day))} · ${pi.by?userTag(pi.by):'—'} · ${esc(fmtTime(pi.at||SAVED.at))} ${ck('plan')}</div>`:''}</div>`;
   // Master files: the title opens the details (type and last time edited)
-  h+=`<div class="vp-sec"><button type="button" class="rp-mdh" id="rpMd" aria-expanded="${RP.md?'true':'false'}"><span class="optcar">${RP.md?'▾':'›'}</span> Master files</button>${RP.md?`<table class="rp-tbl"><thead><tr><th>Master File Type</th><th>Items</th><th>Last time edited</th><th class="rp-ck">Check</th></tr></thead><tbody>
+  h+=`<div class="vp-sec"><button type="button" class="rp-mdh" id="rpMd" aria-expanded="${RP.md?'true':'false'}"><span class="optcar">${RP.md?'▾':'›'}</span> Master files</button>${devPathHtml(envP+'MASTER_DATA')}${RP.md?`<table class="rp-tbl"><thead><tr><th>Master File Type</th><th>Items</th><th>Last time edited</th><th class="rp-ck">Check</th></tr></thead><tbody>
     <tr><th>Customers</th><td>${md?md.list.length:'—'}</td><td>${md?esc(fmtTime(md.at)):'—'}</td><td class="rp-ck">${md?ck('cust'):''}</td></tr>
     <tr><th>Fixed routes</th><td>${fx?esc(fxN):'—'}</td><td>${fx?esc(fmtTime(fx.at)):'—'}</td><td class="rp-ck">${fx?ck('fixed'):''}</td></tr>
     <tr><th>Units per case</th><td>${UPC?UPC.n:'—'}</td><td>${UPC?esc(fmtTime(UPC.at)):'—'}</td><td class="rp-ck">${UPC?ck('upc'):''}</td></tr></tbody></table>`:''}</div>`;
   const dp=last('day'), pr=last('prod'), rs=last('res'), up=last('upl'), po=last('pod');
   const rsD=rs?(rs.date||rs.day&&dateOfKey(rs.day)||String(rs.ts).slice(0,10)):'';
-  h+=`<div class="vp-sec"><table class="rp-tbl"><thead><tr><th class="rp-sub">Other reports</th><th>Date</th><th>User</th><th>Uploaded</th><th class="rp-ck">Check</th></tr></thead><tbody>
+  h+=`<div class="vp-sec">${devPathHtml(envP+'REPORTS')}<table class="rp-tbl"><thead><tr><th class="rp-sub">Other reports</th><th>Date</th><th>User</th><th>Uploaded</th><th class="rp-ck">Check</th></tr></thead><tbody>
     ${tr('DIPS Plan',dp,dp&&dp.date?esc(dayLbl(dp.date)):dp&&dp.day&&dateOfKey(dp.day)?esc(dayLbl(dateOfKey(dp.day))):'','planning')}
     ${tr('Products',pr,pr?esc(dayLbl(String(pr.ts).slice(0,10))):'','prod')}
     ${tr('Resources',rs,rsD?esc(dayLbl(rsD)):'','res')}
@@ -5604,9 +5687,11 @@ function setUsersCfg(j, file){
     shareComputers:!!j.shareComputers, bi:biLink(j.deliveryShortagesUrl||''),
     dash:Array.isArray(j.dashboards)?j.dashboards.filter(d=>d&&d.title).map((d,i)=>d.type==='file'?{id:String(d.id||('d'+i)), title:String(d.title).trim(), type:'file', path:String(d.path||'').trim(), url:''}:{id:String(d.id||('d'+i)), title:String(d.title).trim(), url:biLink(d.url||'')}):undefined,
     bays:j.bayColours&&typeof j.bayColours==='object'?Object.assign({},j.bayColours):{},
+    mfiles:j.masterFiles&&typeof j.masterFiles==='object'?Object.fromEntries(Object.entries(j.masterFiles).filter(([k,v])=>['cust','fixed','upc'].includes(k)&&typeof v==='string'&&v.trim()).map(([k,v])=>[k,v.trim()])):{},   // v0.13.15: the file chosen for each master type
     podGroups:podGroupsParse(j.podGroups),   // v0.13.11: POD customer groups (name + Ship To numbers)
     roleCol:j.roleColours&&typeof j.roleColours==='object'?Object.fromEntries(Object.entries(j.roleColours).filter(([r,c])=>ROLE_COL[String(r).toUpperCase()]&&colOk(c)).map(([r,c])=>[String(r).toUpperCase(),String(c).toLowerCase()])):{},   // v0.13.14: one colour per role group
     users:j.users.map(u=>({name:String(u.name).trim(), role:String(u.role).toUpperCase(), path:String(u.path||'').trim(), device:u.device&&u.device.id?{id:String(u.device.id), since:String(u.device.since||'')}:null}))};
+  if(UCFG.dash){ const seen=new Set(); UCFG.dash.forEach((d,i)=>{ if(seen.has(d.id)) d.id=d.id+'_'+i; seen.add(d.id); }); }   /* v0.13.15: repeated dashboard ids (older saves) are made unique */
   store(UCFGKEY,UCFG); store(UFILEKEY,file); renderCompany();
 }
 const fsSupported = () => typeof window.showDirectoryPicker==='function' && window.self===window.top && !!window.indexedDB;
@@ -5629,9 +5714,8 @@ const leafOf = p => String(p||'').split(/[\\/]+/).filter(Boolean).pop()||'';
 function renderUserBtn(){
   renderCompany(); renderEnvTag(); const b=$('userBtn'); if(!b) return;
   if(EMB){ b.innerHTML='📸 <span>Snapshot · view only</span>'; return; }
-  b.innerHTML = FOLDER.user ? `<span style="color:${userColor(FOLDER.user)}">👤</span> <span>${esc(FOLDER.user)}</span>` : '👤 <span>No user</span>';
-  b.style.borderColor = FOLDER.user ? userColor(FOLDER.user) : '';   /* v0.13.14: the user button has a border in the colour of the user's group */
-  b.classList.toggle('grp', !!FOLDER.user);
+  b.innerHTML = FOLDER.user ? `${userIco(userColor(FOLDER.user))} <span>${esc(FOLDER.user)}</span>` : '👤 <span>No user</span>';
+  b.style.borderColor = '';   /* v0.13.15: the colour of the user's group is on the icon, not the border */
   b.title = FOLDER.user ? `${companyName()?companyName()+' · ':''}${FOLDER.user} · ${ROLE_TXT[role()]} · folder “${FOLDER.name}”. Click for your folder, users or to switch user.` : 'Choose your user';
 }
 
@@ -5736,7 +5820,7 @@ function gatePicker(msg){
   const byRole=['DEV','MASTER','MANAGER','USER','VIEWER'].map(r=>({r, us:UCFG.users.filter(u=>u.role===r)})).filter(x=>x.us.length);
   gateModal(`<div class="mh">${companyName()?`<div class="coh">${esc(companyName())}</div>`:''}<h2>Who is planning?</h2><div class="muted small">📁 ${esc(FOLDER.name)} › MASTER_DATA › ${esc(UCFG.file)}</div></div>
    <div class="mb">${msg?`<div class="note warn">${msg}</div>`:''}${own?`<div class="note info">💻 This computer is registered to <b>${esc(own.name)}</b>, so only ${esc(own.name)} can be chosen here — staff can't use another person's computer. A Master can unregister it in <b>Manage users</b>.</div>`:''}
-    ${byRole.map(g=>`<div><label>${ROLE_TXT[g.r]}</label><div class="chips" style="gap:8px">${g.us.map(u=>{ const off=!!own && u!==own; const uc=userColor(u.name); return `<button class="chip" ${off?`disabled title="This computer is registered to ${esc(own.name)}"`:`data-act="u:${esc(u.name)}"`} style="padding:8px 14px;font-size:13px;border-color:${uc};background:${uc}1f;color:${uc};${off?'opacity:.45;cursor:not-allowed':''}">👤 ${esc(u.name)}${u===own?' <span class="rolechip">this computer</span>':''}</button>`; }).join('')}</div></div>`).join('')}</div>
+    ${byRole.map(g=>`<div><label>${ROLE_TXT[g.r]}</label><div class="chips" style="gap:8px">${g.us.map(u=>{ const off=!!own && u!==own; const uc=userColor(u.name); return `<button class="chip" ${off?`disabled title="This computer is registered to ${esc(own.name)}"`:`data-act="u:${esc(u.name)}"`} style="padding:8px 14px;font-size:13px;border:2px solid ${uc};background:transparent;color:${uc};font-weight:600;${off?'opacity:.45;cursor:not-allowed':''}">${userIco(uc)} ${esc(u.name)}${u===own?' <span class="rolechip">this computer</span>':''}</button>`; }).join('')}</div></div>`).join('')}</div>
    <div class="mf"><button class="btn" data-act="relink" style="margin-right:auto">📁 Change folder…</button><button class="btn" data-act="ureload" title="Read users.json again from MASTER_DATA">🔄 Reload users file</button><button class="btn" data-act="ufile">Change users file…</button></div>`,
    {onAct:a=>{ if(a.startsWith('u:')) return validateUser(a.slice(2)); if(a==='relink') return linkRoot(); if(a==='ufile') return gateUsersFile('',true); if(a==='ureload') return gateUsersFile('Users file reloaded from MASTER_DATA.'); }});
   $('modal').classList.add('wide');
@@ -5765,7 +5849,7 @@ async function folderChecks(name){
 }
 async function validateUser(name, quiet){
   const checks=await folderChecks(name); const ok=checks.every(c=>c.ok);
-  if(ok && quiet){ return enterAs(name,true); }
+  if(ok && (quiet || checks.every(c=>!c.warn))){ return enterAs(name,!!quiet); }   /* v0.13.15: the check window shows only when a line is not a green ✓ */
 
   const fixes=[...new Set(checks.filter(c=>!c.ok).map(c=>c.fix))]; const noPath=fixes.includes('path')||fixes.includes('device'); const who='a Master';
   gateModal(`<div class="mh">${companyName()?`<div class="coh">${esc(companyName())}</div>`:''}<h2>${ok?'✅ Ready':'⛔ Check failed'} · ${esc(name)}</h2><div class="muted small">${ROLE_TXT[cfgUser(name).role]} · ${esc(UCFG.file)}</div></div>
@@ -5795,7 +5879,7 @@ async function enterAs(name, quiet){
 // ---- folder paths (Master: anyone; Manager: themselves, Users and Viewers; others: themselves)
 async function writeUsersFile(){
   const md=await subDirIf(FOLDER.handle,['MASTER_DATA']); if(!md) throw new Error('MASTER_DATA not found');
-  const j=Object.assign({company:companyName()}, UCFG.bi?{deliveryShortagesUrl:UCFG.bi}:{}, Array.isArray(UCFG.dash)?{dashboards:UCFG.dash.map(d=>d.type==='file'?{id:d.id,title:d.title,type:'file',path:d.path||''}:{id:d.id,title:d.title,url:d.url||''})}:{}, UCFG.bays&&Object.keys(UCFG.bays).length?{bayColours:UCFG.bays}:{}, UCFG.roleCol&&Object.keys(UCFG.roleCol).length?{roleColours:UCFG.roleCol}:{}, UCFG.podGroups&&UCFG.podGroups.length?{podGroups:UCFG.podGroups.map(g=>({name:g.name, ships:g.ships}))}:{}, UCFG.shareComputers?{shareComputers:true}:{}, {users:UCFG.users.map(u=>Object.assign({name:u.name, role:u.role, path:u.path||''}, u.device?{device:u.device}:{}))});
+  const j=Object.assign({company:companyName()}, UCFG.bi?{deliveryShortagesUrl:UCFG.bi}:{}, Array.isArray(UCFG.dash)?{dashboards:UCFG.dash.map(d=>d.type==='file'?{id:d.id,title:d.title,type:'file',path:d.path||''}:{id:d.id,title:d.title,url:d.url||''})}:{}, UCFG.bays&&Object.keys(UCFG.bays).length?{bayColours:UCFG.bays}:{}, UCFG.roleCol&&Object.keys(UCFG.roleCol).length?{roleColours:UCFG.roleCol}:{}, UCFG.mfiles&&Object.keys(UCFG.mfiles).length?{masterFiles:UCFG.mfiles}:{}, UCFG.podGroups&&UCFG.podGroups.length?{podGroups:UCFG.podGroups.map(g=>({name:g.name, ships:g.ships}))}:{}, UCFG.shareComputers?{shareComputers:true}:{}, {users:UCFG.users.map(u=>Object.assign({name:u.name, role:u.role, path:u.path||''}, u.device?{device:u.device}:{}))});
   // v0.13.10: the company file is named after the company; an old users.json (or a file of an earlier name) is replaced by it
   const want=companyName()?safeName(companyName()).replace(/[.]+$/,'')+'.json':UCFG.file, old=UCFG.file;
   const fh=await md.getFileHandle(want,{create:true}); const w=await fh.createWritable(); await w.write(new Blob([JSON.stringify(j,null,2)],{type:'application/json'})); await w.close();
@@ -5825,16 +5909,20 @@ function openPathEdit(target){
 function openUsersAdmin(host){
   if(!guard('users','manage users') || !sessionOk(FOLDER.user)) return;
   const me=role(), master=RANK[me]>=RANK.MASTER; const draft=clone(UCFG.users); draft.forEach((u,i)=>{ u._i=i; }); let draftCo=companyName();
-  const draw=()=>{ const rows=draft.map((u,i)=>{ const lockRole=(!master && (u.role==='MASTER'||u.role==='MANAGER'&&u.name!==FOLDER.user)) || (u.role==='DEV'&&me!=='DEV');   // v0.12.9: a Master assigns users to Dev, only Dev changes a Dev user
+  const draw=()=>{ const rowA=draft.map((u,i)=>{ const lockRole=(!master && (u.role==='MASTER'||u.role==='MANAGER'&&u.name!==FOLDER.user)) || (u.role==='DEV'&&me!=='DEV');   // v0.12.9: a Master assigns users to Dev, only Dev changes a Dev user
       const pathOk=(u.role!=='DEV'||me==='DEV') && (master || u.name===FOLDER.user || RANK[u.role]<RANK.MANAGER);
       const opts=Object.keys(RANK).filter(r=>master||RANK[r]<RANK.MANAGER||r===u.role).map(r=>`<option value="${r}" ${u.role===r?'selected':''}>${ROLE_TXT[r]}</option>`).join('');
       const pcOk=u.name!==FOLDER.user && (u.role!=='DEV'||me==='DEV') && (master || RANK[u.role]<RANK.MANAGER);
       const pc=u.device?`<span class="flag ad" title="Registered ${esc(fmtTime(u.device.since))}">💻 registered${u.device.id===DEVICE?' (this one)':''}</span>`:'<span class="flag" style="background:#eef1f4;color:#4b5563">not yet</span>';
-      return `<tr><td>${master?`<input type="text" data-ua="name:${i}" value="${esc(u.name)}">`:`<b>${esc(u.name)}</b>`}</td><td><select data-ua="role:${i}" ${lockRole?'disabled':''}>${opts}</select></td><td><span class="flag utag" style="background:${esc(roleColor(u.role))};color:#fff" title="The colour of the ${esc(ROLE_TXT[u.role]||'')} group: change it in Options › Customize">&nbsp;&nbsp;&nbsp;</span></td><td><input type="text" data-ua="path:${i}" value="${esc(u.path||'')}" placeholder="C:\\Users\\…\\Route_planning" ${pathOk?'':'disabled'}></td><td style="white-space:nowrap">${pc} ${pcOk&&u.device?`<button class="btn sm" data-act="pc:${i}" title="Lets ${esc(u.name)} register a new computer">Unregister</button>`:''}</td><td>${master&&u.name!==FOLDER.user?`<button class="btn sm" data-act="rm:${i}">Remove</button>`:''}</td></tr>`; }).join('');
+      return `<tr><td>${master?`<input type="text" data-ua="name:${i}" value="${esc(u.name)}">`:`<b>${esc(u.name)}</b>`}</td><td><select data-ua="role:${i}" ${lockRole?'disabled':''}>${opts}</select></td><td><span class="flag utag" style="background:${esc(roleColor(u.role))};color:${inkOn(roleColor(u.role))}" title="The colour of the ${esc(ROLE_TXT[u.role]||'')} group: change it in Options › Customize">&nbsp;&nbsp;&nbsp;</span></td><td><input type="text" data-ua="path:${i}" value="${esc(u.path||'')}" placeholder="C:\\Users\\…\\Route_planning" ${pathOk?'':'disabled'}></td><td style="white-space:nowrap">${pc} ${pcOk&&u.device?`<button class="btn sm" data-act="pc:${i}" title="Lets ${esc(u.name)} register a new computer">Unregister</button>`:''}</td><td>${master&&u.name!==FOLDER.user?`<button class="btn sm" data-act="rm:${i}">Remove</button>`:''}</td></tr>`; });
+    /* v0.13.15: one sub-section per group (click the heading to open / close; all closed when Options opens) */
+    const rows=['DEV','MASTER','MANAGER','USER','VIEWER'].map(r=>{ const ix=draft.map((u,i)=>u.role===r?i:-1).filter(i=>i>=0); if(!ix.length) return ''; const on=UGOPEN.has(r), c=roleColor(r);
+      return `<tr class="ughead"><td colspan="6"><button type="button" class="ugbtn" data-act="ug:${r}" aria-expanded="${on}"><span class="optcar">${on?'▾':'›'}</span> <span class="flag utag" style="background:${c};color:${inkOn(c)}">${esc(ROLE_TXT[r])}</span> <span class="muted small">${ix.length} user${ix.length!==1?'s':''}</span></button></td></tr>${on?ix.map(i=>rowA[i]).join(''):''}`; }).join('');
     const inner=`${master?`<div class="row" style="margin-bottom:8px"><label style="margin:0">Company name</label><input type="text" id="uaCo" value="${esc(draftCo)}" placeholder="Company name" style="flex:1"></div>`:''}<table><thead><tr><th>Name</th><th>Role</th><th>Colour</th><th>Route_planning folder on their computer</th><th>Computer</th><th></th></tr></thead><tbody>${rows}</tbody></table>
       ${master?'<div class="row"><button class="btn sm" data-act="add">+ Add user</button></div>':''}<div id="uaErr"></div>`;
     const onAct=async a=>{
-       if(a==='add'){ draft.push({name:'',role:'USER',path:''}); return draw(); }
+       if(a==='add'){ draft.push({name:'',role:'USER',path:''}); UGOPEN.add('USER'); return draw(); }
+       if(a.startsWith('ug:')){ const r=a.slice(3); UGOPEN.has(r)?UGOPEN.delete(r):UGOPEN.add(r); return draw(); }
        if(a.startsWith('rm:')){ draft.splice(+a.slice(3),1); return draw(); }
        if(a.startsWith('pc:')){ draft[+a.slice(3)].device=null; return draw(); }
        if(a==='save'){ if(master&&$('uaCo')) draftCo=$('uaCo').value.trim(); const j={company:master?draftCo:companyName(), shareComputers:UCFG.shareComputers, users:draft.filter(u=>u.name.trim())}; const err=checkUsersCfg(j); if(err){ $('uaErr').innerHTML=`<div class="note warn">${esc(err)}</div>`; return; }
@@ -5843,7 +5931,7 @@ function openUsersAdmin(host){
          // only what this role may change is taken from the draft
          const me0=cfgUser(FOLDER.user); const okTarget=u=>{ const o=UCFG.users.find(x=>x.name===u.name); return master || !o || RANK[o.role]<RANK.MANAGER || o.name===me0.name; };
          if(!master && draft.some((u,i)=>{ const o=UCFG.users[i]; return o && !okTarget(o) && (o.role!==u.role || o.path!==u.path || JSON.stringify(o.device)!==JSON.stringify(u.device)); })){ $('uaErr').innerHTML='<div class="note warn">You can only change Users and Viewers.</div>'; return; }
-         const keep=UCFG.users, k0=UCFG; setUsersCfg(j,UCFG.file); ['bi','dash','bays','podGroups','roleCol'].forEach(k=>{ UCFG[k]=k0[k]; }); store(UCFGKEY,UCFG);   /* v0.13.14 fix: saving the users kept only users and company; the colours, dashboards and POD groups were dropped */ try{ await writeUsersFile(); }catch(e){ UCFG.users=keep; $('uaErr').innerHTML=`<div class="note warn">Could not save: ${esc(e&&e.message||e)}</div>`; return; }
+         const keep=UCFG.users, k0=UCFG; setUsersCfg(j,UCFG.file); ['bi','dash','bays','podGroups','roleCol','mfiles'].forEach(k=>{ UCFG[k]=k0[k]; }); store(UCFGKEY,UCFG);   /* v0.13.14 fix: saving the users kept only users and company; the colours, dashboards and POD groups were dropped */ try{ await writeUsersFile(); }catch(e){ UCFG.users=keep; $('uaErr').innerHTML=`<div class="note warn">Could not save: ${esc(e&&e.message||e)}</div>`; return; }
          if(!host) closeModal(); applyRole(); renderCompany(); toast(`Users saved to MASTER_DATA › ${UCFG.file}`); }
      };
     // v0.13.10: in Options the users are managed on the page itself (no window)
@@ -5935,20 +6023,23 @@ async function openDataWindow(chain){
    <div class="mb"><div class="dwgrid"><div><h3 style="margin:0 0 8px;font-size:13px">Master data <span class="muted small">· MASTER_DATA</span></h3>${left}${mdNote}</div>
      <div><h3 style="margin:0 0 8px;font-size:13px">Reports <span class="muted small">· ${wk?'REPORTS › week '+wk:'REPORTS'}</span></h3>${right}</div></div></div>
    <div class="mf">${chain?'<button class="btn" data-act="dback">← Go back</button>':''}${mdOk?'':'<button class="btn" data-act="dmaster" style="margin-left:8px;margin-right:auto">Load master data</button>'}<span style="flex:1"></span>${can('edit')?'<button class="btn" data-act="dreports">📁 Load reports…</button>':''}<button class="btn pri" data-act="dgo">Continue — choose the day in Home</button></div>`,
-   {onAct:a=>{ if(a==='dback') return openStartWindow(); if(a==='dgo'||a==='close'){ closeModal(); if(chain) showTab('home'); return; } if(a==='dmaster'){ try{ sessionStorage.removeItem('rp.skip.cust'); sessionStorage.removeItem('rp.skip.fixed'); }catch(e){} closeModal(); return autoRef(true,chain?'new':false); }
+   {onAct:a=>{ if(a==='dback') return openStartWindow(); if(a==='dgo'||a==='close'){ closeModal(); return; } if(a==='dmaster'){ try{ sessionStorage.removeItem('rp.skip.cust'); sessionStorage.removeItem('rp.skip.fixed'); }catch(e){} closeModal(); return autoRef(true,chain?'new':false); }
      if(a==='dreports') return openFolderBrowser('data'); }});
   $('modal').classList.add('wide');
 }
-// ---- v0.12.5: the first window after choosing the user: load a saved plan, or start a New Plan (the reports loaded, then the planner opens with no day open)
-function openStartWindow(){
-  if(EMB||GATE) return;
-  const edit=can('edit');
-  openModal(`<div class="mh">${companyName()?`<div class="coh">${esc(companyName())}</div>`:''}<h2>What are you planning?</h2><div class="muted small">Choose how to start</div></div>
-   <div class="mb"><div class="dwgrid"><button class="startcard" data-act="sload"><b>📂 Load a saved plan</b><span class="muted small">Continue a plan saved in PLANS › week_XX.</span></button>
-     ${edit?`<button class="startcard" data-act="snew"><b>🗓 New Plan</b><span class="muted small">See the master data and reports loaded, then open the planner and choose the day to plan.</span></button>`:`<div class="startcard off"><b>🗓 New Plan</b><span class="muted small">Not available for your role.</span></div>`}</div></div>
-   <div class="mf"><button class="btn" data-act="sback" style="margin-right:auto">← Go back</button><button class="btn" data-act="sskip">Skip — start empty</button></div>`,
-   {onAct:a=>{ if(a==='sback') return gatePicker(); if(a==='sskip') return closeModal(); if(a==='sload'){ closeModal(); return openFolderBrowser('plan'); } if(a==='snew') return openDataWindow('new'); }});
-  $('modal').classList.add('wide');
+// ---- v0.13.15: after choosing the user (all checks green) the Files window opens on Saved Plans: open a plan, or ＋ New plan (a blank plan)
+function openStartWindow(){ if(EMB||GATE) return; if(can('dev')) FB.repo=curEnv(); openFolderBrowser('plan',{start:true}); }
+function newBlankPlan(){
+  if(!guard('edit','start a new plan')) return;
+  const go=()=>{ const st=Object.assign(freshState(),{fixed:S.fixed||null});
+    const ok=store(KEY,st) && store(UPKEY,[]) && store(PREFKEY,Object.assign({},PREFS,{lineage:{label:'',current:'',history:[]}}));
+    if(!ok){ toast('Browser storage is full — could not start a new plan'); return; }
+    try{ localStorage.removeItem(SAVEDKEY); sessionStorage.setItem('rp.msg','New plan: no day open yet — choose a day in the day box, or upload the reports'); sessionStorage.setItem('rp.tab','plan'); }catch(e){}
+    location.reload(); };
+  if(!savedDirty()) return go();
+  openModal(`<div class="mh"><h2>New plan</h2></div><div class="mb"><div class="note warn">Your planner has <b>changes that are not saved</b>. A new plan starts blank and replaces them.</div></div>
+   <div class="mf"><button class="btn" data-act="close">Cancel</button><button class="btn" data-act="savefirst">Save first</button><button class="btn pri" data-act="ok">New plan without saving</button></div>`,
+   {onAct:a=>{ if(a==='savefirst'){ savePlanFile(); return; } if(a==='ok') go(); }});
 }
 
 // ---------- v0.12.9: the TESTS repository (./TESTS/ in the company folder, same layout as the main one). Only the Dev group can browse, save or upload there. ----------
@@ -6040,7 +6131,13 @@ function fileKind(n, top, prefix){
     if(a==='jde') return 'jde'; if(a==='organised'||a==='organized') return 'org'; if(a==='uplifts') return b==='organised'||b==='organized'?'uorg':'ujde'; return null; }
   if(t==='PLANS') return /\.json$/.test(s) ? 'plan' : /\.html?$/.test(s) ? 'snap' : null;
   if(!/\.(xlsx|xls|xlsm)$/.test(s)) return null;
-  if(t==='MASTER_DATA'){ if(/units?[ _-]?per[ _-]?case|ea[ _-]?cs[ _-]?conver/.test(s)) return 'upc'; if(s.includes('fixed_routes')||s.includes('fixed routes')) return 'fixed'; if(s.includes('master_del')||s.includes('master del')) return 'cust'; return null; }
+  if(t==='MASTER_DATA'){ /* v0.13.15: a file chosen in Options › Files uploaded is that type, whatever its name; then no other file is of that type */
+    const mf=(typeof UCFG!=='undefined'&&UCFG&&UCFG.mfiles)||{}, ov=Object.keys(mf).find(k=>String(mf[k]).toLowerCase()===s); if(ov) return ov;
+    const k=fileKindMd(s); return k&&mf[k]?null:k; }
+  return fileKindRep(s,t);
+}
+function fileKindMd(s){ { if(/units?[ _-]?per[ _-]?case|ea[ _-]?cs[ _-]?conver/.test(s)) return 'upc'; if(s.includes('fixed_routes')||s.includes('fixed routes')) return 'fixed'; if(s.includes('master_del')||s.includes('master del')) return 'cust'; return null; } }
+function fileKindRep(s, t){
   if(t==='REPORTS'||t==='REPORT'){
     if(/(^|[^a-z])uplift/.test(s) || /(^|[^a-z])cu[ _-]?rep/.test(s)) return 'upl'; if(/^pod[ _-]|[ _-]pod[ _.-]/.test(s)) return 'pod'; if(/^prod[ _-]|product/.test(s)) return 'prod'; if(/^res[ _-]|resource/.test(s)) return 'res';
     if(/(^|[^a-z])dips[ _-]?plan/.test(s) || /^(mon|tue|wed|thu|fri|sat|sun)[^a-z].*\d{1,2}\s*\.\s*\d{1,2}/.test(s)) return 'planning';
@@ -6074,7 +6171,7 @@ async function planMeta(f){ try{ const t=await f.slice(0,f.name&&/\.html?$/i.tes
 const keptUser = n => { const m=String(n).replace(/\.[a-z0-9]+$/i,'').match(/^\d{1,2}\.\d{1,2}\s*-\s*[A-Za-z]{3}\s*-\s*[^-]+?\s*-\s*(.+?)\s*-\s*\d{1,2}\.\d{2}(?:\s*\(\d+\))?$/); return m?m[1].trim():''; };
 async function openFolderBrowser(mode, opts){
   if(FOLDER.status!=='ok'){ toast('Choose your user first'); return; }
-  FB.mode=mode; FB.sel.clear();
+  FB.mode=mode; FB.sel.clear(); FB.start=!!(opts&&opts.start);
   openModal(`<div class="mh"><h2>📁 ${esc(FOLDER.name)}</h2><div class="muted small">Reading the shared folder and its subfolders…</div></div><div class="mb"></div>`);
   $('modal').classList.add('wide');
   try{
@@ -6102,6 +6199,18 @@ const FB_GROUPS={
   delivery:[['upl','↩ Uplifts outstanding'],['pod','✍ POD outstanding']],
   print:[['jde','Before organise · check sheets (CHECK_SHEETS › JDE)'],['org','After organise · organised PDFs (CHECK_SHEETS › Organised)'],['ujde','Before organise · uplift dockets (CHECK_SHEETS › UPLIFTS)'],['uorg','After organise · organised PDFs (CHECK_SHEETS › UPLIFTS › Organised)']],
   plan:[['plan','📄 Saved Plans (.json) — to keep working'],['snap','📸 Snapshots (.html) — read-only copies']]};
+/* v0.13.15: Dev users see the full path of each box (the user's folder from the company file + the folder of the box); display only */
+function devPath(rel){ const base=String((cfgUser(FOLDER.user)||{}).path||'').replace(/[\\/]+$/,''); const sep=/\\/.test(base)||!base?'\\':'/'; const r=String(rel||'').split('/').filter(Boolean).join(sep); return (base||FOLDER.name||'')+(r?sep+r:''); }
+/* v0.13.15: Dev: a small "path" button copies the folder path to the clipboard */
+const devPathHtml = rel => can('dev')&&rel!=null ? `<button type="button" class="devpath" data-devpath="${esc(devPath(rel))}" title="Copy the folder path: ${esc(devPath(rel))}">📂 path</button>` : '';
+async function copyText(t){ try{ if(navigator.clipboard&&navigator.clipboard.writeText){ await navigator.clipboard.writeText(t); return true; } }catch(e){}
+  try{ const a=document.createElement('textarea'); a.value=t; a.style.cssText='position:fixed;left:-9999px'; document.body.appendChild(a); a.select(); const ok=document.execCommand('copy'); a.remove(); return ok; }catch(e){ return false; } }
+document.addEventListener('click',async e=>{ const b=e.target.closest('[data-devpath]'); if(!b) return; e.preventDefault(); e.stopPropagation(); const t=b.dataset.devpath;
+  if(await copyText(t)) toast('Path copied: '+t); else manualAlert('Could not copy the path','Copy it by hand:<div class="mono" style="user-select:all;margin-top:6px">'+esc(t)+'</div>'); },true);
+function fbGroupDir(g){ const fs=FB.files.filter(f=>f.kind===g && (!FB.week || FB.mode==='master' || (FB.week==='other'?!f.week:f.week===+FB.week))); const pre=FB.repo==='test'?TESTS_DIR+'/':'';
+  if(fs.length){ const ds=[...new Set(fs.map(f=>f.dir))]; return ds.length===1?ds[0]:ds[0].split('/').slice(0,-1).join('/')||ds[0]; }
+  const wk=FB.week&&FB.week!=='other'?'/week_'+FB.week:'';
+  return pre+({cust:'MASTER_DATA',fixed:'MASTER_DATA',upc:'MASTER_DATA',planning:'REPORTS'+wk,prod:'REPORTS'+wk,res:'REPORTS'+wk,upl:'REPORTS'+wk,pod:'REPORTS'+wk,jde:'CHECK_SHEETS/JDE',org:'CHECK_SHEETS/Organised',ujde:'CHECK_SHEETS/UPLIFTS',uorg:'CHECK_SHEETS/UPLIFTS/Organised',plan:'PLANS'+wk,snap:'PLANS'+wk}[g]||''); }
 const FB_TITLE={master:'Master Data',data:'Planning Data',delivery:'Delivery Control',print:'Printing',plan:'Saved Plans'};
 function renderFolderBrowser(){
   if(!FB_GROUPS[FB.mode]) FB.mode='data';
@@ -6116,37 +6225,41 @@ function renderFolderBrowser(){
   const fmtSz=n=>n>=1048576?(n/1048576).toFixed(1)+' MB':Math.max(1,Math.round(n/1024))+' KB';
   const delivery=mode==='delivery', print=mode==='print';
   // v0.13.10: columns — reports: select · Date · User · Repo path · Tag · File name · Saved · Size; plans: select · Saved · User · App version · Repo path · Tag · Size
-  const colHead = master ? '<div class="fbrow fbhead"><span style="width:18px"></span><span class="fn">File name</span><span class="c-mod">Date modified</span><span class="c-tag">Tag</span><span class="c-up">Uploaded</span><span class="c-sz">Size</span></div>'
-    : plan ? '<div class="fbrow fbhead"><span style="width:18px"></span><span class="c-mod">Saved</span><span class="c-usr">User</span><span class="c-ver">App version</span><span class="fn">Repo path</span><span class="c-tag">Tag</span><span class="c-sz">Size</span></div>'
-    : '<div class="fbrow fbhead"><span style="width:18px"></span><span class="c-dt">Date</span><span class="c-usr">User</span><span class="c-dir">Repo path</span><span class="c-tag">Tag</span><span class="fn">File name</span><span class="c-mod">Saved</span><span class="c-sz">Size</span></div>';
+  /* v0.13.15: no Repo path and File name columns (the file name is the tooltip of each row) */
+  const colHead = master ? '<div class="fbrow fbhead"><span style="width:18px"></span><span class="c-mod">Date modified</span><span class="c-tag">Tag</span><span class="c-up">Uploaded</span><span class="c-sz">Size</span></div>'
+    : plan ? '<div class="fbrow fbhead"><span style="width:18px"></span><span class="c-mod">Saved</span><span class="c-usr">User</span><span class="c-ver">App version</span><span class="c-tag">Tag</span><span class="c-sz">Size</span></div>'
+    : '<div class="fbrow fbhead"><span style="width:18px"></span><span class="c-dt">Date</span><span class="c-usr">User</span><span class="c-tag">Tag</span><span class="c-mod">Saved</span><span class="c-sz">Size</span></div>';
   const rows=g=>{ const fs=FB.files.filter(f=>f.kind===g && inView(f)); if(!fs.length) return '<div class="muted small" style="padding:4px 8px">None here.</div>';
     return colHead+fs.map(f=>{ const nd=nameDate(f.name,f.week); const ld=nd&&nd.date&&dayKeyForDate(nd.date); const cur=lineage().current===f.name.replace(/\.(json|html?)$/i,'');
       const tracked=['planning','res','cust','fixed','upl','prod','pod','upc'].includes(g), st=tracked?fileStatus(f):'';
       const mt=f.meta||{}, review=plan&&((mt.tags||[]).includes('needs review')||/needs[-_ ]review/i.test(f.name));
       const tag=(tracked?STATUS_FLAG[st]+(st==='new'&&ld&&!delivery?' <span class="flag mv" title="This day is in the planner from another file">day loaded</span>':''):'')+(review?' <span class="flag dup" title="Saved while a more recent plan existed: check it against the other plan">⚠ needs review</span>':'')+(plan?(mt.tags||[]).filter(t=>t!=='needs review').map(t=>` <span class="flag">${esc(t)}</span>`).join(''):'')+(cur?' <span class="flag ad">working on</span>':'');
-      if(print){ const pu=(f.name.match(/_\d\d\.\d\d_([^_.]+)/)||[])[1]||''; const pd=(f.name.match(/\d{4}-\d\d-\d\d/)||[])[0]||ymdOf(f.mod);   /* v0.13.14: a PDF opens on click */
-        return `<button type="button" class="fbrow fbpdf" data-pdf="${esc(f.path)}" title="Open ${esc(f.name)}"><span style="width:18px">📄</span><span class="c-dt small">${esc(dayLbl(pd))}</span><span class="c-usr small">${pu?userTag(pu):'—'}</span><span class="c-dir muted small" title="${esc(f.dir)}">${esc(f.dir)}</span><span class="c-tag"><span class="muted small">PDF</span></span><span class="fn">${esc(f.name)}</span><span class="c-mod muted small">${fmtD(f.mod)}</span>${`<span class="c-sz muted small">${fmtSz(f.size)}</span>`}</button>`; }
+      if(print){ const pu=keptUser(f.name)||(f.name.match(/_\d\d\.\d\d_([^_.]+)/)||[])[1]||'';   /* v0.13.15: a PDF uploaded (MM.DD - Day - Check Sheets - user - HH.MM) shows its user too */ const pd=(f.name.match(/\d{4}-\d\d-\d\d/)||[])[0]||ymdOf(f.mod);   /* v0.13.14: a PDF opens on click */
+        return `<button type="button" class="fbrow fbpdf" data-pdf="${esc(f.path)}" title="Open ${esc(f.name)}"><span style="width:18px">📄</span><span class="c-dt small">${esc(dayLbl(pd))}</span><span class="c-usr small">${pu?userTag(pu):'—'}</span><span class="c-tag"><span class="flag">PDF</span></span><span class="c-mod muted small">${fmtD(f.mod)}</span>${`<span class="c-sz muted small">${fmtSz(f.size)}</span>`}</button>`; }
       const inp=`<input type="${plan?'radio':'checkbox'}" name="fb" value="${esc(f.path)}" ${off(g)?'disabled':''} ${FB.sel.has(f.path)?'checked':''}>`;
       const tagC=`<span class="c-tag">${tag||'<span class="muted small">—</span>'}</span>`, szC=`<span class="c-sz muted small">${fmtSz(f.size)}</span>`;
-      if(master) return `<label class="fbrow ${off(g)?'dis':''}">${inp}<span class="fn" title="${esc(f.path)}">${esc(f.name)} <span class="muted small">${esc(f.dir)}</span></span><span class="c-mod muted small">${fmtD(f.mod)}</span>${tagC}<span class="c-up muted small">${tracked&&st!=='new'?fmtDT(fileLoadedAt(f)):'—'}</span>${szC}</label>`;
-      if(plan) return `<label class="fbrow" title="${esc(f.name)}">${inp}<span class="c-mod small"><b>${mt.at?fmtDT(mt.at):fmtD(f.mod)}</b></span><span class="c-usr small">${esc(mt.by||'—')}</span><span class="c-ver muted small">${mt.ver?'v'+esc(mt.ver):'—'}</span><span class="fn muted small" title="${esc(f.path)}">${esc(f.dir)}</span>${tagC}${szC}</label>`;
+      if(master) return `<label class="fbrow ${off(g)?'dis':''}" title="${esc(f.name)}">${inp}<span class="c-mod muted small">${fmtD(f.mod)}</span>${tagC}<span class="c-up muted small">${tracked&&st!=='new'?fmtDT(fileLoadedAt(f)):'—'}</span>${szC}</label>`;
+      if(plan) return `<label class="fbrow" title="${esc(f.name)}">${inp}<span class="c-mod small"><b>${mt.at?fmtDT(mt.at):fmtD(f.mod)}</b></span><span class="c-usr small">${esc(mt.by||'—')}</span><span class="c-ver muted small">${mt.ver?'v'+esc(mt.ver):'—'}</span>${tagC}${szC}</label>`;
       // the day of the report: planning data = the day it is for; Delivery Control = the day it was uploaded (not a date in its name)
       const dd=delivery ? (nd&&nd.date&&keptUser(f.name)?nd.date:ymdOf(f.mod)) : (nd&&nd.date||'');
-      return `<label class="fbrow ${off(g)?'dis':''}">${inp}<span class="c-dt small">${dd?esc(dayLbl(dd)):'—'}</span><span class="c-usr small">${esc(keptUser(f.name)||'—')}</span><span class="c-dir muted small" title="${esc(f.dir)}">${esc(f.dir)}</span>${tagC}<span class="fn" title="${esc(f.path)}">${esc(f.name)}</span><span class="c-mod muted small">${fmtD(f.mod)}</span>${szC}</label>`; }).join(''); };
+      return `<label class="fbrow ${off(g)?'dis':''}" title="${esc(f.name)}">${inp}<span class="c-dt small">${dd?esc(dayLbl(dd)):'—'}</span><span class="c-usr small">${keptUser(f.name)?userTag(keptUser(f.name)):'—'}</span>${tagC}<span class="c-mod muted small">${fmtD(f.mod)}</span>${szC}</label>`; }).join(''); };
   const hasOther=weekly && FB.files.some(f=>(FB_KINDS[mode]||[]).includes(f.kind) && !f.week);
   const weekChips = (weeks.length||hasOther) ? `<div class="chips">${weeks.map(w=>`<button class="chip ${String(w)===FB.week?'on':''}" data-act="w:${w}">Week ${w}</button>`).join('')}${hasOther?`<button class="chip ${FB.week==='other'?'on':''}" data-act="w:other">Main folder</button>`:''}<button class="chip ${FB.week===''?'on':''}" data-act="w:">All</button></div>` : '';
-  const desc={print:'Check sheets and uplift dockets in CHECK_SHEETS, before and after organise — click a PDF to open it',master:'Customer master and fixed routes in MASTER_DATA',data:'DIPS Plan, Products and Resources in REPORTS/week_XX — tick what to import',delivery:'Uplifts and POD in REPORTS/week_XX — tick what to import (uplifts: the newest report decides what is outstanding)',plan:'Plans and snapshots in PLANS/week_XX'}[mode];
-  openModal(`<div class="mh"><h2>📁 ${esc(FOLDER.name)}${FB.repo==='test'?' › TESTS':''} · Files</h2><div class="muted small">${desc} · newest first · <b>✓ loaded</b> = this exact file is in the planner, <b>⚠ changed</b> = it was changed in the folder after loading</div></div>
+  /* v0.13.15: under the title only the tags a file of this box can carry */
+  const LEG={master:[STATUS_FLAG.loaded,STATUS_FLAG.changed,STATUS_FLAG.new], data:[STATUS_FLAG.loaded,STATUS_FLAG.changed,STATUS_FLAG.new,'<span class="flag mv">day loaded</span>'], delivery:[STATUS_FLAG.loaded,STATUS_FLAG.changed,STATUS_FLAG.new], print:['<span class="flag">PDF</span>'], plan:['<span class="flag ad">working on</span>','<span class="flag dup">⚠ needs review</span>']}[mode]||[];
+  const desc=`<div class="fbleg">${LEG.join('')}</div>`;
+  openModal(`<div class="mh"><h2>📁 Files${FB.repo==='test'?' › TESTS':''}</h2>${desc}</div>
    <div class="mb"><div class="fbmain">${['master','data','delivery','print','plan'].map(m=>`<button class="fbtab ${mode===m?'on':''}" data-act="m:${m}">${FB_TITLE[m]}</button>`).join('')}</div>
     ${can('dev')?`<div class="chips" style="margin-bottom:10px"><span class="muted small" style="align-self:center">Repository (Dev):</span><button class="chip ${FB.repo==='main'?'on':''}" data-act="repo:main">📁 Main</button><button class="chip ${FB.repo==='test'?'on':''}" data-act="repo:test">🧪 TESTS</button>${FB.noTests?'<span class="muted small" style="align-self:center">TESTS does not exist yet — it is created on the first save or upload.</span>':''}</div>`:''}
     ${plan?saveStatusNote():''}
     ${weekChips}
     ${!plan&&can('edit')?`<div class="upadd">${dropBtn('fbDrop','Upload files','',true)}<span class="muted small">Reports, check sheet PDFs or plans: you check the type and date of each file before it is saved.</span></div>`:''}
-    ${print?[['🖨 Delivery',groups.slice(0,2)],['↩ Uplift',groups.slice(2)]].map(([h,gs])=>`<div class="fbsec"><h3>${h}</h3>${gs.map(([g,t])=>`<div><label>${t}</label><div class="mlist fblist" style="max-height:200px">${rows(g)}</div></div>`).join('')}</div>`).join('')
-      :groups.map(([g,t])=>`<div><label>${t}</label><div class="mlist fblist" style="max-height:${off(g)?130:240}px">${rows(g)}</div>${off(g)?'<div class="muted small">Not used yet — blocked: it can\'t be uploaded.</div>':''}</div>`).join('')}</div>
-   <div class="mf">${plan?'':master?'<button class="btn" data-act="dmaster" style="margin-right:auto" title="Compare MASTER_DATA with what is loaded and load what is new or changed">Check master data…</button>':'<button class="btn" data-act="days" style="margin-right:auto">Days in the planner…</button>'}<button class="btn" data-act="refresh">↻ Refresh</button><button class="btn" data-act="close">Cancel</button><button class="btn pri" data-act="import" id="fbOk" ${FB.sel.size&&(plan||can('edit'))?'':'disabled'} title="${plan||can('edit')?'':'View only for your role'}">${plan?'Open plan':'Import selected'}</button></div>`,
+    ${print?[['🖨 Delivery',groups.slice(0,2)],['↩ Uplift',groups.slice(2)]].map(([h,gs])=>`<div class="fbsec"><h3>${h}</h3>${gs.map(([g,t])=>`<div><label>${t}</label>${devPathHtml(fbGroupDir(g))}<div class="mlist fblist" style="max-height:200px">${rows(g)}</div></div>`).join('')}</div>`).join('')
+      :groups.map(([g,t])=>`<div><label>${t}</label>${devPathHtml(fbGroupDir(g))}<div class="mlist fblist" style="max-height:${off(g)?130:240}px">${rows(g)}</div>${off(g)?'<div class="muted small">Not used yet — blocked: it can\'t be uploaded.</div>':''}</div>`).join('')}</div>
+   <div class="mf">${plan?'':master?'<button class="btn" data-act="dmaster" style="margin-right:auto" title="Compare MASTER_DATA with what is loaded and load what is new or changed">Check master data…</button>':'<button class="btn" data-act="days" style="margin-right:auto">Days in the planner…</button>'}${plan&&can('edit')?'<button class="btn" data-act="snew" style="margin-right:auto" title="Start a blank plan: no day open, no changes">＋ New plan</button>':''}<button class="btn" data-act="refresh">↻ Refresh</button>${FB.start?'<button class="btn" data-act="sskip" title="Close and keep what is in the planner">Close</button>':'<button class="btn" data-act="close">Cancel</button>'}<button class="btn pri" data-act="import" id="fbOk" ${FB.sel.size&&(plan||can('edit'))?'':'disabled'} title="${plan||can('edit')?'':'View only for your role'}">${plan?'Open plan':'Import selected'}</button></div>`,
    {onAct:a=>{
      if(a.startsWith('m:')){ const nm=a.slice(2); if(nm==='plan'||FB.mode==='plan') FB.sel.clear(); FB.mode=nm; const ws=fbWeeks(); FB.week=ws.length?String(ws[0]):''; renderFolderBrowser(); return; }   // ticks in Master Data and Planning Data are kept, so both can be imported together
+     if(a==='sskip'){ FB.start=false; return closeModal(); } if(a==='snew') return newBlankPlan();
      if(a.startsWith('repo:')){ FB.repo=a.slice(5)==='test'?'test':'main'; FB.sel.clear(); return openFolderBrowser(FB.mode); }
      if(a.startsWith('w:')){ FB.week=a.slice(2); FB.sel.clear(); renderFolderBrowser(); return; }
      if(a==='refresh') return openFolderBrowser(FB.mode);
@@ -6592,28 +6705,23 @@ async function handlePlanFile(f, opts){
   // the plan's own saved time (inside the file) decides "more recent"; the file date only when the plan has none (a file copied or dropped gets a new date)
   const pAt = plan.savedAt && !isNaN(Date.parse(plan.savedAt)) ? Date.parse(plan.savedAt) : f.lastModified;
   if(!(opts&&opts.noMerge) && !envSw && SAVED && SAVED.mod && pAt>SAVED.mod+1000 && stripExt(f.name)!==SAVED.name && savedDirty()) return conflictWindow(f,plan,true);
-  const inc=planSummary(plan.state,plan.uploads), cur=planSummary(S,UPLOADS);
-  openModal(`<div class="mh"><h2>Open plan</h2><div class="muted small">${esc(f.name)}</div></div>
-   <div class="mb"><div class="note info">Saved by <b>${esc(plan.savedBy||'(no name)')}</b> on <b>${esc(fmtTime(plan.savedAt))}</b>${plan.day?` · viewing ${esc(oldLbl(plan.day))}`:''} · v${esc(plan.version||'?')}${plan.history&&plan.history[0]?`<br>Based on: <b>${esc(plan.history[0])}</b>`:''}</div>
-    ${plan.needsReview||/needs[-_ ]review/i.test(f.name)?'<div class="note warn">⚠ <b>Needs review</b>: this plan was saved while a more recent plan existed. Check it against the other plan.</div>':''}
-    ${envSw?`<div class="note info" id="envSwNote">This plan is in <b>${envName(frepo)}</b>: opening it switches you to that environment (a new plan, not a conflict).</div>`:''}
-    <div><label>This file contains</label>${summaryHtml(inc)}</div>
-    ${cur.total||cur.days.length?`<div class="note warn">Opening it <b>replaces</b> what is in your planner now (${cur.days.length} uploaded day${cur.days.length!==1?'s':''}, ${cur.total} logged change${cur.total!==1?'s':''}). Save your current plan first if you want to keep it.</div>`:''}</div>
-   <div class="mf"><button class="btn" data-act="close">Cancel</button>${cur.total||cur.days.length?'<button class="btn" data-act="savefirst">Save my current plan first</button>':''}<button class="btn pri" data-act="ok">Open this plan</button></div>`,
-   {onAct:a=>{
-     if(a==='savefirst'){ savePlanFile(); return; }
-     if(a!=='ok') return;
+  /* v0.13.15: the plan opens straight away; only unsaved changes in the planner ask first (Save first / Open without saving / Cancel) */
+  const openNow=()=>{
      const lin={label:'Uploaded', current:stripExt(f.name), history:(plan.history||[]).filter(Boolean).slice(0,30)};
-     const pf=plan.state&&plan.state.fixed, lf=load(FIXKEY,null);
-     if(pf && Array.isArray(pf.bays) && (!lf || String(pf.at||'')>String(lf.at||''))) store(FIXKEY,pf);
-     if(plan.customers && Array.isArray(plan.customers.list) && (!MASTER || String(plan.customers.at||'')>String(MASTER.at||''))) store(CUSTKEY,plan.customers);
-     const ok = store(KEY,Object.assign(freshState(),plan.state)) && store(UPKEY,plan.uploads||[]) && store(PREFKEY,Object.assign({},PREFS,{hideSample:!!(plan.prefs&&plan.prefs.hideSample), lineage:lin}));
-     if(!ok){ toast('Browser storage is full — could not open the plan'); return; }
-     store(SAVEDKEY,{pending:true, name:stripExt(f.name), mod:f.lastModified, repo:frepo, info:planInfoOf(plan)}); store(ENVKEY,frepo);   // after the reload the plan that was opened is the saved baseline
-     try{ sessionStorage.setItem('rp.msg',`Opened “${stripExt(f.name)}”${plan.savedBy?' saved by '+plan.savedBy:''}`); }catch(e){}
-     location.reload();
-   }});
-  $('modal').classList.add('wide');
+    const pf=plan.state&&plan.state.fixed, lf=load(FIXKEY,null);
+    if(pf && Array.isArray(pf.bays) && (!lf || String(pf.at||'')>String(lf.at||''))) store(FIXKEY,pf);
+    if(plan.customers && Array.isArray(plan.customers.list) && (!MASTER || String(plan.customers.at||'')>String(MASTER.at||''))) store(CUSTKEY,plan.customers);
+    const ok = store(KEY,Object.assign(freshState(),plan.state)) && store(UPKEY,plan.uploads||[]) && store(PREFKEY,Object.assign({},PREFS,{hideSample:!!(plan.prefs&&plan.prefs.hideSample), lineage:lin}));
+    if(!ok){ toast('Browser storage is full — could not open the plan'); return; }
+    store(SAVEDKEY,{pending:true, name:stripExt(f.name), mod:f.lastModified, repo:frepo, info:planInfoOf(plan)}); store(ENVKEY,frepo);   // after the reload the plan that was opened is the saved baseline
+    try{ sessionStorage.setItem('rp.msg',`Opened “${stripExt(f.name)}”${plan.savedBy?' saved by '+plan.savedBy:''}${envSw?' · you are now in '+envName(frepo):''}${plan.needsReview||/needs[-_ ]review/i.test(f.name)?' · ⚠ needs review: check it against the other plan':''}`); }catch(e){}
+    location.reload();
+  };
+  if(!savedDirty()) return openNow();
+  openModal(`<div class="mh"><h2>Open plan</h2><div class="muted small">${esc(f.name)}</div></div>
+   <div class="mb"><div class="note warn">Your planner has <b>changes that are not saved</b>. Opening “${esc(stripExt(f.name))}” replaces them.</div></div>
+   <div class="mf"><button class="btn" data-act="close">Cancel</button><button class="btn" data-act="savefirst">Save first</button><button class="btn pri" data-act="ok">Open without saving</button></div>`,
+   {onAct:a=>{ if(a==='savefirst'){ savePlanFile(); return; } if(a==='ok') openNow(); }});
 }
 function snapshotInfo(){
   openModal(`<div class="mh"><h2>📸 Plan snapshot</h2></div><div class="mb">
@@ -6651,7 +6759,7 @@ if(!Array.isArray(S.resLayout.cols)) S.resLayout.cols=[];
 if(!S.resLayout.w||typeof S.resLayout.w!=='object') S.resLayout.w={};
 if(!Array.isArray(S.resLayout.order)) S.resLayout.order=[];
 if(!Array.isArray(S.resLayout.hide)) S.resLayout.hide=['area'];
-const RS={day:null, a:null, f:null, edit:null, sessionLogs:new Set(), live:null, wk:'', browse:false};   // a = anchor cell, f = focus cell {r,c}
+const RS={day:null, days:null, a:null, f:null, edit:null, sessionLogs:new Set(), live:null, wk:'', browse:false};   // a = anchor cell, f = focus cell {r,c}
 function resAllCols(){ const all=RES_STD.concat(S.resLayout.cols.map(c=>({k:'x:'+c.key, t:c.name, w:130, custom:c.key}))); const o=S.resLayout.order||[];
   return all.map((c,i)=>({c,i,p:o.indexOf(c.k)})).sort((a,b)=>(a.p<0?1e6+a.i:a.p)-(b.p<0?1e6+b.i:b.p)).map(x=>x.c); }
 function resCols(){ return resAllCols().filter(c=>!S.resLayout.hide.includes(c.k)).map(c=>Object.assign({},c,{w:(S.resLayout.w&&S.resLayout.w[c.k])||c.w})); }
@@ -6719,13 +6827,15 @@ function renderResources(){
   const sum=k=>rows.reduce((s,r)=>s+(toNum(resGet(r,k))||0),0);
   const ids=rows.map(r=>toId(r.id)).filter(Boolean); const dupIds=new Set(ids.filter((x,i)=>ids.indexOf(x)!==i));
   const orphans=d.loads.filter(l=>l.orphan);
+  /* v0.13.15: Multi-days: every day selected has its sheet, one below the other (oldest first); the sheet being edited is the full one, a click on another makes it the one edited */
+  const multi=dsSel('res'), rsOthers={before:'',after:''}; if(multi.length>1) multi.slice().sort((a,b)=>keyDate(a).localeCompare(keyDate(b))).forEach(k=>{ if(k===dk) return; rsOthers[keyDate(k)<d.date?'before':'after']+=resRoSheet(k); });
   el.innerHTML=`<div class="rep rs"><div class="rep-head"><div><div class="muted small">Routes, crews and trucks of a planning day · used by Planning and Printing</div><h1>Resources</h1></div><div class="spacer"></div>
     <button class="btn no-viewer" data-rs="newday" title="Create a new planning day">＋ Day</button>
     <label class="btn upbtn no-viewer" title="Upload a RESOURCES sheet (.xlsx / .csv) into this day">⤒ Upload sheet <span class="muted small">(or drop it here)</span><input type="file" id="rsFile" accept=".xlsx,.xls,.xlsm,.csv" hidden></label>
     <button class="btn" data-rs="export" title="Excel file in the same layout as the RESOURCES files">⤓ Export Excel</button></div>
-    <div class="rs-daybar" id="rsDays">${resDaysHtml(dk)}</div>
-    <div class="kpis"><div class="kpi"><b>${ids.length}</b><span>routes with a shipment number</span></div><div class="kpi"><b>${kg(sum('drops'))}</b><span>drops</span></div><div class="kpi"><b>${kg(sum('kgs'))}</b><span>kg</span></div><div class="kpi"><b>${kg(sum('pallets'))}</b><span>pallets</span></div></div>
-    <div class="card rs-card">
+    <div class="rep-top rs-top"><div class="rs-daybar" id="rsDays">${resDaysHtml(dk)}</div>
+    <div class="kpis"><div class="kpi"><b>${ids.length}</b><span>routes with a shipment number</span></div><div class="kpi"><b>${kg(sum('drops'))}</b><span>drops</span></div><div class="kpi"><b>${kg(sum('kgs'))}</b><span>kg</span></div><div class="kpi"><b>${kg(sum('pallets'))}</b><span>pallets</span></div></div></div>
+    ${rsOthers.before}<div class="card rs-card">${multi.length>1?`<div class="rs-dayh"><b>${esc(d.label)}</b> <span class="flag ad">editing</span></div>`:''}
      <div class="rs-tools no-viewer"><button class="btn sm" data-rs="delrows" title="Delete the selected rows">− Delete rows</button>
       <span class="rs-sep"></span><button class="btn sm" data-rs="cols" title="Show or hide columns">Columns…</button>
       <span class="spacer"></span><span class="muted small">${stored?'Edited in the planner · saved with the plan':'From the loaded files · not edited yet'}</span>${stored?'<button class="btn sm" data-rs="reset" title="Throw away the edits and show the loaded files again">↺ Back to files</button>':''}</div>
@@ -6738,10 +6848,17 @@ function renderResources(){
         return `<td data-r="${ri}" data-c="${ci}" class="${c.ro?'ro':''}${c.num?' n':''}${bad?' bad':''}">${esc(resTxt(v))}</td>`; }).join('')}</tr>`).join('')||`<tr><td colspan="${cols.length+1}" class="empty">No rows. Click ＋ Row or paste from Excel.</td></tr>`}</tbody></table></div>
       <div class="rs-foot no-viewer"><button class="btn sm" data-rs="addrow" title="Add a row below the selected cell">＋ Row</button></div></div>
       <button class="rs-addc no-viewer" data-rs="addcol" title="Add a column of your own">＋<span>Column</span></button></div>
-    </div></div>`;
+    </div>${rsOthers.after}</div>`;
   const nw=$('rsWrap'); if(sc && sameDay){ nw.scrollTop=sc[0]; nw.scrollLeft=sc[1]; } if(hadFocus) nw.focus({preventScroll:true});
   resPaintSel();
 }
+function resRoSheet(k){ const d=dayMap[k]; if(!d) return ''; const rows=resTable(k)||[], cols=resCols(), keep=RS.live; RS.live=resComputeLive(k);
+  const h=`<div class="card rs-card rs-ro" data-rsday="${esc(k)}" title="Click to edit the sheet of ${esc(d.label)}"><div class="rs-tools"><b>${esc(d.label)}</b><span class="spacer"></span><span class="muted small">${S.res[d.date]?'Edited in the planner':'From the loaded files'} · click a cell to edit this sheet</span></div>
+    <div class="rs-wrap"><table class="rs-grid"><colgroup><col style="width:38px">${cols.map(c=>`<col style="width:${c.w}px">`).join('')}</colgroup><thead><tr><th class="rs-corner"></th>${cols.map(c=>`<th><span>${esc(c.t)}</span></th>`).join('')}</tr></thead>
+    <tbody>${rows.map((r,ri)=>`<tr><th class="rs-rn">${ri+1}</th>${cols.map(c=>`<td class="${c.ro?'ro':''}${c.num?' n':''}" data-rsc="${ri}:${cols.indexOf(c)}">${esc(resTxt(resGet(r,c.k)))}</td>`).join('')}</tr>`).join('')||`<tr><td colspan="${cols.length+1}" class="empty">No rows.</td></tr>`}</tbody></table></div></div>`;
+  RS.live=keep; return h; }
+document.addEventListener('click',e=>{ const ro=e.target.closest&&e.target.closest('#tab-res .rs-ro[data-rsday]'); if(!ro) return; const k=ro.dataset.rsday, td=e.target.closest('td[data-rsc]');
+  RS.day=k; RS.a=RS.f=null; renderResources(); if(td){ const [r,c]=td.dataset.rsc.split(':').map(Number); RS.a={r,c}; RS.f={r,c}; resPaintSel(); } $('tab-res').querySelector('.rs-card:not(.rs-ro)')?.scrollIntoView({block:'nearest'}); });
 function resCell(r,c){ return $('rsGrid') && $('rsGrid').querySelector(`td[data-r="${r}"][data-c="${c}"]`); }
 function resRange(){ if(!RS.a||!RS.f) return null; return {r0:Math.min(RS.a.r,RS.f.r), r1:Math.max(RS.a.r,RS.f.r), c0:Math.min(RS.a.c,RS.f.c), c1:Math.max(RS.a.c,RS.f.c)}; }
 function resPaintSel(noScroll){
@@ -7183,7 +7300,7 @@ function jpRenderInputs(){
 function jpRenderFiles(){
   const ul=$('jpFiles'); ul.textContent=''; if(!JS.org) return;
   JS.org.sources.forEach((s,i)=>{ const L={}; s.parsedPages.forEach(p=>{ const k=p.status==='blank'?'Signature-only':(p.status==='review'&&p.layoutId==='generic'?'Not recognised':p.layoutName); L[k]=(L[k]||0)+1; });
-    ul.appendChild(jh('li',null, jh('div',null, jh('div',{class:'name',text:s.name}), jh('div',{class:'meta',text:(s.date?dayLbl(s.date)+'  |  ':'')+s.numPages+' pages  |  '+Object.keys(L).map(k=>k+' '+L[k]).join(', ')}), (s.date&&jpDayKey()&&dayMap[jpDayKey()]&&dayMap[jpDayKey()].date!==s.date)?jh('div',{class:'meta',style:'color:var(--warn)',text:s.auto?'Another day — only its orders deferred in to the selected day are used':'Another day — not used for the selected day'}):null),
+    ul.appendChild(jh('li',null, jh('div',null, jh('div',{class:'name',text:s.name}), jh('div',{class:'meta',text:(s.date?dayLbl(s.date)+'  |  ':'')+(s.by?s.by+'  |  ':'')+s.numPages+' pages  |  '+Object.keys(L).map(k=>k+' '+L[k]).join(', ')}), (s.date&&jpDayKey()&&dayMap[jpDayKey()]&&dayMap[jpDayKey()].date!==s.date)?jh('div',{class:'meta',style:'color:var(--warn)',text:s.auto?'Another day — only its orders deferred in to the selected day are used':'Another day — not used for the selected day'}):null),
       s.auto?jh('span',{class:'flag ad',title:'Loaded by Organise from CHECK_SHEETS › JDE: it holds the check sheets of orders deferred in from that day',text:'auto-loaded'}):null,
       jh('button',{class:'remove',title:'Remove file','aria-label':'Remove '+s.name,text:'×',onclick:()=>{ JS.org.removeFile(i); jpFilesChanged(); }}))); });
 }
@@ -7426,7 +7543,7 @@ async function jpAddFiles(fileList, opt){
       if(h && JS.org.sources.some(x=>x.hash===h)){ skipped.push(`“${f.name}” is already imported`); continue; }
       // v0.13.0: more than one PDF for the same day is fine (only the same file twice is refused)
       if(!f.rpPath){ const r=await keepUpload(f,'jde',iso||''); if(r) toast('Saved in the company folder: '+r.path); }
-      const bytes=new Uint8Array(await f.arrayBuffer()); const src=await JS.org.addFile({name:f.name,bytes},(d,t)=>jpProgress(prog,d/t,'Reading '+f.name+': page '+d+' of '+t)); src.hash=h; src.path=f.rpPath||''; src.date=iso||''; if(opt.auto) src.auto=true; added.push(iso);
+      const bytes=new Uint8Array(await f.arrayBuffer()); const src=await JS.org.addFile({name:f.name,bytes},(d,t)=>jpProgress(prog,d/t,'Reading '+f.name+': page '+d+' of '+t)); src.hash=h; src.path=f.rpPath||''; src.date=iso||''; src.by=keptUser(String(f.rpPath||'').split('/').pop())||(f.rpPath?'':FOLDER.user||'');   /* v0.13.15: who loaded the PDF */ if(opt.auto) src.auto=true; added.push(iso);
     }catch(e){ toast('Could not read “'+f.name+'”: '+(e&&e.message||e)); } }
   if(upl.length){ const sk=await upAddFiles(upl,true); toast(upl.map(f=>'“'+f.name+'”').join(', ')+(upl.length>1?' hold':' holds')+' uplift dockets: imported in the Uplift section, not with the deliveries'+(sk&&sk.length?' ('+sk.join(' · ')+')':'')); }
   if(skipped.length && !opt.auto) toast('Not imported: '+skipped.join(' · '));

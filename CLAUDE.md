@@ -6,7 +6,7 @@
 ## 1. Overview
 - **Purpose:** **Transport HUB** is a single-file HTML app for a transport department, no backend, runs in Chrome/Edge. Planners load daily planning and RESOURCES Excel files, see drops on a map by bay, move/defer/insert/split orders, produce a change report, organise JDE check-sheet PDFs (Printing), plan uplifts, follow POD and daily processes.
 - **Repo:** https://github.com/willangeloo/Transport-Planner (**public**). The app is one file, `Route Planner.html`. The app is called Transport HUB, but the file name, the plan id `app:'route-planner'` and the check-sheet PDF marker `Route Planner Check Sheets` deliberately stay.
-- **Status:** BETA. The version is `APP_VERSION` in the file (v0.13.14 on branch `claude/confident-dijkstra-d6mqsz` when this was written; v0.13.13 = spec 13.13, merged as PRs #29–#38 plus the release PR on 2026-12-14; the README's version line can lag, the file is the truth). After that merge every other branch was deleted: GitHub holds only `main`.
+- **Status:** BETA. The version is `APP_VERSION` in the file (v0.13.15 on branch `claude/intelligent-archimedes-hf0m60` when this was written = spec *13.14 - Review*; v0.13.14 was merged into `main` in PR #40, v0.13.13 = spec 13.13, PRs #29–#38; the README's version line can lag, the file is the truth).
 - **Roles:** Dev (above Master), Master, Manager, User, Viewer, read from the **company file** `MASTER_DATA/<Company name>.json` (an old `users.json` is still read and renamed on the first Master save; `docs/users-config.md`). If the folder has none, the start window says *Company not found* (Change Repo / Check Again / Create new Company).
 
 ## 2. Repository map
@@ -22,7 +22,7 @@
 Run from `tests/`:
 - Test setup: `npm i --no-save leaflet xlsx pdfjs-dist pdf-lib` (the checks run offline against local packages). Delete any local `playwright` afterwards: use the one preinstalled in the container (`export NODE_PATH=/opt/node22/lib/node_modules`), and never run `playwright install`.
 - All checks: `export NODE_PATH=/opt/node22/lib/node_modules && node run.js` (**about 15 min**). Or run `folder.js`, `features.js` and `demo/walkthrough.js` separately. Run long suites in the background.
-- Last known results: all pass (809 checks at v0.13.14, 2026-12-14: folder 19, features 658, walkthrough 132).
+- Last known results: all pass (832 checks at v0.13.15, 2026-12-15: folder 19, features 681, walkthrough 132).
 - `npm run screenshots` regenerates `docs/img` (it also runs the walkthrough). `npm run demo` rebuilds the demo month.
 - To try the app by hand: open `Route Planner.html` in Chrome/Edge and pick `demo/Route_planning` (see `demo/README.md`).
 
@@ -43,7 +43,8 @@ Run from `tests/`:
 
 ## 6. How the user works
 - Specs arrive as Obsidian `.md` files, or as bullets in the message. The expected loop: build → test → regenerate screenshots → update docs and changelog → commit → push → short summary that lists your interpretations and **what was not done**.
-- They prefer answers in the summary over questions up front. When a spec is ambiguous, pick the safe reading, say so, and offer the alternative.
+- **New version spec (`.md` upload): question the user first**, in rounds of short numbered questions (AskUserQuestion, up to 4 per round, one topic per round, quote the spec line, recommended option first), until nothing is open; only then build (asked 2026-12-14, used for 13.14 and 13.14 - Review). If a round comes back unanswered, ask it again: don't take the defaults.
+- Outside new-version specs they prefer answers in the summary over questions up front. When a small request is ambiguous, pick the safe reading, say so, and offer the alternative.
 - They upload real company files (snapshots, workbooks) for diagnosis. Use them **only in the scratchpad, never commit them** (the repo is public). A real snapshot once revealed a real bug (uplifts listed twice), so read them for clues.
 - "Just plan now" means a plan only; "develop what is possible" on the test branch means build it.
 - Short asks are common: "merge the PR" → merge it with `gh api`; "open a PR into main" → open it and stop; "give a brief summary of what was done on v0.13.0x so I can manual test" → a short list of what to click and what to expect, not the changelog.
@@ -106,13 +107,23 @@ Run from `tests/`:
   - **Day box** (`dayBarHtml(sc)`, state `DS`, `dsPick(sc,keys)`, `dsSel(sc)`): shared selection; `upl` and `rep` can be multi (`UC.days`, `R.days` — `R.days=null` = all days, use `rOk(k)` in Summary filters), `plan`/`res`/`print` show the most recent day. The old `#pDay`, `#rDay`, `#jpDay` selects stay (sr-only).
   - **Summary tables** use the Excel-like headings through `xtbl()` (values = cell text, `data-s` for dates/numbers; Day columns use the mini calendar). XF ids `rep-<table>-<new|saved>`.
 
+- **v0.13.15** (spec *13.14 - Review*, details in `docs/CHANGELOG.md`):
+  - **Start:** `validateUser` enters straight when every check is a green ✓ (no ⚠); `openStartWindow()` now opens Files › Saved Plans (`openFolderBrowser('plan',{start:true})`, `FB.start`): footer **＋ New plan** (`data-act=snew` → `newBlankPlan()`: fresh state, keeps fixed routes, clears lineage and `SAVEDKEY`, reload) and **Close** (`data-act=sskip`). `handlePlanFile` opens at once (`openNow`) unless `savedDirty()`.
+  - **Day box:** `DS.multi` (one shared switch, `[data-dbmulti]`), `DS_MULTI=['upl','rep','res']`, `dsMulti(sc)`, `weekPick(wk)` (Multi off: last DIPS day, else last day with orders), `[data-dbtoday]`; `DS.top` moves only with the arrows / Today. `RS.days` = Resources' days; other sheets are read-only `resRoSheet(k)` (click = edit that one). Summary: `R.none` = a date with no plan selected (first open = today, `R.seen`); `rOk` / `rAll` honour it.
+  - **Colours:** only tile colours: `snapHex(c)` (Lab distance; a colour stays a colour, a grey a grey), `snapList` for `PALETTE`; `greyColors()` row under the honeycomb; `inkOn(c)` text on a colour; `userIco(c)` (SVG: an emoji can't take a colour).
+  - **Company file:** new optional key `masterFiles` (`UCFG.mfiles`, `{cust,fixed,upc}` → file name in MASTER_DATA): `fileKind` returns that type for that name and null for other files of the type (`fileKindMd` / `fileKindRep` hold the name rules). Set by `pickMasterFile(k)`.
+  - **Files window:** no Repo path / File name columns (name in the row `title`); `devPath()` / `devPathHtml()` (a **📂 path** button, `data-devpath`, copies the path: `copyText()`) / `fbGroupDir()` for Dev. Dashboard ids come from `dashNewId(l)` (unique; repeated ids are fixed on read). **Days in the planner:** `DW.open` weeks, `dayLoads(date)`.
+  - SOP is no longer automatic (`dashList()` = `dashOwn()` only). Screen titles are hidden by CSS on screen (kept for print). Summary cells can carry `data-f` (the funnel value; Logged = user).
+
 ## 10. Test pitfalls
 - The app is wrapped in an IIFE: nothing is global except `__rpUpl`, `__rpRepo`, `__rpPrint`, `__rpMaps`, `__rpGate`.
 - `tests/lib/harness.js` `enter()` fixes the page clock to **2026-11-12 09:00** after login (the checks assume that week). A test that needs another "today" calls `page.clock.setFixedTime` itself.
 - A sticky header can intercept clicks: use `$eval(..., e=>e.click())`.
 - A drop's first child in `.nm` is read by the tests: don't add buttons there (the products toggle lives in `.acts`).
-- v0.13.14: Options starts folded: call `optOpen(page)` (harness) after opening it. `lineTxt(page)` reads the working-file line (it is in the company balloon); `openPlans(page)` opens Files › Saved Plans.
+- v0.13.14: Options starts folded: call `optOpen(page)` (harness) after opening it (v0.13.15: it also opens the user-group sub-sections, `usersOpen`).
+- v0.13.15 harness: `openSelPlan(page)` clicks Open plan, confirms if asked and waits for the reload (returns the *Opened …* toast); `allDays(page, box)` turns Multi-days on and clicks All. `enter()` closes the start Files window through its `sskip` button (`{keepStart:true}` stops there). The first Summary of a session shows today (2026-11-12 in the tests: no plan). `lineTxt(page)` reads the working-file line (it is in the company balloon); `openPlans(page)` opens Files › Saved Plans.
 - **Never run `features.js` alone against `demo/Route_planning`**: that is the month demo and has no `week_46`. `run.js` builds the small fixture with `tests/demo/make-demo.js`.
+- v0.13.15: **Multi-days is one switch shared by Uplift, Resources and Summary.** After `allDays()` a later day click *adds or removes* that day: turn Multi-days off first (`[data-dbmulti]`) when a check needs one day.
 - **A timed-out step leaves the browser open, so `run.js` hangs forever.** Watch the log for `TimeoutError`, then `pkill -f tests/features.js; pkill -f chrom`. Lists re-render after each tick, so re-query between clicks.
 - A "completed" notice for a `nohup … &` command only means the launcher exited, not that the tests finished.
 - Occasional timing flakes ("Reset at start", "New route"): re-run before assuming a bug. A failing step hangs until the 30 s timeout.

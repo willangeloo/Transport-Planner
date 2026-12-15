@@ -44,8 +44,16 @@ async function enter(p, name, opts){ const keep=!!(opts&&opts.keepStart);
   return okIn;
 }
 // v0.13.14: Options opens with every section folded; the tests unfold them all (one click at a time: each click redraws the page)
-async function optOpen(p){ for(let i=0;i<60;i++){ const n=await p.evaluate(()=>{ const e=[...document.querySelectorAll('#tab-options [data-optfold]')].find(x=>(x.querySelector('.optcar')||{}).textContent==='›'); if(e) e.click(); return !!e; }); if(!n) break; } }
+async function optOpen(p){ for(let i=0;i<60;i++){ const n=await p.evaluate(()=>{ const e=[...document.querySelectorAll('#tab-options [data-optfold]')].find(x=>(x.querySelector('.optcar')||{}).textContent==='›'); if(e) e.click(); return !!e; }); if(!n) break; } await usersOpen(p); }
 // v0.13.14: the working-file line moved into the company balloon; the Open plan button left the header (Files › Saved Plans)
 async function lineTxt(p){ const open=await p.evaluate(()=>!document.getElementById('repPanel').hidden); if(!open) await p.$eval('#coName',e=>e.click()); const t=await p.textContent('#lineage'); if(!open) await p.$eval('#coName',e=>e.click()); return t; }
+// v0.13.15: a plan opens straight away (only unsaved changes ask first): click Open plan, confirm if asked, wait for the reload; returns the toast that says what was opened
+async function openSelPlan(p){ let t='';
+  await Promise.all([p.waitForEvent('load',{timeout:15000}).catch(()=>null),(async()=>{ await p.click('#fbOk'); await p.waitForTimeout(700); if(await p.isVisible('#modal [data-act=ok]').catch(()=>false)) await p.click('#modal [data-act=ok]').catch(()=>{}); })()]);
+  await p.waitForFunction(()=>/Opened/.test((document.getElementById('toast')||{}).textContent||''),null,{timeout:12000}).then(async()=>{ t=await p.textContent('#toast'); }).catch(()=>{}); return t; }
+// v0.13.15: All needs Multi-days on (the switch is shared by Uplift, Resources and Summary)
+async function allDays(p, box){ box=box||'#dbRep'; await p.waitForSelector(box+' [data-dbmulti]'); if(!(await p.$eval(box+' [data-dbmulti]',e=>e.classList.contains('on')))) await p.click(box+' [data-dbmulti]'); await p.click(box+' [data-dball]'); }
+// v0.13.15: Options › Users configuration has one sub-section per group: open them all
+async function usersOpen(p){ for(let i=0;i<8;i++){ const n=await p.evaluate(()=>{ const e=[...document.querySelectorAll('#tab-options [data-act^="ug:"]')].find(x=>x.getAttribute('aria-expanded')!=='true'); if(e) e.click(); return !!e; }); if(!n) break; await p.waitForTimeout(50); } }
 async function openPlans(p){ await p.$eval('#reportsBtn',e=>e.click()); await p.waitForSelector('#modal [data-act="m:plan"]'); await p.$eval('#modal [data-act="m:plan"]',e=>e.click()); await p.waitForSelector('#modal .fbtab.on[data-act="m:plan"]'); }
-module.exports={libs, readTree, MOCK, demoContext, enter, optOpen, lineTxt, openPlans};
+module.exports={openSelPlan, allDays, usersOpen, libs, readTree, MOCK, demoContext, enter, optOpen, lineTxt, openPlans};

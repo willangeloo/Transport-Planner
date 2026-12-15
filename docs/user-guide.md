@@ -53,70 +53,16 @@ The planner is **locked** when it opens. Nothing can be used, viewed or changed 
    2. **Path:** your folder is set in the users file, and the linked folder is your folder.
    3. **Files:** `MASTER_DATA` and `REPORTS` are there, plus the customer master and fixed routes.
 5. **The result:**
-   - **✅ Ready:** click **Continue** to open the planner, or **← Go back**.
+   - **All green ✓:** no window: the planner opens on **Files › Saved Plans** (step 6).
+   - **A ⚠ warning** (e.g. the first time on this laptop, no PLANS folder yet): the window shows the checks; click **Continue**, or **← Go back**.
    - **⛔ Check failed:** the planner stays locked.
      - **Someone else's laptop, or no folder set for you:** there's only **← Go back**. A Master or Manager has to fix it (see below).
      - **Wrong folder linked:** **Continue — choose the folder** lets you pick the right one.
-6. **Start window: What are you planning?** After **Continue**, this is the first window (the customer master and fixed routes are read from `MASTER_DATA` first; if the folder has a changed version, the app shows what changed and asks before loading). **← Go back** returns to the choice of user.
-   - **📂 Load a saved plan:** the window of saved plans (`PLANS › week_XX`) opens, then the plan.
-   - **🗓 New Plan:** opens the **reports loaded** window (step 7). When you continue, the planner opens on **Home** with **no planning day open**: click the day you want to plan.
-   - **Skip — start empty** goes straight to the planner (the **Home** page). Viewers can only load a plan.
-7. **Master data & reports window** (New Plan). **← Go back** returns to step 6.
-   - **Left, Master data:** the customer master and fixed routes found in `MASTER_DATA`.
-   - **Right, Reports:** the DIPS Plan, RES, Products and Uplifts files of the newest week in `REPORTS`.
-   - Every file has the same tag as in **Load day**: **✓ loaded** (this exact file is in the planner), **⚠ the folder has a different version**, or **not loaded**. A line under Master data says whether the planner has the version found in the folder.
-   - **Load master data** loads what is new or changed; **📁 Load reports…** opens Load day; **Continue — choose the day in Home** goes to the planner.
-   - Open it again any time from **📁 Reports › Master Data › Check master data…**.
-
-![Start window](img/04-start-window.png)
-
-**Company name.** It's read from `users.json` (`company`); if the file has none, it comes from the file's name (`users_Acme.json` → **Acme**). It's shown top left next to the version, as the heading of the start windows and in 👤 → **Manage users…** (a Master can change it there).
-
-| Master data & reports | A master data file changed in the folder |
-|---|---|
-| ![Master data window](img/05-data-window.png) | ![Changed master data](img/07-data-window-changed.png) |
-
-| Link the folder | Who is planning? | Checks |
-|---|---|---|
-| ![Link the company folder](img/01-start-link-folder.png) | ![Users](img/02-start-users.png) | ![Checks](img/03-start-folder-check.png) |
-
-| A registered laptop shows only its owner | Your user on another laptop | No folder set: blocked |
-|---|---|---|
-| ![Laptop registered](img/46-laptop-registered.png) | ![Other laptop](img/47-other-laptop.png) | ![No folder](img/43-folder-check-failed.png) |
-
-**The header.** Left to right: the tabs (Planning, Resources, Change report, Printing, Options), **📊 Delivery Shortages**, then **👤 your name** (click it for **Switch user** and **My folder…**), **💾 Save**, **📁 Reports**, **⤒ Open plan** and **↺ Reset**. Under **Resources** there is a sub heading with **Resources sheet** and **Customers**.
-
-**The heading fits any screen.** When the window is narrow the heading wraps onto more lines (the tabs first, then the buttons) so every option stays visible; nothing is cut off or hidden. On small screens the button names shrink to their icons (hover for the name).
-
-**📘 SOP** (next to Delivery Shortages, same style): shows **Transport-SOP.html**, the standard operating procedures page, inside the planner. The file lives in the **company folder** (or in `MASTER_DATA`); **↻ Reload** reads it again and **Open in a new window** opens it on its own. If the file isn't there yet the tab says where to put it.
-
-**Saved or not (the small icon beside 💾 Save).** Three colours: **🟢 green** = you are working on the last plan and there is nothing to save; **🟡 yellow** = the last plan, with changes that are not saved yet; **🔴 red** = another plan, **more recent** than the one you are working on, is in the repository. The planner compares the work with the plan that was loaded or last saved, so a change that you undo later turns the icon green again. **Clicking a lamp** uses the buttons of the heading: **green** refreshes the repository at once (the other lamps turn on if needed), **yellow** = **💾 Save**, **red** = **⤒ Open plan**, **red + yellow** = a window with the three ways (keep working, load the most recent plan, save as *needs review*) and **Open another plan…**. **Every 5 minutes** the planner looks at the repository again (while the tab is open and visible) and, if a more recent plan was saved by someone else, turns the icon red and says which plan; while it looks, a small **Refreshing the repository…** window shows at the bottom right. The window of saved plans (**⤒ Open plan**) shows the same status at the top. The check is light: it lists the file dates of the PLANS folders (the latest weeks) and does not read or open any plan, so it does not slow the planner down.
-
-**Dates.** Every date is shown as **DD.MM - Ddd** (e.g. `12.11 - Thu`), with the time after it when there is one (`12.11 - Thu 16:35`). Lists sorted by a date follow the day order (`30.11` before `01.12`). Every **date filter** opens a **mini calendar**: days with data are in bold, ‹ › change the month, click a day to pick it. The day buttons of Planning, Uplift, Resources, Printing and Summary are not filters and stay as they are.
-
-**✕ Clear filters.** Every search box (customers map, planning map, change report and its sections, uplift summary, printing and reprint) has a small **✕** beside it: it clears the search **and every filter of that page** (e.g. in Customers: the days, area, bay and *missing location*).
-
-**📁 Files** (called *Reports* before v0.13.14) opens the files of the company folder in a **wide window** that keeps its size whichever group is chosen, with five groups on top:
-- **Master Data:** Customer Master and Fixed Routes (**Check master data…** compares them with what is loaded).
-- **Planning Data:** by week; DIPS Plan, Resources, Products.
-- **Delivery Control:** by week; Uplifts and POD. POD is shown but blocked (not used yet), so it can't be uploaded.
-- **Printing:** by week; **Delivery** and **Uplift**, each split **Before organise** (check sheets in `CHECK_SHEETS/JDE`, uplift dockets in `CHECK_SHEETS/UPLIFTS`) and **After organise** (`CHECK_SHEETS/Organised`, `CHECK_SHEETS/UPLIFTS/Organised`). Click a PDF to open it.
-- **Saved Plans:** by week; Saved Plans and Snapshots.
-Files can also be **dropped on the 📁 Files button**: Upload Checking opens, as for a drop anywhere else.
-The **week buttons** run left to right from the highest week to the lowest.
-A **drop area** at the top of the window (not in Saved Plans) takes reports from your computer: drop the files on it, or click it to choose them. They are recognised, saved in `REPORTS › week_XX` and imported, the same as **⤒ Upload from this computer**.
-Each file has its own line with the columns **File name**, **Date modified**, **Tag** (**✓ loaded**, **⚠ changed since loaded** or **not loaded**), **Uploaded** (when the planner loaded it) and **Size**. Ticks are kept when you switch group (not to Saved Plans), so planning and uplift files can be imported together.
-
-**Folders and laptops are managed only from inside the planner**: 👤 → **My folder…** for your own, **Options › Users** (Master only) for everyone's. Changes are saved into `MASTER_DATA/users.json`.
-
-| | Master | Manager | User / Viewer |
-|---|---|---|---|
-| **Set a folder** | anyone | their own, Users and Viewers | their own |
-| **Unregister a laptop** (e.g. a replacement laptop) | anyone else | Users and Viewers | — |
-
-![A Master sets a folder](img/45-master-sets-folder.png)
-
-> A browser can't read a folder's full path or the Windows user. That's why the laptop registration is what ties a laptop to a person. Use **one browser** (Chrome or Edge) on your laptop: a different browser counts as a different computer.
+6. **Files › Saved Plans** opens (since v0.13.15; the customer master and fixed routes are read from `MASTER_DATA` first; if the folder has a changed version, the app shows what changed and asks before loading).
+   - **Open a plan:** click it and **Open plan**. It opens straight away; only if your planner has changes not saved yet it asks *Save first / Open without saving / Cancel*.
+   - **＋ New plan:** a blank plan: no day open, no changes. Choose the day in the day box (a grey day asks to open it) or upload the reports.
+   - **Close** goes to the planner with what is already in it. Viewers can only open a plan.
+   - The master data window (**Files › Master Data › Check master data…**) is still there when you want it.
 
 ## 2. Load reports (a planning day)
 
@@ -605,4 +551,28 @@ The **version button** shows the version, the user and the company. The **user b
 - With several days, **Uplift › Planned days** lists the uplifts of every day with a **Day** column, and the **Summary** shows the changes of those days.
 
 **Summary headings** work like POD and Uplift: click a heading to sort (▲ / ▼), click the funnel to tick the values to keep. The **Day** columns open the small calendar. The page **✕** clears them.
+
+## 25. v0.13.15: review of v0.13.14
+
+**Start.** No check window when everything is green; the Files window opens on Saved Plans with **＋ New plan** (see §1). Opening a plan has no summary window any more.
+
+**Day box** (same size on every screen):
+- **Today** selects today, one day, and shows its week (no plan yet: it asks to open one). **All** selects every day of the plan file (only with Multi-days on).
+- **Multi-days** is a switch: only clicking it turns it on or off. On: a day or a week number adds or takes out its days; unselecting the only week selected goes back to today (Summary with no plan today: empty). Off: a week number selects the last day of that week with a DIPS plan (else with orders). Turning it off keeps the most recent day. Uplift, Resources and Summary can use it; Planning and Printing always show one day.
+- The two weeks shown move only with **↑ / ↓** (and Today).
+- **Resources with several days:** one sheet per day, oldest first; the full sheet is the one you edit; click a cell of another sheet to edit it.
+
+**Screens.** No titles or comments on top (the tab says where you are). Resources shows its totals beside the day box. In Planning the totals and the *Show on map* bays use the space beside the day box, with no line about the file loaded under it (that is in the company balloon); the the **search box** is in the *Routes & orders* heading, between *New route / New order* and *Move · Defer · Split · Merge · Expand all · Collapse all*.
+
+**Summary.** The first time after the HUB opens it shows **today** (empty if today has no plan); later it keeps your choice. The **Logged** funnel lists the users.
+
+**Files window.** Title *Files*; under it the tags a file of that box can have; no Repo path or File name columns (hover a row for the name). **Days in the planner…** has one section per week; each day lists the last report of each type loaded for it. **Dev** users have a small **📂 path** button on each box (and on each section of the company balloon): click it to copy the folder path, then paste it in the Explorer address bar.
+
+**Options.**
+- **Users configuration:** one section per group; click it to open.
+- **Dashboards:** *⚠ not saved yet* shows until you click **Save dashboards**: only then other users get them. **SOP** shows only when added here as an HTML file (*Transport-SOP.html*).
+- **Files uploaded › Master files:** **📂 Change file…** (Master, Dev) picks the file of `MASTER_DATA` used as that type, whatever its name; a file from elsewhere is copied into `MASTER_DATA`. A file that does not fit the type is refused with a warning (nothing changes). Lists are sorted by week, then file.
+- **Customize:** a grey scale row under the honeycomb; the colour of the group or bay chosen is ringed.
+
+**Colours.** The user list at the start shows the group colour as border and text; tags have it as background (black or white text); the user button has it on its icon.
 

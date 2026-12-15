@@ -1,6 +1,6 @@
 // Shared-folder check: a fake "Planning app" folder laid out as in File_Arch (MASTER_DATA, REPORTS/week_XX, PLANS/week_XX).
 // The File System Access API is mocked in the page; all spreadsheets are made-up data.
-const {chromium}=require('playwright'); const XLSX=require('xlsx'); const path=require('path'); const {openPlans}=require('./lib/harness');
+const {chromium}=require('playwright'); const XLSX=require('xlsx'); const path=require('path'); const {openPlans, openSelPlan}=require('./lib/harness');
 const APP=path.resolve(process.argv[2]||path.join(__dirname,'..','Route Planner.html'));
 const libs={'leaflet.js':require.resolve('leaflet/dist/leaflet.js'),'leaflet.css':require.resolve('leaflet/dist/leaflet.css'),'xlsx.full.min.js':require.resolve('xlsx/dist/xlsx.full.min.js'),
   'pdf.min.js':require.resolve('pdfjs-dist/build/pdf.min.js'),'pdf.worker.min.js':require.resolve('pdfjs-dist/build/pdf.worker.min.js'),'pdf-lib.min.js':require.resolve('pdf-lib/dist/pdf-lib.min.js')};
@@ -54,11 +54,11 @@ const ok=(c,m)=>{ console.log((c?'PASS ':'FAIL ')+m); if(!c) process.exitCode=1;
   await p.evaluate(()=>document.getElementById('uploadBtn').click()); await p.waitForSelector('input[name=fb]');
   let m=await p.textContent('#modal');
   ok(/Week 45[\s\S]*Week 44/.test(m),'week chips, newest week first');
-  ok(m.includes('DIPS_Plan_Tue.xlsx') && m.includes('REPORTS/week_45') && !m.includes('DIPS_Plan_Thu.xlsx'),'Week 45 shows REPORTS/week_45 files only');
+  { const vs=await p.$$eval('#modal input[name=fb]',x=>x.map(e=>e.value)); ok(vs.includes('REPORTS/week_45/DIPS_Plan_Tue.xlsx') && vs.every(v=>/^REPORTS\/week_45\//.test(v)),'Week 45 shows REPORTS/week_45 files only (file name in the tooltip, v0.13.15)'); }
   ok(m.includes('03.11 - Tue') && m.includes('04.11 - Wed'),'dates worked out from week folder + weekday (03.11 - Tue, 04.11 - Wed)');
   ok(!m.includes('DIPS_Plan_Mon') && !m.includes('Manifest') && !m.includes('Notes.xlsx') && !m.includes('BETA v0.9.0'),'only files in their folders are listed (no _ARCHIVE, manifest, unknown names or main-folder files)');
   ok(!(await p.isDisabled('input[value="REPORTS/week_45/PROD_Tue.xlsx"]')),'Products can be selected (v0.12.0)');
-  await p.click('[data-act="m:master"]'); { const mm=await p.textContent('#modal'); ok(mm.includes('MASTER_DEL_DETAILS.xlsx') && mm.includes('MASTER_DATA'),'MASTER_DATA listed (Reports › Master Data)'); await p.check('input[value="MASTER_DATA/MASTER_DEL_DETAILS.xlsx"]'); await p.click('[data-act="m:data"]'); }
+  await p.click('[data-act="m:master"]'); { const mm=await p.textContent('#modal'); ok(!!(await p.$('#modal input[value="MASTER_DATA/MASTER_DEL_DETAILS.xlsx"]')) && /Customer Master/.test(mm),'MASTER_DATA listed (Files › Master Data)'); await p.check('input[value="MASTER_DATA/MASTER_DEL_DETAILS.xlsx"]'); await p.click('[data-act="m:data"]'); }
   for(const v of ['REPORTS/week_45/DIPS_Plan_Tue.xlsx','REPORTS/week_45/RES_Tue.xlsx','REPORTS/week_45/RES_Wed.xlsx']) await p.check(`input[value="${v}"]`);
   await p.click('#fbOk'); await p.waitForSelector('[data-act=add]');
   m=await p.textContent('#modal');
@@ -68,11 +68,11 @@ const ok=(c,m)=>{ console.log((c?'PASS ':'FAIL ')+m); if(!c) process.exitCode=1;
   const days=await p.textContent('#pDay'); ok(days.includes('03.11 - Tue') && days.includes('04.11 - Wed'),'both days in the planner: '+days.replace(/\s+/g,' ').trim());
   ok((await p.textContent('#cBay')).includes('All bays (2)'),'customer master loaded from MASTER_DATA');
   await p.evaluate(()=>document.getElementById('uploadBtn').click()); await p.waitForSelector('input[name=fb]');
-  ok(/DIPS_Plan_Tue\.xlsx[^✓⚠]{0,120}✓ loaded/.test(await p.textContent('#modal')) && /DIPS_Plan_Thu\.xlsx/.test(await p.textContent('#modal'))===false,'loaded files are tagged “✓ loaded”');
+  { const rs=await p.$$eval('#modal .fbrow[title]',x=>x.map(e=>e.title+' '+e.textContent)); ok(rs.some(t=>/DIPS_Plan_Tue\.xlsx.*✓ loaded/.test(t)) && !rs.some(t=>/DIPS_Plan_Thu\.xlsx/.test(t)),'loaded files are tagged “✓ loaded”'); }
   await p.click('#modal [data-act=close]');
   // week 44
   await p.evaluate(()=>document.getElementById('uploadBtn').click()); await p.waitForSelector('[data-act="w:44"]'); await p.click('[data-act="w:44"]');
-  m=await p.textContent('#modal'); ok(m.includes('DIPS_Plan_Thu.xlsx') && m.includes('29.10 - Thu') && !m.includes('DIPS_Plan_Tue'),'Week 44 chip shows week_44 files (29.10 - Thu)');
+  m=await p.textContent('#modal'); { const vs=await p.$$eval('#modal input[name=fb]',x=>x.map(e=>e.value)); ok(vs.includes('REPORTS/week_44/DIPS_Plan_Thu.xlsx') && m.includes('29.10 - Thu') && !vs.some(v=>/DIPS_Plan_Tue/.test(v)),'Week 44 chip shows week_44 files (29.10 - Thu)'); }
   await p.click('#modal [data-act=close]');
   // save into PLANS/week_45
   await p.selectOption('#pDay',{label:/03\.11 - Tue/}).catch(()=>{});
@@ -84,9 +84,8 @@ const ok=(c,m)=>{ console.log((c?'PASS ':'FAIL ')+m); if(!c) process.exitCode=1;
   await p.click('#modal [data-act=close]').catch(()=>{});
   // open plan from the folder
   await openPlans(p); await p.waitForSelector('input[name=fb]'); m=await p.textContent('#modal');
-  ok(!!(await p.$(`input[value="PLANS/Week_45/${mine}"]`)) && !!(await p.$('input[value="PLANS/Week_45/v0.9.0 - 2026-11-05 10.40.json"]')) && m.includes('PLANS/Week_45') && m.includes('Tester'),'Saved plans lists PLANS/Week_45 (with the user who saved it)');
-  await p.check(`input[value="PLANS/Week_45/${mine}"]`); await p.click('#fbOk'); await p.waitForSelector('[data-act=ok]');
-  ok((await p.textContent('#modal')).includes('Saved by'),'plan opens from the folder');
+  ok(!!(await p.$(`input[value="PLANS/Week_45/${mine}"]`)) && !!(await p.$('input[value="PLANS/Week_45/v0.9.0 - 2026-11-05 10.40.json"]')) && m.includes('Tester'),'Saved plans lists PLANS/Week_45 (with the user who saved it)');
+  await p.check(`input[value="PLANS/Week_45/${mine}"]`); { const t=await openSelPlan(p); ok(/Opened/.test(t) && /Tester/.test(t),'plan opens from the folder, straight away (v0.13.15): '+t); }
   ok(errs.length===0,'no page errors'+(errs.length?': '+errs.join(' | '):''));
   await b.close();
 })();
