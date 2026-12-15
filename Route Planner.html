@@ -236,7 +236,7 @@ input[type=search]{border:1px solid var(--line);border-radius:6px;padding:7px 9p
 .modal .mb.rep .card h2{position:sticky;top:0;background:#fff;z-index:1}
 .fbhead{position:sticky;top:0;background:var(--card,#fff);font-size:11px!important;text-transform:uppercase;letter-spacing:.04em;color:var(--muted);font-weight:600!important;cursor:default!important;z-index:1}
 .fbrow .c-dt{width:78px;flex:none}.fbrow .c-usr{width:90px;flex:none;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.fbrow .c-ver{width:80px;flex:none}.fbrow .c-dir{width:150px;flex:none;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.fbrow .c-mod{width:110px;flex:none}.ugbtn{border:0;background:none;font:inherit;font-weight:700;color:var(--ink);cursor:pointer;padding:2px 0;display:flex;gap:6px;align-items:center}.ughead td{background:var(--hover,#f4f6f8)}.fbwin .fbrow .c-tag{flex:1;width:auto;min-width:0}.fbleg{display:flex;flex-wrap:wrap;gap:6px;align-items:center}.devpath{font-family:ui-monospace,Consolas,monospace;font-size:11px;color:var(--muted);user-select:all;word-break:break-all}.fbrow .c-tag{width:200px;flex:none}.fbrow .c-up{width:110px;flex:none}.fbrow .c-sz{width:70px;flex:none;text-align:right}
+.fbrow .c-mod{width:110px;flex:none}.ugbtn{border:0;background:none;font:inherit;font-weight:700;color:var(--ink);cursor:pointer;padding:2px 0;display:flex;gap:6px;align-items:center}.ughead td{background:var(--hover,#f4f6f8)}.fbwin .fbrow .c-tag{flex:1;width:auto;min-width:0}.fbleg{display:flex;flex-wrap:wrap;gap:6px;align-items:center}.devpath{display:inline-flex;align-items:center;gap:3px;font-family:inherit;font-size:11px;font-weight:600;line-height:1.2;color:var(--muted);background:none;border:1px solid var(--line,#d0d5dc);border-radius:10px;padding:1px 7px;margin:2px 0;cursor:pointer;vertical-align:middle}.devpath:hover{color:var(--ink);border-color:var(--muted)}.fbrow .c-tag{width:200px;flex:none}.fbrow .c-up{width:110px;flex:none}.fbrow .c-sz{width:70px;flex:none;text-align:right}
 @media (max-width:900px){ .fbrow .c-tag{width:120px} .fbrow .c-up{display:none} }
 .modal.xwide{width:min(1100px,100%)}
 .uatbl td{padding:4px 6px} .uatbl select{min-width:105px} .uatbl input[data-ua^=name]{width:130px} .uatbl input[data-ua^=path]{min-width:330px}
@@ -6201,7 +6201,12 @@ const FB_GROUPS={
   plan:[['plan','📄 Saved Plans (.json) — to keep working'],['snap','📸 Snapshots (.html) — read-only copies']]};
 /* v0.13.15: Dev users see the full path of each box (the user's folder from the company file + the folder of the box); display only */
 function devPath(rel){ const base=String((cfgUser(FOLDER.user)||{}).path||'').replace(/[\\/]+$/,''); const sep=/\\/.test(base)||!base?'\\':'/'; const r=String(rel||'').split('/').filter(Boolean).join(sep); return (base||FOLDER.name||'')+(r?sep+r:''); }
-const devPathHtml = rel => can('dev')&&rel!=null ? `<div class="devpath" title="Folder of this box (Dev)">📂 ${esc(devPath(rel))}</div>` : '';
+/* v0.13.15: Dev: a small "path" button copies the folder path to the clipboard */
+const devPathHtml = rel => can('dev')&&rel!=null ? `<button type="button" class="devpath" data-devpath="${esc(devPath(rel))}" title="Copy the folder path: ${esc(devPath(rel))}">📂 path</button>` : '';
+async function copyText(t){ try{ if(navigator.clipboard&&navigator.clipboard.writeText){ await navigator.clipboard.writeText(t); return true; } }catch(e){}
+  try{ const a=document.createElement('textarea'); a.value=t; a.style.cssText='position:fixed;left:-9999px'; document.body.appendChild(a); a.select(); const ok=document.execCommand('copy'); a.remove(); return ok; }catch(e){ return false; } }
+document.addEventListener('click',async e=>{ const b=e.target.closest('[data-devpath]'); if(!b) return; e.preventDefault(); e.stopPropagation(); const t=b.dataset.devpath;
+  if(await copyText(t)) toast('Path copied: '+t); else manualAlert('Could not copy the path','Copy it by hand:<div class="mono" style="user-select:all;margin-top:6px">'+esc(t)+'</div>'); },true);
 function fbGroupDir(g){ const fs=FB.files.filter(f=>f.kind===g && (!FB.week || FB.mode==='master' || (FB.week==='other'?!f.week:f.week===+FB.week))); const pre=FB.repo==='test'?TESTS_DIR+'/':'';
   if(fs.length){ const ds=[...new Set(fs.map(f=>f.dir))]; return ds.length===1?ds[0]:ds[0].split('/').slice(0,-1).join('/')||ds[0]; }
   const wk=FB.week&&FB.week!=='other'?'/week_'+FB.week:'';
