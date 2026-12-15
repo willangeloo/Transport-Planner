@@ -558,11 +558,11 @@ The **version button** shows the version, the user and the company. The **user b
 
 **Day box** (same size on every screen):
 - **Today** selects today, one day, and shows its week (no plan yet: it asks to open one). **All** selects every day of the plan file (only with Multi-days on).
-- **Multi-days** is a switch: only clicking it turns it on or off. On: a day or a week number adds or takes out its days (one day always stays). Off: a week number selects the last day of that week with a DIPS plan (else with orders). Turning it off keeps the most recent day. Uplift, Resources and Summary can use it; Planning and Printing always show one day.
+- **Multi-days** is a switch: only clicking it turns it on or off. On: a day or a week number adds or takes out its days; unselecting the only week selected goes back to today (Summary with no plan today: empty). Off: a week number selects the last day of that week with a DIPS plan (else with orders). Turning it off keeps the most recent day. Uplift, Resources and Summary can use it; Planning and Printing always show one day.
 - The two weeks shown move only with **↑ / ↓** (and Today).
 - **Resources with several days:** one sheet per day, oldest first; the full sheet is the one you edit; click a cell of another sheet to edit it.
 
-**Screens.** No titles or comments on top (the tab says where you are). Resources shows its totals beside the day box. In Planning the **search box** is in the *Routes & orders* heading, between *New route / New order* and *Move · Defer · Split · Merge · Expand all · Collapse all*.
+**Screens.** No titles or comments on top (the tab says where you are). Resources shows its totals beside the day box. In Planning the totals and the *Show on map* bays use the space beside the day box, with no line about the file loaded under it (that is in the company balloon); the the **search box** is in the *Routes & orders* heading, between *New route / New order* and *Move · Defer · Split · Merge · Expand all · Collapse all*.
 
 **Summary.** The first time after the HUB opens it shows **today** (empty if today has no plan); later it keeps your choice. The **Logged** funnel lists the users.
 
@@ -571,7 +571,7 @@ The **version button** shows the version, the user and the company. The **user b
 **Options.**
 - **Users configuration:** one section per group; click it to open.
 - **Dashboards:** *⚠ not saved yet* shows until you click **Save dashboards**: only then other users get them. **SOP** shows only when added here as an HTML file (*Transport-SOP.html*).
-- **Files uploaded › Master files:** **📂 Change file…** (Master, Dev) picks the file of `MASTER_DATA` used as that type, whatever its name; a file from elsewhere is copied into `MASTER_DATA`. Lists are sorted by week, then file.
+- **Files uploaded › Master files:** **📂 Change file…** (Master, Dev) picks the file of `MASTER_DATA` used as that type, whatever its name; a file from elsewhere is copied into `MASTER_DATA`. A file that does not fit the type is refused with a warning (nothing changes). Lists are sorted by week, then file.
 - **Customize:** a grey scale row under the honeycomb; the colour of the group or bay chosen is ringed.
 
 **Colours.** The user list at the start shows the group colour as border and text; tags have it as background (black or white text); the user button has it on its icon.

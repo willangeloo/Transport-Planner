@@ -23,10 +23,14 @@ Spec *13.14 - Review* (the user's review of v0.13.14), settled in 5 rounds of qu
 
 ### Bug fixes
 - **Files › Printing:** the User column was empty for PDFs uploaded through Upload Checking; it now shows who uploaded them. The Printing screen also shows who loaded each PDF.
+- **Dashboards:** two dashboards added one after the other could get the same id, so clicking the second tab opened the first one (the SOP tab showed another board). Each dashboard now gets its own id, and repeated ids in a company file are made unique when it is read.
+- **Master files › Change file…:** a file that does not fit the type (e.g. a DIPS Plan chosen as Units per case, or a sheet with no rows) is refused with a warning that says what it looks like; nothing is changed.
 - **Dashboards:** a dashboard added or edited in Options shows **⚠ not saved yet** until *Save dashboards* writes it to the company file, so it is clear it does not reach the other users before that.
 
 ### Edits
 - **Screen titles** and the comments above them are gone (the name is on the tab); printing keeps them.
+- **Planning:** the totals and the *Show on map* bay filters use the space beside the smaller day box; the line under the day box that named the file loaded (week, upload time, day, type, user, file) is gone (the file is in the company balloon).
+- **Day box, Multi-days on:** unselecting the only week selected goes back to **today** (on the Summary with no plan today it is empty); if other days stay selected they are kept.
 - **Day box and filters on one line:** Resources shows its totals beside the day box (on a narrow window they drop below).
 - **Planning › Routes & orders heading:** New route and New order on the left, the **search box** in the middle (instead of *tick drops to act on them*), Move, Defer, Split, Merge, Expand all and Collapse all on the right.
 - **Summary:** the first time it is opened after the HUB starts it shows **today** (empty if today has no plan); after that it keeps your selection. The **Logged** filter lists users only (no times).
