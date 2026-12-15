@@ -6,6 +6,36 @@ What changed in each version, grouped as **Features**, **Bug fixes** and **Edits
 
 ## Unreleased
 
+## v0.13.15 — 2026-12-15
+
+Spec *13.14 - Review* (the user's review of v0.13.14), settled in 5 rounds of questions before building.
+
+### Features
+- **Start with fewer windows:** after you choose your name the checks run in the background. The check window shows only when a line is not a green ✓ (a ⚠ warning or a ✗ failure). Then the **Files** window opens on **Saved Plans**: click a plan and **Open plan**, or **＋ New plan** for a blank plan (no day open, no changes; it asks *Save first* if you have unsaved changes). **Close** keeps what is in the planner. The *What are you planning?* and *Master data & reports* windows are gone from the start.
+- **Opening a plan** no longer shows a summary window: it opens straight away. Only when your planner has unsaved changes it asks *Save first / Open without saving / Cancel*. The conflict window for a more recent plan stays as it was.
+- **Day box:** the same size on every screen (the Planning size); **All Days** is now **All**; a **Today** button (same size as All) selects today, one day (Multi-days off), and shows today's week; if today has no plan it asks to open one. **Multi-days** is one switch, turned on and off only by clicking it, shared by Uplift, Resources and Summary. With Multi-days on, a day or a week number adds or takes out its days (one day always stays) and All selects every day. With Multi-days off, a **week number** selects the last day of that week with a DIPS plan (else with orders) on every screen, and All is greyed. Turning Multi-days off keeps the most recent day. The two weeks shown move only with ↑ / ↓ (and Today).
+- **Resources with several days:** with Multi-days on, every day selected has its sheet, one below the other (oldest first). The sheet being edited is the full one (*editing*); click a cell of another sheet to edit that one.
+- **Options › Customize:** a **grey scale** row (white to black, as in Excel) under the honeycomb. The colour of the group or bay chosen is ringed on the honeycomb; only tile colours are used (the default colours of bays and groups are shown as the nearest tile).
+- **Options › Users configuration:** one sub-section per group (Dev, Master, Manager, User, Viewer) with its colour and number of users; click it to open or close (all closed when Options opens).
+- **Options › Files uploaded › Master files:** **📂 Change file…** (Master and Dev) opens the file explorer in `MASTER_DATA`: the file chosen is used as that type (Customer master, Fixed routes, Units per case) for everyone, whatever its name (company file key `masterFiles`). A file from another folder is copied into `MASTER_DATA` first. The lists are sorted by week, then file name, with a **Week** column.
+- **Dev users** see the full folder path of each Files box and of each section of the company balloon (display only: a browser can not open Windows Explorer).
+- **Days in the planner** (Files): one section per week (click to open / close, the newest open); each day shows the last DIPS Plan, Products, Resources, Uplifts and PODs loaded for it (date, user, uploaded, file).
+
+### Bug fixes
+- **Files › Printing:** the User column was empty for PDFs uploaded through Upload Checking; it now shows who uploaded them. The Printing screen also shows who loaded each PDF.
+- **Dashboards:** a dashboard added or edited in Options shows **⚠ not saved yet** until *Save dashboards* writes it to the company file, so it is clear it does not reach the other users before that.
+
+### Edits
+- **Screen titles** and the comments above them are gone (the name is on the tab); printing keeps them.
+- **Day box and filters on one line:** Resources shows its totals beside the day box (on a narrow window they drop below).
+- **Planning › Routes & orders heading:** New route and New order on the left, the **search box** in the middle (instead of *tick drops to act on them*), Move, Defer, Split, Merge, Expand all and Collapse all on the right.
+- **Summary:** the first time it is opened after the HUB starts it shows **today** (empty if today has no plan); after that it keeps your selection. The **Logged** filter lists users only (no times).
+- **SOP** is no longer an automatic tab: add *Transport-SOP.html* in **Options › Dashboards** as an HTML file to show it.
+- **Files window:** the title is just **Files**; under it only the tags a file of that box can have; the **Repo path** and **File name** columns are gone (hover a row to see the file name).
+- **Company balloon** is wider, so the master files fit on one line.
+- **Colours:** on the user list (Who is planning?) the group colour is the border and the text, not the background; **tags** have the colour as background with black or white text, whichever reads best; the **user button** shows the colour on its icon, not the border.
+- **Dark theme:** grey tags written for the light theme use the dark colours.
+
 ## v0.13.14 — 2026-12-14
 
 Spec 13.14, built on one branch (not the staging flow of 13.13).
