@@ -131,7 +131,8 @@ const ok=(c,m)=>{ console.log((c?'PASS ':'FAIL ')+m); if(!c) process.exitCode=1;
     await p.click('#dbRep [data-dbday="D2026-11-09"]'); ok(await on('#dbRep')==='D2026-11-10','Multi-days: a second click takes the day out');
     await p.click('#dbRep [data-dbday="D2026-11-10"]'); ok(await on('#dbRep')==='D2026-11-10','Multi-days: the last day cannot be taken out');
     await p.click('#dbRep .ds-wk >> nth=0'); ok(await on('#dbRep')==='D2026-11-09,D2026-11-10' && await p.$eval('#dbRep [data-dbmulti]',e=>e.classList.contains('on')),'v0.13.15: Multi-days on: the week number adds every day of that week with a plan');
-    await p.click('#dbRep .ds-wk >> nth=0'); ok(await on('#dbRep')==='D2026-11-09,D2026-11-10','v0.13.15: … a second click would take them all out, so one day stays');
+    await p.click('#dbRep .ds-wk >> nth=0'); ok(await on('#dbRep')==='' && /12\.11 - Thu/.test(await p.textContent('#rSub')) && await p.$eval('#dbRep [data-dbmulti]',e=>e.classList.contains('on')),'v0.13.15: … a second click unselects the week and goes back to today (no plan today: the Summary is empty), Multi-days stays on');
+    await p.click('#dbRep .ds-wk >> nth=0'); ok(await on('#dbRep')==='D2026-11-09,D2026-11-10','v0.13.15: … and the week can be selected again');
     await p.click('#dbRep [data-dbnav="1"]'); await p.evaluate(()=>{ const s=document.getElementById('rDay'); s.value='D2026-11-09'; s.dispatchEvent(new Event('change')); }); await p.waitForTimeout(200);
     ok(await wks('#dbRep')==='47,48','v0.13.15: the two weeks shown move only with the arrows (a day picked elsewhere does not move them)'); await p.click('#dbRep [data-dbnav="-1"]');
     await p.click('#dbRep [data-dball]'); await p.click('#dbRep [data-dbmulti]'); ok(await on('#dbRep')==='D2026-11-10' && await p.isDisabled('#dbRep [data-dball]'),'v0.13.15: Multi-days off keeps the most recent day; All is greyed again');
@@ -692,7 +693,19 @@ const ok=(c,m)=>{ console.log((c?'PASS ':'FAIL ')+m); if(!c) process.exitCode=1;
       await r.click('[data-opt=dashaddfile]'); ok(await r.isVisible('#opt-dash .flag.dup') && /not saved yet/.test(await r.textContent('#opt-dash')),'v0.13.15: a dashboard added and not saved shows “not saved yet”');
       await r.fill('[data-dt="2"]','SOP'); await r.fill('[data-du="2"]','Transport-SOP.html'); await r.dispatchEvent('[data-du="2"]','input'); await r.click('[data-opt=dashsave]'); await r.waitForTimeout(500);
       ok(!/not saved yet/.test(await r.textContent('#opt-dash')),'… gone once saved in the company file');
-      await r.click('nav [data-nav=overview]'); await r.click('.subnav [data-tab=dashboards]'); await r.click('.subnav [data-dash] >> nth=2'); await r.waitForFunction(()=>{ const f=document.querySelector('#tab-dash iframe.dashfr'); try{ return /SOP demo page/.test(f.contentDocument.body.textContent); }catch(e){ return /SOP demo page/.test(f&&f.srcdoc||''); } },null,{timeout:10000}).catch(()=>{}); { const fr=await (await r.$('#tab-dash iframe.dashfr')).contentFrame(); ok(/SOP demo page/.test(await fr.textContent('body')),'v0.13.15: the SOP tab shows once added in Options › Dashboards'); }  }
+      await r.click('nav [data-nav=overview]'); await r.click('.subnav [data-tab=dashboards]'); await r.click('.subnav [data-dash] >> nth=2'); await r.waitForFunction(()=>{ const f=document.querySelector('#tab-dash iframe.dashfr'); try{ return /SOP demo page/.test(f.contentDocument.body.textContent); }catch(e){ return /SOP demo page/.test(f&&f.srcdoc||''); } },null,{timeout:10000}).catch(()=>{}); { const fr=await (await r.$('#tab-dash iframe.dashfr')).contentFrame(); ok(/SOP demo page/.test(await fr.textContent('body')),'v0.13.15: the SOP tab shows once added in Options › Dashboards'); }
+      ok(await r.$$eval('.subnav [data-dash]',x=>new Set(x.map(e=>e.dataset.dash)).size===x.length),'v0.13.15: each dashboard gets its own id (regression: dashboards added at the same moment opened the first one)');  }
+    // v0.13.15: Options › Files uploaded › Master files: Change file… refuses a file that does not fit the type, with a warning
+    { await r.evaluate(()=>window.__rpNav.show('options')); await optOpen(r);
+      for(let i=0;i<4 && !(await r.$('[data-mfpick=upc]'));i++){ await r.$$eval('#tab-options [data-optfold]',x=>{ const t=x.find(e=>/Files uploaded|Master files|Units per case/.test(e.textContent) && /›/.test(e.textContent)); if(t) t.click(); }); await r.waitForTimeout(150); }
+      await r.evaluate(()=>{ const n=window.__TREE.REPORTS.week_46['DIPS_Plan_Mon.xlsx']; const b=atob(n.b64), u=new Uint8Array(b.length); for(let i=0;i<b.length;i++) u[i]=b.charCodeAt(i);
+        window.showOpenFilePicker=async()=>[{kind:'file', name:'DIPS_Plan_Mon.xlsx', async getFile(){ return new File([u],'DIPS_Plan_Mon.xlsx'); }, async isSameEntry(){ return false; }}]; });
+      const before=await r.evaluate(()=>Object.values(window.__TREE.MASTER_DATA).map(v=>v.text||'').find(x=>/"company"/.test(x))||'');
+      await r.$eval('[data-mfpick=upc]',e=>e.click()); await r.waitForSelector('#modal:not([hidden])',{timeout:10000}).catch(()=>{}); const mt=await r.textContent('#modal').catch(()=>'');
+      const after=await r.evaluate(()=>Object.values(window.__TREE.MASTER_DATA).map(v=>v.text||'').find(x=>/"company"/.test(x))||'');
+      ok(/not a Units per case file/.test(mt) && /looks like a DIPS Plan file/.test(mt) && /Nothing was changed/.test(mt) && before===after && !/masterFiles/.test(after),'v0.13.15: Master files › Change file…: a file that does not fit the type is refused with a warning (it looks like a DIPS Plan); the company file is not changed');
+      await r.$eval('#modal [data-act=close], #modal .btn',e=>e.click()).catch(()=>{}); }
+
       await r.evaluate(()=>window.__rpNav.show('options')); await optOpen(r); await r.selectOption('[data-dty="1"]','file'); await r.waitForTimeout(200);
       ok(await r.inputValue('[data-dty="1"]')==='file' && /\.html/.test(await r.getAttribute('[data-du="1"]','placeholder')) && await r.inputValue('[data-du="1"]')==='' && await r.inputValue('[data-dt="0"]')==='Board','changing a dashboard Type redraws the row to fit the type, other rows keep their edits');
     // heading fits every screen size: wraps instead of hiding options
@@ -932,7 +945,7 @@ const ok=(c,m)=>{ console.log((c?'PASS ':'FAIL ')+m); if(!c) process.exitCode=1;
     await r.click('#reportsBtn'); await r.waitForSelector('input[name=fb]'); for(const wd of ['Mon','Tue','Wed','Thu','Fri']) for(const k of ['DIPS_Plan','RES','PROD']) await r.check(`input[value="REPORTS/week_46/${k}_${wd}.xlsx"]`);
     await r.click('#fbOk'); await r.waitForSelector('[data-act=add]'); await r.click('[data-act=add]'); await r.waitForTimeout(1500);
     await r.evaluate(()=>window.__rpNav.show('plan')); await r.click('#dbPlan [data-dbday="D2026-11-11"]'); await r.click('#expAll');
-    ok((await r.$$eval('.lhead button',x=>x.map(b=>b.textContent.trim()))).join('|')==='+ New route|+ New order|Move|Defer|Split|Merge|Expand all|Collapse all' && !!(await r.$('.lhead #pSearch')),'v0.13.15: Planning: the Routes & orders line: + New route, + New order, the search box, then Move, Defer, Split, Merge, Expand all, Collapse all');
+    ok((await r.$$eval('.lhead .lh-l button, .lhead .lh-r button',x=>x.map(b=>b.textContent.trim()))).join('|')==='+ New route|+ New order|Move|Defer|Split|Merge|Expand all|Collapse all' && !!(await r.$('.lhead #pSearch')),'v0.13.15: Planning: the Routes & orders line: + New route, + New order, the search box, then Move, Defer, Split, Merge, Expand all, Collapse all');
     ok(await r.isDisabled('#hMove'),'… Move / Defer / Split / Merge wait for a selection'); await r.click('.drop [data-act=tick] >> nth=0'); ok(!(await r.isDisabled('#hMove')) && !(await r.isDisabled('#hDefer')) && /1 drop selected/.test(await r.textContent('#hSel')),'… ticking a drop enables them');
     await r.click('#hMove'); await r.waitForSelector('#mTo'); ok(true,'the Move button on the line opens the move window'); await r.click('#modal [data-act=close]'); await r.click('#selClear');
     // products of each order
@@ -1276,7 +1289,7 @@ const ok=(c,m)=>{ console.log((c?'PASS ':'FAIL ')+m); if(!c) process.exitCode=1;
     await defer('2026-11-11',false);
     await r.evaluate(()=>window.__rpNav.show('customers')); await r.click('#cK3box'); await r.click('.crow >> nth=0'); await r.waitForSelector('#eTw'); await r.fill('#eTw','09:00-13:00'); await r.dispatchEvent('#eTw','input'); await r.click('#modal [data-act=ok]'); await r.waitForTimeout(300);
     ok(/warn/.test(await r.getAttribute('#saveSt','class')),'… then a deferral and a customer edit not saved (yellow light)');
-    await r.click('nav [data-tab=report]'); await r.waitForTimeout(300);
+    await r.click('nav [data-tab=report]'); await r.waitForTimeout(300); await allDays(r); await r.waitForTimeout(300);   /* v0.13.15: the first Summary shows today: pick all the days */
     const lay=async()=>r.$$eval('#rBody [data-rpart], #rBody hr.rpart-line, #rBody [data-sec]',x=>x.map(e=>e.dataset.rpart?'#'+e.dataset.rpart:e.tagName==='HR'?'--':e.dataset.part+':'+e.dataset.sec+(e.classList.contains('collapsed')?'':'+')));
     const L1=await lay(); ok(L1[0]==='#new' && L1.includes('--') && L1.indexOf('--')<L1.indexOf('#saved') && L1.indexOf('new:defer')>0 && L1.indexOf('new:defer')<L1.indexOf('--') && L1.indexOf('saved:defer')>L1.indexOf('#saved'),'Summary: a “Not saved” part above a line and the “Saved” part ('+L1.join(' ')+')');
     ok(L1.filter(x=>/:/.test(x)).every(x=>!x.endsWith('+')),'Summary: every section starts collapsed');
