@@ -22,7 +22,7 @@
 Run from `tests/`:
 - Test setup: `npm i --no-save leaflet xlsx pdfjs-dist pdf-lib` (the checks run offline against local packages). Delete any local `playwright` afterwards: use the one preinstalled in the container (`export NODE_PATH=/opt/node22/lib/node_modules`), and never run `playwright install`.
 - All checks: `export NODE_PATH=/opt/node22/lib/node_modules && node run.js` (**about 15 min**). Or run `folder.js`, `features.js` and `demo/walkthrough.js` separately. Run long suites in the background.
-- Last known results: all pass (809 checks at v0.13.14, 2026-12-14: folder 19, features 658, walkthrough 132).
+- Last known results: all pass (832 checks at v0.13.15, 2026-12-15: folder 19, features 681, walkthrough 132).
 - `npm run screenshots` regenerates `docs/img` (it also runs the walkthrough). `npm run demo` rebuilds the demo month.
 - To try the app by hand: open `Route Planner.html` in Chrome/Edge and pick `demo/Route_planning` (see `demo/README.md`).
 
@@ -123,6 +123,7 @@ Run from `tests/`:
 - v0.13.14: Options starts folded: call `optOpen(page)` (harness) after opening it (v0.13.15: it also opens the user-group sub-sections, `usersOpen`).
 - v0.13.15 harness: `openSelPlan(page)` clicks Open plan, confirms if asked and waits for the reload (returns the *Opened …* toast); `allDays(page, box)` turns Multi-days on and clicks All. `enter()` closes the start Files window through its `sskip` button (`{keepStart:true}` stops there). The first Summary of a session shows today (2026-11-12 in the tests: no plan). `lineTxt(page)` reads the working-file line (it is in the company balloon); `openPlans(page)` opens Files › Saved Plans.
 - **Never run `features.js` alone against `demo/Route_planning`**: that is the month demo and has no `week_46`. `run.js` builds the small fixture with `tests/demo/make-demo.js`.
+- v0.13.15: **Multi-days is one switch shared by Uplift, Resources and Summary.** After `allDays()` a later day click *adds or removes* that day: turn Multi-days off first (`[data-dbmulti]`) when a check needs one day.
 - **A timed-out step leaves the browser open, so `run.js` hangs forever.** Watch the log for `TimeoutError`, then `pkill -f tests/features.js; pkill -f chrom`. Lists re-render after each tick, so re-query between clicks.
 - A "completed" notice for a `nohup … &` command only means the launcher exited, not that the tests finished.
 - Occasional timing flakes ("Reset at start", "New route"): re-run before assuming a bug. A failing step hangs until the 30 s timeout.
