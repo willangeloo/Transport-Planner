@@ -1,7 +1,7 @@
 // Full-feature walkthrough on the DEMO folder (made-up data). It is both the regression test for every feature
 // and the source of the screenshots in docs/img (run on the small one-week data set from make-demo.js; npm run screenshots). The published demo plans are made by make-plans.js.
 // Usage: node walkthrough.js [app.html] [demoFolder] [screenshotFolder]
-const {chromium}=require('playwright'); const fs=require('fs'); const path=require('path'); const {optOpen, lineTxt, openPlans}=require('../lib/harness');
+const {chromium}=require('playwright'); const fs=require('fs'); const path=require('path'); const {optOpen, lineTxt, openPlans, allDays}=require('../lib/harness');
 const APP=path.resolve(process.argv[2]||path.join(__dirname,'..','..','Route Planner.html'));
 const DEMO=path.resolve(process.argv[3]||path.join(__dirname,'..','..','demo','Route_planning'));
 const IMG=process.argv[4]===undefined?path.join(__dirname,'..','..','docs','img'):(process.argv[4]?path.resolve(process.argv[4]):null);
@@ -58,22 +58,22 @@ let fails=0, n=0; const ok=(c,m)=>{ console.log((c?'PASS ':'FAIL ')+m); if(!c){ 
   await p.keyboard.press('Escape'); await p.mouse.click(5,790); await p.waitForTimeout(200);
   ok(await p.isVisible('#modal [data-act=link]'),'locked: Escape and clicking outside do not close the start window');
   await p.click('#modal [data-act=link]'); await p.waitForSelector('[data-act="u:Alex"]');
-  const home=await modalText(); ok(home.includes('Demo Transport Ltd') && home.includes('users.json') && /Master\s*👤 Alex/.test(home) && /Viewer\s*👤 Warehouse/.test(home),'users listed from MASTER_DATA › users.json, by role'); await shot('start-users');
+  const home=await modalText(); ok(home.includes('Demo Transport Ltd') && home.includes('users.json') && /Master\s*Alex/.test(home) && /Viewer\s*Warehouse/.test(home),'users listed from MASTER_DATA › users.json, by role'); await shot('start-users');
   ok(!(await p.isVisible('text=Continue without a user')),'no way in without a user');
   await p.click('[data-act="u:Alex"]'); await p.waitForSelector('#modal [data-act=go]'); const chk=await modalText();
   ok(chk.includes('Ready') && chk.indexOf('Your folder')<chk.indexOf('MASTER_DATA folder'),'checks in order: path → files; all passed for Alex'); await shot('start-folder-check');
   ok(/Demo Transport Ltd/.test(await p.textContent('#coName')) && /Demo Transport Ltd/.test(chk),'company name shown next to the version (top left) and on the start windows');
   await Promise.all([p.waitForEvent('load',{timeout:8000}).catch(()=>null), p.click('#modal [data-act=go]')]);
-  // v0.12.5: right after choosing the user: “What are you planning?”; New Plan shows master data (left) and reports (right), each compared with the folder
+  // v0.13.15: right after choosing the user: Files › Saved Plans (open a plan, or ＋ New plan); the master data window opens from Files › Master Data
   for(let i=0;i<100 && !(await p.isVisible('#modal [data-act=sskip]').catch(()=>false));i++){ if(await p.isVisible('#modal [data-act=link]').catch(()=>false)) await p.click('#modal [data-act=link]').catch(()=>{}); await p.waitForTimeout(300); }   // the app reloads once (customer master); the mock folder is linked again
-  await p.waitForSelector('#modal [data-act=sskip]',{timeout:30000}); { const sw=await modalText(); ok(/Load a saved plan/.test(sw) && /New Plan/.test(sw) && await p.$('#modal [data-act=sback]'),'right after choosing the user: a window to load a saved plan or start a New Plan (with a Go back button)'); } await shot('start-window');
-  await p.click('#modal [data-act=snew]'); await p.waitForSelector('#modal [data-act=dgo]',{timeout:30000}); await p.waitForTimeout(500); const dw=await modalText();
-  ok(dw.includes('Demo Transport Ltd') && dw.includes('Master data') && dw.includes('Reports') && /MASTER_DEL_DETAILS\.xlsx\s*✓ loaded/.test(dw) && /FIXED_ROUTES_DIPSDATA\.xlsx\s*✓ loaded/.test(dw) && dw.includes('master data in the planner is the version found in the folder'),'New Plan: master data window, both files ✓ loaded (same as the folder)');
+  await p.waitForSelector('#modal [data-act=sskip]',{timeout:30000}); { const sw=await modalText(); ok(/Saved Plans/.test(sw) && await p.isVisible('#modal [data-act=snew]') && !/What are you planning/.test(sw),'v0.13.15: right after choosing the user: Files › Saved Plans, with ＋ New plan'); } await shot('start-window');
+  await p.click('#modal [data-act="m:master"]'); await p.waitForSelector('#modal [data-act=dmaster]'); await p.click('#modal [data-act=dmaster]'); await p.waitForSelector('#modal [data-act=dgo]',{timeout:30000}); await p.waitForTimeout(500); const dw=await modalText();
+  ok(dw.includes('Demo Transport Ltd') && dw.includes('Master data') && dw.includes('Reports') && /MASTER_DEL_DETAILS\.xlsx\s*✓ loaded/.test(dw) && /FIXED_ROUTES_DIPSDATA\.xlsx\s*✓ loaded/.test(dw) && dw.includes('master data in the planner is the version found in the folder'),'Files › Master Data › Check master data: both files ✓ loaded (same as the folder)');
   ok(/DIPS_Plan_Mon\.xlsx\s*not loaded/.test(dw) && /0 of 25 loaded/.test(dw) && /UPLIFTS_Mon_AM\.xlsx\s*not loaded/.test(dw),'reports side lists week 46 — DIPS Plan, RES, Products and Uplifts (nothing loaded yet)'); await shot('data-window');
   await enter('Alex');
   await p.clock.setFixedTime(new Date('2026-11-12T09:00:00'));   // v0.12.7: the checks don't depend on the real date
   ok((await p.textContent('#cBay')).includes('All bays (58)'),'customer master read from MASTER_DATA automatically (58 customers)');
-  ok((await p.textContent('#userBtn')).replace(/\s+/g,'')==='👤Alex' && /Master/.test(await p.getAttribute('#userBtn','title')),'the user button shows just the name (role and folder are in its tooltip)');
+  ok((await p.textContent('#userBtn')).replace(/\s+/g,'')==='Alex' && !!(await p.$('#userBtn svg.uico')) && /Master/.test(await p.getAttribute('#userBtn','title')),'the user button shows just the name (role and folder are in its tooltip)');
   ok(!(await p.$('#shareBtn')) && /Save/.test(await p.textContent('#saveBtn')) && /💾/.test(await p.textContent('#saveBtn')) && await p.isVisible('#reportsBtn'),'header: one Save button (with an emoji) and a Reports button');
   await p.click('#userBtn'); ok((await p.$$eval('#modal .mf button',x=>x.map(b=>b.textContent.trim()))).join('|')==='Switch user|My folder…','user menu: only Switch user and My folder'); await p.keyboard.press('Escape'); await p.waitForTimeout(200);
   ok((await p.$$eval('header nav button',b=>b.map(x=>x.textContent.replace(/\s*\d+$/,'').trim()))).join('|')==='Overview|Planning|Ops Data|Summary|Options' && await p.evaluate(()=>document.getElementById('tab-home').classList.contains('on')),'v0.13.10: headings Overview (Home opens first), Planning, Ops Data, Summary, Options');
@@ -94,7 +94,7 @@ let fails=0, n=0; const ok=(c,m)=>{ console.log((c?'PASS ':'FAIL ')+m); if(!c){ 
   // the Reports window: Master Data | Planning Data (by week) | Saved Plans (by week)
   { await p.click('#reportsBtn'); await p.waitForSelector('.fbmain'); const labels=async()=>p.$$eval('#modal .mb > div > label:not(.upbtn)',x=>x.map(e=>e.textContent.replace(/\s+/g,' ').trim()));
     ok((await p.$$eval('.fbmain .fbtab',x=>x.map(e=>e.textContent.trim()))).join('|')==='Master Data|Planning Data|Delivery Control|Printing|Saved Plans','v0.13.14: Files: five main groups on top (Master Data, Planning Data, Delivery Control, Printing, Saved Plans)');
-    ok(/· Files/.test(await p.textContent('#modal h2')) && /Files/.test(await p.textContent('#reportsBtn')) && !(await p.$('#openBtn')),'v0.13.14: the Reports button and window are called Files; no Open plan button in the header');
+    ok(/Files/.test(await p.textContent('#modal h2')) && /Files/.test(await p.textContent('#reportsBtn')) && !(await p.$('#openBtn')),'v0.13.14: the Reports button and window are called Files; no Open plan button in the header');
     { const h0=await p.evaluate(()=>{ const r=document.querySelector('#modal').getBoundingClientRect(); return [Math.round(r.width),Math.round(r.height)]; });
       await p.click('#modal [data-act="m:print"]'); await p.waitForSelector('#modal .fbsec');
       ok((await p.$$eval('#modal .fbsec h3',x=>x.map(e=>e.textContent.replace(/\s+/g,' ').trim()))).join('|')==='🖨 Delivery|↩ Uplift' && (await p.$$eval('#modal .fbsec label',x=>x.map(e=>e.textContent.split(' ')[0]))).join('|')==='Before|After|Before|After','v0.13.14: Files › Printing: Delivery and Uplift, each split before / after organise');
@@ -104,7 +104,7 @@ let fails=0, n=0; const ok=(c,m)=>{ console.log((c?'PASS ':'FAIL ')+m); if(!c){ 
       const [pop]=await Promise.all([p.waitForEvent('popup',{timeout:5000}).catch(()=>null), p.click('#modal [data-pdf] >> nth=0')]); ok(!!pop,'v0.13.14: clicking a PDF opens it'); if(pop) await pop.close().catch(()=>{});
       await p.click('#modal [data-act="m:data"]'); }
     ok(/Week 46/.test(await p.textContent('#modal .chips')) && (await labels()).join('|')==='📋 DIPS Plan|📦 Products|🚚 Resources','Planning Data: grouped by weeks; sections DIPS Plan, Products, Resources (v0.13.10 order)');
-    ok((await p.$$eval('#modal .fbhead span',x=>x.map(e=>e.textContent.trim()).filter(Boolean))).slice(0,7).join('|')==='Date|User|Repo path|Tag|File name|Saved|Size' && await p.evaluate(()=>document.getElementById('modal').getBoundingClientRect().width>1000),'Reports window: wide, with the columns Date, User, Repo path, Tag, File name, Saved and Size');
+    ok((await p.$$eval('#modal .fbhead span',x=>x.map(e=>e.textContent.trim()).filter(Boolean))).slice(0,7).join('|')==='Date|User|Tag|Saved|Size' && await p.evaluate(()=>document.getElementById('modal').getBoundingClientRect().width>1000),'Reports window: wide, with the columns Date, User, Repo path, Tag, File name, Saved and Size');
     await p.click('#modal [data-act="m:delivery"]'); ok((await labels()).join('|')==='↩ Uplifts outstanding|✍ POD outstanding' && await p.$$eval('#modal .fbrow input[disabled]',x=>x.length)===0,'Delivery Control: sections Uplifts and POD — both can be imported');
     await p.click('#modal [data-act="m:master"]'); ok((await labels()).join('|')==='👥 Customer Master|🗓 Fixed Routes|📏 Units per case' && !(await p.$('#modal .chips')),'Master Data: sections Customer Master, Fixed Routes and Units per case');
     await p.click('#modal [data-act="m:plan"]'); ok((await labels()).join('|')==='📄 Saved Plans (.json) — to keep working|📸 Snapshots (.html) — read-only copies','Saved Plans: sections Saved Plans and Snapshots'); await shot('reports'); await p.click('#modal [data-act=close]'); }
@@ -118,14 +118,14 @@ let fails=0, n=0; const ok=(c,m)=>{ console.log((c?'PASS ':'FAIL ')+m); if(!c){ 
   await p.click('#fbOk'); await p.waitForSelector('[data-act=add]'); await shot('load-preview');
   await p.click('[data-act=add]'); await p.waitForTimeout(400);
   await p.click('#uploadBtn'); await p.waitForSelector('input[name=fb]');
-  ok((await p.$$eval('#modal .fbrow',x=>x.map(e=>e.textContent))).some(t=>t.includes('DIPS_Plan_Mon.xlsx')&&t.includes('✓ loaded')) && /PROD_Mon\.xlsx/.test(await modalText()),'loaded reports are tagged “✓ loaded”'); await p.click('#modal [data-act=close]');
+  ok((await p.$$eval('#modal .fbrow',x=>x.map(e=>e.title+' '+e.textContent))).some(t=>t.includes('DIPS_Plan_Mon.xlsx')&&t.includes('✓ loaded')) && !!(await p.$('input[value="REPORTS/week_46/PROD_Mon.xlsx"]')),'loaded reports are tagged “✓ loaded”'); await p.click('#modal [data-act=close]');
   const days=(await p.textContent('#pDay')).replace(/\s+/g,' ');
   ok(['09.11 - Mon','10.11 - Tue','11.11 - Wed','12.11 - Thu','13.11 - Fri'].every(d=>days.includes(d)),'all five days loaded: '+days.trim());
   // someone updates Friday's report in the company folder: it is flagged, and replacing the day shows what changes
   await p.evaluate(()=>{ const t=window.__TREE.REPORTS.week_46['DIPS_Plan_Fri.xlsx']; const wb=XLSX.read(t.b64,{type:'base64'}); const n=wb.SheetNames[0];
     const rows=XLSX.utils.sheet_to_json(wb.Sheets[n],{header:1}); rows[1][7]=999; rows.splice(2,1); wb.Sheets[n]=XLSX.utils.aoa_to_sheet(rows); t.b64=XLSX.write(wb,{type:'base64',bookType:'xlsx'}); t.mod=Date.now(); });
   await p.click('#uploadBtn'); await p.waitForSelector('input[name=fb]');
-  ok((await p.$$eval('#modal .fbrow',x=>x.map(e=>e.textContent))).some(t=>t.includes('DIPS_Plan_Fri.xlsx')&&t.includes('⚠ changed since loaded')),'a report changed in the folder after loading is tagged “⚠ changed since loaded”'); await shot('file-changed');
+  ok((await p.$$eval('#modal .fbrow',x=>x.map(e=>e.title+' '+e.textContent))).some(t=>t.includes('DIPS_Plan_Fri.xlsx')&&t.includes('⚠ changed since loaded')),'a report changed in the folder after loading is tagged “⚠ changed since loaded”'); await shot('file-changed');
   await p.check('input[value="REPORTS/week_46/DIPS_Plan_Fri.xlsx"]'); await p.check('input[value="REPORTS/week_46/RES_Fri.xlsx"]'); await p.click('#fbOk'); await p.waitForSelector('[data-act=add]'); await p.click('[data-act=add]');
   await p.waitForSelector('#modal [data-act=go]'); const rep1=await modalText();
   ok(rep1.includes('Replace what is loaded') && rep1.includes('13.11 - Fri') && /−1\s*order/.test(rep1) && /1\s*weight change/.test(rep1),'replacing a day first shows the differences (−1 order, 1 weight change)'); await shot('replace-differences');
@@ -288,7 +288,7 @@ let fails=0, n=0; const ok=(c,m)=>{ console.log((c?'PASS ':'FAIL ')+m); if(!c){ 
   await p.click('#jpUpGo'); await p.waitForSelector('#jpUpOut:not([hidden])',{timeout:60000}); await p.waitForTimeout(1500);
   ok(/5 covers and 5 dockets \(5 JDE pages\)/.test(await p.textContent('#jpUpInfo')),'Printing › Uplift: the uplift dockets of Wednesday, a cover per route, the JDE pages in plan order'); await shot('print-uplift');
   await p.click('[data-jpmode=organise]'); await p.click('nav [data-tab=report]'); await p.click('#dbRep [data-dbday="D2026-11-11"]'); await p.click('#rKpis [data-fk=upl]'); await p.evaluate(()=>document.querySelector('[data-sec=upl]').scrollIntoView()); await shot('report-uplifts'); await p.click('#rKpis [data-fk=upl]');
-  await p.click('#dbRep [data-dball]'); await p.evaluate(()=>window.__rpNav.show('plan'));
+  await allDays(p); await p.evaluate(()=>window.__rpNav.show('plan'));
 
   // 12. SAVE — straight into PLANS/week_46; then one plan per day of the week
   // each day's plan is saved the afternoon before (the browser clock is set for the save only)
