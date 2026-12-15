@@ -18,7 +18,7 @@ Spec *13.14 - Review* (the user's review of v0.13.14), settled in 5 rounds of qu
 - **Options › Customize:** a **grey scale** row (white to black, as in Excel) under the honeycomb. The colour of the group or bay chosen is ringed on the honeycomb; only tile colours are used (the default colours of bays and groups are shown as the nearest tile).
 - **Options › Users configuration:** one sub-section per group (Dev, Master, Manager, User, Viewer) with its colour and number of users; click it to open or close (all closed when Options opens).
 - **Options › Files uploaded › Master files:** **📂 Change file…** (Master and Dev) opens the file explorer in `MASTER_DATA`: the file chosen is used as that type (Customer master, Fixed routes, Units per case) for everyone, whatever its name (company file key `masterFiles`). A file from another folder is copied into `MASTER_DATA` first. The lists are sorted by week, then file name, with a **Week** column.
-- **Dev users** see the full folder path of each Files box and of each section of the company balloon (display only: a browser can not open Windows Explorer).
+- **Dev users** have a small **📂 path** button on each Files box and each section of the company balloon: a click copies the full folder path to the clipboard (paste it in the Explorer address bar; a browser can not open Explorer itself).
 - **Days in the planner** (Files): one section per week (click to open / close, the newest open); each day shows the last DIPS Plan, Products, Resources, Uplifts and PODs loaded for it (date, user, uploaded, file).
 
 ### Bug fixes

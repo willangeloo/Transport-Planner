@@ -566,7 +566,7 @@ The **version button** shows the version, the user and the company. The **user b
 
 **Summary.** The first time after the HUB opens it shows **today** (empty if today has no plan); later it keeps your choice. The **Logged** funnel lists the users.
 
-**Files window.** Title *Files*; under it the tags a file of that box can have; no Repo path or File name columns (hover a row for the name). **Days in the planner…** has one section per week; each day lists the last report of each type loaded for it. **Dev** users see the folder path of each box (and of each section of the company balloon), to copy into Explorer.
+**Files window.** Title *Files*; under it the tags a file of that box can have; no Repo path or File name columns (hover a row for the name). **Days in the planner…** has one section per week; each day lists the last report of each type loaded for it. **Dev** users have a small **📂 path** button on each box (and on each section of the company balloon): click it to copy the folder path, then paste it in the Explorer address bar.
 
 **Options.**
 - **Users configuration:** one section per group; click it to open.

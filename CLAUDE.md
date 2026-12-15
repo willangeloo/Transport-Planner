@@ -112,7 +112,7 @@ Run from `tests/`:
   - **Day box:** `DS.multi` (one shared switch, `[data-dbmulti]`), `DS_MULTI=['upl','rep','res']`, `dsMulti(sc)`, `weekPick(wk)` (Multi off: last DIPS day, else last day with orders), `[data-dbtoday]`; `DS.top` moves only with the arrows / Today. `RS.days` = Resources' days; other sheets are read-only `resRoSheet(k)` (click = edit that one). Summary: `R.none` = a date with no plan selected (first open = today, `R.seen`); `rOk` / `rAll` honour it.
   - **Colours:** only tile colours: `snapHex(c)` (Lab distance; a colour stays a colour, a grey a grey), `snapList` for `PALETTE`; `greyColors()` row under the honeycomb; `inkOn(c)` text on a colour; `userIco(c)` (SVG: an emoji can't take a colour).
   - **Company file:** new optional key `masterFiles` (`UCFG.mfiles`, `{cust,fixed,upc}` → file name in MASTER_DATA): `fileKind` returns that type for that name and null for other files of the type (`fileKindMd` / `fileKindRep` hold the name rules). Set by `pickMasterFile(k)`.
-  - **Files window:** no Repo path / File name columns (name in the row `title`); `devPath()` / `devPathHtml()` / `fbGroupDir()` for Dev. **Days in the planner:** `DW.open` weeks, `dayLoads(date)`.
+  - **Files window:** no Repo path / File name columns (name in the row `title`); `devPath()` / `devPathHtml()` (a **📂 path** button, `data-devpath`, copies the path: `copyText()`) / `fbGroupDir()` for Dev. Dashboard ids come from `dashNewId(l)` (unique; repeated ids are fixed on read). **Days in the planner:** `DW.open` weeks, `dayLoads(date)`.
   - SOP is no longer automatic (`dashList()` = `dashOwn()` only). Screen titles are hidden by CSS on screen (kept for print). Summary cells can carry `data-f` (the funnel value; Logged = user).
 
 ## 10. Test pitfalls
