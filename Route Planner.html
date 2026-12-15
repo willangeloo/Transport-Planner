@@ -160,7 +160,7 @@ input[type=search]{border:1px solid var(--line);border-radius:6px;padding:7px 9p
 .drop .acts .btn.sm{padding-left:7px;padding-right:7px}
 .drop .c-tw{font-size:12px}
 .drop .acts{justify-content:flex-end}
-.side-top{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px;align-items:start}
+.side-top{display:grid;grid-template-columns:auto minmax(0,1fr);gap:16px;align-items:start}   /* v0.13.15: the day box keeps its size; KPIs and Show on map take the rest */
 /* v0.12.3: Show on map sits under the KPIs, the search under the day buttons, and the whole left side scrolls as one page */
 .side-top .showmap{margin-top:12px}.side-top .psearch{margin-top:10px}.side-top .psearch input{width:100%}
 #tab-plan .side .list{flex:none;overflow:visible}
@@ -815,7 +815,7 @@ svg.uico{vertical-align:-2px;flex:none}
           <h3>Planning day</h3>
           <div class="rs-daybar" id="dbPlan"></div>
           <div class="row"><select id="pDay" class="sr-only" tabindex="-1" aria-hidden="true"></select><button class="btn" id="uploadBtn" title="Load planning + RESOURCES files for one or more days" style="white-space:nowrap">⤒ Load day</button><button class="btn" id="manifestBtn" title="The loading summary of every bay for the drivers (print or Excel)" style="white-space:nowrap">🧾 Manifest</button><button class="btn" id="newDayBtn" title="Create a planning day with its fixed bays, before any files arrive" style="white-space:nowrap">＋ Day</button></div>
-          <div class="muted small" id="pSrc" style="margin-top:6px"></div>
+          <div class="muted small" id="pSrc" hidden></div>
         </div>
         <div>
         <div class="kpis">
@@ -2981,6 +2981,8 @@ async function optSopLine(){
   $('optSop').innerHTML=err?`📘 <b>SOP page:</b> could not read the company folder (${esc(err)}).`:f?`📘 <b>SOP page:</b> <span class="flag ad">found</span> <code>${esc(FOLDER.name+'/'+f.path)}</code>${dashOwn().some(d=>d.type==='file'&&String(d.path||'').toLowerCase()===String(f.path.split('/').pop()).toLowerCase())?' (in the list below)':' — to show it as a tab, click <b>+ Add HTML file</b> and type its file name'}.`:`📘 <b>SOP page:</b> <span class="flag mv">missing</span> put <b>Transport-SOP.html</b> in the company folder <code>${esc(FOLDER.name||'')}</code> or in its <b>MASTER_DATA</b> folder.`;
 }
 const CU={day:null};
+/* v0.13.15: a dashboard id is unique in the list (two quick adds could share the clock time) */
+const dashNewId=l=>{ let n=l.length, id; do{ id='d'+Date.now().toString(36)+'_'+(n++); }while(l.some(d=>d.id===id)); return id; };
 let DASHERR=''; const dashCollect=()=>{ const list=dashOwn(); $('tab-options').querySelectorAll('[data-dt]').forEach(i=>{ const d=list[+i.dataset.dt]; if(d) d.title=i.value.trim()||d.title; });
     let bad=''; $('tab-options').querySelectorAll('[data-du]').forEach(i=>{ const d=list[+i.dataset.du]; if(!d) return; const ty=$('tab-options').querySelector('[data-dty="'+i.dataset.du+'"]'); if(ty&&ty.value==='file'){ const v=i.value.trim(); if(dashPathErr(v)) bad=bad||dashPathErr(v); d.type='file'; d.path=v; d.url=''; } else { const u=biLink(i.value); if(i.value.trim()&&!u) bad=bad||'Only powerbi.com embed codes or links are accepted'; delete d.type; delete d.path; d.url=u; } }); DASHERR=bad; return bad?null:list; };
 $('tab-options').addEventListener('click',e=>{
@@ -2997,8 +2999,8 @@ $('tab-options').addEventListener('click',e=>{
   if(e.target.closest('[data-opt=pgadd]')){ if(!can('users')) return; OPT.podg=pgCollect().concat([{name:'',ships:''}]); renderOptions(); return; }
   const pr=e.target.closest('[data-pgrm]'); if(pr){ const l=pgCollect(); l.splice(+pr.dataset.pgrm,1); OPT.podg=l; renderOptions(); return; }
   if(e.target.closest('[data-opt=pgsave]')){ savePodGroups(pgCollect()); return; }
-  if(e.target.closest('[data-opt=dashadd]')){ if(!can('users')) return; const l=dashCollect(); if(!l) return toast(DASHERR||'Check the dashboards first'); l.push({id:'d'+Date.now().toString(36), title:'New dashboard', url:''}); UCFG.dash=l; OPT.dashDirty=true; renderOptions(); return; }
-  if(e.target.closest('[data-opt=dashaddfile]')){ if(!can('users')) return; const l=dashCollect(); if(!l) return toast(DASHERR||'Check the dashboards first'); OPT.dashDirty=true; l.push({id:'d'+Date.now().toString(36), title:'New dashboard', type:'file', path:'', url:''}); UCFG.dash=l; renderOptions(); return; }
+  if(e.target.closest('[data-opt=dashadd]')){ if(!can('users')) return; const l=dashCollect(); if(!l) return toast(DASHERR||'Check the dashboards first'); l.push({id:dashNewId(l), title:'New dashboard', url:''}); UCFG.dash=l; OPT.dashDirty=true; renderOptions(); return; }
+  if(e.target.closest('[data-opt=dashaddfile]')){ if(!can('users')) return; const l=dashCollect(); if(!l) return toast(DASHERR||'Check the dashboards first'); OPT.dashDirty=true; l.push({id:dashNewId(l), title:'New dashboard', type:'file', path:'', url:''}); UCFG.dash=l; renderOptions(); return; }
   const rm=e.target.closest('[data-dashrm]'); if(rm){ const l=dashCollect(); if(!l) return toast(DASHERR||'Check the dashboards first'); l.splice(+rm.dataset.dashrm,1); dashWrite(l,'Dashboard removed'); return; }
   if(e.target.closest('[data-opt=dashsave]')){ const l=dashCollect(); if(!l) return toast(DASHERR||'Only powerbi.com embed codes or links are accepted'); dashWrite(l,'Dashboards saved in the company file'); return; }
 });
@@ -3409,7 +3411,11 @@ document.addEventListener('click',e=>{
   if(b.dataset.dbwk){ const wk=b.dataset.dbwk;
     if(!multi){ const k=weekPick(wk); if(!k) return toast('No day with a plan in week '+isoWeek(wk)); return dsPick(sc,[k]); }
     const ks=weekKeys(wk); if(!ks.length) return toast('No day with a plan in week '+isoWeek(wk));
-    const cur=dsSel(sc); if(ks.every(k=>cur.includes(k))){ const left=cur.filter(k=>!ks.includes(k)); if(!left.length) return toast('At least one day stays selected'); return dsPick(sc,left); }
+    const cur=dsSel(sc); if(ks.every(k=>cur.includes(k))){ const left=cur.filter(k=>!ks.includes(k)); if(left.length) return dsPick(sc,left);
+      /* v0.13.15: the only week selected is unselected: back to today */
+      const t=todayStr(), tk=dayKeyForDate(t); if(tk) return dsPick(sc,[tk]);
+      if(sc==='rep'){ R.none=t; R.day=''; R.days=null; return renderReport(); }
+      return toast('No plan for today ('+dayLbl(t)+'): the week stays selected'); }
     return dsPick(sc,cur.concat(ks)); }
 });
 // ---------- tabs ----------
@@ -3435,9 +3441,12 @@ async function pickMasterFile(k){
   if(typeof window.showOpenFilePicker!=='function') return manualAlert('Not available','This browser can not open the file explorer. Use Chrome or Edge.');
   let h; try{ [h]=await window.showOpenFilePicker({id:'rpmaster', startIn:md, multiple:false, types:[{description:'Excel',accept:{'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet':['.xlsx','.xls','.xlsm']}}]}); }catch(e){ if(e&&e.name==='AbortError') return; return toast('Could not open the file: '+(e&&e.message||e)); }
   let f; try{ f=await h.getFile(); }catch(e){ return toast('Could not read the file: '+(e&&e.message||e)); }
-  try{ const wb=await readWorkbook(f), p=(k==='cust'?parseCust:k==='fixed'?parseFixed:parseUpc)({name:f.name, wb});
-    if(!p) return manualAlert('Not a '+T+' file',`“${esc(f.name)}” does not have the columns of a ${esc(T)} file. Nothing was changed.`); }
-  catch(e){ return manualAlert('File not read','Could not read “'+esc(f.name)+'”: '+esc(e&&e.message||e)); }
+  /* v0.13.15: a file that does not fit the type is refused with a warning: it must read as that type and hold at least one item */
+  const KN={cust:'Customer master',fixed:'Fixed routes',upc:'Units per case',plan:'DIPS Plan',res:'Resources',prod:'Products',upl:'Uplifts report'};
+  try{ const wb=await readWorkbook(f), got=classifyWorkbook(wb), p=(k==='cust'?parseCust:k==='fixed'?parseFixed:parseUpc)({name:f.name, wb});
+    const n=!p?0:k==='cust'?(p.list||[]).length:k==='fixed'?(p.bays||[]).length:p.n;
+    if(got!==k || !n) return manualAlert('This file is not a '+T+' file',`“${esc(f.name)}” ${got&&got!==k?`looks like a <b>${esc(KN[got]||got)}</b> file`:!p?`does not have the columns of a ${esc(T)} file`:`has no ${esc(T)} rows`}. Nothing was changed: <b>${esc(T)}</b> still uses the file it had.`); }
+  catch(e){ return manualAlert('File not read','Could not read “'+esc(f.name)+'”: '+esc(e&&e.message||e)+'. Nothing was changed.'); }
   let name=null; try{ for await (const [n,x] of md.entries()){ if(x.kind==='file' && await x.isSameEntry(h)){ name=n; break; } } }catch(e){}
   if(!name){ try{ const ext=(f.name.match(/\.[a-z0-9]+$/i)||['.xlsx'])[0]; name=(await saveToFolder(md, f.name.replace(/\.[a-z0-9]+$/i,''), ext, await f.arrayBuffer(), f.type||'application/octet-stream'))+ext; toast('Copied into MASTER_DATA: '+name); }
     catch(e){ return toast('Could not copy the file into MASTER_DATA: '+(e&&e.message||e)); } }
@@ -5682,6 +5691,7 @@ function setUsersCfg(j, file){
     podGroups:podGroupsParse(j.podGroups),   // v0.13.11: POD customer groups (name + Ship To numbers)
     roleCol:j.roleColours&&typeof j.roleColours==='object'?Object.fromEntries(Object.entries(j.roleColours).filter(([r,c])=>ROLE_COL[String(r).toUpperCase()]&&colOk(c)).map(([r,c])=>[String(r).toUpperCase(),String(c).toLowerCase()])):{},   // v0.13.14: one colour per role group
     users:j.users.map(u=>({name:String(u.name).trim(), role:String(u.role).toUpperCase(), path:String(u.path||'').trim(), device:u.device&&u.device.id?{id:String(u.device.id), since:String(u.device.since||'')}:null}))};
+  if(UCFG.dash){ const seen=new Set(); UCFG.dash.forEach((d,i)=>{ if(seen.has(d.id)) d.id=d.id+'_'+i; seen.add(d.id); }); }   /* v0.13.15: repeated dashboard ids (older saves) are made unique */
   store(UCFGKEY,UCFG); store(UFILEKEY,file); renderCompany();
 }
 const fsSupported = () => typeof window.showDirectoryPicker==='function' && window.self===window.top && !!window.indexedDB;
