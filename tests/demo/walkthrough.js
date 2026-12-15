@@ -86,7 +86,7 @@ let fails=0, n=0; const ok=(c,m)=>{ console.log((c?'PASS ':'FAIL ')+m); if(!c){ 
 
   // the customer master is updated in the folder: the window flags it (same rule as the reports) and loading asks first
   await p.evaluate(()=>{ const t=window.__TREE.MASTER_DATA['FIXED_ROUTES_DIPSDATA.xlsx']; const wb=XLSX.read(t.b64,{type:'base64'}); const n=wb.SheetNames[0]; const rows=XLSX.utils.sheet_to_json(wb.Sheets[n],{header:1}); rows.push(['FR04','Driver 24','BAY 05A','TRK-24','..T.T..']); wb.Sheets[n]=XLSX.utils.aoa_to_sheet(rows); t.b64=XLSX.write(wb,{type:'base64',bookType:'xlsx'}); t.mod=Date.now(); });
-  await p.click('#reportsBtn'); await p.waitForSelector('.fbmain'); await p.click('#modal [data-act="m:master"]'); await p.waitForSelector('#modal [data-act=dmaster]'); const dw2=await modalText();
+  await p.click('#reportsBtn'); await p.waitForSelector('.fbmain'); await p.click('#modal [data-act="m:master"]'); await p.waitForSelector('#modal [data-act=dmaster]'); const dw2=(await p.$$eval('#modal .fbrow',x=>x.map(e=>e.title+' '+e.textContent))).join(' ').replace(/\s+/g,' ');   /* v0.13.15: the file name is the row title */
   ok(/FIXED_ROUTES_DIPSDATA\.xlsx[^✓⚠]{0,120}⚠ changed since loaded/.test(dw2) && /MASTER_DEL_DETAILS\.xlsx[^✓⚠]{0,120}✓ loaded/.test(dw2),'Reports › Master Data: a file changed in the folder is tagged “⚠ changed since loaded”'); await shot('data-window-changed');
   await p.click('#modal [data-act=dmaster]'); await p.waitForSelector('#modal [data-act=load]'); await p.click('#modal [data-act=load]'); await p.waitForSelector('#modal [data-act=dgo]');
   ok(/FIXED_ROUTES_DIPSDATA\.xlsx\s*✓ loaded/.test(await modalText()),'after loading the new fixed routes the window shows ✓ loaded'); await p.click('#modal [data-act=dgo]');
@@ -104,7 +104,7 @@ let fails=0, n=0; const ok=(c,m)=>{ console.log((c?'PASS ':'FAIL ')+m); if(!c){ 
       const [pop]=await Promise.all([p.waitForEvent('popup',{timeout:5000}).catch(()=>null), p.click('#modal [data-pdf] >> nth=0')]); ok(!!pop,'v0.13.14: clicking a PDF opens it'); if(pop) await pop.close().catch(()=>{});
       await p.click('#modal [data-act="m:data"]'); }
     ok(/Week 46/.test(await p.textContent('#modal .chips')) && (await labels()).join('|')==='📋 DIPS Plan|📦 Products|🚚 Resources','Planning Data: grouped by weeks; sections DIPS Plan, Products, Resources (v0.13.10 order)');
-    ok((await p.$$eval('#modal .fbhead span',x=>x.map(e=>e.textContent.trim()).filter(Boolean))).slice(0,7).join('|')==='Date|User|Tag|Saved|Size' && await p.evaluate(()=>document.getElementById('modal').getBoundingClientRect().width>1000),'Reports window: wide, with the columns Date, User, Repo path, Tag, File name, Saved and Size');
+    ok((await p.$$eval('#modal .fbhead span',x=>x.map(e=>e.textContent.trim()).filter(Boolean))).slice(0,5).join('|')==='Date|User|Tag|Saved|Size' && await p.evaluate(()=>document.getElementById('modal').getBoundingClientRect().width>1000),'Reports window: wide, with the columns Date, User, Tag, Saved and Size (v0.13.15: no Repo path / File name): '+(await p.$$eval('#modal .fbhead span',x=>x.map(e=>e.textContent.trim()).filter(Boolean))).join('|'));
     await p.click('#modal [data-act="m:delivery"]'); ok((await labels()).join('|')==='↩ Uplifts outstanding|✍ POD outstanding' && await p.$$eval('#modal .fbrow input[disabled]',x=>x.length)===0,'Delivery Control: sections Uplifts and POD — both can be imported');
     await p.click('#modal [data-act="m:master"]'); ok((await labels()).join('|')==='👥 Customer Master|🗓 Fixed Routes|📏 Units per case' && !(await p.$('#modal .chips')),'Master Data: sections Customer Master, Fixed Routes and Units per case');
     await p.click('#modal [data-act="m:plan"]'); ok((await labels()).join('|')==='📄 Saved Plans (.json) — to keep working|📸 Snapshots (.html) — read-only copies','Saved Plans: sections Saved Plans and Snapshots'); await shot('reports'); await p.click('#modal [data-act=close]'); }
@@ -196,7 +196,7 @@ let fails=0, n=0; const ok=(c,m)=>{ console.log((c?'PASS ':'FAIL ')+m); if(!c){ 
   // 10. CHANGE REPORT — the deferred group is allocated later: it stays one line in "Deferred orders"
   // v0.13.13: the Summary opens with every section collapsed; a filter box opens the sections with rows to show
   const openSec=async(id,pt)=>{ const sel=`#rBody [data-sec=${id}]${pt?`[data-part=${pt}]`:''}`; if(await p.$eval(sel,e=>e.classList.contains('collapsed'))) await p.click(`${sel} h2`); };
-  await p.click('nav [data-tab=report]'); await p.waitForSelector('[data-pa=one]',{state:'attached'});
+  await p.click('nav [data-tab=report]'); await allDays(p); await p.waitForSelector('[data-pa=one]',{state:'attached'});   /* v0.13.15: the first Summary shows today: pick all the days */
   ok(await p.$$eval('#rBody [data-sec]',x=>x.length>0 && x.every(e=>e.classList.contains('collapsed'))),'Summary: every section starts collapsed');
   await openSec('defer'); await shot('report');
   ok(!(await p.$('#rBody [data-sec=cust]')),'Summary: “Customer details changed” is for the Dev group only (a Master does not see it)');
@@ -241,7 +241,7 @@ let fails=0, n=0; const ok=(c,m)=>{ console.log((c?'PASS ':'FAIL ')+m); if(!c){ 
   await p.click('nav [data-tab=options]'); await optOpen(p); await p.click('.thopt[data-theme=system]'); ok(await p.evaluate(()=>JSON.parse(localStorage.getItem('routePlannerBeta.v082.prefs')).theme==='system' && document.documentElement.dataset.theme===(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light')),'“Same as the browser” theme follows the browser'); await p.click('.thopt[data-theme=light]'); ok(await p.evaluate(()=>document.documentElement.dataset.theme==='light' && JSON.parse(localStorage.getItem('routePlannerBeta.v082.prefs')).theme==='light'),'light theme back, kept in this browser'); await shot('customize');
 
   // 11b. RESOURCES — the day's routes as a sheet: rename a route, add a comment
-  await p.evaluate(()=>window.__rpNav.show('res')); await p.click('#rsDays [data-dbday=\"D2026-11-09\"]');
+  await p.evaluate(()=>window.__rpNav.show('res')); if(await p.$eval('#rsDays [data-dbmulti]',e=>e.classList.contains('on'))) await p.click('#rsDays [data-dbmulti]'); await p.click('#rsDays [data-dbday=\"D2026-11-09\"]');
   ok(await p.isVisible('#rsGrid th .rs-star[title="DIPS calculation. not updated after reallocations"]'),'Resources: * on DIPS km / estimated time with the hint');
   const bayCell='#rsGrid td[data-r="0"][data-c="1"]'; await p.click(bayCell); await p.keyboard.type('City Express'); await p.keyboard.press('Enter');
   ok((await p.textContent(bayCell)).trim()==='CITY EXPRESS','Resources: route renamed by typing in the Route / Bay cell');
@@ -260,7 +260,7 @@ let fails=0, n=0; const ok=(c,m)=>{ console.log((c?'PASS ':'FAIL ')+m); if(!c){ 
     await p.click('#jpFiles .remove'); await p.selectOption('#jpDay','D2026-11-09'); await p.click('#jpJde'); await p.waitForSelector('input[name=jde]'); await p.waitForTimeout(800);
     await p.check(`input[value="CHECK_SHEETS/JDE/week_46/${nm.Mon}"]`); await p.click('#jdeOk'); await p.waitForSelector('#jpExport:not([disabled])',{timeout:60000});
     await p.click('#jpJde'); await p.waitForSelector('input[name=jde]'); await p.waitForTimeout(800); ok(/✓ loaded/.test(await p.textContent(`#modal .fbrow:has-text("${nm.Mon}")`)),'the imported PDF is tagged “✓ loaded” in the folder window'); await p.click('#modal [data-act=close]'); }
-  ok((await p.textContent('#jpRes')).includes('CITY EXPRESS'),'Print: resources come from the Resources tab');
+  { const jr=await p.textContent('#jpRes'); ok(jr.includes('CITY EXPRESS'),'Print: resources come from the Resources tab'+(jr.includes('CITY EXPRESS')?'':': '+jr.replace(/\s+/g,' ').slice(0,300))); }
   { const t=await p.textContent('#jpRea'); console.log('   reallocations: '+t.replace(/\s+/g,' ').slice(0,400)); ok(/DEFERRED|BAY/.test(t) && !/Moved in Planning|Deferred in from/.test(t),'Print: reallocations listed from Planning (order, customer / ship to, from, to only)'); }
   await p.click('#jpExport'); await p.waitForSelector('#jpSelBar:not([hidden])',{timeout:90000});
   ok(await p.$$eval('#jpChecks li',x=>x.length>0 && x.every(li=>!li.classList.contains('fail'))),'Print: organised PDF passed every integrity check');
@@ -274,7 +274,7 @@ let fails=0, n=0; const ok=(c,m)=>{ console.log((c?'PASS ':'FAIL ')+m); if(!c){ 
   // 11d. UPLIFTS and HOME (v0.12.0)
   await p.clock.setFixedTime(new Date('2026-11-11T07:30:00'));   // “today” = Wed 11.11: matches today or later are to confirm
   // Planning › Uplift Control: the matches with Wednesday's deliveries are confirmed in Planned days
-  await p.evaluate(()=>window.__rpNav.show('plan')); await p.evaluate(()=>window.__rpNav.show('upl')); await p.click('[data-ucv=days]'); await p.click('#dbUpl [data-dbday="D2026-11-11"]');
+  await p.evaluate(()=>window.__rpNav.show('plan')); await p.evaluate(()=>window.__rpNav.show('upl')); await p.click('[data-ucv=days]'); if(await p.$eval('#dbUpl [data-dbmulti]',e=>e.classList.contains('on'))) await p.click('#dbUpl [data-dbmulti]'); await p.click('#dbUpl [data-dbday="D2026-11-11"]');   /* v0.13.15: Multi-days is shared with the Summary */
   ok(await p.$$eval('table[data-tbl=upld] .flag.dup',x=>x.length)===6,'Uplift Control › Planned days: Wednesday has 6 deliveries with an uplift to confirm'); await shot('uplift-days');
   await p.click('[data-uc=confall]'); ok(Object.values(await p.evaluate(()=>__rpUpl.plan())).filter(x=>x.date==='2026-11-11'&&!x.manual).length===6,'… “Confirm all”: the 6 are planned (Auto)'); await p.click('[data-ucv=sum]');
   await p.evaluate(()=>window.__rpNav.show('home')); ok(await p.$$eval('.hball:not(.none)',x=>x.length)===5 && /Deferred out/.test(await p.textContent('.hball')) && await p.evaluate(()=>{ const b=[...document.querySelectorAll('.hball')]; return b.length===5 && b.every(x=>Math.abs(x.getBoundingClientRect().width-b[0].getBoundingClientRect().width)<2) && b[1].getBoundingClientRect().top>b[0].getBoundingClientRect().top+20; }),'Home: the five days one above the other, each as wide as the page, with their totals'); await shot('home');

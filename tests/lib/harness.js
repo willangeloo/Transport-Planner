@@ -50,7 +50,7 @@ async function lineTxt(p){ const open=await p.evaluate(()=>!document.getElementB
 // v0.13.15: a plan opens straight away (only unsaved changes ask first): click Open plan, confirm if asked, wait for the reload; returns the toast that says what was opened
 async function openSelPlan(p){ let t='';
   await Promise.all([p.waitForEvent('load',{timeout:15000}).catch(()=>null),(async()=>{ await p.click('#fbOk'); await p.waitForTimeout(700); if(await p.isVisible('#modal [data-act=ok]').catch(()=>false)) await p.click('#modal [data-act=ok]').catch(()=>{}); })()]);
-  await p.waitForFunction(()=>/Opened/.test((document.getElementById('toast')||{}).textContent||''),null,{timeout:6000}).then(async()=>{ t=await p.textContent('#toast'); }).catch(()=>{}); return t; }
+  await p.waitForFunction(()=>/Opened/.test((document.getElementById('toast')||{}).textContent||''),null,{timeout:12000}).then(async()=>{ t=await p.textContent('#toast'); }).catch(()=>{}); return t; }
 // v0.13.15: All needs Multi-days on (the switch is shared by Uplift, Resources and Summary)
 async function allDays(p, box){ box=box||'#dbRep'; await p.waitForSelector(box+' [data-dbmulti]'); if(!(await p.$eval(box+' [data-dbmulti]',e=>e.classList.contains('on')))) await p.click(box+' [data-dbmulti]'); await p.click(box+' [data-dball]'); }
 // v0.13.15: Options › Users configuration has one sub-section per group: open them all
