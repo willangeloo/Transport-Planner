@@ -6,7 +6,7 @@
 ## 1. Overview
 - **Purpose:** **Transport HUB** is a single-file HTML app for a transport department, no backend, runs in Chrome/Edge. Planners load daily planning and RESOURCES Excel files, see drops on a map by bay, move/defer/insert/split orders, produce a change report, organise JDE check-sheet PDFs (Printing), plan uplifts, follow POD and daily processes.
 - **Repo:** https://github.com/willangeloo/Transport-Planner (**public**). The app is one file, `Route Planner.html`. The app is called Transport HUB, but the file name, the plan id `app:'route-planner'` and the check-sheet PDF marker `Route Planner Check Sheets` deliberately stay.
-- **Status:** BETA. The version is `APP_VERSION` in the file (v0.13.15 on branch `claude/intelligent-archimedes-hf0m60` when this was written = spec *13.14 - Review*; v0.13.14 was merged into `main` in PR #40, v0.13.13 = spec 13.13, PRs #29–#38; the README's version line can lag, the file is the truth).
+- **Status:** BETA. The version is `APP_VERSION` in the file (v0.13.16 on branch `claude/hopeful-wright-8m03sc` = spec *13.16*; v0.13.15 = spec *13.14 - Review* (PR #41); v0.13.14 was merged into `main` in PR #40, v0.13.13 = spec 13.13, PRs #29–#38; the README's version line can lag, the file is the truth).
 - **Roles:** Dev (above Master), Master, Manager, User, Viewer, read from the **company file** `MASTER_DATA/<Company name>.json` (an old `users.json` is still read and renamed on the first Master save; `docs/users-config.md`). If the folder has none, the start window says *Company not found* (Change Repo / Check Again / Create new Company).
 
 ## 2. Repository map
@@ -22,7 +22,7 @@
 Run from `tests/`:
 - Test setup: `npm i --no-save leaflet xlsx pdfjs-dist pdf-lib` (the checks run offline against local packages). Delete any local `playwright` afterwards: use the one preinstalled in the container (`export NODE_PATH=/opt/node22/lib/node_modules`), and never run `playwright install`.
 - All checks: `export NODE_PATH=/opt/node22/lib/node_modules && node run.js` (**about 15 min**). Or run `folder.js`, `features.js` and `demo/walkthrough.js` separately. Run long suites in the background.
-- Last known results: all pass (832 checks at v0.13.15, 2026-12-15: folder 19, features 681, walkthrough 132).
+- Last known results: v0.13.16, 2026-12-18: folder 19 pass, walkthrough 132 pass, features 719 pass + 1 known flake (*Reset at start*, passed in the run before). (v0.13.15: 832 checks, all pass.)
 - `npm run screenshots` regenerates `docs/img` (it also runs the walkthrough). `npm run demo` rebuilds the demo month.
 - To try the app by hand: open `Route Planner.html` in Chrome/Edge and pick `demo/Route_planning` (see `demo/README.md`).
 
@@ -116,6 +116,19 @@ Run from `tests/`:
   - **Files window:** no Repo path / File name columns (name in the row `title`); `devPath()` / `devPathHtml()` (a **📂 path** button, `data-devpath`, copies the path: `copyText()`) / `fbGroupDir()` for Dev. Dashboard ids come from `dashNewId(l)` (unique; repeated ids are fixed on read). **Days in the planner:** `DW.open` weeks, `dayLoads(date)`.
   - SOP is no longer automatic (`dashList()` = `dashOwn()` only). Screen titles are hidden by CSS on screen (kept for print). Summary cells can carry `data-f` (the funnel value; Logged = user).
 
+- **v0.13.16** (spec 13.16, details in `docs/CHANGELOG.md`; asked in 6 rounds):
+  - **POD auto status:** `podRules(u)` / `podEff(u)` (live, not saved): JDE stuck (571/574/575) > POD group name > Deferred day (`curOf` day ≠ `day0`) > Microlise ok (`S.micro[uid]`) > P&W (`dockOf`) > Empties (every line: Customer PO "empties" or item in company `emptiesCodes`) > CHECK. A user pick (`u.us`, not `''`/`'CHECK'`) wins; `__auto` = ↺ Automatic. POD lines keep the Customer PO at `l[4]`.
+  - **Summary Microlise** (`microTd`, `[data-micro]`): only *Reallocations between bays* (move), *Deferred In · on a bay* (`DEFH_IN`) and *Orders inserted*. Plan key `S.micro` (optional).
+  - **Company file:** new optional keys `emptiesCodes`, `extraCustomers` (`UCFG.extraCust`, from 🔎 Find missing customers: Ship To + name; merged by `mergeExtraCust()`, flagged `extra`).
+  - **Customers:** `cState.flt` (`noPc|noDet|noFix`), `tw1/tw2` (minutes; `twRanges` parses the customer's window, it must cover the whole choice), `cState.fx` = fixed-route bays (`fixedBaySet()`).
+  - **Planning pins:** `P.pins` (Ship To set, never saved), `pinDraw()` in `renderPlanMap`; cleared by `selectDay` / `clearPlanFilters`.
+  - **Repo scan:** `scanFolder` reads only `recentWeeks()` week folders unless `SCAN.all` (Files ＋ Older weeks, or a box with no file); fingerprints cached in localStorage `routePlannerBeta.hashc` (`fileHashC`), plan meta in `META_C`.
+  - **Upload Checking:** every drop/choose resets the list (`uploadFromComputer`), except `opts.add` (the window's Add files); `UP.gen` drops a read made stale by a newer upload.
+  - **Resources:** `resKeepRoutes(t,date)` puts back the row of an `S.routes` route after any edit; `resLoadsFor` always keeps `custom` loads; row class `rs-plan`.
+  - **Printing:** review context ±1 page, no *Join another order*, decided cards hidden (`JS.showDecided`); zoom window `jpImages` + `JZ` (`jpZoomSet`, 50–200 %, `--jzw`).
+  - **Day box:** All enabled whenever `dsMultiOk`; it turns `DS.multi` on; unselecting All = today, Multi off (Summary with no plan: `R.none`).
+  - **Email** (✉ .eml draft with the report attached, POD / Uplift / Summary, templates by Master and Dev) is built on its **own branch after v0.13.16**; the user tests both, then all go to `main` together.
+
 ## 10. Test pitfalls
 - The app is wrapped in an IIFE: nothing is global except `__rpUpl`, `__rpRepo`, `__rpPrint`, `__rpMaps`, `__rpGate`.
 - `tests/lib/harness.js` `enter()` fixes the page clock to **2026-11-12 09:00** after login (the checks assume that week). A test that needs another "today" calls `page.clock.setFixedTime` itself.
@@ -155,6 +168,8 @@ Run from `tests/`:
 | 8 | New route: *Add route* stays disabled after `fill` in a long test run | the window's check listens to `input`; a fill can be missed | Dispatch an `input` event after each fill (see the v0.13.12 check) | 2026-12-08 |
 | 9 | Inserted `// comment` broke the script | the line it was put on continued with more code | Use `/* … */` when adding a comment in the middle of a line | 2026-12-08 |
 | 10 | Deleting a branch with `gh api -X DELETE …/git/refs/heads/<b>` fails (HTTP 403) | the session's GitHub proxy does not allow it | Don't work around it: the user deletes branches on GitHub (Branches page), or turns on *Automatically delete head branches* | 2026-12-09 |
+| 11 | The walkthrough's *Master data & reports* check listed nothing | v0.13.16 reads only the recent week folders, and that check runs before the walkthrough fixes the clock (real date = another week) | Every window that scans the repository reads all weeks when it finds nothing of its kind (`SCAN.all` fallback) | 2026-12-18 |
+| 12 | Two suites run at once: plan-open checks time out and cascade | CPU load (walkthrough + features together) | Run `features.js` on its own when a plan-open check fails | 2026-12-18 |
 
 ## 14. Post-implementation checklist
 - [ ] Own branch on GitHub, pushed, not `main`

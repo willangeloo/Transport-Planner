@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Transport HUB BETA v0.13.15</title>
+<title>Transport HUB BETA v0.13.16</title>
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -770,7 +770,7 @@ svg.uico{vertical-align:-2px;flex:none}
 </head>
 <body>
 <header>
-  <div class="brandwrap"><div class="brand">Transport HUB <button type="button" class="tag vertag" id="verBtn" aria-haspopup="true" aria-expanded="false" title="Version, user and company">BETA v0.13.15 ▾</button></div><div class="verpanel" id="verPanel" hidden></div><div class="verpanel reppanel" id="repPanel" hidden></div><div class="envrow"><button type="button" class="envtag" id="envTag" hidden title="The environment you are working in (Dev group): click to switch"></button><button type="button" class="co" id="coName" hidden aria-haspopup="true" aria-expanded="false" title="The last files uploaded"></button></div></div>
+  <div class="brandwrap"><div class="brand">Transport HUB <button type="button" class="tag vertag" id="verBtn" aria-haspopup="true" aria-expanded="false" title="Version, user and company">BETA v0.13.16 ▾</button></div><div class="verpanel" id="verPanel" hidden></div><div class="verpanel reppanel" id="repPanel" hidden></div><div class="envrow"><button type="button" class="envtag" id="envTag" hidden title="The environment you are working in (Dev group): click to switch"></button><button type="button" class="co" id="coName" hidden aria-haspopup="true" aria-expanded="false" title="The last files uploaded"></button></div></div>
   <nav>
     <button data-nav="overview" class="on">Overview</button>
     <button data-nav="plan">Planning</button>
@@ -798,10 +798,18 @@ svg.uico{vertical-align:-2px;flex:none}
         <div class="chips" id="cArea"></div>
       </div>
       <div class="sec">
+        <h3>Filters</h3>
+        <div class="chips" id="cFlt"></div>
+        <div class="row" style="margin-top:8px;align-items:center;gap:6px" title="Customers that can receive during the whole window chosen"><span class="muted small">Time window</span><select id="cTw1"></select><span class="muted small">to</span><select id="cTw2"></select></div>
+        <h3 style="margin-top:12px">Bays (fixed routes)</h3>
+        <div class="chips" id="cFxBays"></div>
+      </div>
+      <div class="sec">
         <h3>Bay (from master file)</h3>
         <select id="cBay"></select>
         <div style="height:8px"></div>
         <div class="row"><input type="text" id="cSearch" placeholder="Search name, Ship To, Eircode, bay or time window…"><button class="btn pri" id="newCustBtn" style="white-space:nowrap" title="Add a customer to the master data">+ New customer</button></div>
+        <div style="margin-top:8px"><button class="btn sm no-viewer" id="findCustBtn" title="Customers in the planning and Products reports loaded that are not in the customer master file">🔎 Find missing customers</button></div>
       </div>
       <div class="sec">
         <div class="kpis">
@@ -846,7 +854,7 @@ svg.uico{vertical-align:-2px;flex:none}
         </div>
       </div>
       <div id="pBanner"></div>
-      <div class="list"><div class="lhead lhead3"><h3 class="sr-only">Routes &amp; orders</h3><div class="row lh-l"><button class="btn sm" id="newRouteBtn" title="Add a route (bay, loading number, crew, truck) to this day">+ New route</button><button class="btn sm pri" id="insBtn" title="Add an order that is not in the planning file">+ New order</button></div><div class="psearch lh-m"><input type="search" id="pSearch" placeholder="Search order, Ship To, name, bay, driver, helper or truck…" autocomplete="off"></div><div class="row lh-r"><span class="muted small" id="hSel"></span><button class="btn sm" id="hMove" disabled title="Move the selected drops to a bay">Move</button><button class="btn sm" id="hDefer" disabled title="Defer the selected drops to another day">Defer</button><button class="btn sm" id="hSplit" disabled title="Split the orders of the selected drop onto separate lines">Split</button><button class="btn sm" id="hMerge" disabled title="Put split lines back on one line">Merge</button><button class="btn sm" id="expAll">Expand all</button><button class="btn sm" id="colAll">Collapse all</button></div></div><div id="pSearchN" class="psn"></div><div id="pRoutes"></div></div>
+      <div class="list"><div class="lhead lhead3"><h3 class="sr-only">Routes &amp; orders</h3><div class="row lh-l"><button class="btn sm" id="newRouteBtn" title="Add a route (bay, loading number, crew, truck) to this day">+ New route</button><button class="btn sm pri" id="insBtn" title="Add an order that is not in the planning file">+ New order</button><button class="btn sm" id="pinBtn" title="Show a customer on the map without adding it to the plan">📍 Show customer</button></div><div class="psearch lh-m"><input type="search" id="pSearch" placeholder="Search order, Ship To, name, bay, driver, helper or truck…" autocomplete="off"></div><div class="row lh-r"><span class="muted small" id="hSel"></span><button class="btn sm" id="hMove" disabled title="Move the selected drops to a bay">Move</button><button class="btn sm" id="hDefer" disabled title="Defer the selected drops to another day">Defer</button><button class="btn sm" id="hSplit" disabled title="Split the orders of the selected drop onto separate lines">Split</button><button class="btn sm" id="hMerge" disabled title="Put split lines back on one line">Merge</button><button class="btn sm" id="expAll">Expand all</button><button class="btn sm" id="colAll">Collapse all</button></div></div><div id="pSearchN" class="psn"></div><div id="pPins" class="chips" style="margin:4px 0" hidden></div><div id="pRoutes"></div></div>
     </aside>
     <div class="mapwrap">
       <div id="pMap" class="map"></div>
@@ -2219,7 +2227,7 @@ const DATA = {customers:[], days:[]};   // customers come from MASTER_DEL_DETAIL
 <script>
 (function(){
 'use strict';
-const APP_VERSION='0.13.15';
+const APP_VERSION='0.13.16';
 // Pristine copy of this page (taken before the app touches the page) — used to write snapshot files.
 const PRISTINE = (()=>{ const c=document.documentElement.cloneNode(true); const e=c.querySelector('#embeddedPlan'); if(e) e.remove(); return '<!doctype html>\n'+c.outerHTML; })();
 let EMB=null; try{ const el=document.getElementById('embeddedPlan'); if(el) EMB=JSON.parse(el.textContent); }catch(e){ EMB=null; }
@@ -3449,7 +3457,9 @@ document.addEventListener('click',e=>{
   if(b.dataset.dbmulti){ if(!dsMultiOk(sc)) return; DS.multi=!DS.multi; if(!DS.multi){ const l=latestKey(dsSel(sc)); if(l) return dsPick(sc,[l]); } else { const cur=dsSel(sc); if(cur.length) return dsPick(sc,cur); } return dsRedraw(sc); }
   /* v0.13.16: All turns Multi-days on and selects every day; clicking All again (unselect) goes back to today, one day, Multi-days off */
   if(b.dataset.dball){ if(!dsMultiOk(sc)) return; const ks=dsPlanKeys(); if(!ks.length) return toast('No day with a plan yet'); const cur=dsSel(sc);
-    const allOn=multi && ks.every(k=>cur.includes(k)) && cur.length===ks.length; if(!allOn){ DS.multi=true; return dsPick(sc,ks); } }
+    const allOn=multi && ks.every(k=>cur.includes(k)) && cur.length===ks.length; if(!allOn){ DS.multi=true; return dsPick(sc,ks); }
+    DS.multi=false; const t=todayStr(), tk=dayKeyForDate(t); DS.top=weekStart(t); if(tk) return dsPick(sc,[tk]);
+    if(sc==='rep'){ R.none=t; R.day=''; R.days=null; return renderReport(); } }
   if(b.dataset.dbtoday||b.dataset.dball){ DS.multi=false; const t=todayStr(), k=dayKeyForDate(t); DS.top=weekStart(t); if(k) return dsPick(sc,[k]); dsRedraw(sc); return openDayPlan(t,k2=>dsPick(sc,[k2])); }
   if(b.dataset.dbdate) return openDayPlan(b.dataset.dbdate,k=>{ if(multi) dsPick(sc,dsSel(sc).concat(k)); else dsPick(sc,[k]); });
   if(b.dataset.dbnav){ DS.top=addDays(DS.top,7*(+b.dataset.dbnav)); return dsRedraw(sc); }
@@ -3563,7 +3573,7 @@ function tiles(map){
 
 // ================= CUSTOMERS =================
 let cMap=null, cLayer=null, cMarkers={};
-const cState={days:new Set(), bay:'', q:'', noLoc:false, area:''};
+const cState={days:new Set(), bay:'', q:'', noLoc:false, area:'', flt:new Set(), tw1:'', tw2:'', fx:new Set()};   /* v0.13.16: flt = noPc|noDet|noFix · tw1/tw2 = time window (minutes) · fx = fixed-route bays shown */
 const isDonegal = c => /DONEGAL/i.test(c.bay||'');
 let cInit=false, pInit=false, cFitted=false;
 function initCMap(){
@@ -3595,9 +3605,58 @@ function buildBaySel(){
   $('cArea').innerHTML=[['','All'],['dublin','Dublin'],['donegal','Donegal']].map(([v,t])=>`<button class="chip ${v===''?'on':''}" data-a="${v}">${t}</button>`).join('');
   $('cArea').addEventListener('click',e=>{ const b=e.target.closest('.chip'); if(!b) return; cState.area=b.dataset.a; $('cArea').querySelectorAll('.chip').forEach(c=>c.classList.toggle('on',c.dataset.a===cState.area)); renderCustomers(true); });
   $('cK3box').addEventListener('click',()=>{ cState.noLoc=!cState.noLoc; renderCustomers(!cState.noLoc); });
+  /* v0.13.16 */
+  $('cFlt').innerHTML=[['noPc','No Eircode'],['noDet','No customer details'],['noFix','No fixed routes']].map(([v,t])=>`<button class="chip" data-cf="${v}">${t}</button>`).join('');
+  $('cFlt').addEventListener('click',e=>{ const b=e.target.closest('[data-cf]'); if(!b) return; const v=b.dataset.cf; cState.flt.has(v)?cState.flt.delete(v):cState.flt.add(v); b.classList.toggle('on',cState.flt.has(v)); renderCustomers(true); });
+  const tws=[]; for(let m=5*60;m<=21*60;m+=30) tws.push(m); const twO=ph=>`<option value="">${ph}</option>`+tws.map(m=>`<option value="${m}">${String(Math.floor(m/60)).padStart(2,'0')}:${String(m%60).padStart(2,'0')}</option>`).join('');
+  $('cTw1').innerHTML=twO('from'); $('cTw2').innerHTML=twO('to');
+  const twCh=()=>{ cState.tw1=$('cTw1').value; cState.tw2=$('cTw2').value; if(cState.tw1!==''&&cState.tw2!==''&&+cState.tw2<=+cState.tw1){ toast('The end of the time window must be after its start'); cState.tw2=''; $('cTw2').value=''; } renderCustomers(true); };
+  $('cTw1').addEventListener('change',twCh); $('cTw2').addEventListener('change',twCh);
+  $('cFxBays').addEventListener('click',e=>{ const b=e.target.closest('[data-cfx]'); if(!b) return; const v=b.dataset.cfx; if(v==='') cState.fx.clear(); else cState.fx.has(v)?cState.fx.delete(v):cState.fx.add(v); buildFxBays(); renderCustomers(true); });
+  $('findCustBtn').addEventListener('click',()=>openFindCustomers());
 })();
+// v0.13.16: the bays of the fixed routes as buttons (the colour of each bay, as on the planning map)
+function buildFxBays(){ const el=$('cFxBays'); if(!el) return; const bs=[...fixedBaySet()].sort();
+  el.innerHTML=bs.length?`<button class="chip ${cState.fx.size?'':'on'}" data-cfx="">All</button>`+bs.map(b=>`<button class="chip ${cState.fx.has(b)?'on':''}" data-cfx="${esc(b)}" title="Show or hide the customers of ${esc(b)}"><span class="sw" style="display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:4px;background:${colorOfBay(b)}"></span>${esc(b)}</button>`).join(''):'<span class="muted small">No fixed routes loaded (MASTER_DATA › Fixed routes).</span>'; }
+/* v0.13.16: customers found in the planning and the Products reports that are not in the customer master file: the user picks which ones
+   to keep; they are saved in the company file (extraCustomers: Ship To and name only) and the rest of the details are filled in by a user (✎ Edit). */
+function mergeExtraCust(){ ((typeof UCFG!=='undefined'&&UCFG&&UCFG.extraCust)||[]).forEach(x=>{ if(custMap[x.ship]) { if(!BASECUST[x.ship]) custMap[x.ship].extra=true; return; }
+  const c=Object.assign(clone(CUST_DEFAULT),{id:x.ship, name:x.name||x.ship, extra:true}); BASECUST[x.ship]=clone(c); custMap[x.ship]=c; DATA.customers.push(c); if(S.cust[x.ship]) applyCust(x.ship); }); }
+function missingCustomers(){ const m=new Map();
+  Object.values(ORD).forEach(o=>{ const s=String(o.s||'').trim(); if(s && !custMap[s] && !m.has(s)) m.set(s,{ship:s, name:o.n||'', from:'Planning'}); });
+  Object.values((S.prod&&S.prod.meta)||{}).forEach(x=>{ const s=String(x.ship||'').trim(); if(s && !custMap[s] && !m.has(s)) m.set(s,{ship:s, name:x.name||'', from:'Products'}); });
+  return [...m.values()].sort((a,b)=>a.name.localeCompare(b.name)); }
+function openFindCustomers(){
+  if(!guard('edit','add customers')) return; const l=missingCustomers();
+  openModal(`<div class="mh"><h2>🔎 Missing customers</h2><div class="muted small">In the planning or Products reports loaded, not in the customer master file</div></div>
+   <div class="mb">${l.length?`<div class="muted small" style="margin-bottom:6px">Tick the customers to add. Only the name and Ship To are saved (in the company file, for everybody); fill in the rest with ✎ Edit details. Filter <b>No customer details</b> lists them.</div>
+    <label class="small"><input type="checkbox" id="fcAll" checked> All (${l.length})</label><div class="mlist" style="max-height:340px">${l.map((c,i)=>`<label class="fbrow"><input type="checkbox" data-fc="${i}" checked><span class="fn" title="${esc(c.name)}"><b>${esc(c.name||'—')}</b> <span class="muted">${esc(c.ship)}</span></span><span class="muted small">${esc(c.from)}</span></label>`).join('')}</div>`
+    :'<div class="note info">Every customer of the planning and Products reports loaded is in the customer master file.</div>'}</div>
+   <div class="mf"><button class="btn" data-act="close">${l.length?'Cancel':'Close'}</button>${l.length?'<button class="btn pri" data-act="ok">Add customers</button>':''}</div>`,
+   {onAct:async a=>{ if(a!=='ok') return; const pick=[...$('modal').querySelectorAll('[data-fc]:checked')].map(x=>l[+x.dataset.fc]); if(!pick.length) return toast('Tick at least one customer');
+     if(!UCFG) return toast('The company file is not loaded'); const keep=UCFG.extraCust||[], at=new Date().toISOString();
+     UCFG.extraCust=keep.filter(x=>!pick.some(p=>p.ship===x.ship)).concat(pick.map(p=>({ship:p.ship, name:p.name, at, by:FOLDER.user||''})));
+     try{ await writeUsersFile(); }catch(e){ UCFG.extraCust=keep; return toast('Could not save the company file: '+(e&&e.message||e)); }
+     mergeExtraCust(); closeModal(); buildBaySel(); cState.flt.add('noDet'); $('cFlt').querySelectorAll('[data-cf]').forEach(b=>b.classList.toggle('on',cState.flt.has(b.dataset.cf))); renderCustomers(true); toast(`${pick.length} customer${pick.length>1?'s':''} added — fill in their details with ✎ Edit`); }});
+  const all=$('fcAll'); if(all) all.onchange=()=>$('modal').querySelectorAll('[data-fc]').forEach(x=>x.checked=all.checked);
+}
+/* v0.13.16: Customers filters — No Eircode · No customer details (found in the reports, not in the master file) · No fixed routes (the bay is not a fixed-route bay)
+   · Time window: the customer's receiving window must cover the whole window chosen · Bays (fixed routes): only the bays clicked */
+const fixedBaySet = () => new Set((S.fixed&&S.fixed.bays||[]).map(b=>bayBase(normBay(b.bay))));
+const custNoDet = c => !!c.extra || (!c.addr && !c.pc && c.lat==null);
+function twMin(t){ t=String(t).trim().toLowerCase().replace(/\s+/g,''); let m=t.match(/^(\d{1,2})(?:[:.h]?(\d{2}))?(am|pm)?$/); if(!m) return null; let h=+m[1], mi=m[2]?+m[2]:0; if(m[3]==='pm'&&h<12) h+=12; if(m[3]==='am'&&h===12) h=0; if(h>24||mi>59) return null; return h*60+mi; }
+// "08:00-12:00", "8am - 1pm", "0800-1200 / 14:00-16:00", "8-12" → [[480,720],…]
+function twRanges(tw){ const out=[]; String(tw||'').split(/[\/,;&]|\band\b/i).forEach(p=>{ const m=p.match(/(\d{1,2}(?:[:.h]?\d{2})?\s*(?:am|pm)?)\s*(?:-|–|to|till|until)\s*(\d{1,2}(?:[:.h]?\d{2})?\s*(?:am|pm)?)/i); if(!m) return; let a=twMin(m[1]), b=twMin(m[2]);
+  if(a==null||b==null) return; if(/pm/i.test(m[2])&&!/am|pm/i.test(m[1])&&a<12*60&&a+12*60<b) a+=12*60; if(b<=a) b+=12*60; out.push([a,b]); }); return out; }
+const twCovers = (c,a,b) => twRanges(c.tw).some(([x,y])=>x<=a && y>=b);
 function custFiltered(){
+  const fxs=cState.flt.has('noFix')?fixedBaySet():null, a=cState.tw1!==''?+cState.tw1:null, b=cState.tw2!==''?+cState.tw2:null;
   return DATA.customers.filter(c=>{
+    if(cState.flt.has('noPc') && c.pc) return false;
+    if(cState.flt.has('noDet') && !custNoDet(c)) return false;
+    if(fxs && c.bay && fxs.has(bayBase(normBay(c.bay)))) return false;
+    if(cState.fx.size && !cState.fx.has(bayBase(normBay(c.bay||'')))) return false;
+    if((a!=null||b!=null) && !twCovers(c, a!=null?a:b, b!=null?b:a)) return false;
     if(cState.days.size && !c.days.some(d=>cState.days.has(d))) return false;
     if(cState.bay && c.bay!==cState.bay) return false;
     if(cState.noLoc && c.lat!=null) return false;
@@ -3619,6 +3678,7 @@ function custPopup(c){
 }
 function renderCustomers(refit){
   if(!cInit) return;
+  mergeExtraCust(); buildFxBays();
   const list = custFiltered();
   if(cLayer) cLayer.clearLayers(); cMarkers={};
   const pts=[]; let missing=0;
@@ -3686,7 +3746,7 @@ function renderSrc(){
   const d=dayMap[P.day]; if(!d){ $('pSrc').innerHTML=''; return; } const u=uploadOf(d.date);
   $('pSrc').innerHTML = (u ? `Week ${esc(d.week)} · uploaded ${esc(fmtTime(u.at))} · ${u.files.map(esc).join(' + ')}` : `Week ${esc(d.week)}`);
 }
-function selectDay(k){ P.day=k; P.flt=''; daySel.value=k; P.hidden.clear(); P.show.clear(); P.sel.clear(); P.open.clear(); renderPlan(); fitRoutes(); }
+function selectDay(k){ P.day=k; P.flt=''; daySel.value=k; if(P.pins) P.pins.clear(); P.hidden.clear(); P.show.clear(); P.sel.clear(); P.open.clear(); renderPlan(); fitRoutes(); }
 daySel.addEventListener('change',()=>selectDay(daySel.value));
 
 function initPMap(){
@@ -3929,6 +3989,7 @@ function renderPlanMap(){
       m.addTo(pLayer); pMarkers[d.key]=m;
     });
   });
+  pinDraw();
   // v0.12.0: outstanding uplifts as triangles (next to the customer's dot): route colour when planned on this day, grey when not planned
   uMarkers={}; if(!P.upl && !P.uplPl) return;
   const shown=new Set(view.routes.filter(mapVisible).map(r=>String(r.id||'')));
@@ -3942,6 +4003,28 @@ function renderPlanMap(){
   });
 }
 let uMarkers={}, pSvg=null;
+/* v0.13.16: 📍 Show customer — a customer shown on the planning map without adding it to the plan (nothing in the plan changes, nothing is saved):
+   a bigger circle when it is not on the day's planning, so the bays delivering close by can be seen. Each has a ✕; cleared when the day changes or by ✕ clear filters. */
+function pinDraw(){ const el=$('pPins'); if(!P.pins) P.pins=new Set(); const ids=[...P.pins].filter(id=>custMap[id]);
+  if(el){ el.hidden=!ids.length; el.innerHTML=ids.map(id=>{ const c=custMap[id]; return `<span class="chip on" data-pinz="${esc(id)}" title="Show ${esc(c.name)} on the map">📍 ${esc(c.name)} <span class="muted">${esc(id)}</span><button type="button" class="sclr" data-pinx="${esc(id)}" title="Take it off the map" aria-label="Remove">✕</button></span>`; }).join(''); }
+  if(!pMap) return; const onDay=new Set(view.routes.flatMap(r=>r.drops.map(d=>String(d.ship))));
+  ids.forEach(id=>{ const c=custMap[id]; if(c.lat==null) return; const on=onDay.has(String(id));
+    L.circleMarker([c.lat,c.lng],{renderer:pSvg, radius:on?11:14, weight:3, color:'#111', dashArray:on?null:'4 3', fillColor:colorOfBay(c.bay||''), fillOpacity:on?0.15:0.75})
+      .bindTooltip(`📍 ${esc(c.name)} · ${esc(id)} · ${on?'on this day\'s planning':'not on this day\'s planning'}${c.bay?' · master bay '+esc(c.bay):''}`).bindPopup(()=>custPopup(c)).addTo(pLayer); }); }
+function pinZoom(id){ const c=custMap[id]; if(!c) return; if(c.lat==null) return toast(`${c.name} has no map location`); if(pMap) pMap.setView([c.lat,c.lng],Math.max(pMap.getZoom(),12)); }
+function openPinCustomer(){
+  openModal(`<div class="mh"><h2>📍 Show a customer on the map</h2><div class="muted small">Nothing is added to the plan: only shown, to see the bays delivering close by</div></div>
+   <div class="mb"><input type="search" id="pinQ" list="pinList" placeholder="Customer name or Ship To…" autocomplete="off"><datalist id="pinList">${DATA.customers.slice(0,6000).map(c=>`<option value="${esc(c.id)}">${esc(c.name)}</option>`).join('')}</datalist><div id="pinErr"></div></div>
+   <div class="mf"><button class="btn" data-act="close">Close</button><button class="btn pri" data-act="ok">Show on the map</button></div>`,
+   {onAct:a=>{ if(a!=='ok') return; const q=String($('pinQ').value||'').trim(), ql=q.toLowerCase(); if(!q) return;
+     const c=custMap[q] || DATA.customers.find(x=>x.name.toLowerCase()===ql) || (()=>{ const l=DATA.customers.filter(x=>x.name.toLowerCase().includes(ql)||String(x.id).includes(q)); return l.length===1?l[0]:null; })();
+     if(!c){ $('pinErr').innerHTML=`<div class="note warn" style="margin-top:8px">No single customer matches “${esc(q)}”: pick one from the list.</div>`; return; }
+     if(!P.pins) P.pins=new Set(); P.pins.add(String(c.id)); closeModal(); renderPlanMap(); pinZoom(String(c.id)); if(c.lat==null) toast(`${c.name} has no map location: add it in Customers`); }});
+  setTimeout(()=>$('pinQ')&&$('pinQ').focus(),30); const qi=$('pinQ'); if(qi) qi.addEventListener('keydown',e=>{ if(e.key==='Enter'){ e.preventDefault(); $('modal').querySelector('[data-act=ok]').click(); } });
+}
+document.addEventListener('click',e=>{ const x=e.target.closest&&e.target.closest('[data-pinx]'); if(x){ e.stopPropagation(); P.pins&&P.pins.delete(x.dataset.pinx); renderPlanMap(); return; }
+  const z=e.target.closest&&e.target.closest('[data-pinz]'); if(z) return pinZoom(z.dataset.pinz);
+  if(e.target.closest&&e.target.closest('#pinBtn')) openPinCustomer(); });
 const uplIcon=(col,none)=>L.divIcon({className:'upl-ic', html:`<svg width="13" height="12" viewBox="0 0 13 12" aria-label="Uplift"><polygon points="6.5,1.2 12.2,11 0.8,11" fill="${col}" stroke="${none?'#374151':'#111'}" stroke-width="1.3"${none?' stroke-dasharray="2.5 1.5"':''}/></svg>`, iconSize:[13,12], iconAnchor:[-2,12], popupAnchor:[4,-10]});
 function uplPopup(u,x,p){ const c=custMap[u.ship];
   return `<div class="pop"><h4>▲ Uplift <span class="upl-no" style="font-size:13px">${esc(u.no)}</span></h4><div class="muted">${esc(u.name)} · Ship To ${esc(u.ship)}${c&&c.addr?' · '+esc(c.addr):''}</div>
@@ -6058,7 +6141,10 @@ async function openDataWindow(chain){
   if(EMB || GATE || FOLDER.status!=='ok' || !FOLDER.handle) return;
   openModal(`<div class="mh">${companyName()?`<div class="coh">${esc(companyName())}</div>`:''}<h2>Master data &amp; reports</h2><div class="muted small">Reading the company folder…</div></div><div class="mb"></div>`);
   $('modal').classList.add('wide');
-  let files=[]; try{ files=(await scanFolder(FOLDER.handle,'',0,[],'',/^plans$/i)).sort((a,b)=>b.mod-a.mod); }catch(e){ return manualAlert('Shared folder not available','Could not read the folder: '+esc(e&&e.message||e)); }
+  let files=[]; try{ files=(await scanFolder(FOLDER.handle,'',0,[],'',/^plans$/i)).sort((a,b)=>b.mod-a.mod);
+    /* v0.13.16: no report in the recent weeks: read the older weeks too (the newest reports are always found) */
+    if(!SCAN.all && SCAN.older.size && !files.some(f=>['planning','res','prod','upl','pod'].includes(f.kind))){ SCAN.all=true; try{ files=(await scanFolder(FOLDER.handle,'',0,[],'',/^plans$/i)).sort((a,b)=>b.mod-a.mod); } finally{ SCAN.all=false; } }
+  }catch(e){ return manualAlert('Shared folder not available','Could not read the folder: '+esc(e&&e.message||e)); }
   FB.files=files;
   const fmtD=fmtStamp;
   const FLAG={loaded:'<span class="flag ad">✓ loaded — same as the folder</span>', changed:'<span class="flag dup">⚠ the folder has a different version</span>', new:'<span class="flag" style="background:#eef1f4;color:#4b5563">not loaded</span>'};
@@ -6253,7 +6339,7 @@ async function openFolderBrowser(mode, opts){
     if(!can('dev')) FB.repo='main';
     { const rd=await repoDir(FB.repo,false); FB.files=rd?(await scanFolder(rd,repoPre(FB.repo),0,[],'')).sort((a,b)=>b.mod-a.mod):[]; FB.noTests=FB.repo==='test'&&!rd;
       /* v0.13.16: nothing of this box in the recent weeks: read the older weeks too, so the newest file of the type is always found */
-      if(rd && !SCAN.all && SCAN.older.size && !FB.files.some(f=>(FB_KINDS[FB.mode]||[]).includes(f.kind))){ SCAN.all=true; FB.files=(await scanFolder(rd,repoPre(FB.repo),0,[],'')).sort((a,b)=>b.mod-a.mod); SCAN.all=false; } }
+      if(rd && !SCAN.all && SCAN.older.size && !FB.files.some(f=>(FB_KINDS[FB.mode]||[]).includes(f.kind))){ SCAN.all=true; try{ FB.files=(await scanFolder(rd,repoPre(FB.repo),0,[],'')).sort((a,b)=>b.mod-a.mod); } finally{ SCAN.all=false; } } }
     const weeks=fbWeeks(); if(!weeks.includes(+FB.week)) FB.week=weeks.length?String(weeks[0]):'';
     if(opts&&opts.week&&weeks.includes(+opts.week)) FB.week=String(opts.week);
     renderFolderBrowser();
@@ -7548,12 +7634,12 @@ function jpImages(title,items,start){
   $('jpViewerTitle').textContent=title; JZ.items=items; JZ.pct=100; JZ.start=start||0;
   const body=$('jpViewerBody'); body.textContent='';
   items.forEach((it,i)=>{ const img=jh('img',{alt:it.caption}); img.__it=it; jpZoomSrc(img,480); body.appendChild(jh('figure',{'data-i':i,class:start!=null&&i===JZ.start&&items.length>1?'me':''},img,jh('figcaption',{text:it.caption}))); });
-  jpZoomSet(100,true); $('jpViewer').showModal();
-  setTimeout(()=>jpZoomCenter(JZ.start),60);
+  $('jpViewer').showModal(); jpZoomSet(100,true);   /* the size of a page is taken once the window is open (its width is known) */
+  setTimeout(()=>{ jpZoomSet(JZ.pct,true); jpZoomCenter(JZ.start); },60);
 }
 function jpZoomSrc(img,w){ if(img.__w>=w) return; img.__w=w; const it=img.__it; JP.ui.thumbs.render(it.doc,it.index,w,it.key).then(u=>{ img.src=u; }).catch(()=>{ if(!img.src) img.alt='Preview not available'; }); }
 // the width of one page at 100%: a third of the window, so 3 pages fit side by side
-function jpZoomBase(){ const b=$('jpViewerBody'); const w=(b&&b.clientWidth)||1000; return Math.max(160,Math.floor((w-32-32)/3)); }
+function jpZoomBase(){ const b=$('jpViewerBody'); const w=(b&&b.clientWidth)||1000; return Math.max(160,Math.floor((w-32-32-17)/3)); }   /* 3 pages + gaps + a scroll bar */
 function jpZoomSet(pct,quiet){ pct=Math.max(50,Math.min(200,Math.round(pct/10)*10)); const b=$('jpViewerBody'); if(!b) return;
   const mid=quiet?null:jpZoomMid(); JZ.pct=pct; const w=Math.round(jpZoomBase()*pct/100);
   b.style.setProperty('--jzw',w+'px'); const r=$('jpZoom'); if(r) r.value=pct; const l=$('jpZoomPct'); if(l) l.textContent=pct+'%';
@@ -8070,7 +8156,7 @@ function addSearchClear(id, fn){ const inp=$(id); if(!inp||inp.parentNode.classL
   const b=document.createElement('button'); b.type='button'; b.className='sclr no-print'; b.textContent='✕'; b.title='Clear the search and every filter of this page'; b.setAttribute('aria-label','Clear filters'); b.onclick=fn; w.appendChild(b); }
 function clearCustFilters(){ cState.days.clear(); cState.bay=''; cState.q=''; cState.noLoc=false; cState.area=''; $('cSearch').value=''; $('cBay').value='';
   $('cDays').querySelectorAll('.chip').forEach(c=>c.classList.toggle('on',c.dataset.d==='all')); $('cArea').querySelectorAll('.chip').forEach(c=>c.classList.toggle('on',c.dataset.a==='')); renderCustomers(true); }
-function clearPlanFilters(){ P.q=''; P.flt=''; $('pSearch').value=''; P.hidden.clear(); P.show.clear(); P.sel.clear(); P.open.clear(); P.upl=false; P.uplPl=true; if(pInit){ renderPlan(); fitRoutes(); } }   // v0.13.03: back to the screen as when Planning is first opened: every bay collapsed and on the map
+function clearPlanFilters(){ P.q=''; P.flt=''; $('pSearch').value=''; if(P.pins) P.pins.clear(); P.hidden.clear(); P.show.clear(); P.sel.clear(); P.open.clear(); P.upl=false; P.uplPl=true; if(pInit){ renderPlan(); fitRoutes(); } }   // v0.13.03: back to the screen as when Planning is first opened: every bay collapsed and on the map
 addSearchClear('cSearch',clearCustFilters); addSearchClear('pSearch',clearPlanFilters); addSearchClear('rSearch',clearRepFilters);
 addSearchClear('jpSearch',()=>{ JS.q=''; JS.tf=''; JS.focus=null; $('jpSearch').value=''; renderPrint(); });
 addSearchClear('jpQuery',()=>{ $('jpQuery').value=''; JS.rpLoad=''; jpRenderReprint(); });

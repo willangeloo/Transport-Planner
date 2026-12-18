@@ -6,6 +6,30 @@ What changed in each version, grouped as **Features**, **Bug fixes** and **Edits
 
 ## Unreleased
 
+## v0.13.16 — 2026-12-18
+
+Spec *13.16*, settled in 6 rounds of questions before building. The ✉ Email feature of the spec is built on its own branch, after this one.
+
+### Features
+- **POD status follows the planning (auto):** until a user picks a status, each order shows the first rule that is true: **JDE stuck** (Next Status 571, 574 or 575, on the order or a line) · the name of its **POD customer group** (Options › POD customer groups) · **Deferred day** (deferred in the planning; red when that day has passed) · **Microlise ok** (ticked in the Summary) · **P&W** (docket in the planning) · **Empties** (every line is an empties line) · else **CHECK** (red). The status box says *· auto*; other true rules show as small tags under it. A status picked by a user always wins; **↺ Automatic** gives it back to the HUB. New options **Charged**, **Collection**, **Empties**.
+- **Options › POD customer groups › Empties item codes** (Master and Dev, company file `emptiesCodes`): an order is *Empties* when every line's Customer PO says "empties" or its item is one of these codes.
+- **Summary › Microlise:** a tick box left of *Logged* on each line of *Reallocations between bays*, *Deferred In · on a bay* and *Orders inserted* (never Deferred Out). Ticking it makes the orders of the line **Microlise ok** in POD. Saved in the plan (new optional key `micro`); also in the Excel export.
+- **Ops Data › Customers:** filter buttons **No Eircode**, **No customer details**, **No fixed routes**; a **Time window** filter (from / to, 30-minute steps: the customer's window must cover the whole window chosen); **Bays (fixed routes)** buttons in each bay's colour to show only those bays.
+- **Customers › 🔎 Find missing customers:** lists the customers of the loaded planning and Products reports that are not in the customer master file; the ones you tick are saved (name and Ship To only) in the company file (`extraCustomers`) for everybody, and *No customer details* lists them so their details can be filled in with ✎ Edit.
+- **Planning › 📍 Show customer:** shows a customer (name or Ship To) on the planning map without adding it to the plan: a bigger circle when it is not on the day's planning. Each has a ✕; they clear when the day changes or with ✕ clear filters. Nothing is saved.
+- **Printing zoom window:** one window for every page of Printing (Review pages not matched, Routes and Organised PDF): 3 pages side by side (the page clicked in the middle), scroll left / right for the others, and a zoom bar from 50% to 200% in 10% steps (also − / ＋ and Ctrl + mouse wheel). It opens at 100% each time.
+
+### Bug fixes
+- **Upload Checking** sometimes listed an older file next to the one you dropped (a file left unconfirmed by an earlier upload, or a read still running). Each drop or choose now shows only its own files; several files dropped or chosen together still come together, and **Add files** in the window still adds.
+- **Resources:** pasting (or clearing, or deleting rows) over the row of a route added in Planning took that route out of the plan. A route added in Planning now always stays: its row comes back at the end (marked by a coloured edge) and only Planning removes it.
+- **Tags cut off:** the tags of a drop (e.g. *Check Sheet*, *P&W*) were cut to "…" when the line was short; the name now shortens and the tags wrap. The same for the tags of file rows.
+- **Faster repository refresh:** the fingerprint of every report was read in full at each refresh. It is now remembered by name, size and date, so only new or changed files are read, and only the recent week folders (last, this and next week) of REPORTS, PLANS and CHECK_SHEETS are read. Files has a **＋ Older weeks** button; a box with nothing in the recent weeks reads the older weeks by itself.
+
+### Edits
+- **Printing › Review pages not matched:** shows the page before and after (3 pages, was 5); no *Join another order* choice (a page goes with the order before or after it); a page decided (printed with an order) leaves the list, and **Show decided (n)** brings them back. Discarded pages stay in the Discarded box as before.
+- **Day box:** **All** is available whenever the screen can show several days: it turns Multi-days on and selects every day; clicking All again (unselect) goes back to today, one day, Multi-days off. The Multi-days switch stays.
+- Not done (asked to skip): the Resources "cells name" bug of the spec.
+
 ## v0.13.15 — 2026-12-15
 
 Spec *13.14 - Review* (the user's review of v0.13.14), settled in 5 rounds of questions before building.

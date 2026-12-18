@@ -576,3 +576,36 @@ The **version button** shows the version, the user and the company. The **user b
 
 **Colours.** The user list at the start shows the group colour as border and text; tags have it as background (black or white text); the user button has it on its icon.
 
+
+## 26. v0.13.16: POD auto status, Microlise, Customers filters
+
+**POD status (auto).** Until someone picks a status, each order shows the first of these that is true, with *· auto* in its box:
+1. **JDE stuck**: Next Status 571, 574 or 575 (the order or one of its lines).
+2. The **group name**, when its Ship To is in a POD customer group (Options › POD customer groups).
+3. **Deferred day**: the order is deferred in the planning (the day shows beside it, red once it has passed).
+4. **Microlise ok**: ticked in the Summary (below).
+5. **P&W**: the order's docket in the planning is P&W.
+6. **Empties**: every line of the order is an empties line (the Customer PO says "empties", or the item is one of the *Empties item codes* in Options).
+7. Otherwise **CHECK** (red).
+
+Other rules that are also true show as small tags under the box. A status you pick always wins (no *auto*); **↺ Automatic** in the list gives the order back to the HUB. **Cancel**, **Charged** and **Collection** are only set by a user.
+
+**Summary › Microlise.** Lines of *Reallocations between bays*, *Deferred In · on a bay* and *Orders inserted* have a **Microlise** tick box (left of *Logged*): tick it when the orders were allocated by hand in Microlise. Their POD status becomes *Microlise ok*.
+
+**Customers (Ops Data).**
+- **Filters:** *No Eircode*, *No customer details* (found in the reports but not in the master file), *No fixed routes* (the customer's bay is not a fixed-route bay).
+- **Time window:** choose *from* and *to*: only customers whose receiving window covers all of it are shown (customers with no time window are hidden while it is on).
+- **Bays (fixed routes):** one button per fixed-route bay, in the bay's colour (the colours of Options › Customize are used on the Customers and Planning maps). Click bays to show only theirs; *All* shows every customer.
+- **🔎 Find missing customers:** the customers of the loaded planning and Products reports that are not in the master file. Tick the ones to add: their name and Ship To are saved in the company file for everybody; fill in the rest with ✎ Edit details.
+
+**Planning › 📍 Show customer.** Type a customer name or Ship To: the customer is shown on the map (a bigger, dashed circle when not on the day's planning) so you can see the bays delivering close by. Nothing is added to the plan. Remove it with its ✕; it also goes when the day changes or with ✕ clear filters.
+
+**Printing.**
+- *Review pages not matched* shows the page with the page before and after. A page can be printed with the order before or after it, kept for Review or discarded. Once decided it leaves the list (**Show decided** shows those again).
+- Click any page (Review, Routes, Organised PDF) to open the zoom window: 3 pages side by side, scroll left / right, zoom 50%–200% with the bar, − / ＋ or Ctrl + mouse wheel.
+
+**Day box.** **All** turns Multi-days on and selects every day; click it again to go back to today (one day).
+
+**Upload Checking** shows only the files you just dropped or chose. **Resources:** a route added in Planning can't be removed by editing Resources (its row comes back, marked by a coloured edge on its number).
+
+**Files.** Only the recent weeks are read when the repository is refreshed (faster); **＋ Older weeks** reads the others.
