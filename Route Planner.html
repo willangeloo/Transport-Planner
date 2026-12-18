@@ -415,6 +415,7 @@ button.fbrow.fbpdf{width:100%;border:0;background:none;font:inherit;color:inheri
 .rs-addc{border:1px dashed var(--line);background:var(--soft);color:var(--muted);border-radius:8px;cursor:pointer;width:34px;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;gap:6px;padding:8px 0;font-size:16px}
 .rs-addc span{writing-mode:vertical-rl;font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:.04em}.rs-addc:hover{background:var(--hover);color:var(--ink)}
 .rs-rz{position:absolute;top:0;right:-3px;width:7px;height:100%;cursor:col-resize;z-index:4}.rs-rz:hover{background:var(--accent-soft)}
+.rs-grid tr.rs-plan th.rs-rn{box-shadow:inset 3px 0 0 var(--accent)}
 .rs-grid th[data-col]{position:sticky;cursor:grab}.rs-grid th.rs-rn{cursor:grab}
 .rs-grid th.rs-over{box-shadow:inset 0 0 0 2px var(--selbd);background:var(--selbg)}
 body.rs-moving{cursor:grabbing;user-select:none}
@@ -4006,7 +4007,7 @@ document.addEventListener('dragover',e=>{ const l=dropFor(e); if(l){ e.preventDe
 document.addEventListener('dragleave',e=>{ const l=dropFor(e); if(l) l.classList.remove('over'); });
 document.addEventListener('drop',e=>{ const l=dropFor(e); if(!l) return; e.preventDefault(); l.classList.remove('over'); const fs_=Array.from((e.dataTransfer&&e.dataTransfer.files)||[]); const fn=DROPS[l.dataset.drop]||uploadFromComputer; if(fs_.length) fn(fs_); });
 document.addEventListener('keydown',e=>{ const l=dropFor(e); if(l && (e.key==='Enter'||e.key===' ') && e.target===l){ e.preventDefault(); const i=l.querySelector('input[type=file]'); if(i) i.click(); } });
-DROPS.upAdd=fs_=>uploadFromComputer(fs_);
+DROPS.upAdd=fs_=>uploadFromComputer(fs_,{add:true});   /* v0.13.16: only the window's own Add files adds to the list */
 DROPS.fbDrop=fs_=>uploadFromComputer(fs_);
 DROPS.ucDrop=fs_=>uploadFromComputer(fs_,{hint:'upl'});
 DROPS.podDrop=fs_=>uploadFromComputer(fs_,{hint:'pod'});
@@ -4971,9 +4972,11 @@ function reparseUpload(errs){
 // files chosen in the repository (already saved there) or from this computer (local: saved when the user confirms)
 async function addUploadFiles(files, opts){
   opts=opts||{}; UP.confirmed=false; if(!UP.files) UP.files=[];
+  const gen=UP.gen=(UP.gen||0)+1;   /* v0.13.16: a newer upload makes this one stale: its files are not added */
   UP.err=''; UP.busy=true; renderUpload(); const errs=[];
   try{
     for(const f of Array.from(files)){
+      if(gen!==UP.gen) return;
       const ext=upExt(f.name), local=!f.rpPath, key=(f.rpPath||'pc:'+f.name);
       if(!ext){ errs.push(`“${f.name}” is not a file the HUB can use (Excel report, check sheet PDF or plan).`); continue; }
       UP.files=UP.files.filter(x=>x.key!==key);
@@ -4984,6 +4987,7 @@ async function addUploadFiles(files, opts){
       const base={name:f.name,path:f.rpPath||'',week:f.rpPath?weekOfPath(f.rpPath):null,wb,hash:'',mod:f.lastModified};
       const hint=f.__forceKind||opts.hint||nameKind(f.name); if(hint && hint!==kind && kindFit(base,hint)>0) kind=hint;   // the name (or the screen it was dropped on) says it and the content fits
       const hash=f.rpHash||await fileHash(f);
+      if(gen!==UP.gen) return;
       const e=Object.assign(base,{key, ext, kind:kind||'', file:f, local, hash});
       e.date=f.rpPath&&nameDate(f.name,e.week)&&nameDate(f.name,e.week).date&&kind!=='upl'&&kind!=='pod' ? nameDate(f.name,e.week).date : upDefaultDate(kind,f,wb);
       UP.files.push(e);
@@ -4998,8 +5002,10 @@ async function takeFiles(files){ return addUploadFiles(files); }
 async function uploadFromComputer(fileList, opts){
   if(!guard('edit','upload files')) return;
   const fs_=Array.from(fileList); if(!fs_.length) return;
+  /* v0.13.16: each drop / choose shows only its own files: files left unconfirmed by an earlier upload are dropped (nothing was saved for them).
+     Several files dropped or chosen together still come together; the window's Add files (opts.add) adds to the list. */
   const open=$('scrim').classList.contains('on') && $('modal').querySelector('.uptbl,.upadd');
-  if(!open){ UP.files=[]; UP.parsed=null; UP.err=''; }
+  if(!(opts&&opts.add&&open)){ UP.files=[]; UP.parsed=null; UP.err=''; UP.confirmed=false; }
   await addUploadFiles(fs_, opts);
 }
 // a window of its own for what the Upload Checking window does not show any more: the days in the planner, fixed routes, customers
@@ -6147,18 +6153,31 @@ function fileKindRep(s, t){
 const FB={mode:'data', files:[], sel:new Set(), week:'', repo:'main'};
 const TOP_DIRS=/^(master_data|reports?|plans|check_sheets)$/i;
 const PRINT_KINDS=['jde','org','ujde','uorg'];
+/* v0.13.16: a faster refresh of the repository.
+   1. The fingerprint of a file (it reads the whole file) is remembered by path + size + date: only new or changed files are read again.
+   2. Only the recent week folders (last week, this week, next week) of REPORTS, PLANS and CHECK_SHEETS are read; MASTER_DATA and files outside
+      week folders always. Older weeks are read when the user asks for them in Files (SCAN.all, "Older weeks"). */
+const HASHKEY='routePlannerBeta.hashc', SCAN={all:false, older:new Set()};
+let HASHC=null; const META_C=new Map();
+function hashCache(){ if(!HASHC){ HASHC=new Map(); try{ const o=JSON.parse(localStorage.getItem(HASHKEY)||'[]'); if(Array.isArray(o)) o.forEach(([k,v])=>HASHC.set(k,v)); }catch(e){} } return HASHC; }
+let hashSaveT=0; function hashCacheSave(){ clearTimeout(hashSaveT); hashSaveT=setTimeout(()=>{ try{ const a=[...hashCache().entries()]; localStorage.setItem(HASHKEY, JSON.stringify(a.slice(-4000))); }catch(e){} },400); }
+async function fileHashC(f, path){ const k=path+'|'+f.size+'|'+f.lastModified, c=hashCache(); if(c.has(k)) return c.get(k); const h=await fileHash(f); c.delete(k); c.set(k,h); hashCacheSave(); return h; }
+const recentWeeks = () => { const t=todayStr(); return new Set([isoWeek(addDays(t,-7)), isoWeek(t), isoWeek(addDays(t,7))]); };
 // the files in MASTER_DATA, REPORTS/week_XX and PLANS/week_XX (nothing else in the folder is listed)
 async function scanFolder(dir, prefix, depth, out, top, skip){
+  if(depth===0) SCAN.older=new Set(); const rw=recentWeeks();
   for await (const [name,h] of dir.entries()){
-    if(h.kind==='directory'){ if(depth===0 && skip && skip.test(name)) continue; if(depth===0 ? TOP_DIRS.test(name) : depth<(/^check_sheets$/i.test(top)?3:2)) await scanFolder(h, prefix+name+'/', depth+1, out, depth===0?name:top, skip); continue; }
+    if(h.kind==='directory'){ if(depth===0 && skip && skip.test(name)) continue;
+      const wm=depth>0&&name.match(/^week[_ -]?(\d{1,2})$/i); if(wm && !SCAN.all && !rw.has(+wm[1])){ SCAN.older.add(+wm[1]); continue; }   /* v0.13.16: an older week is not read */
+      if(depth===0 ? TOP_DIRS.test(name) : depth<(/^check_sheets$/i.test(top)?3:2)) await scanFolder(h, prefix+name+'/', depth+1, out, depth===0?name:top, skip); continue; }
     if(depth===0) continue;
     const k=fileKind(name, top, prefix); if(!k) continue;
     const f=await h.getFile(); const path=prefix+name;
     try{ f.rpPath=path; }catch(e){}
-    const hash=['planning','res','cust','fixed','upl','prod','pod','upc'].includes(k)?await fileHash(f):''; try{ f.rpHash=hash; }catch(e){}
+    const hash=['planning','res','cust','fixed','upl','prod','pod','upc'].includes(k)?await fileHashC(f,path):''; try{ f.rpHash=hash; }catch(e){}
     const e={name, path, dir:prefix.replace(/\/$/,''), week:weekOfPath(path), kind:k, mod:f.lastModified, size:f.size, file:f, hash};
     if(PRINT_KINDS.includes(k) && !e.week){ const m=name.match(/(\d{4})-(\d\d)-(\d\d)/); e.week=isoWeek(m?m[0]:ymdOf(f.lastModified)); }   /* v0.13.14: organised PDFs are not in week folders: the week of the date in the name (or of the file) */
-    if(k==='plan'||k==='snap') e.meta=await planMeta(f);
+    if(k==='plan'||k==='snap'){ const mk=path+'|'+f.size+'|'+f.lastModified; if(!META_C.has(mk)) META_C.set(mk, await planMeta(f)); e.meta=META_C.get(mk); }
     out.push(e);
   }
   return out;
@@ -6178,7 +6197,9 @@ async function openFolderBrowser(mode, opts){
     const st=await folderCheck(FOLDER.handle,true);
     if(st!=='ok'){ FOLDER.status=st==='prompt'?'prompt':'missing'; renderUserBtn(); manualAlert('Shared folder not available',`“${esc(FOLDER.name)}” can't be read on this computer.`); return; }
     if(!can('dev')) FB.repo='main';
-    { const rd=await repoDir(FB.repo,false); FB.files=rd?(await scanFolder(rd,repoPre(FB.repo),0,[],'')).sort((a,b)=>b.mod-a.mod):[]; FB.noTests=FB.repo==='test'&&!rd; }
+    { const rd=await repoDir(FB.repo,false); FB.files=rd?(await scanFolder(rd,repoPre(FB.repo),0,[],'')).sort((a,b)=>b.mod-a.mod):[]; FB.noTests=FB.repo==='test'&&!rd;
+      /* v0.13.16: nothing of this box in the recent weeks: read the older weeks too, so the newest file of the type is always found */
+      if(rd && !SCAN.all && SCAN.older.size && !FB.files.some(f=>(FB_KINDS[FB.mode]||[]).includes(f.kind))){ SCAN.all=true; FB.files=(await scanFolder(rd,repoPre(FB.repo),0,[],'')).sort((a,b)=>b.mod-a.mod); SCAN.all=false; } }
     const weeks=fbWeeks(); if(!weeks.includes(+FB.week)) FB.week=weeks.length?String(weeks[0]):'';
     if(opts&&opts.week&&weeks.includes(+opts.week)) FB.week=String(opts.week);
     renderFolderBrowser();
@@ -6244,7 +6265,7 @@ function renderFolderBrowser(){
       const dd=delivery ? (nd&&nd.date&&keptUser(f.name)?nd.date:ymdOf(f.mod)) : (nd&&nd.date||'');
       return `<label class="fbrow ${off(g)?'dis':''}" title="${esc(f.name)}">${inp}<span class="c-dt small">${dd?esc(dayLbl(dd)):'—'}</span><span class="c-usr small">${keptUser(f.name)?userTag(keptUser(f.name)):'—'}</span>${tagC}<span class="c-mod muted small">${fmtD(f.mod)}</span>${szC}</label>`; }).join(''); };
   const hasOther=weekly && FB.files.some(f=>(FB_KINDS[mode]||[]).includes(f.kind) && !f.week);
-  const weekChips = (weeks.length||hasOther) ? `<div class="chips">${weeks.map(w=>`<button class="chip ${String(w)===FB.week?'on':''}" data-act="w:${w}">Week ${w}</button>`).join('')}${hasOther?`<button class="chip ${FB.week==='other'?'on':''}" data-act="w:other">Main folder</button>`:''}<button class="chip ${FB.week===''?'on':''}" data-act="w:">All</button></div>` : '';
+  const weekChips = (weeks.length||hasOther) ? `<div class="chips">${weeks.map(w=>`<button class="chip ${String(w)===FB.week?'on':''}" data-act="w:${w}">Week ${w}</button>`).join('')}${hasOther?`<button class="chip ${FB.week==='other'?'on':''}" data-act="w:other">Main folder</button>`:''}<button class="chip ${FB.week===''?'on':''}" data-act="w:">All</button>${SCAN.older.size&&!SCAN.all?`<button class="chip" data-act="older" title="Only the recent weeks are read, to keep the refresh fast. Read weeks ${[...SCAN.older].sort((a,b)=>b-a).join(', ')} too">＋ Older weeks</button>`:''}</div>` : (SCAN.older.size&&!SCAN.all?`<div class="chips"><button class="chip" data-act="older">＋ Older weeks</button></div>`:'');
   /* v0.13.15: under the title only the tags a file of this box can carry */
   const LEG={master:[STATUS_FLAG.loaded,STATUS_FLAG.changed,STATUS_FLAG.new], data:[STATUS_FLAG.loaded,STATUS_FLAG.changed,STATUS_FLAG.new,'<span class="flag mv">day loaded</span>'], delivery:[STATUS_FLAG.loaded,STATUS_FLAG.changed,STATUS_FLAG.new], print:['<span class="flag">PDF</span>'], plan:['<span class="flag ad">working on</span>','<span class="flag dup">⚠ needs review</span>']}[mode]||[];
   const desc=`<div class="fbleg">${LEG.join('')}</div>`;
@@ -6263,6 +6284,7 @@ function renderFolderBrowser(){
      if(a.startsWith('repo:')){ FB.repo=a.slice(5)==='test'?'test':'main'; FB.sel.clear(); return openFolderBrowser(FB.mode); }
      if(a.startsWith('w:')){ FB.week=a.slice(2); FB.sel.clear(); renderFolderBrowser(); return; }
      if(a==='refresh') return openFolderBrowser(FB.mode);
+     if(a==='older'){ SCAN.all=true; return openFolderBrowser(FB.mode); }   /* v0.13.16: read the older weeks too (until the page reloads) */
      if(a==='dmaster'){ try{ sessionStorage.removeItem('rp.skip.cust'); sessionStorage.removeItem('rp.skip.fixed'); }catch(e){} closeModal(); return autoRef(true,false); }
      if(a==='days') return openDaysWindow();
      if(a==='import'){ const fs=FB.files.filter(f=>FB.sel.has(f.path)).map(f=>f.file); if(!fs.length) return;
@@ -6794,8 +6816,18 @@ function resLoadsFor(d, baseLoads){
   Object.values(S.cur).forEach(c=>{ if(c.day===d.key && c.load) used.add(String(c.load)); });
   const out=[], seen=new Set();
   t.rows.forEach(r=>{ const id=toId(r.id); if(!id || seen.has(id)) return; seen.add(id); out.push(resRowLoad(Object.assign({},r,{id}), baseLoads.find(l=>String(l.id)===id))); });
-  baseLoads.forEach(l=>{ if(!seen.has(String(l.id)) && used.has(String(l.id))) out.push(Object.assign({},l,{orphan:true})); });   // orders still point at it
+  baseLoads.forEach(l=>{ if(!seen.has(String(l.id)) && (used.has(String(l.id))||l.custom)) out.push(Object.assign({},l,l.custom?{}:{orphan:true})); });   // orders still point at it · v0.13.16: a route added in Planning always stays
   return out;
+}
+/* v0.13.16: a route added in Planning (S.routes) is never removed by editing Resources: if a paste, clear or delete took its row away,
+   the row comes back at the end with the route's details. Only Planning removes it (undo of the route). Returns the routes put back. */
+const resPlanRoute = (date,id) => (S.routes||[]).some(r=>r.date===date && String(r.id)===String(toId(id)||''));
+function resKeepRoutes(t, date){
+  const back=[];
+  (S.routes||[]).filter(r=>r.date===date).forEach(r=>{ if(t.rows.some(x=>toId(x.id)===String(r.id))) return;
+    t.rows.push({rid:++t.seq, id:String(r.id), bay:r.bay, driver:r.driver||'', helper:r.helper||'', truck:r.truck||'', pallets:r.pallets??null, km:r.km??null, mins:'', area:r.area||'', note:r.note||'', x:{}}); back.push(r); });
+  if(back.length) toast(`${back.map(r=>r.bay+' (load '+r.id+')').join(', ')} ${back.length>1?'were':'was'} added in Planning and stay${back.length>1?'':'s'} in the plan: ${back.length>1?'their rows are':'its row is'} back at the end. Remove ${back.length>1?'them':'it'} in Planning.`);
+  return back;
 }
 // a RESOURCES file loaded for a day whose table was edited: update the table, keep comments and extra columns
 function resMerge(date, loads){
@@ -6844,7 +6876,7 @@ function renderResources(){
      ${orphans.length?`<div class="note warn" style="margin:0 12px 8px">Orders of load${orphans.length>1?'s':''} ${orphans.map(l=>esc(l.id)).join(', ')} are on this day, but the load is not in the table — the plan keeps the details from the files.</div>`:''}
      <div class="rs-body"><div class="rs-main"><div class="rs-wrap" id="rsWrap" tabindex="0"><table class="rs-grid" id="rsGrid"><colgroup><col style="width:38px">${cols.map(c=>`<col style="width:${c.w}px">`).join('')}</colgroup>
       <thead><tr><th class="rs-corner" title="Select all" data-rsall="1"></th>${cols.map((c,ci)=>`<th data-col="${ci}" data-k="${esc(c.k)}"><span>${esc(c.t)}</span>${c.star?`<span class="rs-star" title="${RES_STAR}">&nbsp;*</span>`:''}${c.k!=='id'&&!ro?`<button class="rs-x" data-rshide="${esc(c.k)}" title="${c.custom?'Delete this column':'Hide this column'}">×</button>`:''}<i class="rs-rz" data-rz="${esc(c.k)}" title="Drag to resize"></i></th>`).join('')}</tr></thead>
-      <tbody>${rows.map((r,ri)=>`<tr><th class="rs-rn" data-row="${ri}">${ri+1}</th>${cols.map((c,ci)=>{ const v=resGet(r,c.k); const bad=(c.num&&!c.live&&v!=null&&v!==''&&toNum(v)==null)||(c.k==='id'&&v&&(!toId(v)||dupIds.has(toId(v))));
+      <tbody>${rows.map((r,ri)=>`<tr${resPlanRoute(d.date,r.id)?' class="rs-plan" title="Added in Planning: it stays in the plan; remove it in Planning"':''}><th class="rs-rn" data-row="${ri}">${ri+1}</th>${cols.map((c,ci)=>{ const v=resGet(r,c.k); const bad=(c.num&&!c.live&&v!=null&&v!==''&&toNum(v)==null)||(c.k==='id'&&v&&(!toId(v)||dupIds.has(toId(v))));
         return `<td data-r="${ri}" data-c="${ci}" class="${c.ro?'ro':''}${c.num?' n':''}${bad?' bad':''}">${esc(resTxt(v))}</td>`; }).join('')}</tr>`).join('')||`<tr><td colspan="${cols.length+1}" class="empty">No rows. Click ＋ Row or paste from Excel.</td></tr>`}</tbody></table></div>
       <div class="rs-foot no-viewer"><button class="btn sm" data-rs="addrow" title="Add a row below the selected cell">＋ Row</button></div></div>
       <button class="rs-addc no-viewer" data-rs="addcol" title="Add a column of your own">＋<span>Column</span></button></div>
@@ -6897,6 +6929,7 @@ function resApply(changes, extraRows){
     const b=before.get(row); if(!(col.k in b)) b[col.k]=old;
     resSet(row,col.k,v===''?(col.num?null:''):v);
   });
+  resKeepRoutes(t, d.date);
   save(); afterDataChange(); renderResources();
   return true;
 }
@@ -6943,7 +6976,7 @@ function resOrdersOn(dk, id){ return Object.values(ORD).filter(o=>{ const c=curO
 function resDeleteRows(){
   if(!guard('edit','edit resources')) return; const R=resRange(); if(!R) return toast('Select a cell in the rows to delete first');
   const dk=RS.day, rows=resTable(dk).slice(R.r0,R.r1+1); const busy=rows.map(r=>({r,n:toId(r.id)?resOrdersOn(dk,toId(r.id)):0})).filter(x=>x.n);
-  const go=()=>{ const t=resMaterialize(dk), d=dayMap[dk]; const del=t.rows.splice(R.r0,R.r1-R.r0+1);
+  const go=()=>{ const t=resMaterialize(dk), d=dayMap[dk]; const del=t.rows.splice(R.r0,R.r1-R.r0+1); resKeepRoutes(t, d.date);
     RS.a=RS.f={r:Math.max(0,R.r0-1),c:RS.f.c}; save(); afterDataChange(); renderResources(); toast(`${del.length} row${del.length>1?'s':''} deleted`); };
   if(!busy.length) return go();
   openModal(`<div class="mh"><h2>Delete rows with orders?</h2></div><div class="mb"><div class="note warn">${busy.map(x=>`<b>${esc(x.r.bay||'')}</b> (load ${esc(x.r.id)}) has <b>${x.n}</b> order${x.n>1?'s':''} on it.`).join('<br>')}<br>The orders keep their load; the plan uses the details from the loaded files for it.</div></div>
