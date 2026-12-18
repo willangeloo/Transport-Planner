@@ -49,7 +49,7 @@ Run from `tests/`:
 - "Just plan now" means a plan only; "develop what is possible" on the test branch means build it.
 - Short asks are common: "merge the PR" → merge it with `gh api`; "open a PR into main" → open it and stop; "give a brief summary of what was done on v0.13.0x so I can manual test" → a short list of what to click and what to expect, not the changelog.
 - At the end of a long session the user runs a handoff skill. Keep the repo docs current so the next session can read them instead of the transcript.
-- **Every handoff** (the handoff skill or any handoff request): save the file as the skill says **and paste the full handoff text in the chat** too (asked 2026-12-18).
+- **Every handoff** (the handoff skill or any handoff request): save the file as the skill says **and send it in the chat as a downloadable file** (`SendUserFile`, display `attach`; the file must be in the scratchpad or the working folder). Not pasted as text (asked 2026-12-18).
 
 ## 7. Rules for the agent
 1. **Plan first** for anything larger than a small fix; say which part of the file you will change.
