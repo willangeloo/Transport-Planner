@@ -6,6 +6,17 @@ What changed in each version, grouped as **Features**, **Bug fixes** and **Edits
 
 ## Unreleased
 
+## v0.13.17 — 2026-12-18
+
+The ✉ Email feature of spec *13.16*, built on its own branch (`feature/email-templates`, from v0.13.16) so it can be tested on its own.
+
+### Features
+- **✉ Email** on **POD**, **Uplift** and **Summary**: a window filled from the screen's template (To, Cc, Subject, Message; change them for this email only), then:
+  - **✉ Outlook draft (report attached):** downloads a `.eml` file with the screen's Excel report attached. Opening it (download bar) shows a new Outlook message, not sent yet, ready to check and send.
+  - **Other mail app:** opens the default mail app (Gmail or web mail too, if set as default) with the text, and saves the report so you can attach it (a browser can't attach a file to a mail link).
+  - POD attaches a new *POD outstanding* sheet; Uplift the Uplift control workbook; Summary the planning changes (as ⤓ Export Excel).
+- **Options › Email templates** (Master and Dev): one template per screen, saved in the company file (`emailTemplates`). Fields **{date}**, **{day}** (the Summary's days), **{user}**, **{count}**, **{company}** are filled in when the email is made. Addresses can be separated with `;` as in Outlook. More screens can get the button later (one entry in the code).
+
 ## v0.13.16 — 2026-12-18
 
 Spec *13.16*, settled in 6 rounds of questions before building. The ✉ Email feature of the spec is built on its own branch, after this one.

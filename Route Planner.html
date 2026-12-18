@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Transport HUB BETA v0.13.16</title>
+<title>Transport HUB BETA v0.13.17</title>
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -770,7 +770,7 @@ svg.uico{vertical-align:-2px;flex:none}
 </head>
 <body>
 <header>
-  <div class="brandwrap"><div class="brand">Transport HUB <button type="button" class="tag vertag" id="verBtn" aria-haspopup="true" aria-expanded="false" title="Version, user and company">BETA v0.13.16 ▾</button></div><div class="verpanel" id="verPanel" hidden></div><div class="verpanel reppanel" id="repPanel" hidden></div><div class="envrow"><button type="button" class="envtag" id="envTag" hidden title="The environment you are working in (Dev group): click to switch"></button><button type="button" class="co" id="coName" hidden aria-haspopup="true" aria-expanded="false" title="The last files uploaded"></button></div></div>
+  <div class="brandwrap"><div class="brand">Transport HUB <button type="button" class="tag vertag" id="verBtn" aria-haspopup="true" aria-expanded="false" title="Version, user and company">BETA v0.13.17 ▾</button></div><div class="verpanel" id="verPanel" hidden></div><div class="verpanel reppanel" id="repPanel" hidden></div><div class="envrow"><button type="button" class="envtag" id="envTag" hidden title="The environment you are working in (Dev group): click to switch"></button><button type="button" class="co" id="coName" hidden aria-haspopup="true" aria-expanded="false" title="The last files uploaded"></button></div></div>
   <nav>
     <button data-nav="overview" class="on">Overview</button>
     <button data-nav="plan">Planning</button>
@@ -882,7 +882,7 @@ svg.uico{vertical-align:-2px;flex:none}
           <div class="print-only small" id="printMeta"></div>
         </div>
         <div class="spacer"></div>
-        <div class="no-print" style="width:250px"><input type="search" id="rSearch" placeholder="Search order, customer, bay, driver, truck…"></div><select id="rDay" class="sr-only" tabindex="-1" aria-hidden="true"></select><button class="btn no-print" id="xlsBtn">⤓ Export Excel</button><button class="btn pri no-print" id="printBtn">Print / Save as PDF</button>
+        <div class="no-print" style="width:250px"><input type="search" id="rSearch" placeholder="Search order, customer, bay, driver, truck…"></div><select id="rDay" class="sr-only" tabindex="-1" aria-hidden="true"></select><button class="btn no-print" id="xlsBtn">⤓ Export Excel</button><button class="btn no-print" data-email="rep" title="An email with the Summary attached (Outlook draft), from the template of Options › Email templates">✉ Email</button><button class="btn pri no-print" id="printBtn">Print / Save as PDF</button>
       </div>
       <div class="rep-top"><div class="rs-daybar no-print" id="dbRep"></div><div class="rflt" id="rKpis"></div></div>
       <div id="rBody"></div>
@@ -2227,7 +2227,7 @@ const DATA = {customers:[], days:[]};   // customers come from MASTER_DEL_DETAIL
 <script>
 (function(){
 'use strict';
-const APP_VERSION='0.13.16';
+const APP_VERSION='0.13.17';
 // Pristine copy of this page (taken before the app touches the page) — used to write snapshot files.
 const PRISTINE = (()=>{ const c=document.documentElement.cloneNode(true); const e=c.querySelector('#embeddedPlan'); if(e) e.remove(); return '<!doctype html>\n'+c.outerHTML; })();
 let EMB=null; try{ const el=document.getElementById('embeddedPlan'); if(el) EMB=JSON.parse(el.textContent); }catch(e){ EMB=null; }
@@ -2862,7 +2862,7 @@ function renderPod(){
   const cmCell=g=>podGrpOf(g.ship)?sub(g,u=>lastNote({items:[u]})+(ro||u.closed?'':addBox('#'+u.no,'Comment on '+esc(u.no)+'…'))):lastNote(g)+(ro||g.items.every(u=>u.closed)?'':addBox(g.key));
   const lines=u=>!POD_OPEN.has(u.no)?'':`<tr class="uc-lines"><td></td><td colspan="9"><table class="uc-ltbl"><thead><tr><th>Order ${esc(u.no)} · product</th><th>Description</th><th style="text-align:right">Quantity</th><th>Status</th></tr></thead><tbody>${(u.ls||[]).map(l=>`<tr><td><b>${esc(l[0]||'—')}</b></td><td>${esc(l[1])}</td><td style="text-align:right">${l[2]==null?'':esc(l[2])}</td><td>${esc(l[3]||'')}</td></tr>`).join('')||'<tr><td colspan="4" class="muted">The report has no product lines for this order.</td></tr>'}</tbody></table></td></tr>`;
   el.innerHTML=`<div class="rep"><div class="rep-head"><div><div class="muted small">Planning › POD · the deliveries of the depot not charged yet, from the newest POD report</div><h1>POD outstanding</h1></div><div class="spacer"></div>
-     <button class="btn no-viewer" data-pod="load" title="Load a POD report from REPORTS › week_XX">📁 From the company folder</button>${ro?'':`${dropBtn('podDrop','Upload POD report','',true,'podFile')}`}</div>
+     <button class="btn no-viewer" data-pod="load" title="Load a POD report from REPORTS › week_XX">📁 From the company folder</button><button class="btn" data-email="pod" title="An email with the POD outstanding list attached (Outlook draft)">✉ Email</button>${ro?'':`${dropBtn('podDrop','Upload POD report','',true,'podFile')}`}</div>
     ${last?`<div class="note info" style="margin-bottom:12px">Outstanding as of the report of <b>${esc(fmtAt(last.at))}</b> (${esc(last.file)}): <b>${open.length}</b> order${open.length!==1?'s':''} · <b>${groups.length}</b> customer${groups.length!==1?'s':''}. An order that is not in the newest report any more is complete or cancelled (archive).</div>`:'<div class="note warn" style="margin-bottom:12px">No POD report loaded yet. Load the newest <b>POD</b> report from REPORTS › week_XX (Reports › Delivery Control) or drop it in the box.</div>'}
     <div class="kpis">${[['','all',open.length]].concat(podOpts().map(o=>[o,o,cnt(o)])).map(([f,t,n])=>`<div class="kpi click ${PD.f===f&&!PD.arch?'on2':''}" data-podf="${esc(f)}"><b>${n}</b><span>${f===''?'outstanding':esc(t)}</span></div>`).join('')}<div class="kpi click ${PD.arch?'on2':''}" data-podarch="1"><b>${all.filter(u=>u.closed).length}</b><span>complete / cancelled</span></div>${podCfgGroups().map(g=>`<div class="kpi click ${PD.g===g.name?'on2':''}" data-podgrp="${esc(g.name)}" title="Only the orders of ${esc(g.name)} (Ship To ${esc(g.ships.join(', '))})"><b>${(PD.arch?all.filter(u=>u.closed):open).filter(u=>podGrpOf(u.ship)===g.name).length}</b><span>${esc(g.name)}</span></div>`).join('')}</div>
     <div class="card"><h2>✍ ${PD.arch?'Archive':'Outstanding'} <span class="muted" style="font-weight:400">(${rows.length} order${rows.length!==1?'s':''} · ${groups.length} customer${groups.length!==1?'s':''})</span><span class="spacer"></span><input type="search" id="podQ" class="secf" placeholder="Search order, customer, product, status, comment…" value="${esc(PD.q)}"><button type="button" class="sclr" data-podclr="1" title="Clear the search and the filters of this page" aria-label="Clear filters">✕</button></h2>
@@ -2996,6 +2996,11 @@ function renderOptions(){
     ${can('users')?`<div class="row" style="margin-top:8px"><button class="btn sm" data-opt="pgadd">+ Add group</button><span class="spacer"></span><button class="btn pri" data-opt="pgsave">Save groups</button></div>`:''}
     <div style="margin-top:14px"><label>Empties item codes</label><div class="muted small" style="margin-bottom:6px">An order is <b>Empties</b> in POD when every one of its lines is an empties line: the Customer PO says "empties", or the item (2nd Item Number) is one of these codes. Ship To numbers of a group above show the group name as the status.</div>
     ${can('users')?`<div class="row"><input type="text" id="optEmpt" value="${esc(((UCFG&&UCFG.emptiesCodes)||[]).join(', '))}" placeholder="item codes, comma separated" style="flex:1"><button class="btn pri" data-opt="emptsave">Save codes</button></div>`:`<div>${esc(((UCFG&&UCFG.emptiesCodes)||[]).join(', ')||'—')}</div>`}</div>`;
+  /* v0.13.17: one template per screen with ✉ Email; {date} {day} {user} {count} {company} are filled in when the email is made */
+  const emailOpt=`<div class="muted small" style="margin-bottom:8px">The ✉ Email button of POD, Uplift and Summary makes an Outlook draft (a .eml file) with the screen's report attached. Fields: <b>{date}</b> today · <b>{day}</b> the day(s) of the Summary · <b>{user}</b> · <b>{count}</b> lines in the report · <b>{company}</b>. Separate addresses with ;</div>`
+    +Object.keys(EMAIL_SCREENS).map(k=>{ const t=emailTpl(k), ed=can('users'), fld=(f,lbl,ta)=>`<div><label>${lbl}</label>${ta?`<textarea data-emt="${k}:${f}" rows="5" style="width:100%" ${ed?'':'disabled'}>${esc(t[f])}</textarea>`:`<input type="text" data-emt="${k}:${f}" value="${esc(t[f])}" ${ed?'':'disabled'}>`}</div>`;
+      return `<div class="card" style="padding:10px;margin-bottom:8px"><b>${esc(EMAIL_SCREENS[k].t)}</b><div class="grid2">${fld('to','To')}${fld('cc','Cc')}</div>${fld('subject','Subject')}${fld('body','Message',1)}</div>`; }).join('')
+    +(can('users')?`<div class="row"><span class="spacer"></span><button class="btn pri" data-opt="emailsave">Save templates</button></div>`:'<div class="muted small">Only a Master or Dev changes the templates.</div>');
   // Files uploaded: a sub-section per file type
   const loaded=S.log.filter(e=>e.type==='load').slice().sort((a,b)=>b.id-a.id);
   const KIND_N={upc:'Units per case',day:'DIPS',res:'Resources',prod:'Products',upl:'Uplift',pod:'POD outstanding',master:'Customers',fixed:'Fixed routes'};
@@ -3011,7 +3016,7 @@ function renderOptions(){
   const fgrp=([id,t,ks])=>{ const hid=optHidden(id), n=loaded.filter(e=>ks.includes(e.kind)).length; return `<div class="optsub optgrp"><h3 data-optfold="${id}" class="opth"><span class="optcar">${hid?'›':'▾'}</span> ${esc(t)} <span class="muted" style="font-weight:400">(${n})</span></h3>${hid?'':`<div class="optgrpb">${ks.map(fsub).join('')}</div>`}</div>`; };
   const files=`<div class="muted small" style="margin:8px 0 10px">Every file loaded into the planner (information only — these are not planning changes).</div>`+FGRP.map(fgrp).join('');
   el.innerHTML=`<div class="rep"><div class="rep-head"><div><div class="muted small">Users, dashboards, files and look of the HUB</div><h1>Options</h1></div></div>
-   ${users?sec('users','👥','Users configuration',users):''}${sec('dash','📊','Dashboards',dash)}${sec('podg','✍','POD customer groups',podg)}${sec('files','📥',`Files uploaded <span class="muted" style="font-weight:400">(${loaded.length})</span>`,files)}${sec('customize','🎨','Customize',customize)}
+   ${users?sec('users','👥','Users configuration',users):''}${sec('dash','📊','Dashboards',dash)}${sec('podg','✍','POD customer groups',podg)}${sec('email','✉','Email templates',emailOpt)}${sec('files','📥',`Files uploaded <span class="muted" style="font-weight:400">(${loaded.length})</span>`,files)}${sec('customize','🎨','Customize',customize)}
    ${/* RULE: Themes is always the LAST section of Options; any section added later goes above it */''}${sec('theme','🌓','Themes',theme)}</div>`;
   if(users && !optHidden('users')) openUsersAdmin($('optUsersBox'));
   if($('optSop')) optSopLine();
@@ -3043,6 +3048,7 @@ $('tab-options').addEventListener('click',e=>{
   const pr=e.target.closest('[data-pgrm]'); if(pr){ const l=pgCollect(); l.splice(+pr.dataset.pgrm,1); OPT.podg=l; renderOptions(); return; }
   if(e.target.closest('[data-opt=pgsave]')){ savePodGroups(pgCollect()); return; }
   if(e.target.closest('[data-opt=emptsave]')){ saveEmptiesCodes($('optEmpt').value); return; }
+  if(e.target.closest('[data-opt=emailsave]')){ saveEmailTpl(); return; }
   if(e.target.closest('[data-opt=dashadd]')){ if(!can('users')) return; const l=dashCollect(); if(!l) return toast(DASHERR||'Check the dashboards first'); l.push({id:dashNewId(l), title:'New dashboard', url:''}); UCFG.dash=l; OPT.dashDirty=true; renderOptions(); return; }
   if(e.target.closest('[data-opt=dashaddfile]')){ if(!can('users')) return; const l=dashCollect(); if(!l) return toast(DASHERR||'Check the dashboards first'); OPT.dashDirty=true; l.push({id:dashNewId(l), title:'New dashboard', type:'file', path:'', url:''}); UCFG.dash=l; renderOptions(); return; }
   const rm=e.target.closest('[data-dashrm]'); if(rm){ const l=dashCollect(); if(!l) return toast(DASHERR||'Check the dashboards first'); l.splice(+rm.dataset.dashrm,1); dashWrite(l,'Dashboard removed'); return; }
@@ -3143,7 +3149,7 @@ $('tab-home').addEventListener('click',e=>{
   const c=e.target.closest('[data-hdate]'); if(c) openDayPlan(c.dataset.hdate, k=>{ HM.browse=true; showTab('plan'); selectDay(k); });
 });
 // Summary + Archive in the layout of the Uplift control workbook (Bay = route - driver + helper, Reschedule = the day planned)
-function uplExportWorkbook(){
+function uplExportWorkbook(build){   /* build (v0.13.17): return the workbook (for ✉ Email) instead of saving it */
   if(typeof XLSX==='undefined') return toast('Excel export needs an internet connection');
   const pl=uplPlan(), all=uplList(); if(!all.length) return toast('Nothing to export');
   const D=d=>{ if(!d) return null; const [y,m,dd]=d.slice(0,10).split('-').map(Number); return new Date(y,m-1,dd); };
@@ -3153,6 +3159,7 @@ function uplExportWorkbook(){
   const arc=[['Order No','Shipment No','Ship To','Ship To Name','Customer PO','Scheduled Pick','Next Status','Order Value','Status','Reschedule','Comments','First seen','Last seen','Archived on']]
     .concat(all.filter(u=>u.closed).map(u=>base(u).concat([[u.closed.route,[u.closed.driver,u.closed.truck].filter(Boolean).join(' + ')].filter(Boolean).join(' - '), D(u.closed.date), u.note||'', D(u.firstAt), D(u.lastAt), D(u.closed.at)])));
   const wb=XLSX.utils.book_new(); [['Summary',sum],['Archive',arc]].forEach(([n,rows])=>{ const ws=XLSX.utils.aoa_to_sheet(rows,{cellDates:true,dateNF:'dd/mm/yyyy'}); ws['!cols']=rows[0].map((h,i)=>({wch:[11,11,10,30,12,12,8,10,28,11,22,11,11,11][i]||12})); XLSX.utils.book_append_sheet(wb,ws,n); });
+  if(build) return {wb, name:`Uplift_${todayStr()}.xlsx`, count:sum.length-1};
   XLSX.writeFile(wb,`Uplift_${todayStr()}.xlsx`); toast(`Exported Uplift_${todayStr()}.xlsx (Summary ${sum.length-1} · Archive ${arc.length-1})`);
 }
 // ---------- Uplift Control (v0.12.0): every uplift outstanding and the records of completed ones, with the day and route planned ----------
@@ -3193,7 +3200,7 @@ function renderUplCtl(){
   const open=all.filter(u=>!u.closed), done=all.filter(u=>u.closed);
   const reps=U.reports.slice().sort((a,b)=>b.at.localeCompare(a.at)||b.loadedAt.localeCompare(a.loadedAt)); const last=reps.find(r=>!r.old);
   const head=`<div class="rep-head"><div><div class="muted small">Planning › Uplift Control · uplifts outstanding from the newest report, matched with the deliveries; a match is planned once you confirm it</div><h1>Uplift Control</h1></div><div class="spacer"></div>
-    <button class="btn no-viewer" data-uc="load" title="Load an uplifts outstanding report from REPORTS › week_XX">📁 From the company folder</button><button class="btn" data-uc="print" title="Upload the uplift docket PDF and print by route">🖨 Printing › Uplift</button><button class="btn" data-uc="export" title="Summary and Archive sheets, in the layout of the Uplift control workbook">⤓ Export Excel</button>${ro?'':`${dropBtn('ucDrop','Upload uplifts report','',true,'ucFile')}`}</div>
+    <button class="btn no-viewer" data-uc="load" title="Load an uplifts outstanding report from REPORTS › week_XX">📁 From the company folder</button><button class="btn" data-uc="print" title="Upload the uplift docket PDF and print by route">🖨 Printing › Uplift</button><button class="btn" data-uc="export" title="Summary and Archive sheets, in the layout of the Uplift control workbook">⤓ Export Excel</button><button class="btn" data-email="upl" title="An email with the uplift control attached (Outlook draft)">✉ Email</button>${ro?'':`${dropBtn('ucDrop','Upload uplifts report','',true,'ucFile')}`}</div>
     <div class="jp-modes" style="margin-bottom:12px;display:inline-flex"><button data-ucv="sum" class="${UC.view==='sum'?'on':''}">Uplift summary</button><button data-ucv="days" class="${UC.view==='days'?'on':''}">Planned days</button></div>
     ${last?`<div class="note info" style="margin-bottom:12px">Outstanding as of the report of <b>${esc(fmtAt(last.at))}</b> (${esc(last.file)}). <b>${Object.keys(pr).length}</b> match${Object.keys(pr).length!==1?'es':''} with a delivery to confirm in <b>Planned days</b>.</div>`:'<div class="note warn" style="margin-bottom:12px">No uplifts report loaded yet. Load the newest <b>UPLIFTS</b> / <b>CU_Rep</b> report from REPORTS › week_XX.</div>'}`;
   if(UC.view==='days'){ el.innerHTML=`<div class="rep">${head}${ucDaysHtml(cc,ro)}</div>`; ucWireDrop(); return; }
@@ -5615,6 +5622,62 @@ function repExportRows(ids){
   return [...m.values()].sort((a,b)=>a.id-b.id).map(e=>Object.assign(exportRow(e),{'Saved':sv(e)}))
     .concat(extra.map(p=>({'Change':'Awaiting a bay','Planned day':dayLabel(p.day),'Ship To':p.ship,'Customer':p.name,'Orders':p.orders.join(', '),'Kg':Math.round(p.kg*100)/100,'From':'Deferred from '+p.from,'To':'no bay yet','Docket':[...new Set(p.uids.filter(u=>ORD[u]).map(u=>DOCK[dockOf(u)]))].join(' / '),'Reason':'','Note':'','Logged':'','By':'','Saved':'Yes'})));
 }
+/* ---------- v0.13.17: ✉ Email — an Outlook draft (.eml, opened by Outlook as a new message not sent yet) with the screen's report attached,
+   or the default mail app (mailto: text only, the report saved to attach by hand). Templates per screen in the company file (emailTemplates),
+   edited by Master and Dev in Options › Email templates. A new screen only needs an entry in EMAIL_SCREENS. ---------- */
+function repWorkbook(){ if(typeof XLSX==='undefined') return toast('Excel export needs an internet connection');
+  const rows=repExportRows(SECTIONS.filter(s=>s.id!=='upl' && secOn(s.id) && (s.id!=='cust'||repDev())).map(s=>s.id)); if(!rows.length) return toast('Nothing to export');
+  const ws=XLSX.utils.json_to_sheet(rows); ws['!cols']=[14,12,10,30,22,8,34,40,26,26,12,7].map(w=>({wch:w})); const wb=XLSX.utils.book_new(); XLSX.utils.book_append_sheet(wb,ws,'Changes');
+  return {wb, name:`Route changes ${repTag()}.xlsx`, count:rows.length}; }
+function podWorkbook(){ if(typeof XLSX==='undefined') return toast('Excel export needs an internet connection');
+  const open=podList().filter(u=>!u.closed); if(!open.length) return toast('Nothing to export');
+  const rows=open.map(u=>({'Order No':u.no,'Ship To':u.ship,'Customer':u.name,'Group':podGrpOf(u.ship)||'','Status (JDE)':u.status||'','Value':u.value,'Schedule pick':u.pick?dayLbl(u.pick):'','Planning':(d=>d?dayLbl(d):'')(podPlanDate(u.no)),'Status':podStatusTxt(u),'Comments':u.note||''}));
+  const ws=XLSX.utils.json_to_sheet(rows); ws['!cols']=[11,10,30,14,10,10,13,13,22,40].map(w=>({wch:w})); const wb=XLSX.utils.book_new(); XLSX.utils.book_append_sheet(wb,ws,'POD outstanding');
+  return {wb, name:`POD outstanding ${todayStr()}.xlsx`, count:rows.length}; }
+const EMAIL_SCREENS={
+  pod:{t:'POD outstanding', att:()=>podWorkbook()},
+  upl:{t:'Uplift control', att:()=>uplExportWorkbook(true)},
+  rep:{t:'Summary', att:()=>repWorkbook()}
+};
+const EMAIL_DEF={
+  pod:{to:'',cc:'',subject:'POD outstanding · {date}',body:'Hello,\n\nPlease find attached the POD outstanding report of {date} ({count} orders).\n\nKind regards,\n{user}'},
+  upl:{to:'',cc:'',subject:'Uplift control · {date}',body:'Hello,\n\nPlease find attached the uplift control of {date} ({count} uplifts outstanding).\n\nKind regards,\n{user}'},
+  rep:{to:'',cc:'',subject:'Planning changes · {day}',body:'Hello,\n\nPlease find attached the planning changes of {day} ({count} lines).\n\nKind regards,\n{user}'}
+};
+const emailTpl = k => Object.assign({}, EMAIL_DEF[k]||{to:'',cc:'',subject:'',body:''}, (UCFG&&UCFG.emailTpl&&UCFG.emailTpl[k])||{});
+const emailFill = (t,v) => String(t||'').replace(/\{(\w+)\}/g,(m,k)=>v[k]!=null?String(v[k]):m);
+const b64u = t => { const b=new TextEncoder().encode(String(t)); let s=''; for(let i=0;i<b.length;i+=0x8000) s+=String.fromCharCode.apply(null,b.subarray(i,i+0x8000)); return btoa(s); };
+const b64lines = b => b.replace(/.{1,76}/g,'$&\r\n');
+// the .eml file: X-Unsent makes Outlook open it as a new message (not sent yet) with the report attached
+const emailList = v => String(v||'').split(/[;,]/).map(x=>x.trim()).filter(Boolean).join(', ');   /* "a; b" (as typed in Outlook) → "a, b" (the email standard) */
+function emlBuild(m){ const bd='=_HUB_'+Date.now().toString(36), h=x=>/^[\x20-\x7e]*$/.test(x)?x:'=?UTF-8?B?'+b64u(x)+'?=', fn=String(m.att.name).replace(/"/g,'');
+  return ['To: '+emailList(m.to), emailList(m.cc)?'Cc: '+emailList(m.cc):null, 'Subject: '+h(m.subject), 'X-Unsent: 1', 'MIME-Version: 1.0', `Content-Type: multipart/mixed; boundary="${bd}"`, '', `--${bd}`, 'Content-Type: text/plain; charset="utf-8"', 'Content-Transfer-Encoding: base64', '', b64lines(b64u(String(m.body).replace(/\r?\n/g,'\r\n'))),
+    `--${bd}`, `Content-Type: application/vnd.openxmlformats-officedocument.spreadsheetml.sheet; name="${fn}"`, `Content-Disposition: attachment; filename="${fn}"`, 'Content-Transfer-Encoding: base64', '', b64lines(m.att.b64), `--${bd}--`, ''].filter(x=>x!=null).join('\r\n'); }
+function dlBlob(blob,name){ const a=document.createElement('a'); a.href=URL.createObjectURL(blob); a.download=name; document.body.appendChild(a); a.click(); setTimeout(()=>{ URL.revokeObjectURL(a.href); a.remove(); },1500); }
+function openEmail(k){
+  const sc=EMAIL_SCREENS[k]; if(!sc) return; const r=sc.att(); if(!r||!r.wb) return;
+  const v={date:dayLbl(todayStr()), day:k==='rep'?(!rAll()?rDaysTxt():'all the loaded days'):dayLbl(todayStr()), user:FOLDER.user||'', count:r.count, company:companyName()||''}, t=emailTpl(k);
+  const f=x=>emailFill(x,v); window.__email={k, att:r.name};
+  openModal(`<div class="mh"><h2>✉ Email · ${esc(sc.t)}</h2><div class="muted small">From the template of Options › Email templates. Change it here for this email only.</div></div>
+   <div class="mb"><div class="grid2"><div><label>To</label><input type="text" id="emTo" value="${esc(f(t.to))}" placeholder="name@company.com; …"></div><div><label>Cc</label><input type="text" id="emCc" value="${esc(f(t.cc))}"></div></div>
+    <div><label>Subject</label><input type="text" id="emSub" value="${esc(f(t.subject))}"></div><div><label>Message</label><textarea id="emBody" rows="8" style="width:100%">${esc(f(t.body))}</textarea></div>
+    <div class="note info">📎 <b>${esc(r.name)}</b> — attached to the Outlook draft. <span class="muted small">Opening the .eml file (download bar) shows a new message in Outlook, ready to check and send.</span></div></div>
+   <div class="mf"><button class="btn" data-act="close" style="margin-right:auto">Cancel</button><button class="btn" data-act="mailto" title="Opens your default mail app (or Gmail / web mail if it is set as default) with the text only; the report is saved for you to attach">Other mail app</button><button class="btn pri" data-act="eml">✉ Outlook draft (report attached)</button></div>`,
+   {onAct:a=>{ const m={to:$('emTo').value.trim(), cc:$('emCc').value.trim(), subject:$('emSub').value, body:$('emBody').value};
+     if(a==='eml'){ const b64=XLSX.write(r.wb,{type:'base64',bookType:'xlsx'}); const eml=emlBuild(Object.assign(m,{att:{name:r.name,b64}})); window.__email.eml=eml;
+       dlBlob(new Blob([eml],{type:'message/rfc822'}), r.name.replace(/\.xlsx$/i,'')+'.eml'); closeModal(); toast('Email draft saved: open it from the download bar (Outlook opens it as a new message)'); }
+     if(a==='mailto'){ const q=[emailList(m.cc)?'cc='+encodeURIComponent(emailList(m.cc)):'', 'subject='+encodeURIComponent(m.subject), 'body='+encodeURIComponent(m.body+'\n\n(Attach: '+r.name+')')].filter(Boolean).join('&');
+       XLSX.writeFile(r.wb,r.name); window.__email.mailto='mailto:'+emailList(m.to).split(', ').map(x=>encodeURIComponent(x).replace(/%40/g,'@')).join(',')+'?'+q; closeModal(); if(!window.__emailNoNav) location.href=window.__email.mailto; toast('Report saved ('+r.name+'): attach it to the email'); } }});
+}
+document.addEventListener('click',e=>{ const b=e.target.closest&&e.target.closest('[data-email]'); if(b) openEmail(b.dataset.email); });
+// Options › Email templates (Master and Dev): saved in the company file
+async function saveEmailTpl(){
+  if(!can('users')||!UCFG||!sessionOk(FOLDER.user)) return toast('Only a Master can change the email templates');
+  const t={}; Object.keys(EMAIL_SCREENS).forEach(k=>{ const g=f=>{ const el=document.querySelector(`[data-emt="${k}:${f}"]`); return el?el.value:''; }; const x={to:g('to').trim(), cc:g('cc').trim(), subject:g('subject'), body:g('body')}; const d=EMAIL_DEF[k];
+    if(['to','cc','subject','body'].some(f=>x[f]!==d[f])) t[k]=x; });
+  const keep=UCFG.emailTpl; UCFG.emailTpl=t; try{ await writeUsersFile(); }catch(e){ UCFG.emailTpl=keep; return toast('Could not save the company file: '+(e&&e.message||e)); }
+  renderOptions(); toast('Email templates saved in the company file');
+}
 $('xlsBtn').onclick=()=>{
   writeXlsx(repExportRows(SECTIONS.filter(s=>s.id!=='upl' && secOn(s.id) && (s.id!=='cust'||repDev())).map(s=>s.id)), `Route changes ${repTag()}.xlsx`, [14,12,10,30,22,8,34,40,26,26,12,7]);
 };
@@ -5830,6 +5893,7 @@ function setUsersCfg(j, file){
     bays:j.bayColours&&typeof j.bayColours==='object'?Object.assign({},j.bayColours):{},
     mfiles:j.masterFiles&&typeof j.masterFiles==='object'?Object.fromEntries(Object.entries(j.masterFiles).filter(([k,v])=>['cust','fixed','upc'].includes(k)&&typeof v==='string'&&v.trim()).map(([k,v])=>[k,v.trim()])):{},   // v0.13.15: the file chosen for each master type
     podGroups:podGroupsParse(j.podGroups),   // v0.13.11: POD customer groups (name + Ship To numbers)
+    emailTpl:j.emailTemplates&&typeof j.emailTemplates==='object'?Object.fromEntries(Object.entries(j.emailTemplates).filter(([k,v])=>v&&typeof v==='object').map(([k,v])=>[k,{to:String(v.to||''),cc:String(v.cc||''),subject:String(v.subject||''),body:String(v.body||'')}])):{},   // v0.13.17: email templates per screen
     emptiesCodes:Array.isArray(j.emptiesCodes)?[...new Set(j.emptiesCodes.map(x=>String(x).trim().toUpperCase()).filter(Boolean))]:[],   // v0.13.16: item codes of empties lines (POD)
     extraCust:Array.isArray(j.extraCustomers)?j.extraCustomers.filter(c=>c&&c.ship).map(c=>({ship:String(c.ship).trim(), name:String(c.name||'').trim(), at:String(c.at||''), by:String(c.by||'')})):[],   // v0.13.16: customers found in the reports but not in the master file
     roleCol:j.roleColours&&typeof j.roleColours==='object'?Object.fromEntries(Object.entries(j.roleColours).filter(([r,c])=>ROLE_COL[String(r).toUpperCase()]&&colOk(c)).map(([r,c])=>[String(r).toUpperCase(),String(c).toLowerCase()])):{},   // v0.13.14: one colour per role group
@@ -6022,7 +6086,7 @@ async function enterAs(name, quiet){
 // ---- folder paths (Master: anyone; Manager: themselves, Users and Viewers; others: themselves)
 async function writeUsersFile(){
   const md=await subDirIf(FOLDER.handle,['MASTER_DATA']); if(!md) throw new Error('MASTER_DATA not found');
-  const j=Object.assign({company:companyName()}, UCFG.bi?{deliveryShortagesUrl:UCFG.bi}:{}, Array.isArray(UCFG.dash)?{dashboards:UCFG.dash.map(d=>d.type==='file'?{id:d.id,title:d.title,type:'file',path:d.path||''}:{id:d.id,title:d.title,url:d.url||''})}:{}, UCFG.bays&&Object.keys(UCFG.bays).length?{bayColours:UCFG.bays}:{}, UCFG.roleCol&&Object.keys(UCFG.roleCol).length?{roleColours:UCFG.roleCol}:{}, UCFG.mfiles&&Object.keys(UCFG.mfiles).length?{masterFiles:UCFG.mfiles}:{}, UCFG.podGroups&&UCFG.podGroups.length?{podGroups:UCFG.podGroups.map(g=>({name:g.name, ships:g.ships}))}:{}, UCFG.emptiesCodes&&UCFG.emptiesCodes.length?{emptiesCodes:UCFG.emptiesCodes}:{}, UCFG.extraCust&&UCFG.extraCust.length?{extraCustomers:UCFG.extraCust}:{}, UCFG.shareComputers?{shareComputers:true}:{}, {users:UCFG.users.map(u=>Object.assign({name:u.name, role:u.role, path:u.path||''}, u.device?{device:u.device}:{}))});
+  const j=Object.assign({company:companyName()}, UCFG.bi?{deliveryShortagesUrl:UCFG.bi}:{}, Array.isArray(UCFG.dash)?{dashboards:UCFG.dash.map(d=>d.type==='file'?{id:d.id,title:d.title,type:'file',path:d.path||''}:{id:d.id,title:d.title,url:d.url||''})}:{}, UCFG.bays&&Object.keys(UCFG.bays).length?{bayColours:UCFG.bays}:{}, UCFG.roleCol&&Object.keys(UCFG.roleCol).length?{roleColours:UCFG.roleCol}:{}, UCFG.mfiles&&Object.keys(UCFG.mfiles).length?{masterFiles:UCFG.mfiles}:{}, UCFG.podGroups&&UCFG.podGroups.length?{podGroups:UCFG.podGroups.map(g=>({name:g.name, ships:g.ships}))}:{}, UCFG.emptiesCodes&&UCFG.emptiesCodes.length?{emptiesCodes:UCFG.emptiesCodes}:{}, UCFG.extraCust&&UCFG.extraCust.length?{extraCustomers:UCFG.extraCust}:{}, UCFG.emailTpl&&Object.keys(UCFG.emailTpl).length?{emailTemplates:UCFG.emailTpl}:{}, UCFG.shareComputers?{shareComputers:true}:{}, {users:UCFG.users.map(u=>Object.assign({name:u.name, role:u.role, path:u.path||''}, u.device?{device:u.device}:{}))});
   // v0.13.10: the company file is named after the company; an old users.json (or a file of an earlier name) is replaced by it
   const want=companyName()?safeName(companyName()).replace(/[.]+$/,'')+'.json':UCFG.file, old=UCFG.file;
   const fh=await md.getFileHandle(want,{create:true}); const w=await fh.createWritable(); await w.write(new Blob([JSON.stringify(j,null,2)],{type:'application/json'})); await w.close();
@@ -6074,7 +6138,7 @@ function openUsersAdmin(host){
          // only what this role may change is taken from the draft
          const me0=cfgUser(FOLDER.user); const okTarget=u=>{ const o=UCFG.users.find(x=>x.name===u.name); return master || !o || RANK[o.role]<RANK.MANAGER || o.name===me0.name; };
          if(!master && draft.some((u,i)=>{ const o=UCFG.users[i]; return o && !okTarget(o) && (o.role!==u.role || o.path!==u.path || JSON.stringify(o.device)!==JSON.stringify(u.device)); })){ $('uaErr').innerHTML='<div class="note warn">You can only change Users and Viewers.</div>'; return; }
-         const keep=UCFG.users, k0=UCFG; setUsersCfg(j,UCFG.file); ['bi','dash','bays','podGroups','roleCol','mfiles','emptiesCodes','extraCust'].forEach(k=>{ UCFG[k]=k0[k]; }); store(UCFGKEY,UCFG);   /* v0.13.14 fix: saving the users kept only users and company; the colours, dashboards and POD groups were dropped */ try{ await writeUsersFile(); }catch(e){ UCFG.users=keep; $('uaErr').innerHTML=`<div class="note warn">Could not save: ${esc(e&&e.message||e)}</div>`; return; }
+         const keep=UCFG.users, k0=UCFG; setUsersCfg(j,UCFG.file); ['bi','dash','bays','podGroups','roleCol','mfiles','emptiesCodes','extraCust','emailTpl'].forEach(k=>{ UCFG[k]=k0[k]; }); store(UCFGKEY,UCFG);   /* v0.13.14 fix: saving the users kept only users and company; the colours, dashboards and POD groups were dropped */ try{ await writeUsersFile(); }catch(e){ UCFG.users=keep; $('uaErr').innerHTML=`<div class="note warn">Could not save: ${esc(e&&e.message||e)}</div>`; return; }
          if(!host) closeModal(); applyRole(); renderCompany(); toast(`Users saved to MASTER_DATA › ${UCFG.file}`); }
      };
     // v0.13.10: in Options the users are managed on the page itself (no window)

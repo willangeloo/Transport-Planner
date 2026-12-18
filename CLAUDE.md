@@ -22,7 +22,7 @@
 Run from `tests/`:
 - Test setup: `npm i --no-save leaflet xlsx pdfjs-dist pdf-lib` (the checks run offline against local packages). Delete any local `playwright` afterwards: use the one preinstalled in the container (`export NODE_PATH=/opt/node22/lib/node_modules`), and never run `playwright install`.
 - All checks: `export NODE_PATH=/opt/node22/lib/node_modules && node run.js` (**about 15 min**). Or run `folder.js`, `features.js` and `demo/walkthrough.js` separately. Run long suites in the background.
-- Last known results: v0.13.16, 2026-12-18: folder 19 pass, walkthrough 132 pass, features 719 pass + 1 known flake (*Reset at start*, passed in the run before). (v0.13.15: 832 checks, all pass.)
+- Last known results: v0.13.17 (branch `feature/email-templates`), 2026-12-18: all pass, 882 checks (folder 19, features 731, walkthrough 132). v0.13.16, 2026-12-18: folder 19 pass, walkthrough 132 pass, features 719 pass + 1 known flake (*Reset at start*, passed in the run before). (v0.13.15: 832 checks, all pass.)
 - `npm run screenshots` regenerates `docs/img` (it also runs the walkthrough). `npm run demo` rebuilds the demo month.
 - To try the app by hand: open `Route Planner.html` in Chrome/Edge and pick `demo/Route_planning` (see `demo/README.md`).
 
@@ -128,6 +128,7 @@ Run from `tests/`:
   - **Printing:** review context ±1 page, no *Join another order*, decided cards hidden (`JS.showDecided`); zoom window `jpImages` + `JZ` (`jpZoomSet`, 50–200 %, `--jzw`).
   - **Day box:** All enabled whenever `dsMultiOk`; it turns `DS.multi` on; unselecting All = today, Multi off (Summary with no plan: `R.none`).
   - **Email** (✉ .eml draft with the report attached, POD / Uplift / Summary, templates by Master and Dev) is built on its **own branch after v0.13.16**; the user tests both, then all go to `main` together.
+- **v0.13.17** (branch `feature/email-templates`, from v0.13.16): `EMAIL_SCREENS` (`pod`, `upl`, `rep`: `att()` returns `{wb,name,count}`; add a screen there + a `[data-email=<k>]` button), `EMAIL_DEF` defaults, company key `emailTemplates` (`UCFG.emailTpl`, only templates that differ from the default), `emlBuild` (`X-Unsent: 1`, multipart with the xlsx in base64; addresses `;` → `,`), *Other mail app* = `mailto:` + the report saved. Tests: `window.__email` (last eml / mailto), `window.__emailNoNav` stops the mailto navigation.
 
 ## 10. Test pitfalls
 - The app is wrapped in an IIFE: nothing is global except `__rpUpl`, `__rpRepo`, `__rpPrint`, `__rpMaps`, `__rpGate`.

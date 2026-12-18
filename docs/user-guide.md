@@ -609,3 +609,11 @@ Other rules that are also true show as small tags under the box. A status you pi
 **Upload Checking** shows only the files you just dropped or chose. **Resources:** a route added in Planning can't be removed by editing Resources (its row comes back, marked by a coloured edge on its number).
 
 **Files.** Only the recent weeks are read when the repository is refreshed (faster); **＋ Older weeks** reads the others.
+
+## 27. v0.13.17: ✉ Email
+
+**POD**, **Uplift** and **Summary** have a **✉ Email** button. It opens a window with To, Cc, Subject and Message filled from the template (change them for this email if needed). Then:
+- **✉ Outlook draft (report attached)** downloads an email file (`.eml`). Open it from the browser's download bar: Outlook shows a new message with the report attached. Check it and click Send.
+- **Other mail app** opens your default mail app with the text. The report is saved to your Downloads folder: attach it yourself.
+
+**Templates** (Options › Email templates, Master and Dev): one per screen, for everybody (company file). In the text, **{date}** = today, **{day}** = the day(s) of the Summary, **{user}** = you, **{count}** = lines in the report, **{company}**. Separate addresses with `;`.

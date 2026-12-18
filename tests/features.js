@@ -1425,6 +1425,33 @@ const ok=(c,m)=>{ console.log((c?'PASS ':'FAIL ')+m); if(!c) process.exitCode=1;
       await r.click('#pinBtn'); await r.waitForSelector('#pinQ'); await r.fill('#pinQ',ship); await r.click('#modal [data-act=ok]'); await r.waitForTimeout(200); await r.selectOption('#pDay','D2026-11-10'); await r.waitForTimeout(200);
       ok(!(await r.isVisible('#pPins')) && await r.evaluate(()=>localStorage.getItem('routePlannerBeta.v082.state'))===before,'v0.13.16: … it clears when the day changes, and the plan is not changed'); }
     ok(!e16.length,'v0.13.16: no script errors'+(e16.length?': '+e16.join(' | '):'')); await c16.close(); }
+  // ---------- v0.13.17: ✉ Email (Outlook draft with the report attached; templates in the company file) ----------
+  { const c17=await demoContext(b,DEMO); const r=await c17.newPage(); const e17=[]; r.on('pageerror',e=>e17.push(e.message)); await r.goto('file://'+APP); ok(await enter(r,'Alex'),'v0.13.17: Alex (Master) is in');
+    await r.evaluate(()=>window.__rpNav.show('plan')); await r.click('#uploadBtn'); await r.waitForSelector('input[name=fb]'); for(const k of ['DIPS_Plan','RES']) await r.check(`input[value="REPORTS/week_46/${k}_Mon.xlsx"]`);
+    await r.click('#fbOk'); await r.waitForSelector('[data-act=add]'); await r.click('[data-act=add]'); await r.waitForTimeout(500);
+    await r.click('#reportsBtn'); await r.waitForSelector('input[name=fb]'); await r.click('#modal [data-act="m:delivery"]'); await r.check('input[value="REPORTS/week_46/POD_Mon.xlsx"]'); await r.click('#fbOk'); await r.waitForSelector('[data-act=add]'); await r.click('[data-act=add]'); await r.waitForTimeout(900);
+    // Options › Email templates
+    await r.evaluate(()=>window.__rpNav.show('options')); await optOpen(r); await r.waitForSelector('#opt-email');
+    ok((await r.$$eval('#opt-email [data-emt$=":subject"]',x=>x.map(e=>e.dataset.emt.split(':')[0]))).join(',')==='pod,upl,rep','v0.13.17: Options › Email templates: one template per screen (POD, Uplift, Summary)');
+    await r.fill('[data-emt="pod:to"]','ops@example.com; desk@example.com'); await r.fill('[data-emt="pod:subject"]','POD list {date} ({count})'); await r.click('[data-opt=emailsave]'); await r.waitForTimeout(600);
+    { const cf=await r.evaluate(()=>{ const t=Object.values(window.__TREE.MASTER_DATA).map(v=>v.text||'').find(x=>/"emailTemplates"/.test(x)); return t?JSON.parse(t).emailTemplates:null; });
+      ok(!!cf && cf.pod && cf.pod.to==='ops@example.com; desk@example.com' && !cf.upl && !cf.rep,'v0.13.17: Save templates writes the changed template to the company file (emailTemplates)'); }
+    // POD: ✉ Email → Outlook draft (.eml) with the report attached
+    await r.evaluate(()=>window.__rpNav.show('pod')); await r.waitForSelector('[data-email=pod]'); await r.click('[data-email=pod]'); await r.waitForSelector('#emTo');
+    ok(await r.inputValue('#emTo')==='ops@example.com; desk@example.com' && /^POD list 12\.11 - Thu \(\d+\)$/.test(await r.inputValue('#emSub')) && /Alex/.test(await r.inputValue('#emBody')),'v0.13.17: the email window is filled from the template ({date}, {count}, {user}): '+(await r.inputValue('#emSub')));
+    ok(/POD outstanding 2026-11-12\.xlsx/.test(await r.textContent('#modal')),'v0.13.17: … it names the report attached');
+    const [dl]=await Promise.all([r.waitForEvent('download',{timeout:8000}).catch(()=>null), r.click('#modal [data-act=eml]')]);
+    { const em=await r.evaluate(()=>window.__email); const eml=em&&em.eml||''; const att=(eml.split('filename="POD outstanding 2026-11-12.xlsx"')[1]||'').split(/\r\n\r\n/)[1]||'';
+      ok(/^To: ops@example.com, desk@example.com\r\n/.test(eml) && /\r\nX-Unsent: 1\r\n/.test(eml) && /multipart\/mixed/.test(eml) && /^UEsDB/.test(att.replace(/\s/g,'')),'v0.13.17: the .eml is a draft (X-Unsent) with To, Subject and the Excel attached');
+      ok(!!dl && /\.eml$/.test(dl.suggestedFilename()),'v0.13.17: … it is downloaded as '+(dl&&dl.suggestedFilename())); }
+    // Summary: Other mail app = mailto with the text (the report saved to attach by hand)
+    await r.evaluate(()=>{ window.__emailNoNav=true; window.__rpNav.show('report'); }); await r.waitForTimeout(300); if(await r.$eval('#dbRep [data-dbmulti]',e=>e.classList.contains('on'))) await r.click('#dbRep [data-dbmulti]'); await r.click('#dbRep [data-dbday="D2026-11-09"]');
+    await r.evaluate(()=>window.__rpNav.show('plan')); await r.selectOption('#pDay','D2026-11-09'); await r.click('#expAll'); { const k=await r.$eval('.route:not(.deferred) .drop:not(.dh)',e=>e.dataset.k); await r.check(`.drop[data-k="${k}"] [data-act=tick]`); await r.click('#hDefer'); await r.waitForSelector('#dCal'); await r.click('#dCal [data-d="2026-11-13"]'); await r.click('#dOk'); await r.waitForTimeout(300); }
+    await r.evaluate(()=>window.__rpNav.show('report')); await r.waitForTimeout(300); await r.click('[data-email=rep]'); await r.waitForSelector('#emSub');
+    ok(/^Planning changes · /.test(await r.inputValue('#emSub')),'v0.13.17: Summary ✉ Email uses its own (default) template');
+    await r.click('#modal [data-act=mailto]'); await r.waitForTimeout(400); { const m=await r.evaluate(()=>window.__email.mailto||''); ok(/^mailto:\?subject=Planning%20changes/.test(m) && /Route%20changes/.test(m),'v0.13.17: Other mail app opens a mail link with the text and says which file to attach'); }
+    await r.evaluate(()=>window.__rpNav.show('upl')); ok(await r.isVisible('[data-email=upl]'),'v0.13.17: Uplift has the ✉ Email button too');
+    ok(!e17.length,'v0.13.17: no script errors'+(e17.length?': '+e17.join(' | '):'')); await c17.close(); }
   ok(!errs.length,'no script errors'+(errs.length?': '+errs.join(' | '):''));
   await b.close();
 })().catch(e=>{ console.error(e); process.exitCode=1; });
