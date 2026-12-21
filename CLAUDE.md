@@ -6,7 +6,7 @@
 ## 1. Overview
 - **Purpose:** **Transport HUB** is a single-file HTML app for a transport department, no backend, runs in Chrome/Edge. Planners load daily planning and RESOURCES Excel files, see drops on a map by bay, move/defer/insert/split orders, produce a change report, organise JDE check-sheet PDFs (Printing), plan uplifts, follow POD and daily processes.
 - **Repo:** https://github.com/willangeloo/Transport-Planner (**public**). The app is one file, `Route Planner.html`. The app is called Transport HUB, but the file name, the plan id `app:'route-planner'` and the check-sheet PDF marker `Route Planner Check Sheets` deliberately stay.
-- **Status:** BETA. The version is `APP_VERSION` in the file (v0.13.18 on branch `claude/hopeful-wright-8m03sc` = spec *13.16 Review*, on top of v0.13.16 = spec *13.16*; v0.13.17 = Email on `feature/email-templates`; v0.13.15 = spec *13.14 - Review* (PR #41); v0.13.14 was merged into `main` in PR #40, v0.13.13 = spec 13.13, PRs #29–#38; the README's version line can lag, the file is the truth).
+- **Status:** BETA. The version is `APP_VERSION` in the file (v0.13.19 on branch `claude/tender-thompson-yv3fk6` = spec *13.19*, built on `main` = v0.13.18 (PR #43); v0.13.18 = spec *13.16 Review*, on top of v0.13.16 = spec *13.16*; v0.13.17 = Email on `feature/email-templates`, not up to date, takes the next free number when merged; v0.13.15 = spec *13.14 - Review* (PR #41); v0.13.14 was merged into `main` in PR #40, v0.13.13 = spec 13.13, PRs #29–#38; the README's version line can lag, the file is the truth).
 - **Roles:** Dev (above Master), Master, Manager, User, Viewer, read from the **company file** `MASTER_DATA/<Company name>.json` (an old `users.json` is still read and renamed on the first Master save; `docs/users-config.md`). If the folder has none, the start window says *Company not found* (Change Repo / Check Again / Create new Company).
 
 ## 2. Repository map
@@ -22,7 +22,7 @@
 Run from `tests/`:
 - Test setup: `npm i --no-save leaflet xlsx pdfjs-dist pdf-lib` (the checks run offline against local packages). Delete any local `playwright` afterwards: use the one preinstalled in the container (`export NODE_PATH=/opt/node22/lib/node_modules`), and never run `playwright install`.
 - All checks: `export NODE_PATH=/opt/node22/lib/node_modules && node run.js` (**about 15 min**). Or run `folder.js`, `features.js` and `demo/walkthrough.js` separately. Run long suites in the background.
-- Last known results: v0.13.18 (with the corrections), 2026-12-21: folder 19, features 747, walkthrough 132, all pass. v0.13.16, 2026-12-18: folder 19 pass, walkthrough 132 pass, features 719 pass + 1 known flake (*Reset at start*, passed in the run before). (v0.13.15: 832 checks, all pass.)
+- Last known results: v0.13.19, 2026-12-21: folder 19, features 775, walkthrough 132, all pass. v0.13.18 (with the corrections), 2026-12-21: folder 19, features 747, walkthrough 132, all pass. v0.13.16, 2026-12-18: folder 19 pass, walkthrough 132 pass, features 719 pass + 1 known flake (*Reset at start*, passed in the run before). (v0.13.15: 832 checks, all pass.)
 - `npm run screenshots` regenerates `docs/img` (it also runs the walkthrough). `npm run demo` rebuilds the demo month.
 - To try the app by hand: open `Route Planner.html` in Chrome/Edge and pick `demo/Route_planning` (see `demo/README.md`).
 
@@ -136,12 +136,20 @@ Run from `tests/`:
   - **Planning:** `pinMatches(q)` / `pinShow()` (button `[data-pinshow]` in `#pSearchN`, only when no drop matches on the day; up to 30); `#pPinsBox` (details, `[data-pinx="*"]` = all). `#uploadBtn` / `#newDayBtn` stay in the DOM, hidden (other windows call them; tests click them with `$eval`). `#manifestBtn` is a `.kpi`; `#pK6` = Deferrals out.
   - **Summary:** `subGrp` / `R.subShut` (`[data-rsub=din|dout]`). **Printing:** review choices `end:<key>` only; `jpViewer` has a fixed height (flex column).
 
+- **v0.13.19** (spec 13.19, details in `docs/CHANGELOG.md`; asked in 5 rounds):
+  - **POD boxes:** `POD_OUT`, `podAct()` (+ POD groups), Others = added options; `podBox(u)` (Deferred day → *Past deferrals* if `dd<=today`, else *Deferrals*), `podBoxGrp`, `podPass(u,PD.f)`; `PD.f` = '' | a box | `g:out|g:act|g:oth`; `PD.g` is no longer used (`data-podgrp` gone, boxes are `[data-podf]` inside `[data-podbx]`).
+  - **POD rules:** Microlise right after JDE stuck; planning day < today → `{st:'CHECK', ml:day}`; `renderPod` adds the comment once (`u.mlate`). **Archive:** `u.closed.fin` (`podFin`, set in `podApply`; old ones = Complete/Cancelled via `podFinOf`). **Dev history:** `[data-phdel]`, `#phClr` (two clicks).
+  - **POD / Uplift rows:** one `<tr>` per order (`tr[data-podo]`, first row `.pod-first` has the rowspan customer cell, so later rows have one cell less); Uplift groups: `tr.uc-grp` + `tr.uc-grp2`, `[data-ucship]`.
+  - **Save:** `saveWindow(tab)` (`[data-svt=plan|snap]`), `unsavedHtml()` (re-renders the Summary with no filters, copies `.rsec[data-part=new]`, restores `R`), `saveConfirm(saveAs)` (`#svGo`, `data-act=svgo`), snapshot days `[data-svday]` → `snapCut(plan,days)` (`plan.snapDays`). **`repoFresh()`** runs `checkRepo()` on 💾 and before writing (the conflict fix). Save as: `showSaveFilePicker` first (returns `{name, file}`), folder window only when it is missing (tests mock it as missing).
+  - Planning: `#pBanner` moved under `#dbPlan` (`.pwarn`); JDE bay `__un` = unassigned; `mountCalendar({min:'', not:<drop day>})`.
+
 ## 10. Test pitfalls
 - The app is wrapped in an IIFE: nothing is global except `__rpUpl`, `__rpRepo`, `__rpPrint`, `__rpMaps`, `__rpGate`.
 - `tests/lib/harness.js` `enter()` fixes the page clock to **2026-11-12 09:00** after login (the checks assume that week). A test that needs another "today" calls `page.clock.setFixedTime` itself.
 - A sticky header can intercept clicks: use `$eval(..., e=>e.click())`.
 - A drop's first child in `.nm` is read by the tests: don't add buttons there (the products toggle lives in `.acts`).
 - v0.13.14: Options starts folded: call `optOpen(page)` (harness) after opening it (v0.13.15: it also opens the user-group sub-sections, `usersOpen`).
+- v0.13.19: clicking `[data-act=json|jsonas]` in the Save window opens a check window: click `#svGo` to save. A snapshot is under `[data-svt=snap]` and refused while the light is yellow.
 - v0.13.15 harness: `openSelPlan(page)` clicks Open plan, confirms if asked and waits for the reload (returns the *Opened …* toast); `allDays(page, box)` turns Multi-days on and clicks All. `enter()` closes the start Files window through its `sskip` button (`{keepStart:true}` stops there). The first Summary of a session shows today (2026-11-12 in the tests: no plan). `lineTxt(page)` reads the working-file line (it is in the company balloon); `openPlans(page)` opens Files › Saved Plans.
 - **Never run `features.js` alone against `demo/Route_planning`**: that is the month demo and has no `week_46`. `run.js` builds the small fixture with `tests/demo/make-demo.js`.
 - v0.13.15: **Multi-days is one switch shared by Uplift, Resources and Summary.** After `allDays()` a later day click *adds or removes* that day: turn Multi-days off first (`[data-dbmulti]`) when a check needs one day.

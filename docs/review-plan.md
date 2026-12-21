@@ -65,6 +65,17 @@ These need decisions from you; each one has a first version that can be built in
 - **Reports for meetings:** one-page weekly summary (print / PDF) for the director / board meetings.
 - **Link to BI:** the Delivery Shortages and SOP tabs are already there.
 
+### 2.6 Conflicts between planners (spec 13.19, to decide)
+**Found (v0.13.19):** the two plans sent in were saved 29 s apart from the same plan; each moved the same two orders to a different bay. The conflict rules would have caught it, but Save only trusted the 5-minute check. Fixed: the repository is looked at again when 💾 is pressed and before writing.
+
+Options for the rest, simplest first (no backend; most users have low tech skills, so as few extra steps as possible):
+1. **Day owner (recommended):** opening a day to edit writes a small file `PLANS/LOCKS/<date>.json` (who, since when; renewed every minute while the HUB is open, gone after 15 min without renewal). Others see *“22.12 is being planned by X”* and the day is view-only for them unless they press **Take over** (X is told at their next save). Prevents most conflicts before they happen, with one rule people already follow (“agree who owns each day”).
+2. **Save merges by itself:** when a newer plan exists, the changes that don't clash are merged without asking (the rules already exist), and only orders changed in both plans are asked, one plain question each (*“Order 123: Bay 02 (you) or Bay 03 (X)?”*). No more *needs review* files.
+3. **Faster check while there are unsaved changes:** every minute instead of 5 (file dates only, cheap), so the red light shows sooner.
+4. **Keep as is:** warning + *needs review* tag (today).
+
+1 + 2 together would cover daily operations with no extra steps for the person who owns the day. The server version (one data set as the source of truth) removes the problem.
+
 ## 2b. "Next steps" list (v0.13.02)
 
 | Item | Status | Notes |

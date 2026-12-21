@@ -641,3 +641,24 @@ Other rules that are also true show as small tags under the box. A status you pi
 - The boxes: top row Routes · Drops · Kg · Manifest; bottom row EMO · **Deferrals** (**In**: click to list only them; **Out**: how many orders of the day were deferred to another day).
 
 **Search boxes.** The ✕ beside every search box has the height of the box.
+
+## 28. v0.13.19: POD rework, Save window
+
+**POD.**
+- **Filter boxes:** **All** (every order in the report) · **Outstanding**: CHECK, Past deferrals (deferred to today or before), Deferrals (a day to come), P&W, JDE stuck · **Actions**: Charged, Cancel, Collection, Empties, Microlise ok and your POD customer groups (e.g. Staff Cash) · **Others**: status options added by users · **Archive**. Click *Outstanding* or *Actions* to list every order of its boxes; click a box again to show all.
+- **One row per order:** the customer name and its comment span the rows of its orders, so each status, comment box (POD groups) and history button stays on its order's line. The same in Uplift Control.
+- **Status box:** options in alphabetical order (↺ Automatic and ＋ Add option… last). A status found by the HUB is **bold** (`· auto`). No tags under the box: the Planning column shows the day.
+- **Microlise:** an order ticked in Summary › Microlise is *Microlise ok*. If it is still in the POD report the day after its planning day, it turns **CHECK** and gets the comment *Check Microlise date – <day>*.
+- **Archive:** the Status column shows **Complete** (last status Charged, Microlise ok, Collection, JDE stuck), **Cancelled** (Cancel) or **Complete/Cancelled** (anything else, and orders archived before v0.13.19).
+- **Dev only:** in the history window, 🗑 deletes a line and **Clear history** empties it (each needs a second click to confirm).
+
+**Planning.**
+- JDE orders: the bay list starts with **Unassigned** (to add the order with no bay yet). The JDE warning sits under the day box, beside Show on map.
+- Defer: any day can be picked, past days too (to correct orders), except the drop's own day.
+
+**Save window (💾).**
+- **📄 Planning file:** the list of changes *Not saved* (as in the Summary). 💾 **Save** or **Save as…** opens a wide window with that list to check (nothing can be changed there): **Save** writes the file, **‹ Back** goes back.
+- **📸 Snapshots:** tick the days to put in the snapshot (all are ticked at first). A snapshot can't be made while the light is yellow: save the planning file first.
+- **Save as** opens the browser's *Save file* window: pick any place (the Desktop too, to send the file by email) and, if you want, another file name.
+- Before saving, the HUB looks at the repository again: if someone saved a plan a moment ago, you get the conflict window (Continue / Load it / Save, needs review) instead of saving over it silently.
+
