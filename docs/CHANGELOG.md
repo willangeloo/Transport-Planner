@@ -12,7 +12,7 @@ Spec *13.16 Review*, settled in 6 rounds of questions before building. Built on 
 
 ### Features
 - **Customers screen in modules** (the map is unchanged): top left = Delivery day, Area and the **filter boxes**; top right = **Bays (fixed routes)**; bottom = search, + New customer, 🔎 Find missing customers and the list.
-  - **All Customers** (total, with **Perfect details** / **Missing details**; never changes with the filters), **Bays** (fixed bays per week), **Time Window** (from / to), **Missing** (Address, Eircode, Location, Fixed Bay, Time Window, Delivery Days; several = missing any; the big box = any; follows the filters) and **Not in Master File**. A box filters the list and is highlighted.
+  - **All Customers** (with **Perfect details** / **Missing details**; follows the Delivery day and Area), **Bays** (fixed bays per week, for the Delivery day and Area), **Time Window** (from / to), **Missing** (Address, Eircode, Location, Fixed Bay, Time Window, Delivery Days; several = missing any; the big box = any; follows the filters) and **Not in Master File**. A box filters the list and is highlighted.
   - Bays (fixed routes): only the bays of the Area / Delivery days chosen; a click hides / shows a bay; **All** / **None** as in Planning.
   - **Edit customer is a balloon** on the left: the Customers map stays usable and holds the pin. A click on a customer in the list opens it.
 - **Planning › Show customer from the search box:** when the search matches nothing on the day, **📍 Show customer(s)** shows every matching customer of the master file on the map (centred; filters kept; search cleared). They are listed in **📍 Customers shown** under the day box (closed by default, ✕ each, ✕ all).
@@ -26,6 +26,10 @@ Spec *13.16 Review*, settled in 6 rounds of questions before building. Built on 
 - **Planning:** no ⤒ Load day and ＋ Day buttons (Files and the day box do it); no 📍 Show customer window.
 - **Customers:** no Bay drop-down list, no No Eircode / No customer details / No fixed routes chips and no counters at the bottom (the boxes do it; a line above the list says how many are shown). 🔎 Find missing customers and Not in Master File: Dev, Master and Manager only (was any role that can edit).
 - The ✕ of every search box has the height of the box.
+
+### Corrections (after the first test)
+- **Customers › Bays (fixed routes)** buttons look like the Planning bay buttons (a hidden bay is faded; no green buttons).
+- **All Customers** (with Perfect / Missing details) and **Bays** now follow the **Delivery day** and **Area** chosen. The line under the search shows the master file totals (customers and bays), which never change, and how many are shown.
 
 ### Not done
 - Screenshots (`docs/img`) are not regenerated.

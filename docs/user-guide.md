@@ -625,13 +625,13 @@ Other rules that are also true show as small tags under the box. A status you pi
 
 **Customers (Ops Data).** The panel left of the map is in modules:
 - **Top left:** Delivery day, Area and the filter boxes. A box shows its number; click it to filter the list (the box is highlighted).
-  - **All Customers** (every customer of the master file) with **Perfect details** (address, Eircode, location, fixed bay, time window and delivery days all filled; notes don't count) and **Missing details**. These numbers never change with the filters. Click *All Customers* to clear the box filters.
-  - **Bays:** the fixed bays per week (each bay × day of the Fixed routes file). Click it to list only the customers on a fixed-route bay.
+  - **All Customers** (the customers of the Delivery day and Area chosen) with **Perfect details** (address, Eircode, location, fixed bay, time window and delivery days all filled; notes don't count) and **Missing details**. Click *All Customers* to clear the box filters.
+  - **Bays:** the fixed bays per week (each bay × day of the Fixed routes file) for the Delivery day and Area chosen. Click it to list only the customers on a fixed-route bay.
   - **Time Window:** *from* / *to*: only customers whose window covers all of it.
   - **Missing:** Address, Eircode, Location, Fixed Bay (no bay, or a bay that is not a fixed route), Time Window, Delivery Days. Click a small box to list the customers missing it; several = missing any of them; the big box = missing any detail. These numbers follow the Delivery day, Area, Bays and Time window filters.
   - **Not in Master File** (Dev, Master, Manager): customers added with 🔎 Find missing customers.
-- **Top right: Bays (fixed routes).** Only the fixed routes of the Area and Delivery days chosen. Click a bay to hide or show its customers; **All** / **None** act on the bays shown, as in Planning.
-- **Bottom:** search, **+ New customer**, **🔎 Find missing customers** (Dev, Master, Manager) and the list. The Bay drop-down list is gone.
+- **Top right: Bays (fixed routes).** Only the fixed routes of the Area and Delivery days chosen. Click a bay to hide or show its customers (a hidden bay is faded); **All** / **None** act on the bays shown, as in Planning.
+- **Bottom:** search, **+ New customer**, and under them the master file totals (customers and bays, never filtered) with how many are shown; **🔎 Find missing customers** (Dev, Master, Manager) and the list. The Bay drop-down list is gone.
 - **Edit customer** opens as a balloon on the left (same size as the window was): the Customers map on the right stays usable, and the pin is set on it (click the map or drag the pin). Click a customer in the list to open it. **Find address** looks up the address / Eircode typed (OpenStreetMap) and puts the pin there for you to check.
 
 **Planning.**
