@@ -3644,20 +3644,24 @@ function cTwFill(){ const tws=[]; for(let m=5*60;m<=21*60;m+=30) tws.push(m); co
 function cFxShown(){ const out=new Set(); (S.fixed&&S.fixed.bays||[]).forEach(b=>{ const dg=DG_RE.test(b.bay);
   if(cState.area==='donegal'&&!dg) return; if(cState.area==='dublin'&&dg) return; if(cState.days.size && !b.days.some(d=>cState.days.has(d))) return; out.add(bayBase(normBay(b.bay))); }); return [...out].sort(); }
 function buildFxBays(){ const el=$('cFxBays'); if(!el) return; const bs=cFxShown(), any=!!(S.fixed&&S.fixed.bays&&S.fixed.bays.length);
-  el.innerHTML=bs.length?bs.map(b=>`<button class="chip ${cState.fxHide.has(b)?'':'on'}" data-cfx="${esc(b)}" title="Show or hide the customers of ${esc(b)}"><span class="sw" style="display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:4px;background:${colorOfBay(b)}"></span>${esc(b)}</button>`).join('')
+  /* v0.13.18 fix: the same look as the Planning bay buttons (a hidden bay is faded) */
+  el.innerHTML=bs.length?bs.map(b=>`<button class="chip ${cState.fxHide.has(b)?'off':''}" data-cfx="${esc(b)}" title="Show or hide the customers of ${esc(b)}"><span class="sw" style="background:${colorOfBay(b)}"></span>${esc(b)}</button>`).join('')
     :`<span class="muted small">${any?'No fixed route for this area / day.':'No fixed routes loaded (MASTER_DATA › Fixed routes).'}</span>`; }
 /* v0.13.18: Missing details (the 6 details of a whole customer profile; notes not counted) */
 const CMISS=[['addr','Address'],['pc','Eircode'],['loc','Location'],['bay','Fixed Bay'],['tw','Time Window'],['days','Delivery Days']];
 function custMiss(c,k){ if(k==='addr') return !c.addr; if(k==='pc') return !c.pc; if(k==='loc') return c.lat==null; if(k==='tw') return !String(c.tw||'').trim(); if(k==='days') return !(c.days&&c.days.length);
   if(k==='bay'){ if(!c.bay) return true; const fx=fixedBaySet(); return fx.size>0 && !fx.has(bayBase(normBay(c.bay))); } return false; }
 const custPerfect = c => !c.extra && CMISS.every(([k])=>!custMiss(c,k));
-const fixedBayWeek = () => (S.fixed&&S.fixed.bays||[]).reduce((s,b)=>s+b.days.length,0);
+/* v0.13.18 fix: the Bays box follows the Area and Delivery days chosen (bay × day of the Fixed routes file) */
+const fixedBayWeek = () => (S.fixed&&S.fixed.bays||[]).reduce((s,b)=>{ const dg=DG_RE.test(b.bay); if(cState.area==='donegal'&&!dg) return s; if(cState.area==='dublin'&&dg) return s;
+  return s+b.days.filter(d=>!cState.days.size||cState.days.has(d)).length; },0);
+const custDayArea = c => (!cState.days.size || (c.days||[]).some(d=>cState.days.has(d))) && (cState.area!=='donegal' || isDonegal(c)) && (cState.area!=='dublin' || !isDonegal(c));
 const canFindCust = () => ['DEV','MASTER','MANAGER'].includes(role());
-function cBoxesHtml(base){ base=base||[]; const all=DATA.customers, nP=all.filter(custPerfect).length, fx=fixedBaySet(), on=k=>cState.bx.has(k)?'on':'';
+function cBoxesHtml(base){ base=base||[]; const all=DATA.customers.filter(custDayArea), nP=all.filter(custPerfect).length, fx=fixedBaySet(), on=k=>cState.bx.has(k)?'on':'';
   const nm=k=>base.filter(c=>custMiss(c,k)).length, anyM=base.filter(c=>CMISS.some(([k])=>custMiss(c,k))).length, mOn=cState.miss.size>0, twOn=cState.tw1!==''||cState.tw2!=='';
-  return `<div class="cbox ${cState.bx.size||cState.miss.size?'':'on'}" data-cbx="all" role="button" tabindex="0" title="Every customer of the master file: click to clear the box filters"><div class="cbh">All Customers</div><b id="cAllN">${all.length.toLocaleString()}</b>
+  return `<div class="cbox ${cState.bx.size||cState.miss.size?'':'on'}" data-cbx="all" role="button" tabindex="0" title="The customers of the Delivery day and Area chosen: click to clear the box filters"><div class="cbh">All Customers</div><b id="cAllN">${all.length.toLocaleString()}</b>
      <div class="cbsub"><span class="cbs ${on('perfect')}" data-cbx="perfect" role="button" title="Customers with the whole profile filled (address, Eircode, location, fixed bay, time window, delivery days)">Perfect details <b>${nP.toLocaleString()}</b></span><span class="cbs ${on('missd')}" data-cbx="missd" role="button" title="Customers missing any of those details">Missing details <b>${(all.length-nP).toLocaleString()}</b></span></div></div>
-   <div class="cbox ${on('fixed')}" data-cbx="fixed" role="button" tabindex="0" title="Fixed bays per week (each bay × day of the Fixed routes file): click to list only the customers on a fixed-route bay"><div class="cbh">Bays</div><b id="cBayN">${fixedBayWeek()}</b><div class="muted small">fixed bays / week${fx.size?' · '+fx.size+' bays':''}</div></div>
+   <div class="cbox ${on('fixed')}" data-cbx="fixed" role="button" tabindex="0" title="Fixed bays per week (each bay × day of the Fixed routes file): click to list only the customers on a fixed-route bay"><div class="cbh">Bays</div><b id="cBayN">${fixedBayWeek()}</b><div class="muted small">fixed bays / week${cFxShown().length?' · '+cFxShown().length+' bays':''}</div></div>
    <div class="cbox cbtw ${twOn?'on':''}" title="Customers that can receive during the whole window chosen"><div class="cbh">Time Window</div><div class="row" style="gap:4px;flex-wrap:nowrap"><select id="cTw1"></select><span class="muted small">to</span><select id="cTw2"></select></div></div>
    <div class="cbox cbmiss ${mOn?'on':''}" data-cm="*" role="button" tabindex="0" title="Customers missing any detail: click to list them all, or pick the details below (several = missing any of them)"><div class="cbh"><b>Missing</b> <span class="muted" style="font-weight:400">${anyM.toLocaleString()}</span></div>
      <div class="cbsub">${CMISS.map(([k,t])=>`<span class="cbs ${cState.miss.has(k)?'on':''}" data-cm="${k}" role="button">${t} <b>${nm(k).toLocaleString()}</b></span>`).join('')}</div></div>
@@ -3736,7 +3740,9 @@ function renderCustomers(refit){
     const m=L.circleMarker([c.lat,c.lng],{radius:edited?6:5,weight:edited?2:1,color:edited?'#111':'#fff',fillColor:colorOfBay(c.bay),fillOpacity:.9}).bindPopup(()=>custPopup(c));
     m.on('click',()=>{ CM_HIT=Date.now(); }); m.addTo(cLayer); cMarkers[c.id]=m; pts.push([c.lat,c.lng]);
   });
-  $('cShown').innerHTML=`<b id="cK1">${list.length.toLocaleString()}</b> customer${list.length!==1?'s':''} shown · ${new Set(list.map(c=>c.bay)).size} bays${missing?` · ${missing} with no map location`:''}`;
+  /* v0.13.18 fix: under the search, the totals of the master file (they never change); the boxes follow the filters */
+  const mfBays=new Set(DATA.customers.map(c=>c.bay).filter(Boolean)).size;
+  $('cShown').innerHTML=`Master file: <b id="cMfN">${DATA.customers.length.toLocaleString()}</b> customers · <b id="cMfB">${mfBays}</b> bays <span class="muted">· <span id="cK1">${list.length.toLocaleString()}</span> shown${missing?` · ${missing} with no map location`:''}</span>`;
   if(refit && pts.length && cMap) cMap.fitBounds(pts,{padding:[30,30],maxZoom:14});
   const shown=list.slice().sort((a,b)=>(a.lat==null)-(b.lat==null)||a.name.localeCompare(b.name)).slice(0,300);
   const nlNote = (cState.miss.size===1 && cState.miss.has('loc')) ? `<div class="banner" style="margin:10px 16px"><b>Showing only customers with no map location (${list.length.toLocaleString()})</b>Click ✎ on a customer to add the latitude / longitude or place it on the map.<br><button class="btn sm" data-nl="clear">Show all customers</button></div>` : '';
