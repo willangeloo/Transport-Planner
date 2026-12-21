@@ -699,14 +699,18 @@ html[data-theme=dark] .uplbtn.off{background:transparent;color:#cbd5e1}
 .hball dl>div.proc{cursor:pointer}.hball dl>div.procok dd{color:#15803d}
 .pod-st{font:inherit;font-size:12px;padding:3px 6px;border:1px solid var(--line);border-radius:6px;background:var(--card,#fff)}.pod-st.chk{color:#b4232f;border-color:#f3b4ae;background:#fde8ea;font-weight:700}.pod-st.okk{color:#166534;border-color:#86efac;background:#dcfce7;font-weight:700}
 /* v0.13.19: POD boxes, column sizes, one row per order */
-.podboxes{display:flex;gap:10px;flex-wrap:wrap;align-items:stretch;margin-bottom:12px}.podboxes .kpi{min-width:74px}.podboxes .kpi span{display:block;font-size:11.5px}
+.podboxes{display:flex;gap:10px;flex-wrap:wrap;align-items:stretch;margin-bottom:12px}.podboxes .kpi{min-width:74px;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center}
+.cmrow{display:flex;gap:10px;align-items:baseline;justify-content:space-between}.cmrow .uc-cm{flex:1 1 auto;min-width:0;text-align:left}.cmrow .cmlog{flex:none;white-space:nowrap;text-align:right}.podboxes .kpi span{display:block;font-size:11.5px}
 .podbx{display:flex;flex-direction:column;gap:6px;border:1px solid var(--line);border-radius:10px;padding:6px;background:var(--card,#fff)}.podbx>.kpi.kh{text-align:center;font-weight:600}.podbx-l{display:flex;gap:6px;flex-wrap:wrap}.podboxes .kall{align-self:stretch;display:flex;flex-direction:column;justify-content:center;min-width:90px}
 #tab-pod .rep .card h2 #podQ{width:380px}
 .pod-tbl{table-layout:fixed;width:100%}.pod-tbl col.pc-no{width:150px}.pod-tbl col.pc-cu{width:15%}.pod-tbl col.pc-js{width:118px}.pod-tbl col.pc-val{width:96px}.pod-tbl col.pc-d{width:136px}.pod-tbl col.pc-st{width:176px}.pod-tbl col.pc-h{width:44px}.pod-tbl thead th{white-space:nowrap}
 .pod-tbl td{overflow-wrap:anywhere}.pod-tbl .uc-cm{white-space:normal;max-width:none;overflow:visible}.pod-tbl .pod-st{max-width:100%}
 .pod-tbl tr.pod-o:not(.pod-first)>td{border-top:1px dashed var(--line)}.pod-tbl td.pod-cu,.pod-tbl td.pod-cm[rowspan]{border-bottom:1px solid var(--line)}.pod-fin{background:#eef1f4;color:#374151}
 .uc-tbl tr.uc-o2>td{border-top:1px dashed var(--line)}
-.svlist{max-height:42vh;overflow:auto;border:1px solid var(--line);border-radius:8px;padding:6px;background:var(--bg)}.svlist-big{max-height:62vh}.svlist .card{margin:0 0 8px}.svtabs{margin-bottom:10px}.svdays{display:flex;flex-wrap:wrap;gap:4px 14px}   /* v0.13.19 */
+.modal.svfull{width:min(96vw,1700px)}.modal.svfull .mb{max-height:calc(92vh - 120px)}.svlist .rsec>h2{font-size:14px;margin:4px 0}.svlist .rsec>h2 .chev2{display:none}.svlist table{width:100%}.svlist .rsec{padding:6px 10px}
+.svday>h3{margin:10px 0 6px;font-size:14px;border-bottom:2px solid var(--ink);padding-bottom:3px}.svday:first-child>h3{margin-top:0}.svbox{width:420px}.svbox .ds-multi:disabled{opacity:1;cursor:default}
+.cftbl .cfl{display:flex;gap:6px;align-items:flex-start}
+.svlist{max-height:calc(92vh - 360px);min-height:160px;overflow:auto;border:1px solid var(--line);border-radius:8px;padding:6px;background:var(--bg)}.svlist-big{max-height:calc(92vh - 170px)}.svlist .card{margin:0 0 8px}.svtabs{margin-bottom:10px}.svdays{display:flex;flex-wrap:wrap;gap:4px 14px}   /* v0.13.19 */
 .pod-st option{background:#fff;color:#111;font-weight:400;font-style:normal}.pod-st option[value="Microlise ok"]{color:#15803d}
 .pod-sub{min-height:26px;padding:2px 0;border-bottom:1px dashed var(--line)}.pod-sub:last-child{border-bottom:0}
 .pod-add{display:flex;gap:4px;margin-top:4px}.pod-add input{flex:1;min-width:120px;font-size:12px;padding:3px 6px}
@@ -2473,6 +2477,9 @@ const uplList = () => Object.values(uplState().items).sort((a,b)=>String(a.no).l
 const uplOpenList = () => uplList().filter(u=>!u.closed);
 const fmtAt = at => at ? (dayLbl(at.slice(0,10))+' '+at.slice(11,16)).trim() : '';
 const fmtDay = at => at ? dayLbl(String(at).slice(0,10)) : '';   // the day only of a timestamp
+/* v0.13.19: the log of a comment: date, time (local) and user, no weekday */
+const cmWhen = at => { if(!at) return ''; const d=new Date(at); if(isNaN(d)) return ''; const z=n=>String(n).padStart(2,'0'); return z(d.getDate())+'.'+z(d.getMonth()+1)+' '+z(d.getHours())+':'+z(d.getMinutes()); };
+const cmHtml = (note, h) => `<div class="cmrow"><div class="uc-cm" title="${esc(note)}">${esc(note)}</div>${h?`<div class="cmlog muted small">${esc(cmWhen(h.ts))}${h.by?' · '+esc(h.by):''}</div>`:''}</div>`;
 // v0.12.7: the day considered is always the day the report was uploaded (morning or afternoon): the first day the uplift can be planned
 function uplFrom(u){ return (u.lastAt||'').slice(0,10); }
 // v0.12.1: an automatic match is only a PROPOSAL until the planner confirms it (Uplift Control › Planned days). Planned = confirmed matches
@@ -2842,6 +2849,8 @@ function podGrpOf(ship){ const s=String(ship||'').trim(); if(!s) return ''; cons
    One status, the first rule that is true: JDE STUCK · <POD customer group> · DEFERRED · MICROLISE OK · P&W · EMPTIES · else CHECK.
    The other true rules show as small tags. 'CHECK' or '' in u.us = nothing picked by a user. Nothing of this is saved: it is worked out each time. */
 const POD_STUCK=['571','574','575'];
+/* v0.13.19: the Status (JDE) column: every status of the order and its lines, each once (any line on 571 / 574 / 575 = JDE stuck) */
+const podJdeSt = u => [...new Set([u.status].concat((u.ls||[]).map(l=>l[3])).map(x=>String(x==null?'':x).trim()).filter(Boolean))].join(' · ');
 const podPicked = u => !!u.us && u.us!=='CHECK';
 const podEmptyCodes = () => ((UCFG&&Array.isArray(UCFG.emptiesCodes))?UCFG.emptiesCodes:[]).map(x=>String(x).trim().toUpperCase()).filter(Boolean);
 function podOrdOf(no){ if(!PODIX){ PODIX={}; Object.values(ORD).forEach(x=>{ if(!PODIX[String(x.o)]) PODIX[String(x.o)]=x; }); } const o=PODIX[String(no)]; return o&&ORD[o.uid]?o:null; }
@@ -2886,7 +2895,7 @@ function renderPod(){
   { let ch=false; open.forEach(u=>{ if(podPicked(u)) return; const r=podRules(u)[0]; if(r&&r.ml&&u.mlate!==r.ml){ u.mlate=r.ml; const t='Check Microlise date – '+dayLbl(r.ml); u.note=t; podHist(u,'Comment',{note:t}); ch=true; } }); if(ch) save(); }
   const rows0=(PD.arch?all.filter(u=>u.closed):open.filter(u=>podPass(u,PD.f))).filter(u=>!q||[u.no,u.ship,u.name,u.note,u.status,u.closed?podFinOf(u):podSt(u)].concat((u.ls||[]).map(l=>l[0]+' '+l[1])).some(v=>String(v||'').toLowerCase().includes(q)));
   const stTxt=u=>u.closed?podFinOf(u):podStatusTxt(u);
-  const cols=[{k:'no',t:'Order No.',v:u=>u.no},{k:'name',t:'Customer Name',v:u=>u.name},{k:'st',t:'Status (JDE)',v:u=>u.status},{k:'val',t:'Value',style:'text-align:right',v:u=>money(u.value),s:u=>u.value==null?'':+u.value},
+  const cols=[{k:'no',t:'Order No.',v:u=>u.no},{k:'name',t:'Customer Name',v:u=>u.name},{k:'st',t:'Status (JDE)',v:u=>podJdeSt(u)},{k:'val',t:'Value',style:'text-align:right',v:u=>money(u.value),s:u=>u.value==null?'':+u.value},
     {k:'pick',t:'Schedule pick',v:u=>u.pick?dayLbl(u.pick):'',d:u=>u.pick||'',s:u=>u.pick||''},{k:'plan',t:'Planning',v:u=>{ const d=podPlanDate(u.no); return d?dayLbl(d):''; },d:u=>podPlanDate(u.no),s:u=>podPlanDate(u.no)},{k:'us',t:'Status',v:stTxt},{k:'cm',t:'Comments',v:u=>u.note||''},{t:''}];
   const rows=xfApply('pod',cols,rows0,renderPod);
   const groups=podGroups(rows);
@@ -2896,7 +2905,7 @@ function renderPod(){
     const opt=o=>`<option value="${esc(o)}" ${!e.auto&&cur===o?'selected':''}>${esc(o)}</option>`, list=podOpts().slice().sort((a,b)=>a.localeCompare(b,'en',{sensitivity:'base'}));
     return `<select class="pod-st ${cls}${e.auto?' auto':''}" data-pods="${esc(u.no)}" title="Status of order ${esc(u.no)}${e.auto?' — found by the HUB from the planning (auto)':' — picked by a user'}${e.dd?' · '+esc(dayLbl(e.dd)):''}" ${ro?'disabled':''}>${e.auto?`<option value="__auto" selected>${esc(cur)} · auto</option>`:''}${list.map(opt).join('')}${!e.auto&&podPicked(u)?'<option value="__auto">↺ Automatic</option>':''}<option value="__add">＋ Add option…</option></select>`; };
   const lastNote=g=>{ const n=g.items.filter(u=>u.note).map(u=>({u,h:(u.hist||[]).slice().reverse().find(x=>x.what==='Comment'&&x.note===u.note)})).sort((a,b)=>String((b.h||{}).ts||'').localeCompare(String((a.h||{}).ts||'')))[0];
-    return n?`<div class="uc-cm" title="${esc(n.u.note)}">${esc(n.u.note)}</div><div class="muted small">${esc((n.h&&n.h.by)||'')}${n.h&&n.h.by?' · ':''}${esc(n.h?fmtDay(n.h.ts):'')}</div>`:'<div class="muted">—</div>'; };
+    return n?cmHtml(n.u.note,n.h):'<div class="muted">—</div>'; };
   const addBox=(key,ph)=>`<div class="pod-add"><input type="text" data-podni="${esc(key)}" placeholder="${ph||'Add a comment…'}" autocomplete="off"><button class="btn sm" data-podadd="${esc(key)}">add</button></div>`;
   const lines=u=>!POD_OPEN.has(u.no)?'':`<tr class="uc-lines"><td></td><td colspan="8"><table class="uc-ltbl"><thead><tr><th>Order ${esc(u.no)} · product</th><th>Description</th><th style="text-align:right">Quantity</th><th>Status</th></tr></thead><tbody>${(u.ls||[]).map(l=>`<tr><td><b>${esc(l[0]||'—')}</b></td><td>${esc(l[1])}</td><td style="text-align:right">${l[2]==null?'':esc(l[2])}</td><td>${esc(l[3]||'')}</td></tr>`).join('')||'<tr><td colspan="4" class="muted">The report has no product lines for this order.</td></tr>'}</tbody></table></td></tr>`;
   /* v0.13.19: one table row per order; the customer (and its comment) spans the rows of its orders, so status, comment and history stay on the line of their order */
@@ -2904,7 +2913,7 @@ function renderPod(){
     return g.items.map((u,i)=>`<tr data-podg="${esc(g.key)}" data-podo="${esc(u.no)}" class="pod-o${i===0?' pod-first':''}">
       <td><span class="upl-no">${esc(u.no)}</span> <button class="uc-tg ${POD_OPEN.has(u.no)?'on':''}" data-podtg="${esc(u.no)}" aria-expanded="${POD_OPEN.has(u.no)}" title="${POD_OPEN.has(u.no)?'Hide':'Show'} the products of this order">${POD_OPEN.has(u.no)?'▾':'›'} <span>${(u.ls||[]).length} line${(u.ls||[]).length!==1?'s':''}</span></button></td>
       ${i===0?`<td rowspan="${n}" class="pod-cu"><b>${esc(g.name)}</b>${pg?` <span class="flag pod-grp" title="POD customer group: one comment box per order">${esc(podGrpOf(g.ship))}</span>`:''}<div class="muted">${esc(g.ship)}</div></td>`:''}
-      <td>${esc(u.status||'—')}</td><td style="text-align:right;white-space:nowrap">${esc(money(u.value))}</td><td style="white-space:nowrap">${u.pick?esc(dayLbl(u.pick)):'—'}</td><td style="white-space:nowrap">${(()=>{ const d=podPlanDate(u.no); return d?esc(dayLbl(d)):'<span class="muted">—</span>'; })()}</td>
+      <td>${esc(podJdeSt(u)||'—')}</td><td style="text-align:right;white-space:nowrap">${esc(money(u.value))}</td><td style="white-space:nowrap">${u.pick?esc(dayLbl(u.pick)):'—'}</td><td style="white-space:nowrap">${(()=>{ const d=podPlanDate(u.no); return d?esc(dayLbl(d)):'<span class="muted">—</span>'; })()}</td>
       <td>${sel(u)}</td>
       ${pg?`<td class="pod-cm">${lastNote({items:[u]})+(ro||u.closed?'':addBox('#'+u.no,'Comment on '+esc(u.no)+'…'))}</td>`:i===0?`<td rowspan="${n}" class="pod-cm">${lastNote(g)+(ro||g.items.every(x=>x.closed)?'':addBox(g.key))}</td>`:''}
       <td><button class="ibtn" data-podh="${esc(u.no)}" title="History of order ${esc(u.no)}" aria-label="History of ${esc(u.no)}">${INFO_SVG}</button></td></tr>`).join('')+g.items.map(lines).join(''); };
@@ -3221,7 +3230,7 @@ function ucCust(u){ const c=custMap[u.ship]; return `<b>${esc(u.name)}</b><div c
 const INFO_SVG='<svg class="info-ic" width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10.4" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="13.4" cy="6.9" r="1.55" fill="currentColor"/><path d="M10.2 10.6h3.4l-1.9 6.3c-.25.85.45 1.05 1.2.45l.75-.6.35.45c-1.35 1.35-2.4 1.85-3.45 1.85-1.2 0-1.75-.8-1.4-2.1l1.4-4.9h-1.2z" fill="currentColor"/></svg>';
 const infoBtn = no => `<button class="ibtn" data-uact="hist" data-no="${esc(no)}" title="History of order ${esc(no)}" aria-label="History of ${esc(no)}">${INFO_SVG}</button>`;
 // the last comment of the history (the note), with who and when
-function ucComment(u){ if(!u.note) return '<span class="muted">—</span>'; const h=(u.hist||[]).slice().reverse().find(x=>x.note===u.note && /comment|note/i.test(x.what)); return `<div class="uc-cm" title="${esc(u.note)}">${esc(u.note)}</div>${h?`<div class="muted small">${esc(h.by||'')}${h.by?' · ':''}${esc(fmtDay(h.ts))}</div>`:''}`; }
+function ucComment(u){ if(!u.note) return '<span class="muted">—</span>'; const h=(u.hist||[]).slice().reverse().find(x=>x.note===u.note && /comment|note/i.test(x.what)); return cmHtml(u.note,h); }
 // v0.12.3: the product lines of an order open under it (› under the order number; press again to close)
 const ucToggle = u => `<div><button class="uc-tg ${UC.open.has(u.no)?'on':''}" data-uctg="${esc(u.no)}" aria-expanded="${UC.open.has(u.no)}" title="${UC.open.has(u.no)?'Hide':'Show'} the product lines">${UC.open.has(u.no)?'▾':'›'} <span>${(u.lines||[]).length} line${(u.lines||[]).length!==1?'s':''}</span></button></div>`;
 const ucLines = (u,cols) => !UC.open.has(u.no) ? '' : `<tr class="uc-lines"><td></td><td colspan="${cols-1}"><table class="uc-ltbl"><thead><tr><th>Ln Ty</th><th>Product</th><th>Description</th><th style="text-align:right">Amount</th></tr></thead><tbody>${(u.lines||[]).map(l=>`<tr><td>${esc(l.type||'—')}</td><td><b>${esc(l.product||'—')}</b></td><td>${esc(l.desc||'')}${l.qty!=null?' · ×'+esc(l.qty):''}</td><td style="text-align:right">${esc(money(l.amount))}</td></tr>`).join('')||'<tr><td colspan="4" class="muted">No lines in the report.</td></tr>'}</tbody></table></td></tr>`;
@@ -6873,8 +6882,9 @@ function cfRows(cf, T){
         const dv=val('d:'+uid,side), dk=dv===undefined?(o?dockOf(uid):'OFF'):(dv||(o?dockBase(uid):(ad&&ad.dk)||'OFF'));
         const gv=val('g:'+uid,side), gl=gv===undefined?!!(S.grp[uid]):!!gv;
         const f=(k,h)=>`<div class="${diff(k)?'cfd':''}">${h}</div>`;
-        return f('o:'+uid,pl?`<b>${esc(dayLabel(pl.day))}</b> · ${esc(pl.load?routeName(pl.day,pl.load):'no bay')}${pl.load?` <span class="muted">(load ${esc(pl.load)})</span>`:''}`:'—')
-          + f('d:'+uid,`Docket: ${esc(DOCK[dk]||dk)}`) + f('g:'+uid, gl?'On its own line (split)':'One line with the other orders') + (has&&diff('a:'+uid)?f('a:'+uid,'Inserted order'):''); };
+        /* v0.13.19: only what differs is shown */
+        return (diff('o:'+uid)?f('o:'+uid,pl?`<b>${esc(dayLabel(pl.day))}</b> · ${esc(pl.load?routeName(pl.day,pl.load):'no bay')}`:'—'):'')
+          + (diff('d:'+uid)?f('d:'+uid,`Docket: ${esc(DOCK[dk]||dk)}`):'') + (diff('g:'+uid)?f('g:'+uid, gl?'On its own line (split)':'One line with the other orders'):'') + (has&&diff('a:'+uid)?f('a:'+uid,'Inserted order'):''); };
       const what=u.items.filter(s=>s.res!=='same').map(s=>({o:'Place',d:'Docket',g:'Line',a:'Inserted'})[s.k[0]]).join(', ');
       return {u, head:`<td><b>${esc(nm)}</b><div class="muted">${esc(sh)}</div></td><td class="ords">${esc(no)}</td><td>${esc(what)}</td>`, cell};
     }
@@ -6889,14 +6899,13 @@ function cfRows(cf, T){
 function conflictWindow(f, plan, fromOpen){
   let cf=[]; try{ cf=findConflicts(plan); }catch(e){ console.warn(e); return manualAlert('Plans not compared','The two plans could not be compared ('+esc(e&&e.message||e)+'). Use <b>Files › Saved Plans</b> to open the most recent one, or keep working and save yours.'); }
   const T=plan.state||{}, rows=cfRows(cf,T);
-  const opt=(i,v,html,on)=>`<td class="cfo ${on?'on':''}" data-cfi="${i}" data-cfv="${v}"><label><input type="radio" name="cf${i}" value="${v}" ${on?'checked':''}> <b>${v==='m'?'A · Mine':v==='t'?'B · Most recent':'Original'}</b></label>${html}</td>`;
+  const opt=(i,v,html,on)=>`<td class="cfo ${on?'on':''}" data-cfi="${i}" data-cfv="${v}"><label class="cfl"><input type="radio" name="cf${i}" value="${v}" ${on?'checked':''}><span>${html}</span></label></td>`;   /* v0.13.19: the column says A / B / C */
   const tbl=rows.map((r,i)=>`<tr data-cfu="${esc(r.u.id)}">${r.head}${opt(i,'m',r.cell('m'),false)}${opt(i,'t',r.cell('t'),true)}${opt(i,'o',r.cell('o'),false)}</tr>`).join('');
-  openModal(`<div class="mh"><h2>Load the most recent plan</h2><div class="muted small">${esc(f.name)} · saved by ${esc(plan.savedBy||'?')} on ${esc(fmtTime(plan.savedAt))}</div></div>
-   <div class="mb rep">${cf.length?`<div class="note warn"><b>${cf.length} conflict${cf.length>1?'s':''}</b>: changed in both plans since they were the same, and they end differently. The highlighted parts differ. Choose for each line: <b>A</b> = mine (being worked), <b>B</b> = the most recent plan, or the <b>original</b> status (as uploaded).</div>
-     <div class="row" style="gap:6px;margin:6px 0"><button class="btn sm" data-act="allm">All: A · mine</button><button class="btn sm" data-act="allt">All: B · most recent</button><button class="btn sm" data-act="allo">All: original</button></div>
-     <div class="card" style="max-height:52vh;overflow:auto"><h2>⚠ Conflicts <span class="muted" style="font-weight:400">(${cf.length})</span></h2><table class="cftbl" id="cfTbl"><thead><tr><th>Customer / route</th><th>Order</th><th>What differs</th><th>A · Mine</th><th>B · Most recent</th><th>Original</th></tr></thead><tbody>${tbl}</tbody></table></div>`
-     :'<div class="note info"><b>No conflicts.</b> Your changes and the most recent plan do not change the same things differently: both are kept.</div>'}
-    <div class="muted small" style="margin-top:6px">Your other changes are kept on top of the most recent plan; a change the other plan already holds, or undid later, follows the plan that is further on. Uplifts, POD and resources come from the most recent plan. The result is <b>not saved</b> until you press Save (yellow light).</div></div>
+  /* v0.13.19: cleaner: no file line, no note, no closing text; columns Customer (Ship To) · Order · What differs · A · B · C */
+  openModal(`<div class="mh"><h2>Load the most recent plan</h2></div>
+   <div class="mb rep">${cf.length?`<div class="row" style="gap:6px;margin:0 0 6px"><span class="muted small">Choose for all:</span><button class="btn sm" data-act="allm">A</button><button class="btn sm" data-act="allt">B</button><button class="btn sm" data-act="allo">C</button></div>
+     <div class="card" style="max-height:60vh;overflow:auto"><table class="cftbl" id="cfTbl"><thead><tr><th>Customer</th><th>Order</th><th>What differs</th><th>A · My plan</th><th>B · Most recent plan</th><th>C · Original data</th></tr></thead><tbody>${tbl}</tbody></table></div>`
+     :'<div class="note info"><b>No conflicts.</b> Your changes and the most recent plan do not change the same things differently: both are kept.</div>'}</div>
    <div class="mf"><button class="btn" data-act="close">Cancel</button>${fromOpen?'<button class="btn" data-act="replace" title="Opens the plan as it is: what is in your planner now is replaced (you can save it first)">Open it without my changes</button>':''}<button class="btn pri" data-act="ok" id="cfApply">${cf.length?'Apply and open':'Open the most recent plan'}</button></div>`,
    {onAct:a=>{ if(a==='replace'){ closeModal(); return handlePlanFile(f,{noMerge:true}); } const set=v=>$('modal').querySelectorAll(`input[type=radio][value="${v}"]`).forEach(r=>{ r.checked=true; cfMark(r); });
      if(a==='allt') return set('t'); if(a==='allm') return set('m'); if(a==='allo') return set('o');
@@ -6943,6 +6952,8 @@ async function savePlanFile(saveAs, confirmed, rp){
   const prev=lineage(); let plan=null;
   const r=await saveFile(defaultFileName(), name=>{ plan=planObject(name); if(review){ plan.needsReview=true; plan.tags=['needs review']; } return JSON.stringify(plan); }, 'application/json', '.json', 'Transport HUB plan', saveAs);
   if(!r){ toast('Save cancelled'); return; }
+  /* v0.13.19: a copy saved with the Save file window (Desktop, e-mail…) is not the plan of the repository: the light stays yellow and the file chain is unchanged */
+  if(r.file){ toast(`Copy saved “${r.file}” — the plan is NOT saved in the repository yet: use 💾 Save for that`); return; }
   setLineage('Saved', r.name, plan.history); SAVED={sig:planSig(), seq:S.seq, name:r.name, at:new Date().toISOString(), mod:Date.now(), repo:r.repoSave?(/^TESTS\//.test(r.path||'')?'test':'main'):curEnv(), info:planInfoOf(plan)}; RW.newer=null; store(SAVEDKEY,SAVED); store(ENVKEY,SAVED.repo); updateSaveState(); if(curTab==='report') renderReport();   /* v0.13.13: Save as (another folder or Downloads) keeps the environment */
   toast(r.folder ? `Saved to 📁 ${r.path}: “${r.name}.json”` : r.picked ? `Saved “${r.file||r.name+'.json'}”` : `“${r.name}.json” saved to your Downloads folder — move it to the SharePoint folder`);
 }
@@ -6965,32 +6976,47 @@ $('reportsBtn').onclick=()=>openFolderBrowser('data');
 /* v0.13.19: the repository is looked at again before the window opens and before any save (a plan saved by someone else a few seconds ago is a conflict too, not only after the 5-minute check) */
 async function repoFresh(){ for(let i=0;i<50&&RW.busy;i++) await new Promise(r=>setTimeout(r,100)); try{ await checkRepo(); }catch(e){} }
 $('saveBtn').onclick=async()=>{ if(!guard('edit','save')) return; await repoFresh(); if(saveState()==='both') return waysWindow(); saveWindow(); };
-/* v0.13.19: the Summary's "Not saved" section, as a static copy (all days, no filter, nothing to click) */
+/* v0.13.19: the Summary's "Not saved" changes, as a static copy: every day (whatever day is selected in Planning or the Summary), grouped by day, nothing to click */
 function unsavedHtml(){
-  const keep={days:R.days, none:R.none, q:R.q, flt:R.flt, open:R.open, fsig:R.fsig, f:R.f, seen:R.seen}; let h='';
-  try{ R.days=null; R.none=null; R.q=''; R.flt=new Set(); R.f={}; R.seen=true; R.fsig=null; renderReport(); R.open=new Set(SECTIONS.map(s=>'new:'+s.id)); renderReport();
-    const body=$('rBody'), cards=[...body.querySelectorAll('.rsec[data-part="new"]')];
-    if(cards.length){ const box=document.createElement('div'); cards.forEach(c=>box.appendChild(c.cloneNode(true)));
-      box.querySelectorAll('input[type=checkbox]').forEach(i=>{ const s=document.createElement('span'); s.textContent=i.checked?'✓':'—'; i.replaceWith(s); });
-      box.querySelectorAll('button,.sbox,select,input,.no-print').forEach(x=>x.remove()); box.querySelectorAll('.collapsed').forEach(x=>x.classList.remove('collapsed'));
-      box.querySelectorAll('[data-tog],[data-fk],[data-sec]').forEach(x=>{ x.removeAttribute('data-tog'); x.removeAttribute('data-fk'); });
-      h=box.innerHTML; }
-    else { const e=body.querySelector('[data-rpart="new"]+.card'); h=e?e.outerHTML:''; }
-  }catch(e){ console.warn('Not saved section:',e); h=''; }
-  Object.assign(R,keep); try{ renderReport(); }catch(e){}
-  return h||'<div class="card"><div class="empty small">No change waiting to be saved.</div></div>'; }
+  const keep={day:R.day, days:R.days, none:R.none, q:R.q, flt:R.flt, open:R.open, fsig:R.fsig, f:R.f, seen:R.seen}, xf={}; Object.keys(XF).filter(k=>/^rep-/.test(k)).forEach(k=>{ xf[k]=XF[k]; delete XF[k]; });
+  const grab=only=>{ R.fsig=null; renderReport(); R.open=new Set(SECTIONS.map(s=>'new:'+s.id)); renderReport();
+    const box=document.createElement('div'); $('rBody').querySelectorAll('.rsec[data-part="new"]').forEach(c=>{ if(only(c.dataset.sec)) box.appendChild(c.cloneNode(true)); });
+    box.querySelectorAll('input[type=checkbox]').forEach(i=>{ const s=document.createElement('span'); s.textContent=i.checked?'✓':'—'; i.replaceWith(s); });
+    box.querySelectorAll('button,.sbox,select,input,.no-print').forEach(x=>x.remove()); box.querySelectorAll('.collapsed,.shut').forEach(x=>x.classList.remove('collapsed','shut'));
+    box.querySelectorAll('[data-tog],[data-fk],[data-rsub]').forEach(x=>{ x.removeAttribute('data-tog'); x.removeAttribute('data-fk'); x.removeAttribute('data-rsub'); });
+    return box.innerHTML; };
+  let h='', n=0;
+  try{ R.none=null; R.days=null; R.q=''; R.flt=new Set(); R.f={}; R.seen=true;
+    const days=[...new Set(S.log.filter(e=>e.type!=='cust'&&!e.undone).flatMap(logDays))].sort((a,b)=>(dateOfKey(a)||'').localeCompare(dateOfKey(b)||''));
+    days.forEach(k=>{ R.day=k; const x=grab(id=>id!=='cust'); if(x){ n++; h+=`<div class="svday"><h3>${esc(dayLabel(k))}</h3>${x}</div>`; } });
+    R.day=''; const c=grab(id=>id==='cust'); if(c){ n++; h+=`<div class="svday"><h3>Customer details</h3>${c}</div>`; }
+  }catch(e){ console.warn('Not saved section:',e); }
+  Object.assign(R,keep); Object.assign(XF,xf); try{ renderReport(); }catch(e){}
+  let dirty=true; try{ dirty=savedDirty(); }catch(e){}
+  return n?h:`<div class="card"><div class="empty small">${dirty?'No change of orders, routes or customers is waiting — but other edits (files loaded, uplifts, POD, resources) are not saved yet.':'Nothing to save — every change is saved.'}</div></div>`; }
+/* v0.13.19: the day box of the Save window (Snapshots): always several days; every week with a day open is shown */
+function snapBoxHtml(sel){
+  const dates=DATA.days.map(d=>d.date).sort(); if(!dates.length) return '<span class="muted small">No day open.</span>';
+  const weeks=[]; for(let w=weekStart(dates[0]); w<=dates[dates.length-1]; w=addDays(w,7)) weeks.push(w);
+  const all=dates.every(d=>sel.has(d));
+  return `<div class="dsbox svbox"><span></span>${['M','T','W','T','F','S','S'].map((t,i)=>`<span class="ds-h" title="${DOW[i]}">${t}</span>`).join('')}
+    ${weeks.map(wk=>{ const ds=[0,1,2,3,4,5,6].map(i=>addDays(wk,i)), op=ds.filter(d=>dayKeyForDate(d)), on=!!op.length&&op.every(d=>sel.has(d));
+      return `<button type="button" class="ds-wk ${on?'on':''}" data-sdwk="${wk}" ${op.length?'':'disabled'} title="Week ${isoWeek(wk)}: select / unselect all its days">${isoWeek(wk)}</button>`
+        +ds.map(d=>{ const k=dayKeyForDate(d); return k?`<button type="button" class="rs-day ds-day ${dayVariant(k)} ${sel.has(d)?'on':''}" data-sdday="${d}" title="${esc(dayLbl(d))}">${esc(d.slice(8,10)+'/'+d.slice(5,7))}</button>`:`<button type="button" class="rs-day ds-day none" disabled title="${esc(dayLbl(d))} · not open">${esc(d.slice(8,10)+'/'+d.slice(5,7))}</button>`; }).join(''); }).join('')}
+    <button type="button" class="ds-all ${all?'on':''}" data-sdall="1" title="Every day open">All</button><button type="button" class="ds-today" data-sdnone="1" title="No day">None</button><button type="button" class="ds-multi on" disabled aria-pressed="true" title="Always several days here">Multi-days</button></div>
+    <div class="muted small" id="svDaysN">${sel.size} of ${dates.length} day${dates.length!==1?'s':''} in the snapshot</div>`; }
 function saveWindow(tab){
   tab=tab||'plan'; const st=saveState(), yellow=st==='warn'||st==='both';
-  const fsNote=FOLDER.status==='ok'?`<b>Save</b> puts the file in <b>📁 ${esc(FOLDER.name)} › PLANS › week_XX</b> (the week of the day you are planning). <b>Save as</b> lets you save a copy anywhere, the Desktop included (to send it by email).`:canPickSave()?'A <b>Save as</b> window opens so you can choose the shared SharePoint folder (or your synced OneDrive / SharePoint folder).':'This browser can\'t show a Save as window here, so the file goes to your <b>Downloads</b> folder — move it to the SharePoint folder.';
+  const fsNote=FOLDER.status==='ok'?`<b>Save</b> puts the file in <b>📁 ${esc(FOLDER.name)} › PLANS › week_XX</b> (the week of the day you are planning). <b>Save as</b> saves a <b>copy</b> anywhere, the Desktop included (to send it by email): the plan in the repository is <b>not</b> saved by it.`:canPickSave()?'A <b>Save as</b> window opens so you can choose the shared SharePoint folder (or your synced OneDrive / SharePoint folder).':'This browser can\'t show a Save as window here, so the file goes to your <b>Downloads</b> folder — move it to the SharePoint folder.';
   const planTab=()=>`<div><label>Saved by</label><div>${userTag(FOLDER.user||'','','font-size:12px;margin-left:0')} <span class="muted small">the user who is in — can't be changed</span></div></div>
     <div class="muted small">File name: <b>${esc(defaultFileName())}</b>${lineage().current?` · based on <b>${esc(lineage().current)}</b>`:''}</div>
     <div><label>Not saved <span class="muted small" style="font-weight:400">changes made since the plan was last saved or opened</span></label><div class="svlist">${unsavedHtml()}</div></div>
     <div class="row" style="gap:6px"><button class="btn pri" data-act="json">💾 Save</button><button class="btn" data-act="jsonas">Save as…</button></div>
     <div class="note info">${fsNote} For planners who will <b>keep working</b> on it: they open it from <b>Files › Saved Plans</b>. Agree who owns each day's plan.</div>`;
-  const days=DATA.days.map(d=>d.date).sort();
+  const days=DATA.days.map(d=>d.date).sort(); if(!saveWindow.sel||tab==='plan') saveWindow.sel=new Set(days);
   const snapTab=()=>yellow?`<div class="note warn"><b>Save the planning file first.</b> The light beside 💾 is yellow: there are changes not saved, so a snapshot can't be made (it must show a saved plan).</div>`
     :`<div class="muted small">A snapshot (.html) is for anyone who just needs to <b>view or print</b> the plan: they open the file directly, no import needed.</div>
-    <div><label>Days in the snapshot <span class="muted small" style="font-weight:400"><a href="#" data-svd="all">all</a> · <a href="#" data-svd="none">none</a></span></label><div class="svdays">${days.map(d=>`<label class="chk"><input type="checkbox" data-svday="${esc(d)}" checked> ${esc(dayLbl(d))}</label>`).join('')||'<span class="muted small">No day open.</span>'}</div></div>
+    <div><label>Days in the snapshot <span class="muted small" style="font-weight:400">click days or weeks: several can be picked</span></label><div id="svDays">${snapBoxHtml(saveWindow.sel)}</div></div>
     <div class="row" style="gap:6px"><button class="btn pri" data-act="snap" id="svSnap">💾 Save snapshot</button><button class="btn" data-act="snapas" id="svSnapAs">Save as…</button></div>
     <div class="note info">${fsNote}</div>`;
   openModal(`<div class="mh"><h2>Save / share this plan</h2><div class="muted small">Your work is only stored in this browser. Save it to a file in the SharePoint folder so others can open it.</div></div>
@@ -6998,10 +7024,14 @@ function saveWindow(tab){
     ${tab==='plan'?planTab():snapTab()}</div>
    <div class="mf"><button class="btn" data-act="close">Close</button></div>`,
    {onAct:a=>{ if(a==='json'||a==='jsonas') return saveConfirm(a==='jsonas');
-     if(a==='snap'||a==='snapas'){ const ks=[...$('modal').querySelectorAll('[data-svday]:checked')].map(i=>i.dataset.svday); if(!ks.length) return toast('Tick at least one day'); return saveSnapshot(a==='snapas', ks.length===days.length?null:ks); } }});
-  $('modal').classList.add('wide');
+     if(a==='snap'||a==='snapas'){ const ks=[...saveWindow.sel].filter(d=>days.includes(d)).sort(); if(!ks.length) return toast('Pick at least one day'); return saveSnapshot(a==='snapas', ks.length===days.length?null:ks); } }});
+  $('modal').classList.add('wide','svfull');
   $('modal').querySelectorAll('[data-svt]').forEach(b=>b.onclick=()=>saveWindow(b.dataset.svt));
-  $('modal').querySelectorAll('[data-svd]').forEach(b=>b.onclick=e=>{ e.preventDefault(); $('modal').querySelectorAll('[data-svday]').forEach(i=>i.checked=b.dataset.svd==='all'); });
+  const sd=$('svDays'); if(sd) sd.addEventListener('click',e=>{ const b=e.target.closest('button'); if(!b||b.disabled) return; const sel=saveWindow.sel;
+    if(b.dataset.sdday){ const d=b.dataset.sdday; sel.has(d)?sel.delete(d):sel.add(d); }
+    else if(b.dataset.sdwk){ const ws=[0,1,2,3,4,5,6].map(i=>addDays(b.dataset.sdwk,i)).filter(d=>days.includes(d)), on=ws.every(d=>sel.has(d)); ws.forEach(d=>on?sel.delete(d):sel.add(d)); }
+    else if(b.dataset.sdall) days.forEach(d=>sel.add(d)); else if(b.dataset.sdnone) sel.clear(); else return;
+    sd.innerHTML=snapBoxHtml(sel); });
 }
 /* v0.13.19: before the plan file is written: a wide window with the static list of what is saved */
 function saveConfirm(saveAs){
@@ -7009,7 +7039,7 @@ function saveConfirm(saveAs){
    <div class="mb"><div class="svlist svlist-big">${unsavedHtml()}</div></div>
    <div class="mf"><button class="btn" data-act="back">‹ Back</button><span class="spacer"></span><button class="btn" data-act="close">Cancel</button><button class="btn pri" data-act="svgo" id="svGo">💾 ${saveAs?'Save as…':'Save'}</button></div>`,
    {onAct:a=>{ if(a==='back') return saveWindow('plan'); if(a==='svgo'){ closeModal(); savePlanFile(saveAs); } }});
-  $('modal').classList.add('wide','xwide');
+  $('modal').classList.add('wide','svfull');
 }
 /* v0.13.14: the Open plan button left the header: plans open from Files › Saved Plans */
 function openPlanFiles(){ if(can('dev')) FB.repo=curEnv(); openFolderBrowser('plan'); }   /* v0.13.13: Dev: opens on the plans of the environment being worked in */
