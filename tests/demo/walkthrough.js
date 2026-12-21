@@ -72,7 +72,7 @@ let fails=0, n=0; const ok=(c,m)=>{ console.log((c?'PASS ':'FAIL ')+m); if(!c){ 
   ok(/DIPS_Plan_Mon\.xlsx\s*not loaded/.test(dw) && /0 of 25 loaded/.test(dw) && /UPLIFTS_Mon_AM\.xlsx\s*not loaded/.test(dw),'reports side lists week 46 — DIPS Plan, RES, Products and Uplifts (nothing loaded yet)'); await shot('data-window');
   await enter('Alex');
   await p.clock.setFixedTime(new Date('2026-11-12T09:00:00'));   // v0.12.7: the checks don't depend on the real date
-  ok((await p.textContent('#cBay')).includes('All bays (58)'),'customer master read from MASTER_DATA automatically (58 customers)');
+  ok((await p.textContent('#cAllN'))==='58','customer master read from MASTER_DATA automatically (58 customers)');
   ok((await p.textContent('#userBtn')).replace(/\s+/g,'')==='Alex' && !!(await p.$('#userBtn svg.uico')) && /Master/.test(await p.getAttribute('#userBtn','title')),'the user button shows just the name (role and folder are in its tooltip)');
   ok(!(await p.$('#shareBtn')) && /Save/.test(await p.textContent('#saveBtn')) && /💾/.test(await p.textContent('#saveBtn')) && await p.isVisible('#reportsBtn'),'header: one Save button (with an emoji) and a Reports button');
   await p.click('#userBtn'); ok((await p.$$eval('#modal .mf button',x=>x.map(b=>b.textContent.trim()))).join('|')==='Switch user|My folder…','user menu: only Switch user and My folder'); await p.keyboard.press('Escape'); await p.waitForTimeout(200);
@@ -110,21 +110,21 @@ let fails=0, n=0; const ok=(c,m)=>{ console.log((c?'PASS ':'FAIL ')+m); if(!c){ 
     await p.click('#modal [data-act="m:plan"]'); ok((await labels()).join('|')==='📄 Saved Plans (.json) — to keep working|📸 Snapshots (.html) — read-only copies','Saved Plans: sections Saved Plans and Snapshots'); await shot('reports'); await p.click('#modal [data-act=close]'); }
 
   // 2. LOAD THE WEEK from REPORTS/week_46
-  await p.evaluate(()=>window.__rpNav.show('plan')); await p.click('#uploadBtn'); await p.waitForSelector('input[name=fb]');
+  await p.evaluate(()=>window.__rpNav.show('plan')); await p.$eval('#uploadBtn',e=>e.click()); await p.waitForSelector('input[name=fb]');
   ok((await modalText()).includes('Week 46'),'Load day opens on week 46'); await shot('load-day');
   for(const wd of ['Mon','Tue','Wed','Thu','Fri']) for(const k of ['DIPS_Plan','RES','PROD']) await p.check(`input[value="REPORTS/week_46/${k}_${wd}.xlsx"]`);
   // the uplifts outstanding: the reports up to Wednesday morning (the newest one decides what is outstanding)
   await p.click('#modal [data-act="m:delivery"]'); for(const f of ['Mon_AM','Mon_PM','Tue_AM','Tue_PM','Wed_AM']) await p.check(`input[value="REPORTS/week_46/UPLIFTS_${f}.xlsx"]`);
   await p.click('#fbOk'); await p.waitForSelector('[data-act=add]'); await shot('load-preview');
   await p.click('[data-act=add]'); await p.waitForTimeout(400);
-  await p.click('#uploadBtn'); await p.waitForSelector('input[name=fb]');
+  await p.$eval('#uploadBtn',e=>e.click()); await p.waitForSelector('input[name=fb]');
   ok((await p.$$eval('#modal .fbrow',x=>x.map(e=>e.title+' '+e.textContent))).some(t=>t.includes('DIPS_Plan_Mon.xlsx')&&t.includes('✓ loaded')) && !!(await p.$('input[value="REPORTS/week_46/PROD_Mon.xlsx"]')),'loaded reports are tagged “✓ loaded”'); await p.click('#modal [data-act=close]');
   const days=(await p.textContent('#pDay')).replace(/\s+/g,' ');
   ok(['09.11 - Mon','10.11 - Tue','11.11 - Wed','12.11 - Thu','13.11 - Fri'].every(d=>days.includes(d)),'all five days loaded: '+days.trim());
   // someone updates Friday's report in the company folder: it is flagged, and replacing the day shows what changes
   await p.evaluate(()=>{ const t=window.__TREE.REPORTS.week_46['DIPS_Plan_Fri.xlsx']; const wb=XLSX.read(t.b64,{type:'base64'}); const n=wb.SheetNames[0];
     const rows=XLSX.utils.sheet_to_json(wb.Sheets[n],{header:1}); rows[1][7]=999; rows.splice(2,1); wb.Sheets[n]=XLSX.utils.aoa_to_sheet(rows); t.b64=XLSX.write(wb,{type:'base64',bookType:'xlsx'}); t.mod=Date.now(); });
-  await p.click('#uploadBtn'); await p.waitForSelector('input[name=fb]');
+  await p.$eval('#uploadBtn',e=>e.click()); await p.waitForSelector('input[name=fb]');
   ok((await p.$$eval('#modal .fbrow',x=>x.map(e=>e.title+' '+e.textContent))).some(t=>t.includes('DIPS_Plan_Fri.xlsx')&&t.includes('⚠ changed since loaded')),'a report changed in the folder after loading is tagged “⚠ changed since loaded”'); await shot('file-changed');
   await p.check('input[value="REPORTS/week_46/DIPS_Plan_Fri.xlsx"]'); await p.check('input[value="REPORTS/week_46/RES_Fri.xlsx"]'); await p.click('#fbOk'); await p.waitForSelector('[data-act=add]'); await p.click('[data-act=add]');
   await p.waitForSelector('#modal [data-act=go]'); const rep1=await modalText();
@@ -182,16 +182,16 @@ let fails=0, n=0; const ok=(c,m)=>{ console.log((c?'PASS ':'FAIL ')+m); if(!c){ 
   await shot('new-route'); await p.click('#nOk'); ok((await p.textContent('#pRoutes')).includes('BAY 08'),'new route BAY 08 added');
 
   // 8. NEW DAY (Mon 16.11, from fixed routes)
-  await p.click('#newDayBtn'); await p.click('#ndCal [data-d="2026-11-16"]'); await shot('new-day'); await p.click('#ndOk');
+  await p.$eval('#newDayBtn',e=>e.click()); await p.click('#ndCal [data-d="2026-11-16"]'); await shot('new-day'); await p.click('#ndOk');
   ok((await p.textContent('#pDay')).includes('16.11 - Mon') && (await p.$$eval('#pRoutes .route',x=>x.length))===0,'16.11 - Mon created with no routes (routes come only from RESOURCES)'); await p.selectOption('#pDay','D2026-11-09');
 
   // 9. CUSTOMERS — fix a missing location, add a new customer
-  await p.evaluate(()=>window.__rpNav.show('res')); await p.evaluate(()=>window.__rpNav.show('customers')); await p.click('#cK3box'); await p.click('.crow >> nth=0'); await p.waitForSelector('#eLat');
+  await p.evaluate(()=>window.__rpNav.show('res')); await p.evaluate(()=>window.__rpNav.show('customers')); await p.click('#cBoxes [data-cm=loc]'); await p.click('.crow >> nth=0'); await p.waitForSelector('#eLat');
   await p.fill('#eLat','53.3501'); await p.fill('#eLng','-6.2605'); await p.fill('#eTw','09:00-13:00'); await p.dispatchEvent('#eLat','input'); await shot('edit-customer'); await p.click('#modal [data-act=ok]');
-  await p.click('#cK3box');
+  await p.click('#cBoxes [data-cm=loc]');
   await p.click('#newCustBtn'); await p.fill('#eId','91000999'); await p.fill('#eName','DEMO NEW CUSTOMER'); await p.fill('#eAddr','1 New Road, City Centre'); await p.fill('#eLat','53.34'); await p.fill('#eLng','-6.27');
   if(await p.$('#eBay')) await p.fill('#eBay','BAY 01'); for(const id of ['eId','eName','eLat','eBay']) await p.dispatchEvent('#'+id,'input'); await p.click('#modal [data-act=ok]').catch(()=>{});
-  await p.waitForSelector('#scrim.on',{state:'hidden',timeout:4000}).catch(()=>{}); await closeModal(); await p.waitForFunction(()=>document.getElementById('cBay').textContent.includes('All bays (59)'),null,{timeout:4000}).catch(()=>{}); ok((await p.textContent('#cBay')).includes('All bays (59)'),'new customer added (59)');
+  await p.waitForSelector('#scrim.on',{state:'hidden',timeout:4000}).catch(()=>{}); await closeModal(); await p.waitForFunction(()=>document.getElementById('cAllN').textContent==='59',null,{timeout:4000}).catch(()=>{}); ok((await p.textContent('#cAllN'))==='59','new customer added (59)');
 
   // 10. CHANGE REPORT — the deferred group is allocated later: it stays one line in "Deferred orders"
   // v0.13.13: the Summary opens with every section collapsed; a filter box opens the sections with rows to show
@@ -343,7 +343,7 @@ let fails=0, n=0; const ok=(c,m)=>{ console.log((c?'PASS ':'FAIL ')+m); if(!c){ 
   const snapName=Object.keys(plans).find(f=>f.endsWith('.html')); const snapFile=path.join(require('os').tmpdir(),'rp-snap-'+Date.now()+'.html'); fs.writeFileSync(snapFile,plans[snapName].text);
   { const c2=await b.newContext(); await c2.route('**/*',r=>{ const u=r.request().url(); if(u.startsWith('file:')) return r.continue(); const k=Object.keys(libs).find(k=>u.endsWith('/'+k)); return k?r.fulfill({path:libs[k]}):r.abort(); });
     const s2=await c2.newPage(); await s2.goto('file://'+snapFile); await s2.waitForTimeout(500);
-    ok((await s2.textContent('#userBtn')).includes('view only') && (await s2.textContent('#cBay')).includes('All bays (59)') && !(await s2.isVisible('#modal [data-act=link]')),'snapshot opens on a fresh browser: view-only, with its customers'); await c2.close();
+    ok((await s2.textContent('#userBtn')).includes('view only') && (await s2.textContent('#cAllN'))==='59' && !(await s2.isVisible('#modal [data-act=link]')),'snapshot opens on a fresh browser: view-only, with its customers'); await c2.close();
     // v0.13.13: a snapshot saved before the new date format ("day":"Thu 12.11") still opens on its day
     const RX=/"day":"(\d\d)\.(\d\d) - (Mon|Tue|Wed|Thu|Fri|Sat|Sun)"/, sm=plans[snapName].text.match(RX); ok(!!sm,'the snapshot keeps the day it was viewing ('+(sm?sm[0]:'none')+')');
     if(sm){ const oldF=snapFile.replace('.html','-old.html'); fs.writeFileSync(oldF,plans[snapName].text.replace(RX,`"day":"${sm[3]} ${sm[1]}.${sm[2]}"`)); const c3=await b.newContext(); await c3.route('**/*',r=>{ const u=r.request().url(); if(u.startsWith('file:')) return r.continue(); const k=Object.keys(libs).find(k=>u.endsWith('/'+k)); return k?r.fulfill({path:libs[k]}):r.abort(); });
@@ -379,7 +379,7 @@ let fails=0, n=0; const ok=(c,m)=>{ console.log((c?'PASS ':'FAIL ')+m); if(!c){ 
   await p.waitForSelector('#modal [data-act="u:Alex"]',{state:'visible'});
   // the app writes a fresh, empty plan as it starts again; only the users file choice may be left
   const left=await p.evaluate(()=>Object.keys(localStorage).filter(k=>k.startsWith('routePlannerBeta') && !/usersConfig|usersFile|\.prefs$/.test(k) && !(k.endsWith('.state') && JSON.parse(localStorage.getItem(k)).log.length===0)));
-  ok(left.length===0 && (await p.textContent('#cBay')).includes('All bays (0)') && await p.evaluate(()=>!!localStorage.getItem('routePlannerBeta.usersConfig')),'after reset: plan cleared, users file kept, “Who is planning?” open'+(left.length?' — left: '+left.join(','):''));
+  ok(left.length===0 && (await p.textContent('#cAllN'))==='0' && await p.evaluate(()=>!!localStorage.getItem('routePlannerBeta.usersConfig')),'after reset: plan cleared, users file kept, “Who is planning?” open'+(left.length?' — left: '+left.join(','):''));
   ok(await p.evaluate(()=>{ const q=JSON.parse(localStorage.getItem('routePlannerBeta.v082.prefs')||'{}'); return q.theme==='light' && Object.keys(q).length===1; }),'Reset does not reset the theme option (and clears the other preferences)');
   ok(errs.length===0,'no page errors'+(errs.length?': '+errs.join(' | '):''));
 

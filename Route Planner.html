@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Transport HUB BETA v0.13.16</title>
+<title>Transport HUB BETA v0.13.18</title>
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -83,7 +83,9 @@ select,input[type=text],textarea{border:1px solid var(--line);border-radius:6px;
 .kpi.click.on{background:var(--danger-soft);border-color:#f3b4ae}
 .kpi.click.on b{color:var(--danger)}
 .kpi.click.on2{background:var(--accent-soft)!important;border-color:var(--accent)!important}
-.kpis.kpis2{grid-template-columns:1fr 2fr;margin-top:8px}.kpi .ksub{font-size:11px;color:var(--muted);margin-top:1px}.kpi .ksub b{display:inline;font-size:11px;color:var(--ink)}
+.kpis.kpis2{grid-template-columns:1fr 3fr;margin-top:8px}.kpis.kpis4{grid-template-columns:repeat(4,1fr)}
+.kpi.kman b{font-size:16px}.kpi.kdef{padding:6px 8px}.kpi.kdef .kdh{font-size:11px;color:var(--muted);font-weight:600}.kdrow{display:grid;grid-template-columns:2fr 1fr;gap:6px;margin-top:3px}.kdrow .kpi{background:var(--card);padding:4px 8px}
+.ppins{margin-top:8px;border:1px solid var(--line);border-radius:8px;padding:4px 8px;background:var(--card);width:384px;max-width:100%;box-sizing:border-box}.ppins summary{cursor:pointer;display:flex;align-items:center;justify-content:space-between;gap:6px;font-size:12.5px}.ppins .chips{margin:6px 0 2px}.kpi .ksub{font-size:11px;color:var(--muted);margin-top:1px}.kpi .ksub b{display:inline;font-size:11px;color:var(--ink)}
 /* v0.13.11: bay line — crew on the left, the numbers beside it; the merge suggestion is a green button on the line */
 .rhead .rmain{flex:0 1 auto;min-width:180px;max-width:46%}.rhead .rside{flex:1;min-width:0;margin-top:1px;align-content:flex-start;justify-content:flex-start}
 .btn.go{background:#16a34a;border-color:#15803d;color:#fff}.btn.go:hover{background:#15803d}
@@ -94,6 +96,9 @@ select,input[type=text],textarea{border:1px solid var(--line);border-radius:6px;
 .rep .card h2[data-tog]{cursor:pointer;user-select:none}
 .rep .card h2 .chev2{display:inline-block;color:var(--muted);transition:transform .15s;font-size:12px}
 .rep .card.collapsed h2 .chev2{transform:rotate(-90deg)}
+.rep .rsubtog{cursor:pointer;user-select:none;font-size:13px;background:#eef2f6}.rep .rsubtog .chev2{display:inline-block;color:var(--muted);transition:transform .15s;font-size:11px}.rep .rsubg.shut .rsubtog .chev2{transform:rotate(-90deg)}.rep .rsubg.shut>.rsubbody{display:none}
+.rep .rsubbody .rsub{padding-left:28px}
+@media print{ .rep .rsubg.shut>.rsubbody{display:block} .rep .rsubtog .chev2{display:none} }
 .rep .card.collapsed .secbody{display:none}
 .rep .card.collapsed h2{border-bottom:0}
 .rep .card h2 .secf{width:190px;font-weight:400;font-size:12px;padding:4px 8px}
@@ -120,6 +125,14 @@ select,input[type=text],textarea{border:1px solid var(--line);border-radius:6px;
 @media print{ .rep .card.collapsed .secbody{display:block} .rep-top .rflt{flex-basis:100%} }
 input[type=search]{border:1px solid var(--line);border-radius:6px;padding:7px 9px;background:#fff;width:100%}
 .list{flex:1;overflow:auto}
+/* v0.13.18: Customers panel in modules */
+.cside .c-top{display:grid;grid-template-columns:minmax(0,3fr) minmax(0,2fr);border-bottom:1px solid var(--line)}.cside .c-top>.sec{border-bottom:0}.cside .c-tr{border-left:1px solid var(--line)}
+.cboxes{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:12px}
+.cbox{background:var(--bg);border:1px solid transparent;border-radius:8px;padding:7px 9px;cursor:pointer;min-width:0}.cbox:hover{background:#e9edf1}.cbox.on{background:var(--accent-soft);border-color:var(--accent)}
+.cbox .cbh{font-size:12px;font-weight:600;color:var(--ink)}.cbox>b{display:block;font-size:18px;line-height:1.2}.cbox.cbmiss{grid-column:span 2}.cbox.cbmiss:last-child{grid-column:1/-1}.cbox.cbtw{cursor:default}.cbox.cbtw select{min-width:0;flex:1;padding:3px 4px;font-size:12px}
+.cbsub{display:flex;flex-wrap:wrap;gap:4px;margin-top:4px}.cbs{font-size:11.5px;background:var(--card);border:1px solid var(--line);border-radius:6px;padding:2px 6px;cursor:pointer;white-space:nowrap}.cbs:hover{border-color:var(--accent)}.cbs.on{background:var(--accent);border-color:var(--accent);color:#fff}.cbs.on b{color:#fff}
+body:not([data-role=DEV]):not([data-role=MASTER]):not([data-role=MANAGER]) .mgr-up{display:none!important}
+@media (max-width:1250px){ .cside .c-top{grid-template-columns:1fr} .cside .c-tr{border-left:0;border-top:1px solid var(--line)} }
 .crow{padding:8px 16px;border-bottom:1px solid var(--line);cursor:pointer;display:flex;gap:10px;align-items:flex-start}
 .crow:hover{background:#f7f9fa}
 .crow .sw{width:10px;height:10px;border-radius:50%;margin-top:3px;flex:none}
@@ -204,6 +217,8 @@ input[type=search]{border:1px solid var(--line);border-radius:6px;padding:7px 9p
 /* modal */
 .scrim{position:fixed;inset:0;background:rgba(15,25,35,.45);z-index:2000;display:none;align-items:center;justify-content:center;padding:16px}
 .scrim.on{display:flex}
+/* v0.13.18: a balloon (Edit customer on the Customers screen): on the left, the screen behind stays usable */
+.scrim.balloon{background:transparent;pointer-events:none;justify-content:flex-start;align-items:flex-start;padding:calc(var(--hh,60px) + 50px) 16px 16px}.scrim.balloon .modal{pointer-events:auto;height:auto;box-shadow:0 10px 40px rgba(0,0,0,.35);border:1px solid var(--line);max-height:calc(100vh - var(--hh,60px) - 66px)}
 .modal{background:#fff;border-radius:12px;width:min(520px,100%);max-height:90vh;overflow:auto;box-shadow:0 20px 50px rgba(0,0,0,.3)}
 .modal .mh{padding:16px 18px;border-bottom:1px solid var(--line)}
 .modal .mh h2{margin:0;font-size:16px}
@@ -251,7 +266,9 @@ input[type=search]{border:1px solid var(--line);border-radius:6px;padding:7px 9p
 .flag.sp{background:#f1e8fb;color:#6b21a8}
 .flag.emo{background:#fde8d4;color:#9a3412}
 .flag.dup{background:var(--danger-soft);color:var(--danger)}
-.sbox{display:flex;align-items:center;gap:5px;flex:1;min-width:0}.sbox>input{flex:1;min-width:0}
+.sbox{display:flex;align-items:stretch;gap:5px;flex:1;min-width:0}.sbox>input{flex:1;min-width:0;margin:0}
+/* v0.13.18: the ✕ of a search box takes the height of the box (a square), on every screen */
+.sbox>.sclr{height:auto;width:auto;aspect-ratio:1/1;min-width:24px;align-self:stretch;font-size:13px}.sbox.sbox-in{flex:none;display:inline-flex}
 .sclr{flex:none;width:24px;height:24px;line-height:1;padding:0;border:1px solid var(--line);background:var(--card,#fff);color:var(--muted);border-radius:6px;cursor:pointer;font-size:12px}.sclr:hover{background:var(--hover,#eef1f4);color:var(--ink)}
 .hbtn{white-space:nowrap}
 header .spacer{flex:1 1 0;min-width:0}
@@ -404,12 +421,13 @@ button.fbrow.fbpdf{width:100%;border:0;background:none;font:inherit;color:inheri
 .rs-day.none{background:transparent;border-style:dashed;color:var(--muted);font-weight:500}
 .rs-day.none:hover{border-color:var(--accent);color:var(--ink)}
 .rs-day.sm{min-width:0;padding:1px 8px;font-size:11px;cursor:default}
-.rs-legend{display:flex;gap:8px;align-items:center}
+.rs-legend{display:flex;gap:4px;align-items:center;flex-wrap:wrap;justify-content:flex-end}
+.ds-head{display:flex;align-items:center;justify-content:space-between;gap:6px;width:384px;max-width:100%;box-sizing:border-box}.ds-head h3{margin:0;white-space:nowrap}.ds-head .rs-day.sm{font-size:10px;padding:1px 5px}
 /* v0.13.14: the day selection box */
 .dsbox{display:grid;grid-template-columns:38px repeat(7,minmax(38px,1fr));gap:5px;align-items:center;border:1.5px solid var(--line);border-radius:12px;padding:8px;background:var(--card);width:384px;max-width:100%;box-sizing:border-box}   /* v0.13.15: the same size on every screen (the Planning one) */
 .dsbox .ds-h{text-align:center;font-size:13px;font-weight:600;color:var(--muted)}
 .dsbox .ds-arr,.dsbox .ds-wk,.dsbox .ds-all,.dsbox .ds-today,.dsbox .ds-multi,.dsbox .ds-mode button{font:inherit;font-size:12.5px;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:8px;padding:5px 4px;cursor:pointer}
-.dsbox .ds-arr{font-weight:700}.dsbox .ds-wk{font-weight:700}.dsbox .ds-wk.on,.dsbox .ds-all.on,.dsbox .ds-multi.on,.dsbox .ds-mode button.on{background:var(--ink);color:var(--card);border-color:var(--ink)}
+.dsbox .ds-arr{font-weight:700}.dsbox .ds-wk{font-weight:700}.dsbox .ds-wk.on,.dsbox .ds-all.on,.dsbox .ds-today.on,.dsbox .ds-multi.on,.dsbox .ds-mode button.on{background:var(--ink);color:var(--card);border-color:var(--ink)}
 .dsbox .rs-day.ds-day{min-width:0;padding:5px 0;font-size:11.5px;text-align:center}
 .dsbox .ds-all{grid-column:2/4}.dsbox .ds-today{grid-column:4/6}.dsbox .ds-multi{grid-column:6/9;font-size:11.5px}.dsbox .rs-day.ds-day.today{box-shadow:inset 0 -3px 0 var(--accent,#0f766e)}.dsbox .ds-mode{grid-column:5/9;display:flex;gap:6px;border:1px solid var(--line);border-radius:10px;padding:3px}.dsbox .ds-mode button{flex:1;font-size:11.5px}
 .dsbox button:disabled{opacity:.4;cursor:not-allowed}
@@ -609,11 +627,12 @@ body[data-role=VIEWER] .no-viewer,body[data-role=NONE] .no-viewer{display:none!i
 .jp-rplist button{width:100%;text-align:left;border:1px solid var(--line);background:var(--card);border-radius:8px;padding:8px 12px;cursor:pointer;display:grid;grid-template-columns:auto 1fr;gap:2px 12px}
 .jp-rplist button.on{border-color:var(--accent);background:var(--accent-soft)}
 .jp-rplist .o{font-weight:700;font-family:ui-monospace,Menlo,Consolas,monospace} .jp-rplist .m{grid-column:2;color:var(--muted);font-size:11.5px}
-dialog#jpViewer{width:min(1400px,96vw);max-height:94vh;border:0;border-radius:12px;padding:0;background:var(--card);color:var(--ink)}
+dialog#jpViewer{width:min(1400px,96vw);height:90vh;max-height:90vh;overflow:hidden;border:0;border-radius:12px;padding:0;background:var(--card);color:var(--ink)}
 dialog#jpViewer::backdrop{background:rgba(15,25,40,.55)}
 .jp-vhead{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 16px;border-bottom:1px solid var(--line);position:sticky;top:0;background:var(--card)}
 .jp-vhead h3{margin:0;font-size:15px}
-.jp-vbody{padding:16px;display:flex;flex-wrap:nowrap;gap:16px;overflow:auto;max-height:calc(94vh - 60px);background:var(--bg);--jzw:360px}
+dialog#jpViewer[open]{display:flex;flex-direction:column} /* v0.13.18: the window keeps one size whatever the zoom: only the pages inside grow or shrink */
+.jp-vbody{padding:16px;display:flex;flex-wrap:nowrap;gap:16px;overflow:auto;flex:1;min-height:0;background:var(--bg);--jzw:360px}
 .jp-vbody figure{margin:0;background:#fff;box-shadow:0 1px 4px rgba(0,0,0,.15);flex:none;align-self:flex-start} .jp-vbody figure.me{outline:3px solid var(--accent)} .jp-vbody img{display:block;width:var(--jzw)}
 .jp-zoom{display:flex;align-items:center;gap:6px;margin-left:auto} .jp-zoom input{width:160px} .jp-zoom b{min-width:42px;font-size:12px}
 .jp-showdec{margin:6px 2px}
@@ -770,7 +789,7 @@ svg.uico{vertical-align:-2px;flex:none}
 </head>
 <body>
 <header>
-  <div class="brandwrap"><div class="brand">Transport HUB <button type="button" class="tag vertag" id="verBtn" aria-haspopup="true" aria-expanded="false" title="Version, user and company">BETA v0.13.16 ▾</button></div><div class="verpanel" id="verPanel" hidden></div><div class="verpanel reppanel" id="repPanel" hidden></div><div class="envrow"><button type="button" class="envtag" id="envTag" hidden title="The environment you are working in (Dev group): click to switch"></button><button type="button" class="co" id="coName" hidden aria-haspopup="true" aria-expanded="false" title="The last files uploaded"></button></div></div>
+  <div class="brandwrap"><div class="brand">Transport HUB <button type="button" class="tag vertag" id="verBtn" aria-haspopup="true" aria-expanded="false" title="Version, user and company">BETA v0.13.18 ▾</button></div><div class="verpanel" id="verPanel" hidden></div><div class="verpanel reppanel" id="repPanel" hidden></div><div class="envrow"><button type="button" class="envtag" id="envTag" hidden title="The environment you are working in (Dev group): click to switch"></button><button type="button" class="co" id="coName" hidden aria-haspopup="true" aria-expanded="false" title="The last files uploaded"></button></div></div>
   <nav>
     <button data-nav="overview" class="on">Overview</button>
     <button data-nav="plan">Planning</button>
@@ -790,33 +809,24 @@ svg.uico{vertical-align:-2px;flex:none}
   <section class="tab on" id="tab-home"></section>
   <!-- CUSTOMERS -->
   <section class="tab" id="tab-customers">
-    <aside class="side">
-      <div class="sec">
+    <aside class="side cside">
+      <!-- v0.13.18: the panel in modules: top left = days, area and the filter boxes · top right = Bays (fixed routes) · bottom = search and the list -->
+      <div class="c-top">
+      <div class="sec c-tl">
         <h3>Delivery day</h3>
         <div class="chips" id="cDays"></div>
-        <h3 style="margin-top:12px">Area</h3>
+        <h3 style="margin-top:10px">Area</h3>
         <div class="chips" id="cArea"></div>
+        <div class="cboxes" id="cBoxes"></div>
       </div>
-      <div class="sec">
-        <h3>Filters</h3>
-        <div class="chips" id="cFlt"></div>
-        <div class="row" style="margin-top:8px;align-items:center;gap:6px" title="Customers that can receive during the whole window chosen"><span class="muted small">Time window</span><select id="cTw1"></select><span class="muted small">to</span><select id="cTw2"></select></div>
-        <h3 style="margin-top:12px">Bays (fixed routes)</h3>
+      <div class="sec c-tr">
+        <div class="row" style="justify-content:space-between;margin-bottom:8px"><h3 style="margin:0">Bays (fixed routes)</h3><div class="row" style="gap:4px"><button class="btn sm" id="cFxAll" title="Show every bay">All</button><button class="btn sm" id="cFxNone" title="Hide every bay">None</button></div></div>
         <div class="chips" id="cFxBays"></div>
       </div>
-      <div class="sec">
-        <h3>Bay (from master file)</h3>
-        <select id="cBay"></select>
-        <div style="height:8px"></div>
-        <div class="row"><input type="text" id="cSearch" placeholder="Search name, Ship To, Eircode, bay or time window…"><button class="btn pri" id="newCustBtn" style="white-space:nowrap" title="Add a customer to the master data">+ New customer</button></div>
-        <div style="margin-top:8px"><button class="btn sm no-viewer" id="findCustBtn" title="Customers in the planning and Products reports loaded that are not in the customer master file">🔎 Find missing customers</button></div>
       </div>
-      <div class="sec">
-        <div class="kpis">
-          <div class="kpi"><b id="cK1">–</b><span>customers shown</span></div>
-          <div class="kpi"><b id="cK2">–</b><span>bays</span></div>
-          <div class="kpi click" id="cK3box" title="Click to list only customers with no map location"><b id="cK3">–</b><span>missing location ⌕</span></div>
-        </div>
+      <div class="sec c-bot">
+        <div class="row"><input type="text" id="cSearch" placeholder="Search name, Ship To, Eircode, bay or time window…"><button class="btn pri" id="newCustBtn" style="white-space:nowrap" title="Add a customer to the master data">+ New customer</button><button class="btn mgr-up" id="findCustBtn" style="white-space:nowrap" title="Customers in the planning and Products reports loaded that are not in the customer master file">🔎 Find missing customers</button></div>
+        <div class="muted small" id="cShown" style="margin-top:6px"></div>
       </div>
       <div class="list" id="cList"></div>
     </aside>
@@ -828,20 +838,25 @@ svg.uico{vertical-align:-2px;flex:none}
     <aside class="side">
       <div class="sec side-top">
         <div>
-          <h3>Planning day</h3>
           <div class="rs-daybar" id="dbPlan"></div>
-          <div class="row"><select id="pDay" class="sr-only" tabindex="-1" aria-hidden="true"></select><button class="btn" id="uploadBtn" title="Load planning + RESOURCES files for one or more days" style="white-space:nowrap">⤒ Load day</button><button class="btn" id="manifestBtn" title="The loading summary of every bay for the drivers (print or Excel)" style="white-space:nowrap">🧾 Manifest</button><button class="btn" id="newDayBtn" title="Create a planning day with its fixed bays, before any files arrive" style="white-space:nowrap">＋ Day</button></div>
+          <!-- v0.13.18: no Load day / ＋ Day buttons (Files and the day box do it); they stay hidden for the windows that call them -->
+          <div class="row" hidden><select id="pDay" class="sr-only" tabindex="-1" aria-hidden="true"></select><button class="btn" id="uploadBtn" hidden tabindex="-1">⤒ Load day</button><button class="btn" id="newDayBtn" hidden tabindex="-1">＋ Day</button></div>
           <div class="muted small" id="pSrc" hidden></div>
+          <details class="ppins" id="pPinsBox" hidden><summary><span>📍 Customers shown <b id="pPinsN">0</b></span><button type="button" class="btn sm ghost" data-pinx="*" title="Take every customer shown off the map">✕ all</button></summary><div id="pPins" class="chips"></div></details>
         </div>
         <div>
-        <div class="kpis">
+        <div class="kpis kpis4">
           <div class="kpi"><b id="pK1">–</b><span>routes</span></div>
           <div class="kpi"><b id="pK2">–</b><span>drops</span></div>
           <div class="kpi"><b id="pK3">–</b><span>kg</span></div>
+          <div class="kpi click kman" id="manifestBtn" role="button" tabindex="0" title="The loading summary of every bay for the drivers (print or Excel)"><b>🧾</b><span>Manifest</span></div>
         </div>
         <div class="kpis kpis2">
           <div class="kpi click" id="pKemo" role="button" tabindex="0" title="EMO orders of the day (not a normal delivery day of the customer) — click to list only them"><b id="pK4">–</b><span>EMO</span></div>
-          <div class="kpi click" id="pKdin" role="button" tabindex="0" title="Orders deferred in from another day — click to list only them"><b id="pK5">–</b><span>deferred in</span><div class="ksub" id="pK5s"></div></div>
+          <div class="kpi kdef"><span class="kdh">Deferrals</span><div class="kdrow">
+            <div class="kpi click" id="pKdin" role="button" tabindex="0" title="Orders deferred in from another day — click to list only them"><b id="pK5">–</b><span>in</span><div class="ksub" id="pK5s"></div></div>
+            <div class="kpi" id="pKdout" title="Orders of this day deferred out to another day"><b id="pK6">–</b><span>out</span></div>
+          </div></div>
         </div>
         <div class="showmap">
         <div class="row" style="justify-content:space-between;margin-bottom:8px">
@@ -854,7 +869,7 @@ svg.uico{vertical-align:-2px;flex:none}
         </div>
       </div>
       <div id="pBanner"></div>
-      <div class="list"><div class="lhead lhead3"><h3 class="sr-only">Routes &amp; orders</h3><div class="row lh-l"><button class="btn sm" id="newRouteBtn" title="Add a route (bay, loading number, crew, truck) to this day">+ New route</button><button class="btn sm pri" id="insBtn" title="Add an order that is not in the planning file">+ New order</button><button class="btn sm" id="pinBtn" title="Show a customer on the map without adding it to the plan">📍 Show customer</button></div><div class="psearch lh-m"><input type="search" id="pSearch" placeholder="Search order, Ship To, name, bay, driver, helper or truck…" autocomplete="off"></div><div class="row lh-r"><span class="muted small" id="hSel"></span><button class="btn sm" id="hMove" disabled title="Move the selected drops to a bay">Move</button><button class="btn sm" id="hDefer" disabled title="Defer the selected drops to another day">Defer</button><button class="btn sm" id="hSplit" disabled title="Split the orders of the selected drop onto separate lines">Split</button><button class="btn sm" id="hMerge" disabled title="Put split lines back on one line">Merge</button><button class="btn sm" id="expAll">Expand all</button><button class="btn sm" id="colAll">Collapse all</button></div></div><div id="pSearchN" class="psn"></div><div id="pPins" class="chips" style="margin:4px 0" hidden></div><div id="pRoutes"></div></div>
+      <div class="list"><div class="lhead lhead3"><h3 class="sr-only">Routes &amp; orders</h3><div class="row lh-l"><button class="btn sm" id="newRouteBtn" title="Add a route (bay, loading number, crew, truck) to this day">+ New route</button><button class="btn sm pri" id="insBtn" title="Add an order that is not in the planning file">+ New order</button></div><div class="psearch lh-m"><input type="search" id="pSearch" placeholder="Search order, Ship To, name, bay, driver, helper or truck…" autocomplete="off"></div><div class="row lh-r"><span class="muted small" id="hSel"></span><button class="btn sm" id="hMove" disabled title="Move the selected drops to a bay">Move</button><button class="btn sm" id="hDefer" disabled title="Defer the selected drops to another day">Defer</button><button class="btn sm" id="hSplit" disabled title="Split the orders of the selected drop onto separate lines">Split</button><button class="btn sm" id="hMerge" disabled title="Put split lines back on one line">Merge</button><button class="btn sm" id="expAll">Expand all</button><button class="btn sm" id="colAll">Collapse all</button></div></div><div id="pSearchN" class="psn"></div><div id="pRoutes"></div></div>
     </aside>
     <div class="mapwrap">
       <div id="pMap" class="map"></div>
@@ -2227,7 +2242,7 @@ const DATA = {customers:[], days:[]};   // customers come from MASTER_DEL_DETAIL
 <script>
 (function(){
 'use strict';
-const APP_VERSION='0.13.16';
+const APP_VERSION='0.13.18';
 // Pristine copy of this page (taken before the app touches the page) — used to write snapshot files.
 const PRISTINE = (()=>{ const c=document.documentElement.cloneNode(true); const e=c.querySelector('#embeddedPlan'); if(e) e.remove(); return '<!doctype html>\n'+c.outerHTML; })();
 let EMB=null; try{ const el=document.getElementById('embeddedPlan'); if(el) EMB=JSON.parse(el.textContent); }catch(e){ EMB=null; }
@@ -2865,7 +2880,7 @@ function renderPod(){
      <button class="btn no-viewer" data-pod="load" title="Load a POD report from REPORTS › week_XX">📁 From the company folder</button>${ro?'':`${dropBtn('podDrop','Upload POD report','',true,'podFile')}`}</div>
     ${last?`<div class="note info" style="margin-bottom:12px">Outstanding as of the report of <b>${esc(fmtAt(last.at))}</b> (${esc(last.file)}): <b>${open.length}</b> order${open.length!==1?'s':''} · <b>${groups.length}</b> customer${groups.length!==1?'s':''}. An order that is not in the newest report any more is complete or cancelled (archive).</div>`:'<div class="note warn" style="margin-bottom:12px">No POD report loaded yet. Load the newest <b>POD</b> report from REPORTS › week_XX (Reports › Delivery Control) or drop it in the box.</div>'}
     <div class="kpis">${[['','all',open.length]].concat(podOpts().map(o=>[o,o,cnt(o)])).map(([f,t,n])=>`<div class="kpi click ${PD.f===f&&!PD.arch?'on2':''}" data-podf="${esc(f)}"><b>${n}</b><span>${f===''?'outstanding':esc(t)}</span></div>`).join('')}<div class="kpi click ${PD.arch?'on2':''}" data-podarch="1"><b>${all.filter(u=>u.closed).length}</b><span>complete / cancelled</span></div>${podCfgGroups().map(g=>`<div class="kpi click ${PD.g===g.name?'on2':''}" data-podgrp="${esc(g.name)}" title="Only the orders of ${esc(g.name)} (Ship To ${esc(g.ships.join(', '))})"><b>${(PD.arch?all.filter(u=>u.closed):open).filter(u=>podGrpOf(u.ship)===g.name).length}</b><span>${esc(g.name)}</span></div>`).join('')}</div>
-    <div class="card"><h2>✍ ${PD.arch?'Archive':'Outstanding'} <span class="muted" style="font-weight:400">(${rows.length} order${rows.length!==1?'s':''} · ${groups.length} customer${groups.length!==1?'s':''})</span><span class="spacer"></span><input type="search" id="podQ" class="secf" placeholder="Search order, customer, product, status, comment…" value="${esc(PD.q)}"><button type="button" class="sclr" data-podclr="1" title="Clear the search and the filters of this page" aria-label="Clear filters">✕</button></h2>
+    <div class="card"><h2>✍ ${PD.arch?'Archive':'Outstanding'} <span class="muted" style="font-weight:400">(${rows.length} order${rows.length!==1?'s':''} · ${groups.length} customer${groups.length!==1?'s':''})</span><span class="spacer"></span><span class="sbox sbox-in"><input type="search" id="podQ" class="secf" placeholder="Search order, customer, product, status, comment…" value="${esc(PD.q)}"><button type="button" class="sclr" data-podclr="1" title="Clear the search and the filters of this page" aria-label="Clear filters">✕</button></span></h2>
      ${rows0.length?`<table class="uc-tbl pod-tbl" data-tbl="pod"><thead><tr>${xfHead('pod',cols)}</tr></thead><tbody>${groups.length?'':'<tr><td colspan="9" class="muted">No order matches the filters of the headings.</td></tr>'}${groups.map(g=>`<tr data-podg="${esc(g.key)}"><td>${sub(g,u=>`<span class="upl-no">${esc(u.no)}</span> <button class="uc-tg ${POD_OPEN.has(u.no)?'on':''}" data-podtg="${esc(u.no)}" aria-expanded="${POD_OPEN.has(u.no)}" title="${POD_OPEN.has(u.no)?'Hide':'Show'} the products of this order">${POD_OPEN.has(u.no)?'▾':'›'} <span>${(u.ls||[]).length} line${(u.ls||[]).length!==1?'s':''}</span></button>`)}</td>
        <td><b>${esc(g.name)}</b>${podGrpOf(g.ship)?` <span class="flag pod-grp" title="POD customer group: one comment box per order">${esc(podGrpOf(g.ship))}</span>`:''}<div class="muted">${esc(g.ship)}</div></td><td>${sub(g,u=>esc(u.status||'—'))}</td><td style="text-align:right;white-space:nowrap">${sub(g,u=>esc(money(u.value)))}</td><td style="white-space:nowrap">${sub(g,u=>u.pick?esc(dayLbl(u.pick)):'—')}</td><td style="white-space:nowrap">${sub(g,u=>{ const d=podPlanDate(u.no); return d?esc(dayLbl(d)):'<span class="muted">—</span>'; })}</td>
        <td>${sub(g,sel)}</td><td class="pod-cm">${cmCell(g)}</td><td>${sub(g,u=>`<button class="ibtn" data-podh="${esc(u.no)}" title="History of order ${esc(u.no)}" aria-label="History of ${esc(u.no)}">${INFO_SVG}</button>`)}</td></tr>${g.items.map(lines).join('')}`).join('')}</tbody></table>`:'<div class="empty small">No orders here.</div>'}</div></div>`;
@@ -3219,7 +3234,7 @@ function renderUplCtl(){
     return `<tr><td><span class="upl-no">${esc(u.no)}</span>${ucToggle(u)}</td><td>${ucCust(u)}</td><td>${u.status!=null?esc(u.status):'—'}</td><td data-s="${u.value==null?'':u.value}" style="text-align:right;white-space:nowrap">${esc(money(u.value))}</td><td>${route}</td><td>${day}</td><td data-s="${u.closed?'':(u.att||[]).length+1}">${ucAttempt(u,x)}</td><td data-s="${esc(u.firstAt||'')}">${esc(fmtDay(u.firstAt))}</td><td data-s="${esc(u.lastAt||'')}">${esc(fmtDay(u.lastAt))}</td><td>${ucComment(u)}</td><td>${infoBtn(u.no)}</td><td class="no-print">${acts}</td></tr>${ucLines(u,12)}`; };
   el.innerHTML=`<div class="rep">${head}
     <div class="kpis">${kpi('open',open.length,'outstanding')}${kpi('conf',cnt('conf'),'to confirm')}${kpi('none',cnt('none'),'not planned · no delivery')}${kpi('auto',cnt('auto'),'planned · auto')}${kpi('hand',cnt('hand'),'planned · manual')}${kpi('dn',cnt('dn'),'done · not credited yet')}${kpi('done',done.length,'complete (archive)')}${kpi('all',all.length,'all')}</div>
-    <div class="card"><h2>↩ Uplift summary <span class="muted" style="font-weight:400">(${rowsF.length})</span><span class="spacer"></span>${filt}<input type="search" id="ucQ" class="secf" placeholder="Search uplift, customer, ship to, bay…" value="${esc(UC.q)}"><button type="button" class="sclr" data-ucclr="1" title="Clear the search and the filters of this page" aria-label="Clear filters">✕</button></h2>
+    <div class="card"><h2>↩ Uplift summary <span class="muted" style="font-weight:400">(${rowsF.length})</span><span class="spacer"></span>${filt}<span class="sbox sbox-in"><input type="search" id="ucQ" class="secf" placeholder="Search uplift, customer, ship to, bay…" value="${esc(UC.q)}"><button type="button" class="sclr" data-ucclr="1" title="Clear the search and the filters of this page" aria-label="Clear filters">✕</button></span></h2>
      ${rows.length?`<table class="uc-tbl" data-tbl="upl"><thead><tr>${xfHead('upl',cols)}</tr></thead><tbody>${rowsF.length?ucRows(rowsF,tr,pl,pr):'<tr><td colspan="12" class="muted">No uplift matches the filters of the headings.</td></tr>'}</tbody></table>`:'<div class="empty small">No uplifts here.</div>'}</div>
     <div class="card"><h2>📥 Reports loaded <span class="muted" style="font-weight:400">(${reps.length})</span></h2>${reps.length?`<table><thead><tr><th>Report time</th><th>File</th><th>Uplifts</th><th>New</th><th>Completed</th><th>Loaded</th></tr></thead><tbody>${reps.map(r=>`<tr><td><b>${esc(fmtAt(r.at))}</b>${r.old?'<div class="muted">older than the newest — record only</div>':''}</td><td class="muted">${esc(r.path||r.file)}</td><td>${r.n}</td><td>${r.old?'—':r.added}</td><td>${r.old?'—':r.closed}</td><td class="muted">${esc(fmtTime(r.loadedAt))}${r.by?' · '+esc(r.by):''}</td></tr>`).join('')}</tbody></table>`:'<div class="empty small">None yet.</div>'}</div></div>`;
   { const f2=$('ucFSt2'); if(f2) f2.onchange=e=>{ UC.fs=e.target.value; renderUplCtl(); }; }
@@ -3401,6 +3416,13 @@ function dsSel(sc){
   if(!R.days) return R.day&&dayMap[R.day]?[R.day]:dsPlanKeys();
   return R.days.filter(k=>dayMap[k]);
 }
+/* v0.13.18: the 2 weeks shown try to hold the most days open: the week of ref on top, unless the week after has no day open
+   and the week before has some: then the week of ref goes to the bottom (the arrows still move freely) */
+const openIn = wk => [0,1,2,3,4,5,6].filter(i=>dayKeyForDate(addDays(wk,i))).length;
+function dsFitTop(ref){ const wk=weekStart(ref||todayStr()), pv=addDays(wk,-7), nx=addDays(wk,7);
+  const dates=DATA.days.map(d=>d.date).sort(), first=weekStart(dates[0]||wk);
+  return (!openIn(nx) && openIn(pv) && pv>=first) ? pv : wk; }
+const dsFitRef = sc => { const t=todayStr(), sel=dsSel(sc); if(sel.some(k=>keyDate(k)===t) || !sel.length) return t; const l=latestKey(sel); return l?keyDate(l):t; };
 const weekKeys = wk => [0,1,2,3,4,5,6].map(i=>dayKeyForDate(addDays(wk,i))).filter(k=>k&&dayVariant(k)!=='none');
 /* the day a week number picks with Multi off: its last day with a DIPS plan, else its last day with orders */
 function weekPick(wk){ const ds=[0,1,2,3,4,5,6].map(i=>addDays(wk,i)); const dips=ds.filter(d=>{ const u=uploadOf(d); return u&&!u.resOnly&&dayKeyForDate(d); });
@@ -3408,7 +3430,8 @@ function weekPick(wk){ const ds=[0,1,2,3,4,5,6].map(i=>addDays(wk,i)); const dip
 function dayBarHtml(sc){
   const multiOk=dsMultiOk(sc), multi=dsMulti(sc), sel=dsSel(sc), allK=dsPlanKeys(), tdy=todayStr();
   const dates=DATA.days.map(d=>d.date).sort(), first=weekStart(dates[0]||tdy);
-  if(!DS.top){ const ref=keyDate(latestKey(sel)||'')||dates[dates.length-1]||tdy; DS.top=weekStart(ref); } if(DS.top<first) DS.top=first;
+  if(!DS.top){ const ref=keyDate(latestKey(sel)||'')||dates[dates.length-1]||tdy; DS.top=dsFitTop(ref); } if(DS.top<first) DS.top=first;
+  const tk0=dayKeyForDate(tdy), todayOn=sc==='rep'&&R.none ? false : !!tk0 && sel.length===1 && sel[0]===tk0;   /* v0.13.18: Today lights whenever today is the only day selected */
   const allOn=multi && !!allK.length && allK.every(k=>sel.includes(k)) && sel.length===allK.length, noneOn=sc==='rep'&&R.none;
   const wkRow=wk=>{ const ks=weekKeys(wk), on=!!ks.length&&ks.every(k=>sel.includes(k))&&(multi||sel.length===ks.length);
     const wkB=`<button type="button" class="ds-wk ${on?'on':''}" data-dbs="${sc}" data-dbwk="${wk}" title="${multi?`Week ${isoWeek(wk)}: select / unselect all its days`:`Week ${isoWeek(wk)}: its last day with a DIPS plan`}">${isoWeek(wk)}</button>`;
@@ -3416,14 +3439,15 @@ function dayBarHtml(sc){
       return k?`<button type="button" class="rs-day ds-day ${v}${td} ${sel.includes(k)?'on':''}" data-dbs="${sc}" data-dbday="${esc(k)}" title="${esc(dayLbl(d))}${td?' · today':''} · ${v==='has'?'DIPS plan loaded':v==='part'?'No DIPS plan loaded — orders deferred / added to this day':'Open — no DIPS plan and no orders yet'}">${esc(d.slice(8,10)+'/'+d.slice(5,7))}</button>`
         :`<button type="button" class="rs-day ds-day none${td} ${noneOn===d?'on':''}" data-dbs="${sc}" data-dbdate="${d}" title="${esc(dayLbl(d))}${td?' · today':''} · no plan open for this day yet — click to open one">${esc(d.slice(8,10)+'/'+d.slice(5,7))}</button>`; }).join(''); };
   const w2=addDays(DS.top,7), upOff=DS.top<=first;
-  return `<div class="dsbox" data-ds="${sc}">
+  /* v0.13.18: the legend sits right of the title, on its line (every day box) */
+  return `<div class="ds-head"><h3>Planning day</h3><div class="muted small rs-legend"><span class="rs-day has sm">DIPS plan loaded</span><span class="rs-day part sm">orders, no DIPS plan</span><span class="rs-day none sm">no plan yet</span></div></div><div class="dsbox" data-ds="${sc}">
     <button type="button" class="ds-arr" data-dbs="${sc}" data-dbnav="-1" ${upOff?'disabled':''} title="Previous week" aria-label="Previous week">↑</button>${['M','T','W','T','F','S','S'].map((t,i)=>`<span class="ds-h" title="${DOW[i]}">${t}</span>`).join('')}
     ${wkRow(DS.top)}${wkRow(w2)}
     <button type="button" class="ds-arr" data-dbs="${sc}" data-dbnav="1" title="Next week" aria-label="Next week">↓</button>
     <button type="button" class="ds-all ${allOn?'on':''}" data-dbs="${sc}" data-dball="1" ${multiOk?'':'disabled'} title="${!multiOk?'One day at a time on this screen':allOn?'Unselect all: back to today, one day (Multi-days off)':'Select all the days of the plan file (turns Multi-days on)'}">All</button>
-    <button type="button" class="ds-today" data-dbs="${sc}" data-dbtoday="1" title="Today, one day (turns Multi-days off)">Today</button>
+    <button type="button" class="ds-today ${todayOn?'on':''}" data-dbs="${sc}" data-dbtoday="1" title="Today, one day (turns Multi-days off)">Today</button>
     <button type="button" class="ds-multi ${multi?'on':''}" data-dbs="${sc}" data-dbmulti="1" aria-pressed="${multi}" ${multiOk?'':'disabled'} title="${multiOk?(multi?'Multi-days is on: every day or week clicked is added or removed. Click to go back to one day (the most recent stays)':'Click to select several days'):'One day at a time on this screen'}">Multi-days</button>
-   </div><div class="muted small rs-legend"><span class="rs-day has sm">DIPS plan loaded</span> <span class="rs-day part sm">orders, no DIPS plan</span> <span class="rs-day none sm">no plan yet</span></div>`;
+   </div>`;
 }
 // v0.13.11: three looks of a day button — 'has' = a DIPS plan (or routes) loaded · 'part' = no DIPS plan, but orders deferred / added to the day · 'none' = nothing yet
 function dayVariant(k){ const d=dayMap[k]; if(!d) return 'none'; if(d.orders.length || d.loads.some(l=>!l.custom) || (typeof uploadOf==='function' && uploadOf(d.date))) return 'has';
@@ -3454,13 +3478,13 @@ document.addEventListener('click',e=>{
     if(!multi) return dsPick(sc,[k]);
     const cur=dsSel(sc); if(cur.includes(k)){ if(cur.length===1) return toast('At least one day stays selected'); return dsPick(sc,cur.filter(x=>x!==k)); }
     return dsPick(sc,cur.concat(k)); }
-  if(b.dataset.dbmulti){ if(!dsMultiOk(sc)) return; DS.multi=!DS.multi; if(!DS.multi){ const l=latestKey(dsSel(sc)); if(l) return dsPick(sc,[l]); } else { const cur=dsSel(sc); if(cur.length) return dsPick(sc,cur); } return dsRedraw(sc); }
+  if(b.dataset.dbmulti){ if(!dsMultiOk(sc)) return; DS.multi=!DS.multi; DS.top=dsFitTop(dsFitRef(sc)); if(!DS.multi){ const l=latestKey(dsSel(sc)); if(l) return dsPick(sc,[l]); } else { const cur=dsSel(sc); if(cur.length) return dsPick(sc,cur); } return dsRedraw(sc); }
   /* v0.13.16: All turns Multi-days on and selects every day; clicking All again (unselect) goes back to today, one day, Multi-days off */
   if(b.dataset.dball){ if(!dsMultiOk(sc)) return; const ks=dsPlanKeys(); if(!ks.length) return toast('No day with a plan yet'); const cur=dsSel(sc);
-    const allOn=multi && ks.every(k=>cur.includes(k)) && cur.length===ks.length; if(!allOn){ DS.multi=true; return dsPick(sc,ks); }
-    DS.multi=false; const t=todayStr(), tk=dayKeyForDate(t); DS.top=weekStart(t); if(tk) return dsPick(sc,[tk]);
+    const allOn=multi && ks.every(k=>cur.includes(k)) && cur.length===ks.length; if(!allOn){ DS.multi=true; DS.top=dsFitTop(todayStr()); return dsPick(sc,ks); }
+    DS.multi=false; const t=todayStr(), tk=dayKeyForDate(t); DS.top=dsFitTop(t); if(tk) return dsPick(sc,[tk]);
     if(sc==='rep'){ R.none=t; R.day=''; R.days=null; return renderReport(); } }
-  if(b.dataset.dbtoday||b.dataset.dball){ DS.multi=false; const t=todayStr(), k=dayKeyForDate(t); DS.top=weekStart(t); if(k) return dsPick(sc,[k]); dsRedraw(sc); return openDayPlan(t,k2=>dsPick(sc,[k2])); }
+  if(b.dataset.dbtoday||b.dataset.dball){ DS.multi=false; const t=todayStr(), k=dayKeyForDate(t); DS.top=dsFitTop(t); if(k) return dsPick(sc,[k]); dsRedraw(sc); return openDayPlan(t,k2=>dsPick(sc,[k2])); }
   if(b.dataset.dbdate) return openDayPlan(b.dataset.dbdate,k=>{ if(multi) dsPick(sc,dsSel(sc).concat(k)); else dsPick(sc,[k]); });
   if(b.dataset.dbnav){ DS.top=addDays(DS.top,7*(+b.dataset.dbnav)); return dsRedraw(sc); }
   if(b.dataset.dbwk){ const wk=b.dataset.dbwk;
@@ -3534,7 +3558,7 @@ const FIRST={day:null, tabs:new Set()};
 function lastDipsDay(){ const ds=UPLOADS.filter(u=>!u.resOnly && dayKeyForDate(u.date)).map(u=>u.date).sort(); return ds.length?dayKeyForDate(ds[ds.length-1]):null; }
 function showTab(t){
   const fd = FIRST.day && FIRST.tabs.delete(t) && dayMap[FIRST.day] ? FIRST.day : null;
-  if(t==='report' && !R.seen){ R.seen=true; const td=todayStr(), tk=dayKeyForDate(td); R.days=null; if(tk){ R.day=tk; R.none=null; } else { R.day=''; R.none=td; } DS.top=weekStart(td); }   /* v0.13.15: the first Summary after the HUB opens shows today; then the last selection */
+  if(t==='report' && !R.seen){ R.seen=true; const td=todayStr(), tk=dayKeyForDate(td); R.days=null; if(tk){ R.day=tk; R.none=null; } else { R.day=''; R.none=td; } DS.top=dsFitTop(td); }   /* v0.13.15: the first Summary after the HUB opens shows today; then the last selection */
   if(fd){ if(t==='upl') UC.day=fd; if(t==='plan' && P.day!==fd){ if(pInit) selectDay(fd); else { P.day=fd; daySel.value=fd; } } }
   if(t==='options' && curTab!=='options'){ OPTOPEN.clear(); UGOPEN.clear(); }
   curTab=t; if(SUBTAB[t]) NAVG=SUBTAB[t]; else NAVG=null;
@@ -3573,7 +3597,7 @@ function tiles(map){
 
 // ================= CUSTOMERS =================
 let cMap=null, cLayer=null, cMarkers={};
-const cState={days:new Set(), bay:'', q:'', noLoc:false, area:'', flt:new Set(), tw1:'', tw2:'', fx:new Set()};   /* v0.13.16: flt = noPc|noDet|noFix · tw1/tw2 = time window (minutes) · fx = fixed-route bays shown */
+const cState={days:new Set(), q:'', area:'', tw1:'', tw2:'', fxHide:new Set(), bx:new Set(), miss:new Set()};   /* v0.13.18: bx = box filters perfect|missd|fixed|extra · miss = missing details (any of them) · fxHide = fixed-route bays hidden · tw1/tw2 = time window (minutes) */
 const isDonegal = c => /DONEGAL/i.test(c.bay||'');
 let cInit=false, pInit=false, cFitted=false;
 function initCMap(){
@@ -3583,12 +3607,14 @@ function initCMap(){
   cLayer = L.layerGroup().addTo(cMap);
   renderCustomers(true);
 }
-function buildBaySel(){
+function buildBaySel(){ if(!$('cBay')) return;   /* v0.13.18: no Bay drop-down any more (the Bays buttons do it) */
   const counts={}; DATA.customers.forEach(c=>counts[c.bay]=(counts[c.bay]||0)+1);
   const bays=[...new Set(DATA.customers.map(c=>c.bay))].sort();
   $('cBay').innerHTML = `<option value="">All bays (${DATA.customers.length})</option>` + bays.map(b=>`<option value="${esc(b)}">${esc(b||'(no bay)')} (${counts[b]})</option>`).join('');
   $('cBay').value = bays.includes(cState.bay)?cState.bay:'';
 }
+function cTwFill(){ const tws=[]; for(let m=5*60;m<=21*60;m+=30) tws.push(m); const twO=ph=>`<option value="">${ph}</option>`+tws.map(m=>`<option value="${m}">${String(Math.floor(m/60)).padStart(2,'0')}:${String(m%60).padStart(2,'0')}</option>`).join('');
+  if($('cTw1')) $('cTw1').innerHTML=twO('from'); if($('cTw2')) $('cTw2').innerHTML=twO('to'); }
 (function buildCFilters(){
   const el=$('cDays');
   el.innerHTML = `<button class="chip on" data-d="all">All days</button>` + WD.map((d,i)=>`<button class="chip" data-d="${i}">${d}</button>`).join('');
@@ -3599,25 +3625,45 @@ function buildBaySel(){
     el.querySelectorAll('.chip').forEach(c=>c.classList.toggle('on', c.dataset.d==='all'? cState.days.size===0 : cState.days.has(+c.dataset.d)));
     renderCustomers(true);
   });
-  buildBaySel();
-  $('cBay').addEventListener('change',e=>{cState.bay=e.target.value; renderCustomers(true);});
   $('cSearch').addEventListener('input',e=>{cState.q=e.target.value.trim().toLowerCase(); renderCustomers(false);});
   $('cArea').innerHTML=[['','All'],['dublin','Dublin'],['donegal','Donegal']].map(([v,t])=>`<button class="chip ${v===''?'on':''}" data-a="${v}">${t}</button>`).join('');
   $('cArea').addEventListener('click',e=>{ const b=e.target.closest('.chip'); if(!b) return; cState.area=b.dataset.a; $('cArea').querySelectorAll('.chip').forEach(c=>c.classList.toggle('on',c.dataset.a===cState.area)); renderCustomers(true); });
-  $('cK3box').addEventListener('click',()=>{ cState.noLoc=!cState.noLoc; renderCustomers(!cState.noLoc); });
-  /* v0.13.16 */
-  $('cFlt').innerHTML=[['noPc','No Eircode'],['noDet','No customer details'],['noFix','No fixed routes']].map(([v,t])=>`<button class="chip" data-cf="${v}">${t}</button>`).join('');
-  $('cFlt').addEventListener('click',e=>{ const b=e.target.closest('[data-cf]'); if(!b) return; const v=b.dataset.cf; cState.flt.has(v)?cState.flt.delete(v):cState.flt.add(v); b.classList.toggle('on',cState.flt.has(v)); renderCustomers(true); });
-  const tws=[]; for(let m=5*60;m<=21*60;m+=30) tws.push(m); const twO=ph=>`<option value="">${ph}</option>`+tws.map(m=>`<option value="${m}">${String(Math.floor(m/60)).padStart(2,'0')}:${String(m%60).padStart(2,'0')}</option>`).join('');
-  $('cTw1').innerHTML=twO('from'); $('cTw2').innerHTML=twO('to');
+  /* v0.13.18: the filter boxes (All Customers · Bays · Time window · Missing · Not in Master File) */
+  $('cBoxes').addEventListener('click',e=>{ if(e.target.closest('select')) return; const m=e.target.closest('[data-cm]'), x=e.target.closest('[data-cbx]');
+    if(m){ const v=m.dataset.cm; if(v==='*'){ const all=CMISS.every(([k])=>cState.miss.has(k)); cState.miss.clear(); if(!all) CMISS.forEach(([k])=>cState.miss.add(k)); } else cState.miss.has(v)?cState.miss.delete(v):cState.miss.add(v); return renderCustomers(true); }
+    if(x){ const v=x.dataset.cbx; if(v==='all'){ cState.bx.clear(); cState.miss.clear(); } else { const on=cState.bx.has(v); if(v==='perfect'||v==='missd'){ cState.bx.delete('perfect'); cState.bx.delete('missd'); } on?cState.bx.delete(v):cState.bx.add(v); } return renderCustomers(true); } });
   const twCh=()=>{ cState.tw1=$('cTw1').value; cState.tw2=$('cTw2').value; if(cState.tw1!==''&&cState.tw2!==''&&+cState.tw2<=+cState.tw1){ toast('The end of the time window must be after its start'); cState.tw2=''; $('cTw2').value=''; } renderCustomers(true); };
-  $('cTw1').addEventListener('change',twCh); $('cTw2').addEventListener('change',twCh);
-  $('cFxBays').addEventListener('click',e=>{ const b=e.target.closest('[data-cfx]'); if(!b) return; const v=b.dataset.cfx; if(v==='') cState.fx.clear(); else cState.fx.has(v)?cState.fx.delete(v):cState.fx.add(v); buildFxBays(); renderCustomers(true); });
+  $('cBoxes').addEventListener('change',e=>{ if(e.target.id==='cTw1'||e.target.id==='cTw2') twCh(); });
+  $('cFxBays').addEventListener('click',e=>{ const b=e.target.closest('[data-cfx]'); if(!b) return; const v=b.dataset.cfx; cState.fxHide.has(v)?cState.fxHide.delete(v):cState.fxHide.add(v); renderCustomers(true); });
+  $('cFxAll').addEventListener('click',()=>{ cFxShown().forEach(b=>cState.fxHide.delete(b)); renderCustomers(true); });
+  $('cFxNone').addEventListener('click',()=>{ cFxShown().forEach(b=>cState.fxHide.add(b)); renderCustomers(true); });
   $('findCustBtn').addEventListener('click',()=>openFindCustomers());
 })();
 // v0.13.16: the bays of the fixed routes as buttons (the colour of each bay, as on the planning map)
-function buildFxBays(){ const el=$('cFxBays'); if(!el) return; const bs=[...fixedBaySet()].sort();
-  el.innerHTML=bs.length?`<button class="chip ${cState.fx.size?'':'on'}" data-cfx="">All</button>`+bs.map(b=>`<button class="chip ${cState.fx.has(b)?'on':''}" data-cfx="${esc(b)}" title="Show or hide the customers of ${esc(b)}"><span class="sw" style="display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:4px;background:${colorOfBay(b)}"></span>${esc(b)}</button>`).join(''):'<span class="muted small">No fixed routes loaded (MASTER_DATA › Fixed routes).</span>'; }
+// v0.13.18: only the bays of the Area and the Delivery days chosen; a bay clicked is hidden / shown again (as in Planning); All / None act on the bays shown
+function cFxShown(){ const out=new Set(); (S.fixed&&S.fixed.bays||[]).forEach(b=>{ const dg=DG_RE.test(b.bay);
+  if(cState.area==='donegal'&&!dg) return; if(cState.area==='dublin'&&dg) return; if(cState.days.size && !b.days.some(d=>cState.days.has(d))) return; out.add(bayBase(normBay(b.bay))); }); return [...out].sort(); }
+function buildFxBays(){ const el=$('cFxBays'); if(!el) return; const bs=cFxShown(), any=!!(S.fixed&&S.fixed.bays&&S.fixed.bays.length);
+  el.innerHTML=bs.length?bs.map(b=>`<button class="chip ${cState.fxHide.has(b)?'':'on'}" data-cfx="${esc(b)}" title="Show or hide the customers of ${esc(b)}"><span class="sw" style="display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:4px;background:${colorOfBay(b)}"></span>${esc(b)}</button>`).join('')
+    :`<span class="muted small">${any?'No fixed route for this area / day.':'No fixed routes loaded (MASTER_DATA › Fixed routes).'}</span>`; }
+/* v0.13.18: Missing details (the 6 details of a whole customer profile; notes not counted) */
+const CMISS=[['addr','Address'],['pc','Eircode'],['loc','Location'],['bay','Fixed Bay'],['tw','Time Window'],['days','Delivery Days']];
+function custMiss(c,k){ if(k==='addr') return !c.addr; if(k==='pc') return !c.pc; if(k==='loc') return c.lat==null; if(k==='tw') return !String(c.tw||'').trim(); if(k==='days') return !(c.days&&c.days.length);
+  if(k==='bay'){ if(!c.bay) return true; const fx=fixedBaySet(); return fx.size>0 && !fx.has(bayBase(normBay(c.bay))); } return false; }
+const custPerfect = c => !c.extra && CMISS.every(([k])=>!custMiss(c,k));
+const fixedBayWeek = () => (S.fixed&&S.fixed.bays||[]).reduce((s,b)=>s+b.days.length,0);
+const canFindCust = () => ['DEV','MASTER','MANAGER'].includes(role());
+function cBoxesHtml(base){ base=base||[]; const all=DATA.customers, nP=all.filter(custPerfect).length, fx=fixedBaySet(), on=k=>cState.bx.has(k)?'on':'';
+  const nm=k=>base.filter(c=>custMiss(c,k)).length, anyM=base.filter(c=>CMISS.some(([k])=>custMiss(c,k))).length, mOn=cState.miss.size>0, twOn=cState.tw1!==''||cState.tw2!=='';
+  return `<div class="cbox ${cState.bx.size||cState.miss.size?'':'on'}" data-cbx="all" role="button" tabindex="0" title="Every customer of the master file: click to clear the box filters"><div class="cbh">All Customers</div><b id="cAllN">${all.length.toLocaleString()}</b>
+     <div class="cbsub"><span class="cbs ${on('perfect')}" data-cbx="perfect" role="button" title="Customers with the whole profile filled (address, Eircode, location, fixed bay, time window, delivery days)">Perfect details <b>${nP.toLocaleString()}</b></span><span class="cbs ${on('missd')}" data-cbx="missd" role="button" title="Customers missing any of those details">Missing details <b>${(all.length-nP).toLocaleString()}</b></span></div></div>
+   <div class="cbox ${on('fixed')}" data-cbx="fixed" role="button" tabindex="0" title="Fixed bays per week (each bay × day of the Fixed routes file): click to list only the customers on a fixed-route bay"><div class="cbh">Bays</div><b id="cBayN">${fixedBayWeek()}</b><div class="muted small">fixed bays / week${fx.size?' · '+fx.size+' bays':''}</div></div>
+   <div class="cbox cbtw ${twOn?'on':''}" title="Customers that can receive during the whole window chosen"><div class="cbh">Time Window</div><div class="row" style="gap:4px;flex-wrap:nowrap"><select id="cTw1"></select><span class="muted small">to</span><select id="cTw2"></select></div></div>
+   <div class="cbox cbmiss ${mOn?'on':''}" data-cm="*" role="button" tabindex="0" title="Customers missing any detail: click to list them all, or pick the details below (several = missing any of them)"><div class="cbh"><b>Missing</b> <span class="muted" style="font-weight:400">${anyM.toLocaleString()}</span></div>
+     <div class="cbsub">${CMISS.map(([k,t])=>`<span class="cbs ${cState.miss.has(k)?'on':''}" data-cm="${k}" role="button">${t} <b>${nm(k).toLocaleString()}</b></span>`).join('')}</div></div>
+   ${canFindCust()?`<div class="cbox ${on('extra')}" data-cbx="extra" role="button" tabindex="0" title="Customers added from the planning (🔎 Find missing customers) that are not in the master file"><div class="cbh">Not in Master File</div><b id="cExtraN">${base.filter(c=>c.extra).length.toLocaleString()}</b><div class="muted small">added with 🔎 Find missing customers</div></div>`:''}`; }
+function renderCBoxes(base){ const el=$('cBoxes'); if(!el) return; const t1=$('cTw1')&&$('cTw1').innerHTML; el.innerHTML=cBoxesHtml(base);
+  if(t1){ $('cTw1').innerHTML=t1; $('cTw2').innerHTML=t1.replace('>from<','>to<'); } else cTwFill(); $('cTw1').value=cState.tw1; $('cTw2').value=cState.tw2; }
 /* v0.13.16: customers found in the planning and the Products reports that are not in the customer master file: the user picks which ones
    to keep; they are saved in the company file (extraCustomers: Ship To and name only) and the rest of the details are filled in by a user (✎ Edit). */
 function mergeExtraCust(){ ((typeof UCFG!=='undefined'&&UCFG&&UCFG.extraCust)||[]).forEach(x=>{ if(custMap[x.ship]) { if(!BASECUST[x.ship]) custMap[x.ship].extra=true; return; }
@@ -3627,7 +3673,7 @@ function missingCustomers(){ const m=new Map();
   Object.values((S.prod&&S.prod.meta)||{}).forEach(x=>{ const s=String(x.ship||'').trim(); if(s && !custMap[s] && !m.has(s)) m.set(s,{ship:s, name:x.name||'', from:'Products'}); });
   return [...m.values()].sort((a,b)=>a.name.localeCompare(b.name)); }
 function openFindCustomers(){
-  if(!guard('edit','add customers')) return; const l=missingCustomers();
+  if(!guard('edit','add customers')) return; if(!canFindCust()) return toast('Only Dev, Master and Manager users can find missing customers'); const l=missingCustomers();
   openModal(`<div class="mh"><h2>🔎 Missing customers</h2><div class="muted small">In the planning or Products reports loaded, not in the customer master file</div></div>
    <div class="mb">${l.length?`<div class="muted small" style="margin-bottom:6px">Tick the customers to add. Only the name and Ship To are saved (in the company file, for everybody); fill in the rest with ✎ Edit details. Filter <b>No customer details</b> lists them.</div>
     <label class="small"><input type="checkbox" id="fcAll" checked> All (${l.length})</label><div class="mlist" style="max-height:340px">${l.map((c,i)=>`<label class="fbrow"><input type="checkbox" data-fc="${i}" checked><span class="fn" title="${esc(c.name)}"><b>${esc(c.name||'—')}</b> <span class="muted">${esc(c.ship)}</span></span><span class="muted small">${esc(c.from)}</span></label>`).join('')}</div>`
@@ -3637,29 +3683,30 @@ function openFindCustomers(){
      if(!UCFG) return toast('The company file is not loaded'); const keep=UCFG.extraCust||[], at=new Date().toISOString();
      UCFG.extraCust=keep.filter(x=>!pick.some(p=>p.ship===x.ship)).concat(pick.map(p=>({ship:p.ship, name:p.name, at, by:FOLDER.user||''})));
      try{ await writeUsersFile(); }catch(e){ UCFG.extraCust=keep; return toast('Could not save the company file: '+(e&&e.message||e)); }
-     mergeExtraCust(); closeModal(); buildBaySel(); cState.flt.add('noDet'); $('cFlt').querySelectorAll('[data-cf]').forEach(b=>b.classList.toggle('on',cState.flt.has(b.dataset.cf))); renderCustomers(true); toast(`${pick.length} customer${pick.length>1?'s':''} added — fill in their details with ✎ Edit`); }});
+     mergeExtraCust(); closeModal(); buildBaySel(); cState.bx.clear(); cState.miss.clear(); cState.bx.add('extra'); renderCustomers(true); toast(`${pick.length} customer${pick.length>1?'s':''} added — fill in their details with ✎ Edit`); }});
   const all=$('fcAll'); if(all) all.onchange=()=>$('modal').querySelectorAll('[data-fc]').forEach(x=>x.checked=all.checked);
 }
 /* v0.13.16: Customers filters — No Eircode · No customer details (found in the reports, not in the master file) · No fixed routes (the bay is not a fixed-route bay)
    · Time window: the customer's receiving window must cover the whole window chosen · Bays (fixed routes): only the bays clicked */
 const fixedBaySet = () => new Set((S.fixed&&S.fixed.bays||[]).map(b=>bayBase(normBay(b.bay))));
-const custNoDet = c => !!c.extra || (!c.addr && !c.pc && c.lat==null);
 function twMin(t){ t=String(t).trim().toLowerCase().replace(/\s+/g,''); let m=t.match(/^(\d{1,2})(?:[:.h]?(\d{2}))?(am|pm)?$/); if(!m) return null; let h=+m[1], mi=m[2]?+m[2]:0; if(m[3]==='pm'&&h<12) h+=12; if(m[3]==='am'&&h===12) h=0; if(h>24||mi>59) return null; return h*60+mi; }
 // "08:00-12:00", "8am - 1pm", "0800-1200 / 14:00-16:00", "8-12" → [[480,720],…]
 function twRanges(tw){ const out=[]; String(tw||'').split(/[\/,;&]|\band\b/i).forEach(p=>{ const m=p.match(/(\d{1,2}(?:[:.h]?\d{2})?\s*(?:am|pm)?)\s*(?:-|–|to|till|until)\s*(\d{1,2}(?:[:.h]?\d{2})?\s*(?:am|pm)?)/i); if(!m) return; let a=twMin(m[1]), b=twMin(m[2]);
   if(a==null||b==null) return; if(/pm/i.test(m[2])&&!/am|pm/i.test(m[1])&&a<12*60&&a+12*60<b) a+=12*60; if(b<=a) b+=12*60; out.push([a,b]); }); return out; }
 const twCovers = (c,a,b) => twRanges(c.tw).some(([x,y])=>x<=a && y>=b);
-function custFiltered(){
-  const fxs=cState.flt.has('noFix')?fixedBaySet():null, a=cState.tw1!==''?+cState.tw1:null, b=cState.tw2!==''?+cState.tw2:null;
+// v0.13.18: base = the page filters (days, area, bays, time window, search); then the box filters (All Customers parts, Bays, Missing, Not in Master File)
+function custFiltered(boxes){
+  const a=cState.tw1!==''?+cState.tw1:null, b=cState.tw2!==''?+cState.tw2:null, fx=cState.bx.has('fixed')?fixedBaySet():null;
   return DATA.customers.filter(c=>{
-    if(cState.flt.has('noPc') && c.pc) return false;
-    if(cState.flt.has('noDet') && !custNoDet(c)) return false;
-    if(fxs && c.bay && fxs.has(bayBase(normBay(c.bay)))) return false;
-    if(cState.fx.size && !cState.fx.has(bayBase(normBay(c.bay||'')))) return false;
+    if(boxes!==false){
+      if(cState.bx.has('perfect') && !custPerfect(c)) return false;
+      if(cState.bx.has('missd') && custPerfect(c)) return false;
+      if(fx && !(c.bay && fx.has(bayBase(normBay(c.bay))))) return false;
+      if(cState.bx.has('extra') && !c.extra) return false;
+      if(cState.miss.size && ![...cState.miss].some(k=>custMiss(c,k))) return false; }
+    if(cState.fxHide.size && c.bay && cState.fxHide.has(bayBase(normBay(c.bay)))) return false;
     if((a!=null||b!=null) && !twCovers(c, a!=null?a:b, b!=null?b:a)) return false;
     if(cState.days.size && !c.days.some(d=>cState.days.has(d))) return false;
-    if(cState.bay && c.bay!==cState.bay) return false;
-    if(cState.noLoc && c.lat!=null) return false;
     if(cState.area==='donegal' && !isDonegal(c)) return false;
     if(cState.area==='dublin' && isDonegal(c)) return false;
     if(cState.q){ const h=(c.name+' '+c.id+' '+(c.pc||'')+' '+(c.addr||'')+' '+(c.bay||'')+' '+(c.tw||'')).toLowerCase(); if(!h.includes(cState.q)) return false; }
@@ -3679,7 +3726,7 @@ function custPopup(c){
 function renderCustomers(refit){
   if(!cInit) return;
   mergeExtraCust(); buildFxBays();
-  const list = custFiltered();
+  const list = custFiltered(); renderCBoxes(custFiltered(false));
   if(cLayer) cLayer.clearLayers(); cMarkers={};
   const pts=[]; let missing=0;
   list.forEach(c=>{
@@ -3687,21 +3734,21 @@ function renderCustomers(refit){
     if(NOMAP) return;
     const edited=!!S.cust[c.id];
     const m=L.circleMarker([c.lat,c.lng],{radius:edited?6:5,weight:edited?2:1,color:edited?'#111':'#fff',fillColor:colorOfBay(c.bay),fillOpacity:.9}).bindPopup(()=>custPopup(c));
-    m.addTo(cLayer); cMarkers[c.id]=m; pts.push([c.lat,c.lng]);
+    m.on('click',()=>{ CM_HIT=Date.now(); }); m.addTo(cLayer); cMarkers[c.id]=m; pts.push([c.lat,c.lng]);
   });
-  $('cK1').textContent=list.length.toLocaleString(); $('cK2').textContent=new Set(list.map(c=>c.bay)).size; $('cK3').textContent=missing;
+  $('cShown').innerHTML=`<b id="cK1">${list.length.toLocaleString()}</b> customer${list.length!==1?'s':''} shown · ${new Set(list.map(c=>c.bay)).size} bays${missing?` · ${missing} with no map location`:''}`;
   if(refit && pts.length && cMap) cMap.fitBounds(pts,{padding:[30,30],maxZoom:14});
   const shown=list.slice().sort((a,b)=>(a.lat==null)-(b.lat==null)||a.name.localeCompare(b.name)).slice(0,300);
-  $('cK3box').classList.toggle('on',cState.noLoc);
-  const nlNote = cState.noLoc ? `<div class="banner" style="margin:10px 16px"><b>Showing only customers with no map location (${list.length.toLocaleString()})</b>Click ✎ on a customer to add the latitude / longitude or place it on the map.<br><button class="btn sm" data-nl="clear">Show all customers</button></div>` : '';
+  const nlNote = (cState.miss.size===1 && cState.miss.has('loc')) ? `<div class="banner" style="margin:10px 16px"><b>Showing only customers with no map location (${list.length.toLocaleString()})</b>Click ✎ on a customer to add the latitude / longitude or place it on the map.<br><button class="btn sm" data-nl="clear">Show all customers</button></div>` : '';
   $('cList').innerHTML = nlNote + shown.map(c=>`<div class="crow" data-id="${esc(c.id)}"><span class="sw" style="background:${colorOfBay(c.bay)}"></span><div style="flex:1;min-width:0"><div class="t">${esc(c.name)}${c.lat==null?'<span class="flag nl">no location</span>':''}${S.cust[c.id]?(BASECUST[c.id]?'<span class="flag mv">edited</span>':'<span class="flag ad">new</span>'):''}</div><div class="s">${esc(c.id)} · ${esc(c.bay||'no bay')} · ${c.days.map(i=>DOW[i]).join(' ')||'no fixed day'}${c.tw?' · '+esc(c.tw):''}</div>${c.addr?`<div class="s">${esc(c.addr)}</div>`:''}</div><button class="btn sm" data-cact="edit" data-id="${esc(c.id)}" title="Edit customer details">✎</button></div>`).join('')
     + (list.length>300?`<div class="empty small">Showing 300 of ${list.length.toLocaleString()} — refine the search to see more.</div>`:'')
     + (!list.length?`<div class="empty">No customers match these filters.</div>`:'');
 }
 $('cList').addEventListener('click',e=>{
-  if(e.target.closest('[data-nl]')){ cState.noLoc=false; renderCustomers(true); return; }
+  if(e.target.closest('[data-nl]')){ cState.miss.clear(); renderCustomers(true); return; }
   if(e.target.closest('[data-cact]')) return;
   const r=e.target.closest('.crow'); if(!r) return; const m=cMarkers[r.dataset.id];
+  if(can('edit') && custMap[r.dataset.id]){ if(m) cMap.setView(m.getLatLng(),15); return openCustEdit(r.dataset.id); }   /* v0.13.18: a click on a customer opens the Edit balloon */
   if(m){ cMap.setView(m.getLatLng(),15); m.openPopup(); }
   else if(custMap[r.dataset.id] && custMap[r.dataset.id].lat==null) openCustEdit(r.dataset.id);
 });
@@ -3770,6 +3817,7 @@ function renderPlan(){
   const din=all.filter(d=>d.deferredIn), dinU=din.flatMap(d=>d.uids);
   $('pK4').textContent = dayMap[P.day] ? all.flatMap(d=>d.uids).filter(isEmo).length : '–';
   $('pK5').textContent = dayMap[P.day] ? dinU.length : '–';
+  $('pK6').textContent = dayMap[P.day] ? Object.values(ORD).filter(o=>o.day0===P.day && !o.added && curOf(o.uid).day!==P.day).length : '–';   /* v0.13.18: Deferrals · out (count only) */
   $('pK5s').innerHTML = dayMap[P.day] ? `<b>${view.routes.filter(r=>!r.deferred&&r.drops.some(d=>d.deferredIn)).length}</b> routes · <b>${din.length}</b> drops · <b>${kg(din.reduce((s,d)=>s+d.kg,0))}</b> kg · <b>${dinU.filter(isEmo).length}</b> EMO` : '';
   $('pKemo').classList.toggle('on2',P.flt==='emo'); $('pKdin').classList.toggle('on2',P.flt==='din');
 }
@@ -3919,10 +3967,12 @@ function renderRoutes(){
   const nDrops=shownRoutes.reduce((s,r)=>s+(routeMatch(r,q)?r.drops.length:r.drops.filter(d=>dropMatch(d,q)).length),0);
   const other={};
   Object.values(ORD).forEach(o=>{ if(!ordMatch(o,q)) return; const c=curOf(o.uid); if(c.day===P.day) return; (other[c.day]=other[c.day]||new Set()).add(o.s); });
+  const pinN=nDrops?0:pinMatches(q).length;
   const otherKeys=Object.keys(other).sort((a,b)=>(dateOfKey(b)||'').localeCompare(dateOfKey(a)||''));
   const links=otherKeys.slice(0,8).map(k=> dayMap[k] ? `<button class="btn sm" data-goday="${esc(k)}">${esc(dayMap[k].label)} (${other[k].size})</button>` : `<span class="muted">${esc(dayLabel(k))} (${other[k].size})</span>`).join(' ');
   $('pSearchN').innerHTML = `<div class="small" style="margin-top:6px">${nRoutes?`<b>${nRoutes}</b> route${nRoutes>1?'s':''} match (bay, load, driver, helper or truck) · `:''}${nDrops?`<b>${nDrops}</b> matching drop${nDrops>1?'s':''} on this day${nDrops===1?' · press Enter to show it on the map':' · press Enter to zoom to them'}`:'<b>No match on this day.</b>'}</div>`
-    + (otherKeys.length?`<div class="small muted" style="margin-top:6px;display:flex;flex-wrap:wrap;gap:4px;align-items:center">Also on: ${links}${otherKeys.length>8?' …':''}</div>`:'');
+    + (otherKeys.length?`<div class="small muted" style="margin-top:6px;display:flex;flex-wrap:wrap;gap:4px;align-items:center">Also on: ${links}${otherKeys.length>8?' …':''}</div>`:'')
+    + (!nDrops && pinN?`<div class="small" style="margin-top:6px;display:flex;flex-wrap:wrap;gap:6px;align-items:center"><button class="btn sm" id="pinShowBtn" data-pinshow="1" title="Show ${pinN===1?'this customer':'these customers'} on the map without adding ${pinN===1?'it':'them'} to the plan">📍 Show customer${pinN>1?'s':''}</button><span class="muted">${pinN} customer${pinN!==1?'s':''} of the master file match${pinN===1?'es':''}</span></div>`:'');
   if(!nDrops && !nRoutes && !otherKeys.length) $('pRoutes').innerHTML='<div class="empty">Nothing matches “'+esc(q)+'” on any loaded day.</div>';
 }
 $('pSearch').addEventListener('input',e=>{ P.q=e.target.value.trim().toLowerCase(); renderRoutes(); renderPlanMap(); });
@@ -3933,7 +3983,9 @@ $('pSearch').addEventListener('keydown',e=>{
   if(keys.length===1) locate(keys[0]); else if(keys.length && pMap) pMap.fitBounds(L.latLngBounds(keys.map(k=>pMarkers[k].getLatLng())),{padding:[60,60],maxZoom:14});
   else if(!keys.length) toast('No match with a map location on this day');
 });
-$('pSearchN').addEventListener('click',e=>{ const b=e.target.closest('[data-goday]'); if(!b) return; const q=P.q; selectDay(b.dataset.goday); P.q=q; renderRoutes(); renderPlanMap(); const keys=Object.keys(pMarkers); if(keys.length===1) locate(keys[0]); });
+$('pSearchN').addEventListener('click',e=>{ if(e.target.closest('[data-pinshow]')) return pinShow(); const b=e.target.closest('[data-goday]'); if(!b) return; const q=P.q;
+  { const d=keyDate(b.dataset.goday); if(d && !(d>=DS.top && d<addDays(DS.top,14))) DS.top=dsFitTop(d); }   /* v0.13.18: the day box moves to show the day picked */
+  selectDay(b.dataset.goday); P.q=q; renderRoutes(); renderPlanMap(); const keys=Object.keys(pMarkers); if(keys.length===1) locate(keys[0]); });
 $('pRoutes').addEventListener('click',e=>{
   { const mb=e.target.closest('[data-mergebays]'); if(mb){ e.stopPropagation(); openMergeBays(mb.dataset.mergebays.split('|')); return; } }
   { const mn=e.target.closest('[data-mergeno]'); if(mn){ e.stopPropagation(); if(!guard('edit','dismiss suggestions')) return; (S.mergeNo=S.mergeNo||{})[mn.dataset.mergeno]=FOLDER.user||1; save(); renderRoutes(); toast('Merge suggestion dismissed — it is not shown again for these bays'); return; } }
@@ -4005,26 +4057,25 @@ function renderPlanMap(){
 let uMarkers={}, pSvg=null;
 /* v0.13.16: 📍 Show customer — a customer shown on the planning map without adding it to the plan (nothing in the plan changes, nothing is saved):
    a bigger circle when it is not on the day's planning, so the bays delivering close by can be seen. Each has a ✕; cleared when the day changes or by ✕ clear filters. */
-function pinDraw(){ const el=$('pPins'); if(!P.pins) P.pins=new Set(); const ids=[...P.pins].filter(id=>custMap[id]);
-  if(el){ el.hidden=!ids.length; el.innerHTML=ids.map(id=>{ const c=custMap[id]; return `<span class="chip on" data-pinz="${esc(id)}" title="Show ${esc(c.name)} on the map">📍 ${esc(c.name)} <span class="muted">${esc(id)}</span><button type="button" class="sclr" data-pinx="${esc(id)}" title="Take it off the map" aria-label="Remove">✕</button></span>`; }).join(''); }
+function pinDraw(){ const el=$('pPins'), bx=$('pPinsBox'); if(!P.pins) P.pins=new Set(); const ids=[...P.pins].filter(id=>custMap[id]);
+  if(bx){ bx.hidden=!ids.length; $('pPinsN').textContent=ids.length; }   /* v0.13.18: under the day box, closed by default */
+  if(el){ el.innerHTML=ids.map(id=>{ const c=custMap[id]; return `<span class="chip on" data-pinz="${esc(id)}" title="Show ${esc(c.name)} on the map">📍 ${esc(c.name)} <span class="muted">${esc(id)}</span><button type="button" class="sclr" data-pinx="${esc(id)}" title="Take it off the map" aria-label="Remove">✕</button></span>`; }).join(''); }
   if(!pMap) return; const onDay=new Set(view.routes.flatMap(r=>r.drops.map(d=>String(d.ship))));
   ids.forEach(id=>{ const c=custMap[id]; if(c.lat==null) return; const on=onDay.has(String(id));
     L.circleMarker([c.lat,c.lng],{renderer:pSvg, radius:on?11:14, weight:3, color:'#111', dashArray:on?null:'4 3', fillColor:colorOfBay(c.bay||''), fillOpacity:on?0.15:0.75})
       .bindTooltip(`📍 ${esc(c.name)} · ${esc(id)} · ${on?'on this day\'s planning':'not on this day\'s planning'}${c.bay?' · master bay '+esc(c.bay):''}`).bindPopup(()=>custPopup(c)).addTo(pLayer); }); }
 function pinZoom(id){ const c=custMap[id]; if(!c) return; if(c.lat==null) return toast(`${c.name} has no map location`); if(pMap) pMap.setView([c.lat,c.lng],Math.max(pMap.getZoom(),12)); }
-function openPinCustomer(){
-  openModal(`<div class="mh"><h2>📍 Show a customer on the map</h2><div class="muted small">Nothing is added to the plan: only shown, to see the bays delivering close by</div></div>
-   <div class="mb"><input type="search" id="pinQ" list="pinList" placeholder="Customer name or Ship To…" autocomplete="off"><datalist id="pinList">${DATA.customers.slice(0,6000).map(c=>`<option value="${esc(c.id)}">${esc(c.name)}</option>`).join('')}</datalist><div id="pinErr"></div></div>
-   <div class="mf"><button class="btn" data-act="close">Close</button><button class="btn pri" data-act="ok">Show on the map</button></div>`,
-   {onAct:a=>{ if(a!=='ok') return; const q=String($('pinQ').value||'').trim(), ql=q.toLowerCase(); if(!q) return;
-     const c=custMap[q] || DATA.customers.find(x=>x.name.toLowerCase()===ql) || (()=>{ const l=DATA.customers.filter(x=>x.name.toLowerCase().includes(ql)||String(x.id).includes(q)); return l.length===1?l[0]:null; })();
-     if(!c){ $('pinErr').innerHTML=`<div class="note warn" style="margin-top:8px">No single customer matches “${esc(q)}”: pick one from the list.</div>`; return; }
-     if(!P.pins) P.pins=new Set(); P.pins.add(String(c.id)); closeModal(); renderPlanMap(); pinZoom(String(c.id)); if(c.lat==null) toast(`${c.name} has no map location: add it in Customers`); }});
-  setTimeout(()=>$('pinQ')&&$('pinQ').focus(),30); const qi=$('pinQ'); if(qi) qi.addEventListener('keydown',e=>{ if(e.key==='Enter'){ e.preventDefault(); $('modal').querySelector('[data-act=ok]').click(); } });
-}
-document.addEventListener('click',e=>{ const x=e.target.closest&&e.target.closest('[data-pinx]'); if(x){ e.stopPropagation(); P.pins&&P.pins.delete(x.dataset.pinx); renderPlanMap(); return; }
-  const z=e.target.closest&&e.target.closest('[data-pinz]'); if(z) return pinZoom(z.dataset.pinz);
-  if(e.target.closest&&e.target.closest('#pinBtn')) openPinCustomer(); });
+document.addEventListener('click',e=>{ const x=e.target.closest&&e.target.closest('[data-pinx]'); if(x){ e.preventDefault(); e.stopPropagation(); if(P.pins){ if(x.dataset.pinx==='*') P.pins.clear(); else P.pins.delete(x.dataset.pinx); } renderPlanMap(); return; }
+  const z=e.target.closest&&e.target.closest('[data-pinz]'); if(z) return pinZoom(z.dataset.pinz); });
+/* v0.13.18: Show customer works from the Planning search box: the customers of the master file matching the search (name or Ship To) */
+const pinMatches = q => { const ql=String(q||'').trim().toLowerCase(); if(ql.length<2) return []; return DATA.customers.filter(c=>String(c.id).toLowerCase()===ql || String(c.id).toLowerCase().includes(ql) || String(c.name||'').toLowerCase().includes(ql)); };
+function pinShow(){ const l=pinMatches(P.q), MAX=30; if(!l.length) return toast('No customer of the master file matches the search');
+  if(!P.pins) P.pins=new Set(); l.slice(0,MAX).forEach(c=>P.pins.add(String(c.id)));
+  const pts=l.slice(0,MAX).filter(c=>c.lat!=null).map(c=>[c.lat,c.lng]);
+  P.q=''; $('pSearch').value=''; renderRoutes(); renderPlanMap();   /* back to the filters chosen before the search (bays, EMO / deferred in stay) */
+  if(pMap && pts.length===1) pMap.setView(pts[0],Math.max(pMap.getZoom(),12)); else if(pMap && pts.length>1) pMap.fitBounds(L.latLngBounds(pts),{padding:[60,60],maxZoom:14});
+  const noLoc=l.slice(0,MAX).length-pts.length;
+  toast((l.length===1?`${l[0].name} shown on the map`:`${Math.min(l.length,MAX)} customers shown on the map`)+(l.length>MAX?` (the first ${MAX} of ${l.length})`:'')+(noLoc?` · ${noLoc} with no map location: add it in Customers`:'')); }
 const uplIcon=(col,none)=>L.divIcon({className:'upl-ic', html:`<svg width="13" height="12" viewBox="0 0 13 12" aria-label="Uplift"><polygon points="6.5,1.2 12.2,11 0.8,11" fill="${col}" stroke="${none?'#374151':'#111'}" stroke-width="1.3"${none?' stroke-dasharray="2.5 1.5"':''}/></svg>`, iconSize:[13,12], iconAnchor:[-2,12], popupAnchor:[4,-10]});
 function uplPopup(u,x,p){ const c=custMap[u.ship];
   return `<div class="pop"><h4>▲ Uplift <span class="upl-no" style="font-size:13px">${esc(u.no)}</span></h4><div class="muted">${esc(u.name)} · Ship To ${esc(u.ship)}${c&&c.addr?' · '+esc(c.addr):''}</div>
@@ -4113,7 +4164,7 @@ $('selDefer').onclick=()=>openDefer([...P.sel]);
 
 // ---------- modals ----------
 let modalOpts=null;
-function openModal(html,opts){ $('modal').classList.remove('wide','xwide'); $('modal').innerHTML=html; modalOpts=opts||{}; $('scrim').classList.add('on'); }
+function openModal(html,opts){ $('modal').classList.remove('wide','xwide'); $('scrim').classList.remove('balloon'); $('modal').innerHTML=html; modalOpts=opts||{}; $('scrim').classList.add('on'); }
 function closeModal(force){ if(!force && modalOpts && modalOpts.lock) return; if(modalOpts&&modalOpts.onClose) modalOpts.onClose(); $('scrim').classList.remove('on'); $('modal').classList.remove('wide','xwide'); modalOpts=null;
   if(typeof GATE!=='undefined' && GATE && !EMB) setTimeout(()=>{ if(GATE && !$('scrim').classList.contains('on')) gateHome(); },50); }
 // v0.13.10: a window closes only on a full click outside it (pressed AND released on the backdrop): selecting text inside and releasing outside keeps it open
@@ -4457,14 +4508,19 @@ function applyNewRoute(){
 // ---------- edit customer ----------
 let eMap=null;
 const fmtLoc = (lat,lng) => lat==null ? '—' : `${(+lat).toFixed(5)}, ${(+lng).toFixed(5)}`;
+let CM_HIT=0;   /* v0.13.18: time of the last click on a customer dot (the Edit balloon does not move its pin there) */
 function openCustEdit(id){
   if(!guard('edit','edit customers')) return;
+  if(modalOpts && $('scrim').classList.contains('balloon')) closeModal();   /* v0.13.18: another customer clicked while the balloon is open: close it first (its pin and map click go) */
   const isNew = id==null; if(isNew) id='';
   const exists=!!custMap[id];
   const anyOrd=Object.values(ORD).find(o=>o.s===id);
   const c=exists ? custMap[id] : Object.assign(clone(CUST_DEFAULT),{id, name:anyOrd?anyOrd.n:'', addr:anyOrd?anyOrd.a:''});
   const bays=[...new Set(DATA.customers.map(x=>x.bay).filter(Boolean))].sort();
   const st={lat:c.lat, lng:c.lng, days:new Set(c.days||[])};
+  /* v0.13.18: on the Customers screen the window is a balloon on the left: the Customers map on the right stays usable and holds the pin */
+  const bal = curTab==='customers' && !!cMap && !NOMAP;
+  let lm=null, pin=null; const mClick=e=>setTimeout(()=>{ if(bal && Date.now()-CM_HIT<400) return; setLoc(+e.latlng.lat.toFixed(6),+e.latlng.lng.toFixed(6),false); },0);
   openModal(`<div class="mh"><h2>${isNew?'New customer':(exists?'Edit customer':'Add customer')+' · '+esc(id)}</h2><div class="muted small">${isNew?'Adds the customer to the master data used by the planner and lists it in the change report':exists?(BASECUST[id]?'Changes are kept in the planner and listed in the change report':'Customer added by the planner'):'Not in the customer master — this adds it for planning and lists it in the report'}</div></div>
    <div class="mb">
     ${isNew?'<div><label>Ship To / Address Number *</label><input type="text" id="eId" autocomplete="off"><div id="eIdErr" style="margin-top:6px"></div></div>':''}
@@ -4476,20 +4532,19 @@ function openCustEdit(id){
     <div><div class="row" style="justify-content:space-between;margin-bottom:4px"><label style="margin:0">Location <span class="muted" id="eLoc" style="font-weight:400">${fmtLoc(st.lat,st.lng)}</span></label>
       <div class="row" style="gap:4px"><button type="button" class="btn sm" id="eFind" title="Search the address / Eircode on the map">Find address</button><button type="button" class="btn sm" id="eClr">Clear</button></div></div>
       <div class="grid2" style="margin-bottom:8px"><div><label>Latitude</label><input type="text" id="eLat" inputmode="decimal" placeholder="e.g. 53.34981"></div><div><label>Longitude</label><input type="text" id="eLng" inputmode="decimal" placeholder="e.g. -6.26031"></div></div>
-      ${NOMAP?'':'<div id="eMap"></div><div class="muted small" style="margin-top:4px">Type the coordinates, click the map or drag the pin. Location is optional.</div>'}</div>
+      ${NOMAP?'':bal?'<div class="muted small" style="margin-top:4px">Type the coordinates, click the map on the right or drag the pin. Location is optional.</div>':'<div id="eMap"></div><div class="muted small" style="margin-top:4px">Type the coordinates, click the map or drag the pin. Location is optional.</div>'}</div>
     <div><label>Note (optional)</label><input type="text" id="eNote" placeholder="e.g. new entrance on side street"></div>
    </div>
    <div class="mf"><button class="btn" data-act="close">Cancel</button><button class="btn pri" data-act="ok">${exists?'Save changes':'Add customer'}</button></div>`,
-   {onAct:a=>{ if(a==='ok') saveCustEdit(isNew?null:id,st); }, onClose:()=>{ if(eMap){ eMap.remove(); eMap=null; } }});
-  $('modal').classList.add('wide');
+   {onAct:a=>{ if(a==='ok') saveCustEdit(isNew?null:id,st); }, onClose:()=>{ if(eMap){ eMap.remove(); eMap=null; } if(bal&&cMap){ cMap.off('click',mClick); if(pin) cMap.removeLayer(pin); } $('scrim').classList.remove('balloon'); }});
+  $('modal').classList.add('wide'); if(bal) $('scrim').classList.add('balloon');
   $('eDays').addEventListener('click',e=>{ const b=e.target.closest('.chip'); if(!b) return; const i=+b.dataset.i; st.days.has(i)?st.days.delete(i):st.days.add(i); b.classList.toggle('on'); });
-  let pin=null;
   const setLoc=(lat,lng,pan,fromInput)=>{ st.lat=lat; st.lng=lng; st.bad=false; $('eLoc').textContent=fmtLoc(lat,lng);
     if(!fromInput){ $('eLat').value=lat??''; $('eLng').value=lng??''; }
-    if(NOMAP) return;
-    if(lat==null){ if(pin){ eMap.removeLayer(pin); pin=null; } return; }
-    if(!pin){ pin=L.marker([lat,lng],{draggable:true}).addTo(eMap); pin.on('dragend',()=>{ const p=pin.getLatLng(); setLoc(+p.lat.toFixed(6),+p.lng.toFixed(6),false); }); } else pin.setLatLng([lat,lng]);
-    if(pan) eMap.setView([lat,lng],Math.max(eMap.getZoom(),15)); };
+    if(NOMAP||!lm) return;
+    if(lat==null){ if(pin){ lm.removeLayer(pin); pin=null; } return; }
+    if(!pin){ pin=L.marker([lat,lng],{draggable:true,zIndexOffset:1000}).addTo(lm); pin.on('dragend',()=>{ const p=pin.getLatLng(); setLoc(+p.lat.toFixed(6),+p.lng.toFixed(6),false); }); } else pin.setLatLng([lat,lng]);
+    if(pan) lm.setView([lat,lng],Math.max(lm.getZoom(),15)); };
   $('eLat').value=st.lat??''; $('eLng').value=st.lng??'';
   ['eLat','eLng'].forEach(x=>$(x).addEventListener('input',()=>{
     const a=$('eLat').value.trim().replace(',','.'), b=$('eLng').value.trim().replace(',','.');
@@ -4499,11 +4554,12 @@ function openCustEdit(id){
     else { st.bad=true; $('eLoc').textContent='incomplete / invalid'; }
   }));
   if(isNew){ $('eId').addEventListener('input',()=>{ const v=toId($('eId').value); $('eIdErr').innerHTML = v&&custMap[v] ? `<div class="note warn">Ship To ${esc(v)} already exists (${esc(custMap[v].name)}). Use ✎ Edit on that customer instead.</div>` : ''; }); setTimeout(()=>$('eId').focus(),30); }
-  if(!NOMAP){
-    eMap=L.map('eMap').setView(st.lat!=null?[st.lat,st.lng]:[53.35,-6.3], st.lat!=null?16:9);
+  if(bal){ lm=cMap; cMap.closePopup(); if(st.lat!=null){ setLoc(st.lat,st.lng,false); cMap.setView([st.lat,st.lng],Math.max(cMap.getZoom(),15)); } cMap.on('click',mClick); }
+  else if(!NOMAP){
+    eMap=L.map('eMap').setView(st.lat!=null?[st.lat,st.lng]:[53.35,-6.3], st.lat!=null?16:9); lm=eMap;
     L.tileLayer(ESRI+'World_Street_Map/MapServer/tile/{z}/{y}/{x}',{maxZoom:19,attribution:esriAttr}).addTo(eMap);
     if(st.lat!=null) setLoc(st.lat,st.lng,false);
-    eMap.on('click',e=>setLoc(+e.latlng.lat.toFixed(6),+e.latlng.lng.toFixed(6),false));
+    eMap.on('click',mClick);
     setTimeout(()=>eMap&&eMap.invalidateSize(),50);
   }
   $('eClr').onclick=()=>setLoc(null,null,false);
@@ -5450,7 +5506,7 @@ function manifestXlsx(m){
   const wb=XLSX.utils.book_new(); XLSX.utils.book_append_sheet(wb,XLSX.utils.aoa_to_sheet(front),'Front Page'); XLSX.utils.book_append_sheet(wb,XLSX.utils.aoa_to_sheet(prod),'Products');
   const fn='Manifest_'+m.date+'.xlsx'; XLSX.writeFile(wb,fn); toast('Exported '+fn);
 }
-$('manifestBtn').onclick=openManifest;
+$('manifestBtn').onclick=openManifest; $('manifestBtn').addEventListener('keydown',e=>{ if(e.key==='Enter'||e.key===' '){ e.preventDefault(); openManifest(); } });
 function writeXlsx(rows, fname, cols){
   if(!rows.length) return toast('Nothing to export');
   if(typeof XLSX==='undefined'){ toast('Excel export needs an internet connection'); return; }
@@ -5493,9 +5549,11 @@ function renderReport(){
     return `<table data-tbl="${id}" data-xid="${xid}"><thead><tr>${xfHead(xid,cols)}</tr></thead><tbody>${out.length?out.map(x=>x.html).join(''):`<tr><td colspan="${cols.length}" class="muted">No change matches the filters of the headings.</td></tr>`}</tbody></table>`; };
   const tbl=(id,head,rows,rowFn)=>xtbl(id,head,rows,rowFn,TBLPT);
   let TBLPT='saved';
+  if(!R.subShut) R.subShut=new Set();
+  const subGrp=(pt,id,title,n,body)=>`<div class="rsubg ${R.subShut.has(pt+':'+id)?'shut':''}" data-rsubg="${id}"><div class="rsub rsubtog" data-rsub="${id}" role="button" tabindex="0"><span class="chev2">▾</span> ${title} <span class="muted" style="font-weight:400">(${n})</span></div><div class="rsubbody">${body}</div></div>`;
   const sub=(title,n,extra)=>`<div class="rsub">${title} <span class="muted" style="font-weight:400">(${n})</span><span class="spacer"></span>${extra||''}</div>`;
   const card=(sec,pt,n,body,extra)=>`<div class="card rsec ${R.open.has(pt+':'+sec.id)?'':'collapsed'}" data-sec="${sec.id}" data-part="${pt}"><h2 data-tog="${sec.id}"><span class="chev2">▾</span>${sec.icon} ${esc(sec.title)} <span class="muted" style="font-weight:400">(${n}${R.f[sec.id]?' · filtered':''})</span><span class="spacer"></span>
-      ${sec.id==='upl'?'':`<input type="search" class="secf no-print" data-secf="${sec.id}" data-part="${pt}" placeholder="Filter this section…" value="${esc(R.f[sec.id]||'')}"><button type="button" class="sclr no-print" data-secclr="${sec.id}" title="Clear this section's filter" aria-label="Clear filter">✕</button>`}${extra||''}<button class="btn sm no-print" ${sec.id==='upl'?'data-uplx="1"':`data-secx="${sec.id}"`} title="Export this section to Excel">⤓ Export</button></h2><div class="secbody">${body}</div></div>`;
+      ${sec.id==='upl'?'':`<span class="sbox sbox-in no-print"><input type="search" class="secf no-print" data-secf="${sec.id}" data-part="${pt}" placeholder="Filter this section…" value="${esc(R.f[sec.id]||'')}"><button type="button" class="sclr no-print" data-secclr="${sec.id}" title="Clear this section's filter" aria-label="Clear filter">✕</button></span>`}${extra||''}<button class="btn sm no-print" ${sec.id==='upl'?'data-uplx="1"':`data-secx="${sec.id}"`} title="Export this section to Excel">⤓ Export</button></h2><div class="secbody">${body}</div></div>`;
   const DEFH=['Day','Customer','Orders','Details','Removed from','Rescheduled to','Reason','Logged',''];
   const DEFH_IN=['Day','Customer','Orders','Details','Removed from','Rescheduled to','Reason','Microlise','Logged',''];   /* v0.13.16 */
   const fromTd=(e,p)=>e?`<td><b>${esc(dayLabel(e.day))}</b><div>${esc(e.from.bay)}</div>${e.from.load?`<div class="muted">${esc(loadTxt(e.from.load))}</div>`:''}</td>`:`<td><b>${esc(p.from)}</b></td>`;
@@ -5533,11 +5591,14 @@ function renderReport(){
         h+=card(sec,pt,D.upl.rows.length, D.upl.rows.length?tbl('uplr',['Day','Uplift','Customer','Route','Crew','Planned','Attempt','Products'],D.upl.rows,uplRow):`<div class="empty small">${R.flt.has('pw')?'Uplifts are not shown with the P&amp;W filter.':'No uplifts planned '+(!rAll()?'for '+esc(rDaysTxt()):'on the loaded days')+'.'}</div>`); return; }
       if(id==='defer'){ const sp={inb:D.defer.inb.filter(inPt), inp:D.defer.inp.filter(inPt), out:D.defer.out.filter(inPt)}; let b='', k=0;
         R.pendKeys[pt]=sp.inp.map(r=>r.p.key);
-        if(defPartOn('inb')&&sp.inb.length){ k+=sp.inb.length; b+=sub('Deferred In · on a bay',sp.inb.length)+tbl('defin',DEFH_IN,sp.inb,defRow); }
+        /* v0.13.18: Deferred In and Deferred Out are sub-sections that open and close on their own (R.subShut, not saved) */
+        let bi='';
+        if(defPartOn('inb')&&sp.inb.length){ k+=sp.inb.length; bi+=sub('Deferred In · on a bay',sp.inb.length)+tbl('defin',DEFH_IN,sp.inb,defRow); }
         if(defPartOn('inp')&&sp.inp.length){ k+=sp.inp.length; const selN=sp.inp.filter(r=>R.sel.has(r.p.key)).length;
-          b+=sub('Deferred In · not allocated (awaiting a bay)',sp.inp.length,`<button class="btn sm no-print" data-pa="bulk" ${R.sel.size?'':'disabled'}>Allocate selected${R.sel.size?' ('+R.sel.size+')':''}</button>`)
+          bi+=sub('Deferred In · not allocated (awaiting a bay)',sp.inp.length,`<button class="btn sm no-print" data-pa="bulk" ${R.sel.size?'':'disabled'}>Allocate selected${R.sel.size?' ('+R.sel.size+')':''}</button>`)
            +xtbl('pend',DEFH.slice(0,-1).concat(['']),sp.inp,pendRow,pt,{t:`<input type="checkbox" data-pa="all" data-part="${pt}" ${selN&&selN===sp.inp.length?'checked':''}>`,cls:'no-print'}); }
-        if(defPartOn('out')&&sp.out.length){ k+=sp.out.length; b+=sub('Deferred Out',sp.out.length)+tbl('defout',DEFH,sp.out,defRow); }
+        if(bi) b+=subGrp(pt,'din','Deferred In',(defPartOn('inb')?sp.inb.length:0)+(defPartOn('inp')?sp.inp.length:0),bi);
+        if(defPartOn('out')&&sp.out.length){ k+=sp.out.length; b+=subGrp(pt,'dout','Deferred Out',sp.out.length,tbl('defout',DEFH,sp.out,defRow)); }
         if(!k) return; k=defUniq([].concat(defPartOn('inb')?sp.inb:[],defPartOn('inp')?sp.inp:[],defPartOn('out')?sp.out:[])); n++; nr+=k; h+=card(sec,pt,k,b); return; }
       const rows=D[id].rows.filter(inPt); nr+=rows.length;
       if(id==='dock' && pt==='saved'){ n++; h+=card(sec,pt,rows.length, dkTool()+(rows.length?tbl('dock',ROW.dock.head,rows,ROW.dock.row):'')); return; }
@@ -5596,6 +5657,8 @@ $('rBody').addEventListener('click',e=>{
   if(e.target.closest('.secf') || e.target.closest('#dkTool')) return;
   const so=e.target.closest('[data-sort]');
   if(so){ const [id,i]=so.dataset.sort.split(':'); const col=+i; const o=R.sort[id]; R.sort[id] = o&&o.col===col ? {col, dir:-o.dir} : {col, dir:1}; renderReport(); return; }
+  const sg=e.target.closest('[data-rsub]'); if(sg){ const g=sg.closest('.rsubg'), cd=sg.closest('[data-part]'), k=(cd?cd.dataset.part:'saved')+':'+sg.dataset.rsub;
+    R.subShut.has(k)?R.subShut.delete(k):R.subShut.add(k); if(g) g.classList.toggle('shut',R.subShut.has(k)); return; }
   const tg=e.target.closest('[data-tog]');
   if(tg && !e.target.closest('button') && !e.target.closest('input')){ const id=tg.dataset.tog, cd=tg.closest('[data-part]'), pt=cd?cd.dataset.part:'saved', k=pt+':'+id; R.open.has(k)?R.open.delete(k):R.open.add(k);
     if(k==='saved:dock') renderReport(); else if(cd) cd.classList.toggle('collapsed',!R.open.has(k)); return; }
@@ -7541,12 +7604,13 @@ function jpReview(){
     const sel=jh('select',{'aria-label':'Action for page '+(pg.pageIndex+1),onchange:ev=>jpOverride(pg,ev.target.value,it.defaultKind)});
     sel.appendChild(jh('option',{value:'review',text:'Print in the Review section'})); sel.appendChild(jh('option',{value:'discard',text:'Discard page'}));
     const sug=[[prevO,'before'],[nextO,'after']].filter(x=>x[0]).filter((x,i,a)=>a.findIndex(y=>y[0]===x[0])===i);
-    // the order before: the page is printed at the end of its pages; the order after: at the start of its pages
-    if(sug.length){ const g1=jh('optgroup',{label:'Print with the order before / after'}); sug.forEach(([o,w])=>g1.appendChild(jh('option',{value:(w==='before'?'end:':'start:')+o.key,text:(w==='before'?'At the end of order ':'At the start of order ')+o.order+(o.customer?' · '+o.customer:'')+' ('+(w==='before'?'the order before':'the order after')+')'}))); sel.appendChild(g1); }
+    /* v0.13.18: "after order A" or "after order B" (the order before / after the page): the page is printed at the end of that order's pages.
+       (v0.13.16 offered "end of A" and "start of B", which print in the same place when B follows A.) */
+    if(sug.length){ const g1=jh('optgroup',{label:'Place the page after an order'}); sug.forEach(([o,w])=>g1.appendChild(jh('option',{value:'end:'+o.key,text:'Place after order '+o.order+(o.customer?' · '+o.customer:'')+' ('+(w==='before'?'the order before':'the order after')+')'}))); sel.appendChild(g1); }
     /* v0.13.16: no "Join another order" group: a page goes with the order before or after it only (a choice kept from an older plan still shows) */
-    if(ov&&ov.action==='attach' && ![...sel.options].some(x=>x.value===current)){ sel.appendChild(jh('option',{value:current,text:(pos==='end'?'At the end of order ':pos==='start'?'At the start of order ':'Joined to order ')+ov.orderKey.split('|')[1]})); }
+    if(ov&&ov.action==='attach' && ![...sel.options].some(x=>x.value===current)){ sel.appendChild(jh('option',{value:current,text:(pos==='end'?'Place after order ':pos==='start'?'At the start of order ':'Joined to order ')+ov.orderKey.split('|')[1]})); }
     sel.value=current;
-    const reason=it.kind==='discard'?it.reason:it.kind==='attached'?(pos==='end'?'Printed at the end of':pos==='start'?'Printed at the start of':'Joined to')+' order '+ov.orderKey.split('|')[1]+' by you. Original: '+(pg.parsed.reasons[0]||'not identified'):(pg.parsed.reasons.join('; ')||'Kept for review by you');
+    const reason=it.kind==='discard'?it.reason:it.kind==='attached'?(pos==='end'?'Placed after':pos==='start'?'Printed at the start of':'Joined to')+' order '+ov.orderKey.split('|')[1]+' by you. Original: '+(pg.parsed.reasons[0]||'not identified'):(pg.parsed.reasons.join('; ')||'Kept for review by you');
     const title=jh('div',{class:'title'}, jh('span',{class:'jp-tag '+it.kind,text:{review:'Check',discard:'Discarded',attached:'Joined'}[it.kind]}),'Source '+JP.planner.pageLabel(pg));
     if(it.kind==='discard'){ const img=jh('img',{class:'thumb',alt:'Page '+(pg.pageIndex+1),onclick:()=>jpViewer('Source '+JP.planner.pageLabel(pg),[pg])});
       JS.discardThumbs.push(()=>{ if(!img.src) jpThumb(img,pg,230); }); dgrid.appendChild(jh('div',{class:'jp-ritem discarded'}, img, title, jh('div',{class:'reason',text:reason}), sel)); return; }
@@ -8154,7 +8218,7 @@ if(!MASTER){ const n=document.createElement('div'); n.className='note warn'; n.i
 // v0.12.81: every search box has a small ✕ beside it that clears the search AND every filter of its page
 function addSearchClear(id, fn){ const inp=$(id); if(!inp||inp.parentNode.classList.contains('sbox')) return; const w=document.createElement('span'); w.className='sbox'; inp.parentNode.insertBefore(w,inp); w.appendChild(inp);
   const b=document.createElement('button'); b.type='button'; b.className='sclr no-print'; b.textContent='✕'; b.title='Clear the search and every filter of this page'; b.setAttribute('aria-label','Clear filters'); b.onclick=fn; w.appendChild(b); }
-function clearCustFilters(){ cState.days.clear(); cState.bay=''; cState.q=''; cState.noLoc=false; cState.area=''; $('cSearch').value=''; $('cBay').value='';
+function clearCustFilters(){ cState.days.clear(); cState.q=''; cState.area=''; cState.bx.clear(); cState.miss.clear(); cState.fxHide.clear(); cState.tw1=cState.tw2=''; $('cSearch').value='';
   $('cDays').querySelectorAll('.chip').forEach(c=>c.classList.toggle('on',c.dataset.d==='all')); $('cArea').querySelectorAll('.chip').forEach(c=>c.classList.toggle('on',c.dataset.a==='')); renderCustomers(true); }
 function clearPlanFilters(){ P.q=''; P.flt=''; $('pSearch').value=''; if(P.pins) P.pins.clear(); P.hidden.clear(); P.show.clear(); P.sel.clear(); P.open.clear(); P.upl=false; P.uplPl=true; if(pInit){ renderPlan(); fitRoutes(); } }   // v0.13.03: back to the screen as when Planning is first opened: every bay collapsed and on the map
 addSearchClear('cSearch',clearCustFilters); addSearchClear('pSearch',clearPlanFilters); addSearchClear('rSearch',clearRepFilters);

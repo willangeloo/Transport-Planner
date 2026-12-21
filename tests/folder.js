@@ -50,7 +50,7 @@ const ok=(c,m)=>{ console.log((c?'PASS ':'FAIL ')+m); if(!c) process.exitCode=1;
       await p.waitForTimeout(300); } };
   await p.goto('file://'+APP); await link();
   ok(true,'user linked the shared folder');
-  ok((await p.textContent('#cBay')).includes('All bays (2)'),'customer master read from MASTER_DATA as soon as the folder is linked');
+  ok((await p.textContent('#cAllN'))==='2','customer master read from MASTER_DATA as soon as the folder is linked');
   await p.evaluate(()=>document.getElementById('uploadBtn').click()); await p.waitForSelector('input[name=fb]');
   let m=await p.textContent('#modal');
   ok(/Week 45[\s\S]*Week 44/.test(m),'week chips, newest week first');
@@ -66,7 +66,7 @@ const ok=(c,m)=>{ console.log((c?'PASS ':'FAIL ')+m); if(!c) process.exitCode=1;
   ok(/RESOURCES only[\s\S]*04\.11 - Wed/.test(m),'RES_Wed alone creates 04.11 - Wed (date from week_45)');
   await Promise.all([p.waitForEvent('load'), p.click('[data-act=add]')]); await link();
   const days=await p.textContent('#pDay'); ok(days.includes('03.11 - Tue') && days.includes('04.11 - Wed'),'both days in the planner: '+days.replace(/\s+/g,' ').trim());
-  ok((await p.textContent('#cBay')).includes('All bays (2)'),'customer master loaded from MASTER_DATA');
+  ok((await p.textContent('#cAllN'))==='2','customer master loaded from MASTER_DATA');
   await p.evaluate(()=>document.getElementById('uploadBtn').click()); await p.waitForSelector('input[name=fb]');
   { const rs=await p.$$eval('#modal .fbrow[title]',x=>x.map(e=>e.title+' '+e.textContent)); ok(rs.some(t=>/DIPS_Plan_Tue\.xlsx.*✓ loaded/.test(t)) && !rs.some(t=>/DIPS_Plan_Thu\.xlsx/.test(t)),'loaded files are tagged “✓ loaded”'); }
   await p.click('#modal [data-act=close]');
