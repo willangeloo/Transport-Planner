@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Transport HUB BETA v0.13.18</title>
+<title>Transport HUB BETA v0.13.19</title>
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -175,7 +175,8 @@ body:not([data-role=DEV]):not([data-role=MASTER]):not([data-role=MANAGER]) .mgr-
 .drop .acts{justify-content:flex-end}
 .side-top{display:grid;grid-template-columns:auto minmax(0,1fr);gap:16px;align-items:start}   /* v0.13.15: the day box keeps its size; KPIs and Show on map take the rest */
 /* v0.12.3: Show on map sits under the KPIs, the search under the day buttons, and the whole left side scrolls as one page */
-.side-top .showmap{margin-top:12px}.side-top .psearch{margin-top:10px}.side-top .psearch input{width:100%}
+.side-top .showmap{margin-top:12px}
+#pBanner:empty{display:none}#pBanner{width:0;min-width:100%;margin-top:10px}.pwarn{display:flex;flex-direction:column;gap:4px;align-items:flex-start;background:#eef2ff;border:1px solid #c7d2fe;border-radius:8px;padding:8px 10px;font-size:12.5px}   /* v0.13.19: the JDE warning under the day box */.side-top .psearch{margin-top:10px}.side-top .psearch input{width:100%}
 #tab-plan .side .list{flex:none;overflow:visible}
 .lhead{display:flex;justify-content:space-between;align-items:center;padding:8px 16px;border-bottom:1px solid var(--line);background:#fafbfc;position:sticky;top:0;z-index:2}
 .lhead3{gap:10px;flex-wrap:wrap}.lhead3 .lh-l,.lhead3 .lh-r{gap:4px;flex-wrap:wrap}.lhead3 .lh-r{justify-content:flex-end;align-items:center;margin-left:auto}.lhead3 .lh-m{flex:1 1 220px;min-width:180px;margin:0}.lhead3 .lh-m .sbox,.lhead3 .lh-m input{width:100%}.psn:not(:empty){padding:6px 16px;border-bottom:1px solid var(--line)}
@@ -636,7 +637,7 @@ dialog#jpViewer[open]{display:flex;flex-direction:column} /* v0.13.18: the windo
 .jp-vbody figure{margin:0;background:#fff;box-shadow:0 1px 4px rgba(0,0,0,.15);flex:none;align-self:flex-start} .jp-vbody figure.me{outline:3px solid var(--accent)} .jp-vbody img{display:block;width:var(--jzw)}
 .jp-zoom{display:flex;align-items:center;gap:6px;margin-left:auto} .jp-zoom input{width:160px} .jp-zoom b{min-width:42px;font-size:12px}
 .jp-showdec{margin:6px 2px}
-td.mlc{text-align:center} .pod-st.auto{font-style:italic} .pod-also{margin-top:2px} .pod-also .flag{margin-left:0;margin-right:3px;background:#eef1f4;color:#4b5563} .jp-vbody figcaption{font-size:12px;color:#5d6b7a;padding:4px 8px}
+td.mlc{text-align:center} .pod-st.auto{font-weight:700} .pod-also{margin-top:2px} .pod-also .flag{margin-left:0;margin-right:3px;background:#eef1f4;color:#4b5563} .jp-vbody figcaption{font-size:12px;color:#5d6b7a;padding:4px 8px}
 /* theme picker */
 .thpick{display:flex;gap:10px;flex-wrap:wrap}
 .thopt{border:2px solid var(--line);border-radius:10px;padding:10px;cursor:pointer;background:var(--card);display:flex;flex-direction:column;gap:6px;align-items:flex-start;min-width:150px;color:var(--ink)}
@@ -697,7 +698,16 @@ html[data-theme=dark] .uplbtn.off{background:transparent;color:#cbd5e1}
 .proc-row{display:flex!important;gap:8px;align-items:center;font-weight:400!important;padding:5px 8px;border-bottom:1px solid var(--line);margin:0!important;cursor:pointer}.proc-row span:nth-child(2){flex:1}
 .hball dl>div.proc{cursor:pointer}.hball dl>div.procok dd{color:#15803d}
 .pod-st{font:inherit;font-size:12px;padding:3px 6px;border:1px solid var(--line);border-radius:6px;background:var(--card,#fff)}.pod-st.chk{color:#b4232f;border-color:#f3b4ae;background:#fde8ea;font-weight:700}.pod-st.okk{color:#166534;border-color:#86efac;background:#dcfce7;font-weight:700}
-.pod-st option{background:#fff;color:#111;font-weight:400}.pod-st option[value="Microlise ok"]{color:#15803d}
+/* v0.13.19: POD boxes, column sizes, one row per order */
+.podboxes{display:flex;gap:10px;flex-wrap:wrap;align-items:stretch;margin-bottom:12px}.podboxes .kpi{min-width:74px}.podboxes .kpi span{display:block;font-size:11.5px}
+.podbx{display:flex;flex-direction:column;gap:6px;border:1px solid var(--line);border-radius:10px;padding:6px;background:var(--card,#fff)}.podbx>.kpi.kh{text-align:center;font-weight:600}.podbx-l{display:flex;gap:6px;flex-wrap:wrap}.podboxes .kall{align-self:stretch;display:flex;flex-direction:column;justify-content:center;min-width:90px}
+#tab-pod .rep .card h2 #podQ{width:380px}
+.pod-tbl{table-layout:fixed;width:100%}.pod-tbl col.pc-no{width:150px}.pod-tbl col.pc-cu{width:15%}.pod-tbl col.pc-js{width:118px}.pod-tbl col.pc-val{width:96px}.pod-tbl col.pc-d{width:136px}.pod-tbl col.pc-st{width:176px}.pod-tbl col.pc-h{width:44px}.pod-tbl thead th{white-space:nowrap}
+.pod-tbl td{overflow-wrap:anywhere}.pod-tbl .uc-cm{white-space:normal;max-width:none;overflow:visible}.pod-tbl .pod-st{max-width:100%}
+.pod-tbl tr.pod-o:not(.pod-first)>td{border-top:1px dashed var(--line)}.pod-tbl td.pod-cu,.pod-tbl td.pod-cm[rowspan]{border-bottom:1px solid var(--line)}.pod-fin{background:#eef1f4;color:#374151}
+.uc-tbl tr.uc-o2>td{border-top:1px dashed var(--line)}
+.svlist{max-height:42vh;overflow:auto;border:1px solid var(--line);border-radius:8px;padding:6px;background:var(--bg)}.svlist-big{max-height:62vh}.svlist .card{margin:0 0 8px}.svtabs{margin-bottom:10px}.svdays{display:flex;flex-wrap:wrap;gap:4px 14px}   /* v0.13.19 */
+.pod-st option{background:#fff;color:#111;font-weight:400;font-style:normal}.pod-st option[value="Microlise ok"]{color:#15803d}
 .pod-sub{min-height:26px;padding:2px 0;border-bottom:1px dashed var(--line)}.pod-sub:last-child{border-bottom:0}
 .pod-add{display:flex;gap:4px;margin-top:4px}.pod-add input{flex:1;min-width:120px;font-size:12px;padding:3px 6px}
 #tab-pod .rep{max-width:none;width:100%;box-sizing:border-box;margin:0;padding:18px clamp(12px,2vw,32px)}#tab-pod .rep .card{overflow-x:auto}#tab-pod .pod-tbl{min-width:1100px}
@@ -789,7 +799,7 @@ svg.uico{vertical-align:-2px;flex:none}
 </head>
 <body>
 <header>
-  <div class="brandwrap"><div class="brand">Transport HUB <button type="button" class="tag vertag" id="verBtn" aria-haspopup="true" aria-expanded="false" title="Version, user and company">BETA v0.13.18 ▾</button></div><div class="verpanel" id="verPanel" hidden></div><div class="verpanel reppanel" id="repPanel" hidden></div><div class="envrow"><button type="button" class="envtag" id="envTag" hidden title="The environment you are working in (Dev group): click to switch"></button><button type="button" class="co" id="coName" hidden aria-haspopup="true" aria-expanded="false" title="The last files uploaded"></button></div></div>
+  <div class="brandwrap"><div class="brand">Transport HUB <button type="button" class="tag vertag" id="verBtn" aria-haspopup="true" aria-expanded="false" title="Version, user and company">BETA v0.13.19 ▾</button></div><div class="verpanel" id="verPanel" hidden></div><div class="verpanel reppanel" id="repPanel" hidden></div><div class="envrow"><button type="button" class="envtag" id="envTag" hidden title="The environment you are working in (Dev group): click to switch"></button><button type="button" class="co" id="coName" hidden aria-haspopup="true" aria-expanded="false" title="The last files uploaded"></button></div></div>
   <nav>
     <button data-nav="overview" class="on">Overview</button>
     <button data-nav="plan">Planning</button>
@@ -842,6 +852,7 @@ svg.uico{vertical-align:-2px;flex:none}
           <!-- v0.13.18: no Load day / ＋ Day buttons (Files and the day box do it); they stay hidden for the windows that call them -->
           <div class="row" hidden><select id="pDay" class="sr-only" tabindex="-1" aria-hidden="true"></select><button class="btn" id="uploadBtn" hidden tabindex="-1">⤒ Load day</button><button class="btn" id="newDayBtn" hidden tabindex="-1">＋ Day</button></div>
           <div class="muted small" id="pSrc" hidden></div>
+          <div id="pBanner"></div><!-- v0.13.19: the warnings sit under the day box, beside Show on map -->
           <details class="ppins" id="pPinsBox" hidden><summary><span>📍 Customers shown <b id="pPinsN">0</b></span><button type="button" class="btn sm ghost" data-pinx="*" title="Take every customer shown off the map">✕ all</button></summary><div id="pPins" class="chips"></div></details>
         </div>
         <div>
@@ -868,7 +879,6 @@ svg.uico{vertical-align:-2px;flex:none}
         </div>
         </div>
       </div>
-      <div id="pBanner"></div>
       <div class="list"><div class="lhead lhead3"><h3 class="sr-only">Routes &amp; orders</h3><div class="row lh-l"><button class="btn sm" id="newRouteBtn" title="Add a route (bay, loading number, crew, truck) to this day">+ New route</button><button class="btn sm pri" id="insBtn" title="Add an order that is not in the planning file">+ New order</button></div><div class="psearch lh-m"><input type="search" id="pSearch" placeholder="Search order, Ship To, name, bay, driver, helper or truck…" autocomplete="off"></div><div class="row lh-r"><span class="muted small" id="hSel"></span><button class="btn sm" id="hMove" disabled title="Move the selected drops to a bay">Move</button><button class="btn sm" id="hDefer" disabled title="Defer the selected drops to another day">Defer</button><button class="btn sm" id="hSplit" disabled title="Split the orders of the selected drop onto separate lines">Split</button><button class="btn sm" id="hMerge" disabled title="Put split lines back on one line">Merge</button><button class="btn sm" id="expAll">Expand all</button><button class="btn sm" id="colAll">Collapse all</button></div></div><div id="pSearchN" class="psn"></div><div id="pRoutes"></div></div>
     </aside>
     <div class="mapwrap">
@@ -2242,7 +2252,7 @@ const DATA = {customers:[], days:[]};   // customers come from MASTER_DEL_DETAIL
 <script>
 (function(){
 'use strict';
-const APP_VERSION='0.13.18';
+const APP_VERSION='0.13.19';
 // Pristine copy of this page (taken before the app touches the page) — used to write snapshot files.
 const PRISTINE = (()=>{ const c=document.documentElement.cloneNode(true); const e=c.querySelector('#embeddedPlan'); if(e) e.remove(); return '<!doctype html>\n'+c.outerHTML; })();
 let EMB=null; try{ const el=document.getElementById('embeddedPlan'); if(el) EMB=JSON.parse(el.textContent); }catch(e){ EMB=null; }
@@ -2815,14 +2825,14 @@ function podApply(rep){
     else rec.updated++;
     const old=JSON.stringify([u.status,u.value]); Object.assign(u,{ship:x.ship, name:x.name, status:x.status, value:x.value, date:x.date, pick:x.date, ls:x.ls||[], lastAt:rep.at, lastFile:rep.file}); if(!u.us) u.us='CHECK';
     if(old!==JSON.stringify([u.status,u.value]) && u.hist.length>1) podHist(u,'Changed in the report',{status:x.status, value:x.value}); });
-  Object.values(P.items).forEach(u=>{ if(u.closed||seen.has(u.no)) return; u.closed={at:rep.at, file:rep.file}; podHist(u,'Not in the report any more — complete or cancelled',{file:rep.file}); rec.closed++; });
+  PODIX=null; Object.values(P.items).forEach(u=>{ if(u.closed||seen.has(u.no)) return; let fin=''; try{ fin=podFin(podSt(u)); }catch(e){} u.closed={at:rep.at, file:rep.file, fin};   /* v0.13.19: fin = Complete / Cancelled / Complete/Cancelled */ podHist(u,'Not in the report any more — complete or cancelled',{file:rep.file}); rec.closed++; });
   P.reports.push(rec); return rec;
 }
 // every planning change of an order is also kept in its POD historic (always matched by order number)
 function podPlanNote(e){ const P=S.pod; if(!P||!P.items||!e||!e.uids) return; if(!['move','defer','allocate','add','dock'].includes(e.type)) return;
   e.uids.forEach(u=>{ const o=ORD[u]&&String(ORD[u].o), it=o&&P.items[o]; if(!it) return; const to=e.to||{}; podHist(it,`Planning: ${e.type}${to.bay?' → '+to.bay:''}${e.toDay?' → '+dayLabel(e.toDay):''}${e.reason?' ('+e.reason+')':''}`,{day:e.day||''}); }); }
 const podList = () => Object.values(podState().items).sort((a,b)=>String(a.no).localeCompare(String(b.no),'en',{numeric:true}));
-const PD={f:'', q:'', arch:false, g:''};
+const PD={f:'', q:'', arch:false, g:''};   /* v0.13.19: f = '' (All) | a box | 'g:out' / 'g:act' / 'g:oth' (a whole heading); g is no longer used */
 // v0.13.11: POD customer groups (company file, Options › POD customer groups — e.g. Staff Cash, Sponsorship): their orders can be grouped on one line,
 // but each order keeps its own comment box (and history); each group has its own filter box on top of POD
 const podCfgGroups = () => (UCFG&&Array.isArray(UCFG.podGroups)?UCFG.podGroups:[]).filter(g=>g&&g.name&&g.ships&&g.ships.length);
@@ -2838,9 +2848,11 @@ function podOrdOf(no){ if(!PODIX){ PODIX={}; Object.values(ORD).forEach(x=>{ if(
 function podRules(u){
   const out=[], o=podOrdOf(u.no), ls=u.ls||[];
   if(POD_STUCK.includes(String(u.status||'').trim()) || ls.some(l=>POD_STUCK.includes(String(l[3]||'').trim()))) out.push({st:'JDE stuck'});
+  /* v0.13.19: Microlise ticked = Microlise ok, right after JDE stuck; once its planning day has passed (the day after) it turns CHECK (ml = that day) */
+  const c=o?curOf(o.uid):null, pd=c&&dayMap[c.day]?dayMap[c.day].date:'';
+  if(o && S.micro && S.micro[o.uid]) out.push(pd&&pd<todayStr()?{st:'CHECK', ml:pd}:{st:'Microlise ok'});
   const g=podGrpOf(u.ship); if(g) out.push({st:g});
-  if(o){ const c=curOf(o.uid); if(c.day && c.day!==o.day0 && dayMap[c.day]) out.push({st:'Deferred day', dd:dayMap[c.day].date});
-    if(S.micro && S.micro[o.uid]) out.push({st:'Microlise ok'});
+  if(o){ if(c.day && c.day!==o.day0 && dayMap[c.day]) out.push({st:'Deferred day', dd:pd});
     if(dockOf(o.uid)==='PW') out.push({st:'P&W'}); }
   const codes=podEmptyCodes(); if(ls.length && ls.every(l=>/empt(y|ies)/i.test(String(l[4]||'')) || codes.includes(String(l[0]||'').trim().toUpperCase()))) out.push({st:'Empties'});
   return out;
@@ -2853,6 +2865,15 @@ const podSt = u => podEff(u).st;
 const podLate = u => { const e=podEff(u); return e.st==='Deferred day' && !!e.dd && e.dd<todayStr(); };
 const podOpts = () => { const l=POD_OPTS.concat(podCfgGroups().map(g=>g.name)).concat(podState().opts); return [...new Set(l)]; };
 function podStatusTxt(u){ const e=podEff(u); return e.st+(e.st==='Deferred day'&&e.dd?' · '+dayLbl(e.dd):'')+(e.auto?' (auto)':''); }
+/* v0.13.19: the filter boxes: All · Outstanding (POD_OUT) · Actions (POD_ACT + POD customer groups) · Others (options added by users) · Archive */
+const POD_OUT=['CHECK','Past deferrals','Deferrals','P&W','JDE stuck'];
+const podAct = () => ['Charged','Cancel','Collection','Empties','Microlise ok'].concat(podCfgGroups().map(g=>g.name));
+function podBox(u){ const e=podEff(u); if(e.st==='Deferred day') return e.dd&&e.dd<=todayStr()?'Past deferrals':'Deferrals'; return e.st; }
+const podBoxGrp = b => POD_OUT.includes(b)?'out':podAct().includes(b)?'act':'oth';
+const podPass = (u,f) => !f || (f.slice(0,2)==='g:' ? podBoxGrp(podBox(u))===f.slice(2) : podBox(u)===f);
+// the last status before an order left the report (archive)
+const podFin = st => ['Charged','Microlise ok','Collection','JDE stuck'].includes(st)?'Complete':st==='Cancel'?'Cancelled':'Complete/Cancelled';
+const podFinOf = u => (u.closed&&u.closed.fin)||'Complete/Cancelled';
 // the day an order is allocated on the planning (by order number)
 let PODIX=null;
 function podPlanDate(no){ const o=podOrdOf(no); if(!o) return ''; const c=curOf(o.uid), d=dayMap[c.day]; return d?d.date:''; }
@@ -2860,30 +2881,45 @@ const POD_OPEN=new Set();
 function podGroups(list){ const g=[], idx={}; list.forEach(u=>{ const k=u.ship||u.name||u.no; if(idx[k]==null){ idx[k]=g.length; g.push({key:k, ship:u.ship, name:u.name, items:[]}); } g[idx[k]].items.push(u); }); return g; }
 function renderPod(){
   const el=$('tab-pod'); const P=podState(), all=podList(), open=all.filter(u=>!u.closed), ro=!can('edit'); const last=P.reports.filter(r=>!r.old).sort((a,b)=>b.at.localeCompare(a.at))[0];
-  PODIX=null; const q=PD.q.toLowerCase(); if(PD.g&&!podCfgGroups().some(g=>g.name===PD.g)) PD.g=''; const rows0=(PD.arch?all.filter(u=>u.closed):open).filter(u=>!PD.g||podGrpOf(u.ship)===PD.g).filter(u=>!PD.f||podSt(u)===PD.f).filter(u=>!q||[u.no,u.ship,u.name,u.note,u.status,podSt(u)].concat((u.ls||[]).map(l=>l[0]+' '+l[1])).some(v=>String(v||'').toLowerCase().includes(q)));
+  PODIX=null; const q=PD.q.toLowerCase(); PD.g='';
+  /* v0.13.19: Microlise ticked and the planning day passed: the auto status is CHECK and a comment says so (once per day) */
+  { let ch=false; open.forEach(u=>{ if(podPicked(u)) return; const r=podRules(u)[0]; if(r&&r.ml&&u.mlate!==r.ml){ u.mlate=r.ml; const t='Check Microlise date – '+dayLbl(r.ml); u.note=t; podHist(u,'Comment',{note:t}); ch=true; } }); if(ch) save(); }
+  const rows0=(PD.arch?all.filter(u=>u.closed):open.filter(u=>podPass(u,PD.f))).filter(u=>!q||[u.no,u.ship,u.name,u.note,u.status,u.closed?podFinOf(u):podSt(u)].concat((u.ls||[]).map(l=>l[0]+' '+l[1])).some(v=>String(v||'').toLowerCase().includes(q)));
+  const stTxt=u=>u.closed?podFinOf(u):podStatusTxt(u);
   const cols=[{k:'no',t:'Order No.',v:u=>u.no},{k:'name',t:'Customer Name',v:u=>u.name},{k:'st',t:'Status (JDE)',v:u=>u.status},{k:'val',t:'Value',style:'text-align:right',v:u=>money(u.value),s:u=>u.value==null?'':+u.value},
-    {k:'pick',t:'Schedule pick',v:u=>u.pick?dayLbl(u.pick):'',d:u=>u.pick||'',s:u=>u.pick||''},{k:'plan',t:'Planning',v:u=>{ const d=podPlanDate(u.no); return d?dayLbl(d):''; },d:u=>podPlanDate(u.no),s:u=>podPlanDate(u.no)},{k:'us',t:'Status',v:u=>podStatusTxt(u)},{k:'cm',t:'Comments',v:u=>u.note||''},{t:''}];
+    {k:'pick',t:'Schedule pick',v:u=>u.pick?dayLbl(u.pick):'',d:u=>u.pick||'',s:u=>u.pick||''},{k:'plan',t:'Planning',v:u=>{ const d=podPlanDate(u.no); return d?dayLbl(d):''; },d:u=>podPlanDate(u.no),s:u=>podPlanDate(u.no)},{k:'us',t:'Status',v:stTxt},{k:'cm',t:'Comments',v:u=>u.note||''},{t:''}];
   const rows=xfApply('pod',cols,rows0,renderPod);
-  const groups=podGroups(rows), cnt=k=>open.filter(u=>podSt(u)===k).length;
-  const sub=(g,f)=>g.items.map(u=>`<div class="pod-sub">${f(u)}</div>`).join('');
-  // v0.13.03: one status PER ORDER (the comment stays one per customer)
-  /* v0.13.16: a status found by the HUB shows "auto" inside the box; picking a status (even the same one) makes it the user's; ↺ Automatic gives it back to the HUB */
-  const sel=u=>{ const e=podEff(u), cur=e.st, cls=cur==='CHECK'||podLate(u)?'chk':cur==='Microlise ok'?'okk':'';
-    const opt=o=>`<option value="${esc(o)}" ${!e.auto&&cur===o?'selected':''}>${esc(o)}</option>`;
-    return `<select class="pod-st ${cls}${e.auto?' auto':''}" data-pods="${esc(u.no)}" title="Status of order ${esc(u.no)}${e.auto?' — found by the HUB from the planning (auto)':' — picked by a user'}" ${ro||u.closed?'disabled':''}>${e.auto?`<option value="__auto" selected>${esc(cur)} · auto</option>`:''}${podOpts().map(opt).join('')}${!e.auto&&podPicked(u)?'<option value="__auto">↺ Automatic</option>':''}<option value="__add">＋ Add option…</option></select>${cur==='Deferred day'&&e.dd?`<span class="${podLate(u)?'small':'muted small'}" ${podLate(u)?'style="color:var(--danger);font-weight:600" title="Deferred to a day that has passed: check it again"':''}> ${esc(dayLbl(e.dd))}</span>`:''}${e.also.length?`<div class="pod-also">${e.also.map(t=>`<span class="flag" title="Also true for this order">${esc(t)}</span>`).join('')}</div>`:''}`; };
+  const groups=podGroups(rows);
+  /* v0.13.19: the auto status is bold in the box (the list stays regular), options in alphabetical order, no tags under the box */
+  const sel=u=>{ if(u.closed) return `<span class="flag pod-fin">${esc(podFinOf(u))}</span>`;
+    const e=podEff(u), cur=e.st, cls=cur==='CHECK'||podLate(u)?'chk':cur==='Microlise ok'?'okk':'';
+    const opt=o=>`<option value="${esc(o)}" ${!e.auto&&cur===o?'selected':''}>${esc(o)}</option>`, list=podOpts().slice().sort((a,b)=>a.localeCompare(b,'en',{sensitivity:'base'}));
+    return `<select class="pod-st ${cls}${e.auto?' auto':''}" data-pods="${esc(u.no)}" title="Status of order ${esc(u.no)}${e.auto?' — found by the HUB from the planning (auto)':' — picked by a user'}${e.dd?' · '+esc(dayLbl(e.dd)):''}" ${ro?'disabled':''}>${e.auto?`<option value="__auto" selected>${esc(cur)} · auto</option>`:''}${list.map(opt).join('')}${!e.auto&&podPicked(u)?'<option value="__auto">↺ Automatic</option>':''}<option value="__add">＋ Add option…</option></select>`; };
   const lastNote=g=>{ const n=g.items.filter(u=>u.note).map(u=>({u,h:(u.hist||[]).slice().reverse().find(x=>x.what==='Comment'&&x.note===u.note)})).sort((a,b)=>String((b.h||{}).ts||'').localeCompare(String((a.h||{}).ts||'')))[0];
     return n?`<div class="uc-cm" title="${esc(n.u.note)}">${esc(n.u.note)}</div><div class="muted small">${esc((n.h&&n.h.by)||'')}${n.h&&n.h.by?' · ':''}${esc(n.h?fmtDay(n.h.ts):'')}</div>`:'<div class="muted">—</div>'; };
   const addBox=(key,ph)=>`<div class="pod-add"><input type="text" data-podni="${esc(key)}" placeholder="${ph||'Add a comment…'}" autocomplete="off"><button class="btn sm" data-podadd="${esc(key)}">add</button></div>`;
-  const cmCell=g=>podGrpOf(g.ship)?sub(g,u=>lastNote({items:[u]})+(ro||u.closed?'':addBox('#'+u.no,'Comment on '+esc(u.no)+'…'))):lastNote(g)+(ro||g.items.every(u=>u.closed)?'':addBox(g.key));
-  const lines=u=>!POD_OPEN.has(u.no)?'':`<tr class="uc-lines"><td></td><td colspan="9"><table class="uc-ltbl"><thead><tr><th>Order ${esc(u.no)} · product</th><th>Description</th><th style="text-align:right">Quantity</th><th>Status</th></tr></thead><tbody>${(u.ls||[]).map(l=>`<tr><td><b>${esc(l[0]||'—')}</b></td><td>${esc(l[1])}</td><td style="text-align:right">${l[2]==null?'':esc(l[2])}</td><td>${esc(l[3]||'')}</td></tr>`).join('')||'<tr><td colspan="4" class="muted">The report has no product lines for this order.</td></tr>'}</tbody></table></td></tr>`;
+  const lines=u=>!POD_OPEN.has(u.no)?'':`<tr class="uc-lines"><td></td><td colspan="8"><table class="uc-ltbl"><thead><tr><th>Order ${esc(u.no)} · product</th><th>Description</th><th style="text-align:right">Quantity</th><th>Status</th></tr></thead><tbody>${(u.ls||[]).map(l=>`<tr><td><b>${esc(l[0]||'—')}</b></td><td>${esc(l[1])}</td><td style="text-align:right">${l[2]==null?'':esc(l[2])}</td><td>${esc(l[3]||'')}</td></tr>`).join('')||'<tr><td colspan="4" class="muted">The report has no product lines for this order.</td></tr>'}</tbody></table></td></tr>`;
+  /* v0.13.19: one table row per order; the customer (and its comment) spans the rows of its orders, so status, comment and history stay on the line of their order */
+  const grpRows=g=>{ const n=g.items.length, pg=!!podGrpOf(g.ship);
+    return g.items.map((u,i)=>`<tr data-podg="${esc(g.key)}" data-podo="${esc(u.no)}" class="pod-o${i===0?' pod-first':''}">
+      <td><span class="upl-no">${esc(u.no)}</span> <button class="uc-tg ${POD_OPEN.has(u.no)?'on':''}" data-podtg="${esc(u.no)}" aria-expanded="${POD_OPEN.has(u.no)}" title="${POD_OPEN.has(u.no)?'Hide':'Show'} the products of this order">${POD_OPEN.has(u.no)?'▾':'›'} <span>${(u.ls||[]).length} line${(u.ls||[]).length!==1?'s':''}</span></button></td>
+      ${i===0?`<td rowspan="${n}" class="pod-cu"><b>${esc(g.name)}</b>${pg?` <span class="flag pod-grp" title="POD customer group: one comment box per order">${esc(podGrpOf(g.ship))}</span>`:''}<div class="muted">${esc(g.ship)}</div></td>`:''}
+      <td>${esc(u.status||'—')}</td><td style="text-align:right;white-space:nowrap">${esc(money(u.value))}</td><td style="white-space:nowrap">${u.pick?esc(dayLbl(u.pick)):'—'}</td><td style="white-space:nowrap">${(()=>{ const d=podPlanDate(u.no); return d?esc(dayLbl(d)):'<span class="muted">—</span>'; })()}</td>
+      <td>${sel(u)}</td>
+      ${pg?`<td class="pod-cm">${lastNote({items:[u]})+(ro||u.closed?'':addBox('#'+u.no,'Comment on '+esc(u.no)+'…'))}</td>`:i===0?`<td rowspan="${n}" class="pod-cm">${lastNote(g)+(ro||g.items.every(x=>x.closed)?'':addBox(g.key))}</td>`:''}
+      <td><button class="ibtn" data-podh="${esc(u.no)}" title="History of order ${esc(u.no)}" aria-label="History of ${esc(u.no)}">${INFO_SVG}</button></td></tr>`).join('')+g.items.map(lines).join(''); };
+  // the filter boxes
+  const bx=(f,t,n,cls)=>`<div class="kpi click ${!PD.arch&&PD.f===f?'on2':''} ${cls||''}" data-podf="${esc(f)}"><b>${n}</b><span>${esc(t)}</span></div>`;
+  const cntB=b=>open.filter(u=>podBox(u)===b).length, cntG=k=>open.filter(u=>podBoxGrp(podBox(u))===k).length;
+  const oth=[...new Set(podOpts().filter(o=>o!=='Deferred day'&&podBoxGrp(o)==='oth').concat(open.map(podBox).filter(b=>podBoxGrp(b)==='oth')))];
+  const grp=(k,t,list)=>`<div class="podbx" data-podbx="${k}">${bx('g:'+k,t,cntG(k),'kh')}<div class="podbx-l">${list.map(b=>bx(b,b,cntB(b))).join('')}</div></div>`;
+  const boxes=`<div class="podboxes">${bx('','All',open.length,'kall')}${grp('out','Outstanding',POD_OUT)}${grp('act','Actions',podAct())}${oth.length?grp('oth','Others',oth):''}<div class="kpi click kall ${PD.arch?'on2':''}" data-podarch="1" title="Every order once in the POD report and not any more"><b>${all.filter(u=>u.closed).length}</b><span>Archive</span></div></div>`;
   el.innerHTML=`<div class="rep"><div class="rep-head"><div><div class="muted small">Planning › POD · the deliveries of the depot not charged yet, from the newest POD report</div><h1>POD outstanding</h1></div><div class="spacer"></div>
      <button class="btn no-viewer" data-pod="load" title="Load a POD report from REPORTS › week_XX">📁 From the company folder</button>${ro?'':`${dropBtn('podDrop','Upload POD report','',true,'podFile')}`}</div>
-    ${last?`<div class="note info" style="margin-bottom:12px">Outstanding as of the report of <b>${esc(fmtAt(last.at))}</b> (${esc(last.file)}): <b>${open.length}</b> order${open.length!==1?'s':''} · <b>${groups.length}</b> customer${groups.length!==1?'s':''}. An order that is not in the newest report any more is complete or cancelled (archive).</div>`:'<div class="note warn" style="margin-bottom:12px">No POD report loaded yet. Load the newest <b>POD</b> report from REPORTS › week_XX (Reports › Delivery Control) or drop it in the box.</div>'}
-    <div class="kpis">${[['','all',open.length]].concat(podOpts().map(o=>[o,o,cnt(o)])).map(([f,t,n])=>`<div class="kpi click ${PD.f===f&&!PD.arch?'on2':''}" data-podf="${esc(f)}"><b>${n}</b><span>${f===''?'outstanding':esc(t)}</span></div>`).join('')}<div class="kpi click ${PD.arch?'on2':''}" data-podarch="1"><b>${all.filter(u=>u.closed).length}</b><span>complete / cancelled</span></div>${podCfgGroups().map(g=>`<div class="kpi click ${PD.g===g.name?'on2':''}" data-podgrp="${esc(g.name)}" title="Only the orders of ${esc(g.name)} (Ship To ${esc(g.ships.join(', '))})"><b>${(PD.arch?all.filter(u=>u.closed):open).filter(u=>podGrpOf(u.ship)===g.name).length}</b><span>${esc(g.name)}</span></div>`).join('')}</div>
+    ${last?'':'<div class="note warn" style="margin-bottom:12px">No POD report loaded yet. Load the newest <b>POD</b> report from REPORTS › week_XX (Reports › Delivery Control) or drop it in the box.</div>'}
+    ${boxes}
     <div class="card"><h2>✍ ${PD.arch?'Archive':'Outstanding'} <span class="muted" style="font-weight:400">(${rows.length} order${rows.length!==1?'s':''} · ${groups.length} customer${groups.length!==1?'s':''})</span><span class="spacer"></span><span class="sbox sbox-in"><input type="search" id="podQ" class="secf" placeholder="Search order, customer, product, status, comment…" value="${esc(PD.q)}"><button type="button" class="sclr" data-podclr="1" title="Clear the search and the filters of this page" aria-label="Clear filters">✕</button></span></h2>
-     ${rows0.length?`<table class="uc-tbl pod-tbl" data-tbl="pod"><thead><tr>${xfHead('pod',cols)}</tr></thead><tbody>${groups.length?'':'<tr><td colspan="9" class="muted">No order matches the filters of the headings.</td></tr>'}${groups.map(g=>`<tr data-podg="${esc(g.key)}"><td>${sub(g,u=>`<span class="upl-no">${esc(u.no)}</span> <button class="uc-tg ${POD_OPEN.has(u.no)?'on':''}" data-podtg="${esc(u.no)}" aria-expanded="${POD_OPEN.has(u.no)}" title="${POD_OPEN.has(u.no)?'Hide':'Show'} the products of this order">${POD_OPEN.has(u.no)?'▾':'›'} <span>${(u.ls||[]).length} line${(u.ls||[]).length!==1?'s':''}</span></button>`)}</td>
-       <td><b>${esc(g.name)}</b>${podGrpOf(g.ship)?` <span class="flag pod-grp" title="POD customer group: one comment box per order">${esc(podGrpOf(g.ship))}</span>`:''}<div class="muted">${esc(g.ship)}</div></td><td>${sub(g,u=>esc(u.status||'—'))}</td><td style="text-align:right;white-space:nowrap">${sub(g,u=>esc(money(u.value)))}</td><td style="white-space:nowrap">${sub(g,u=>u.pick?esc(dayLbl(u.pick)):'—')}</td><td style="white-space:nowrap">${sub(g,u=>{ const d=podPlanDate(u.no); return d?esc(dayLbl(d)):'<span class="muted">—</span>'; })}</td>
-       <td>${sub(g,sel)}</td><td class="pod-cm">${cmCell(g)}</td><td>${sub(g,u=>`<button class="ibtn" data-podh="${esc(u.no)}" title="History of order ${esc(u.no)}" aria-label="History of ${esc(u.no)}">${INFO_SVG}</button>`)}</td></tr>${g.items.map(lines).join('')}`).join('')}</tbody></table>`:'<div class="empty small">No orders here.</div>'}</div></div>`;
+     ${rows0.length?`<table class="uc-tbl pod-tbl" data-tbl="pod"><colgroup><col class="pc-no"><col class="pc-cu"><col class="pc-js"><col class="pc-val"><col class="pc-d"><col class="pc-d"><col class="pc-st"><col class="pc-cm"><col class="pc-h"></colgroup><thead><tr>${xfHead('pod',cols)}</tr></thead><tbody>${groups.length?'':'<tr><td colspan="9" class="muted">No order matches the filters of the headings.</td></tr>'}${groups.map(grpRows).join('')}</tbody></table>`:'<div class="empty small">No orders here.</div>'}</div></div>`;
   const qi=$('podQ'); if(qi) qi.oninput=e=>{ PD.q=e.target.value; const pos=e.target.selectionStart; renderPod(); const n=$('podQ'); n.focus(); n.setSelectionRange(pos,pos); };
   $('tab-pod').querySelectorAll('[data-podni]').forEach(i=>i.addEventListener('keydown',e=>{ if(e.key==='Enter'){ e.preventDefault(); podAddNote(i.dataset.podni,i.value); } }));
 }
@@ -2894,20 +2930,27 @@ function podAddNote(key,text){ const v=String(text||'').trim(); if(!v) return; i
   podGroups(podList().filter(u=>!u.closed)).filter(g=>g.key===key).forEach(g=>g.items.forEach(u=>{ u.note=v; podHist(u,'Comment',{note:v}); })); save(); renderPod(); }
 function podSetStatus(key, val, extra){ if(!guard('edit','change POD status')) return; podList().filter(u=>!u.closed && String(u.no)===String(key)).forEach(u=>{ const was=podStatusTxt(u); u.us=val; if(val==='Deferred day') u.dd=extra||u.dd||''; else delete u.dd; podHist(u,'Status: '+podStatusTxt(u),{note:'was '+was}); }); save(); renderPod(); }
 function openPodHist(no){
-  const u=S.pod.items[no]; if(!u) return; const ro=!can('edit'), ev=(u.hist||[]).slice().sort((a,b)=>String(b.ts).localeCompare(String(a.ts)));
+  const u=S.pod.items[no]; if(!u) return; const ro=!can('edit'), dev=can('dev');
+  /* v0.13.19: a Dev can delete a line of the history (🗑, click twice) or clear it all; deleting the comment shown brings back the comment before it */
+  const draw=()=>{ const ev=(u.hist||[]).map((h,i)=>({h,i})).sort((a,b)=>String(b.h.ts).localeCompare(String(a.h.ts)));
   openModal(`<div class="mh"><h2 style="display:flex;align-items:center;gap:8px">${INFO_SVG} POD order <span class="upl-no" style="font-size:16px">${esc(no)}</span> · history</h2><div class="muted small">${esc(u.name)} · Ship To ${esc(u.ship)} · JDE status ${esc(u.status||'—')} · value ${esc(money(u.value)||'—')}</div></div>
-   <div class="mb"><div class="note info">Now: <b>${esc(u.closed?'complete or cancelled — not in the report of '+fmtAt(u.closed.at):podStatusTxt(u))}</b> · first seen ${esc(fmtAt(u.firstAt))} · last seen ${esc(fmtAt(u.lastAt))}</div>
+   <div class="mb"><div class="note info">Now: <b>${esc(u.closed?podFinOf(u)+' — not in the report of '+fmtAt(u.closed.at):podStatusTxt(u))}</b> · first seen ${esc(fmtAt(u.firstAt))} · last seen ${esc(fmtAt(u.lastAt))}</div>
     <div><label>Comments</label><div class="muted small" style="margin-bottom:4px">Last comment: ${esc(u.note||'—')}</div>${ro?'':'<input type="text" id="phNote" placeholder="Add a comment: called the customer, Microlise checked…">'}</div>
-    <div><label>History (${ev.length})</label>${ev.length?`<table class="ptbl"><thead><tr><th>When</th><th>What</th><th>Details</th><th>By</th></tr></thead><tbody>${ev.map(h=>`<tr><td style="white-space:nowrap">${esc(fmtAt(String(h.ts).slice(0,16)))}</td><td><b>${esc(h.what)}</b></td><td class="muted small">${esc([h.note&&(/^was /.test(h.note)?h.note:'note: '+h.note),h.file,h.status&&'status '+h.status,h.value!=null&&'value '+money(h.value)].filter(Boolean).join(' · '))}</td><td class="muted small">${userTag(h.by||'')}</td></tr>`).join('')}</tbody></table>`:'<div class="muted small">Nothing recorded yet.</div>'}</div></div>
-   <div class="mf">${ro?'':'<button class="btn" data-act="save">Add comment</button>'}<button class="btn pri" data-act="close">Close</button></div>`,
-   {onAct:a=>{ if(a!=='save') return; if(!guard('edit','write comments')) return; const v=$('phNote').value.trim(); if(!v) return; u.note=v; podHist(u,'Comment',{note:v}); save(); toast('Comment added'); closeModal(); if(curTab==='pod') renderPod(); }});
+    <div><label>History (${ev.length})</label>${ev.length?`<table class="ptbl"><thead><tr><th>When</th><th>What</th><th>Details</th><th>By</th>${dev?'<th></th>':''}</tr></thead><tbody>${ev.map(({h,i})=>`<tr><td style="white-space:nowrap">${esc(fmtAt(String(h.ts).slice(0,16)))}</td><td><b>${esc(h.what)}</b></td><td class="muted small">${esc([h.note&&(/^was /.test(h.note)?h.note:'note: '+h.note),h.file,h.status&&'status '+h.status,h.value!=null&&'value '+money(h.value)].filter(Boolean).join(' · '))}</td><td class="muted small">${userTag(h.by||'')}</td>${dev?`<td><button type="button" class="btn sm ghost" data-phdel="${i}" title="Delete this line (Dev)">🗑</button></td>`:''}</tr>`).join('')}</tbody></table>`:'<div class="muted small">Nothing recorded yet.</div>'}</div></div>
+   <div class="mf">${dev&&ev.length?'<button class="btn warn" data-act="clr" id="phClr">Clear history</button><span class="spacer"></span>':''}${ro?'':'<button class="btn" data-act="save">Add comment</button>'}<button class="btn pri" data-act="close">Close</button></div>`,
+   {onAct:a=>{ if(a==='clr'){ const b=$('phClr'); if(!b.dataset.sure){ b.dataset.sure='1'; b.textContent='Clear all? Click again'; return; } u.hist=[]; u.note=''; save(); toast('History cleared'); draw(); if(curTab==='pod') renderPod(); return; }
+     if(a!=='save') return; if(!guard('edit','write comments')) return; const v=$('phNote').value.trim(); if(!v) return; u.note=v; podHist(u,'Comment',{note:v}); save(); toast('Comment added'); closeModal(); if(curTab==='pod') renderPod(); }});
   $('modal').classList.add('wide');
+  $('modal').querySelectorAll('[data-phdel]').forEach(b=>b.onclick=()=>{ if(!can('dev')) return; if(!b.dataset.sure){ b.dataset.sure='1'; b.textContent='Delete?'; b.classList.add('warn'); return; }
+    const i=+b.dataset.phdel, h=u.hist[i]; u.hist.splice(i,1);
+    if(h&&h.what==='Comment'&&h.note===u.note){ const p=u.hist.slice().reverse().find(x=>x.what==='Comment'&&x.note); u.note=p?p.note:''; }
+    save(); toast('History line deleted'); draw(); if(curTab==='pod') renderPod(); }); };
+  draw();
 }
 $('tab-pod').addEventListener('click',e=>{
   if(e.target.closest('[data-podclr]')){ PD.q=''; PD.f=''; PD.arch=false; PD.g=''; delete XF.pod; return renderPod(); }
-  const pg=e.target.closest('[data-podgrp]'); if(pg){ PD.g=PD.g===pg.dataset.podgrp?'':pg.dataset.podgrp; return renderPod(); }
-  const f=e.target.closest('[data-podf]'); if(f){ PD.arch=false; PD.f=PD.f===f.dataset.podf?'':f.dataset.podf; return renderPod(); }
-  if(e.target.closest('[data-podarch]')){ PD.arch=!PD.arch; return renderPod(); }
+  const f=e.target.closest('[data-podf]'); if(f){ const v=f.dataset.podf; PD.f=!PD.arch&&PD.f===v?'':v; PD.arch=false; return renderPod(); }
+  if(e.target.closest('[data-podarch]')){ PD.arch=!PD.arch; PD.f=''; return renderPod(); }
   const tg=e.target.closest('[data-podtg]'); if(tg){ const no=tg.dataset.podtg; POD_OPEN.has(no)?POD_OPEN.delete(no):POD_OPEN.add(no); return renderPod(); }
   const ad=e.target.closest('[data-podadd]'); if(ad){ const inp=$('tab-pod').querySelector(`[data-podni="${CSS.escape(ad.dataset.podadd)}"]`); return podAddNote(ad.dataset.podadd, inp?inp.value:''); }
   const h=e.target.closest('[data-podh]'); if(h) return openPodHist(h.dataset.podh);
@@ -3197,10 +3240,12 @@ function ucRows(rows,tr,pl,pr){
     const routeTxt=u=>{ const x=pl[u.no], cl=u.closed; return cl?(cl.route?esc(cl.route):'—'):x?`<b>${esc(uplRouteTxt(x))}</b>`:'<b style="color:var(--danger)">Not Planned</b>'; };
     const att=u=>u.closed?'—':'<b>'+ordinal((u.att||[]).length+1)+'</b>';
     const fa=g.map(u=>u.firstAt||'').filter(Boolean).sort()[0]||'', la=g.map(u=>u.lastAt||'').filter(Boolean).sort().pop()||'';
-    return `<tr class="uc-grp"><td>${sub(u=>`<span class="upl-no">${esc(u.no)}</span> <button class="uc-tg ${UC.open.has(u.no)?'on':''}" data-uctg="${esc(u.no)}" aria-expanded="${UC.open.has(u.no)}" title="${UC.open.has(u.no)?'Hide':'Show'} the product lines">${UC.open.has(u.no)?'▾':'›'} <span>${(u.lines||[]).length} line${(u.lines||[]).length!==1?'s':''}</span></button>`)}</td>
-      <td>${ucCust(g[0])}<div><button class="uc-tg ${open?'on':''}" data-ucgrp="${esc(k)}" aria-expanded="${open}" title="Open the full line of each order (route, day, done / not done, allocate…)">${open?'▾':'›'} ${g.length} uplifts · details</button></div></td>
-      <td>${sub(u=>u.status!=null?esc(u.status):'—')}</td><td style="text-align:right;white-space:nowrap">${sub(u=>esc(money(u.value)))}</td><td>${sub(routeTxt)}</td><td>${sub(dayTxt)}</td><td>${sub(att)}</td>
-      <td>${esc(fmtDay(fa))}</td><td>${esc(fmtDay(la))}</td><td>${sub(u=>u.note?`<div class="uc-cm" title="${esc(u.note)}">${esc(u.note)}</div>`:'<span class="muted">—</span>')}</td><td>${sub(u=>infoBtn(u.no))}</td><td class="no-print"></td></tr>`
+    /* v0.13.19: one table row per order (the customer, first / last seen span them), so every value stays on the line of its order */
+    const n=g.length, rs=`rowspan="${n}"`; void sub;
+    return g.map((u,i)=>`<tr class="${i===0?'uc-grp':'uc-grp2 uc-o2'}" data-ucship="${esc(k)}"><td><span class="upl-no">${esc(u.no)}</span> <button class="uc-tg ${UC.open.has(u.no)?'on':''}" data-uctg="${esc(u.no)}" aria-expanded="${UC.open.has(u.no)}" title="${UC.open.has(u.no)?'Hide':'Show'} the product lines">${UC.open.has(u.no)?'▾':'›'} <span>${(u.lines||[]).length} line${(u.lines||[]).length!==1?'s':''}</span></button></td>
+      ${i===0?`<td ${rs}>${ucCust(g[0])}<div><button class="uc-tg ${open?'on':''}" data-ucgrp="${esc(k)}" aria-expanded="${open}" title="Open the full line of each order (route, day, done / not done, allocate…)">${open?'▾':'›'} ${g.length} uplifts · details</button></div></td>`:''}
+      <td>${u.status!=null?esc(u.status):'—'}</td><td style="text-align:right;white-space:nowrap">${esc(money(u.value))}</td><td>${routeTxt(u)}</td><td>${dayTxt(u)}</td><td>${att(u)}</td>
+      ${i===0?`<td ${rs}>${esc(fmtDay(fa))}</td><td ${rs}>${esc(fmtDay(la))}</td>`:''}<td>${u.note?`<div class="uc-cm" title="${esc(u.note)}">${esc(u.note)}</div>`:'<span class="muted">—</span>'}</td><td>${infoBtn(u.no)}</td>${i===0?`<td class="no-print" ${rs}></td>`:''}</tr>`).join('')
       +(open?g.map(tr).join(''):g.map(u=>ucLines(u,12)).join('')); }).join('');
 }
 function renderUplCtl(){
@@ -3854,14 +3899,14 @@ function openJde(){
     openModal(`<div class="mh"><h2>JDE orders · ${esc(dayLabel(dk))}</h2><div class="muted small">Orders in Products report but not on DIPS Planning</div></div>
      <div class="mb"><div class="muted small" style="margin-bottom:6px">JDE orders are <b>P&amp;W</b> by default: click the tag to change it. Confirm the <b>bay</b> to add each one to the plan, or ignore it.</div>${cs.length?`<table class="ptbl jde-tbl"><thead><tr><th>Order</th><th>Shipment</th><th>Ship To</th><th>Name</th><th>Products</th><th>Docket</th><th>Bay</th><th></th></tr></thead><tbody>${cs.map(x=>`<tr data-jo="${esc(x.o)}"><td><span class="upl-no">${esc(x.o)}</span></td><td>${esc(x.sh||'')}</td><td>${esc(x.ship||'')}</td><td>${esc(x.name||(custMap[x.ship]||{}).name||'')}</td>
        <td><button type="button" class="uc-tg ${open.has(x.o)?'on':''}" data-jtg="${esc(x.o)}" aria-expanded="${open.has(x.o)}" title="${open.has(x.o)?'Hide':'Show'} the products of this order">${open.has(x.o)?'▾':'›'} <span>${x.lines?x.lines+' line'+(x.lines!==1?'s':''):'products'}</span></button> <span class="muted small">${esc(prodTxt(prodOrderTot(x.o)))}</span></td>
-       <td>${tag(x.o)}</td><td><select data-jf="bay"><option value="">— choose —</option>${routeOptions(dk)}</select></td><td style="white-space:nowrap"><button class="btn sm pri" data-jadd="${esc(x.o)}">Add</button> <button class="btn sm" data-jign="${esc(x.o)}">Ignore</button></td></tr>${prodRow(x)}`).join('')}</tbody></table>`:'<div class="note info">All done: no JDE orders left for this day.</div>'}</div>
+       <td>${tag(x.o)}</td><td><select data-jf="bay"><option value="">— choose —</option><option value="__un">Unassigned</option>${routeOptions(dk)}</select></td><td style="white-space:nowrap"><button class="btn sm pri" data-jadd="${esc(x.o)}">Add</button> <button class="btn sm" data-jign="${esc(x.o)}">Ignore</button></td></tr>${prodRow(x)}`).join('')}</tbody></table>`:'<div class="note info">All done: no JDE orders left for this day.</div>'}</div>
      <div class="mf"><button class="btn pri" data-act="close">Close</button></div>`,{});
     $('modal').classList.add('wide','xwide'); cs.forEach(x=>{ const row=$('modal').querySelector(`tr[data-jo="${CSS.escape(x.o)}"]`); if(!row) return; const sb=row.querySelector('[data-jf=bay]'); const want=keep[x.o]!=null?keep[x.o]:x.bay; if(want&&[...sb.options].some(o=>o.value===want)) sb.value=want; });
     $('modal').querySelectorAll('[data-jtg]').forEach(b=>b.onclick=()=>{ const o=b.dataset.jtg; open.has(o)?open.delete(o):open.add(o); draw(); });
     $('modal').querySelectorAll('[data-jdk]').forEach(t=>{ const sw=()=>{ const o=t.dataset.jdk; dock[o]=(dock[o]||'PW')==='PW'?'OFF':'PW'; draw(); }; t.onclick=sw; t.onkeydown=e=>{ if(e.key==='Enter'||e.key===' '){ e.preventDefault(); sw(); } }; });
     $('modal').querySelectorAll('[data-jadd]').forEach(b=>b.onclick=()=>{ const o=b.dataset.jadd, x=cs.find(y=>y.o===o), row=b.closest('tr'), bay=row.querySelector('[data-jf=bay]').value; if(!guard('edit','add orders')) return;
       if(!x||!x.ship){ toast('The Products report has no Ship To for this order: it cannot be added'); return; } if(!bay){ toast('Choose the bay first'); return; }
-      const dv=dock[o]||'PW'; addJdeOrder(o,x.ship,x.name,bay,dv); save(); renderPlan(); toast(`JDE order ${o} added to ${routeName(dk,bay)} · ${DOCK[dv]} docket`); draw(); });
+      const dv=dock[o]||'PW', lid=bay==='__un'?null:bay; addJdeOrder(o,x.ship,x.name,lid,dv);   /* v0.13.19: Unassigned = in the plan, no bay yet */ save(); renderPlan(); toast(`JDE order ${o} added to ${routeName(dk,lid)} · ${DOCK[dv]} docket`); draw(); });
     $('modal').querySelectorAll('[data-jign]').forEach(b=>b.onclick=()=>{ if(!guard('edit','ignore orders')) return; (S.prod.ign=S.prod.ign||{})[b.dataset.jign]=1; save(); renderPlan(); draw(); }); };
   draw();
 }
@@ -3875,7 +3920,7 @@ function openMergeBays(ids, onlySel){   // onlySel (v0.13.03): the bays ticked i
 }
 function renderBanner(){
   // v0.13.11: no warning section for the unassigned orders (the Unassigned line of Routes & orders is enough) nor for the bays with the same driver (green Merge button on their lines)
-  const jde=jdeCandidates(P.day); $('pBanner').innerHTML=jde.length?`<div class="banner" style="background:#eef2ff"><b>⚠ ${jde.length} JDE order${jde.length>1?'s':''} in the Products report, not in the plan</b> <button class="btn sm pri" data-jde="1">Review JDE orders…</button></div>`:'';
+  const jde=jdeCandidates(P.day); $('pBanner').innerHTML=jde.length?`<div class="pwarn"><b>⚠ ${jde.length} JDE order${jde.length>1?'s':''}</b><span class="muted small">in the Products report, not in the plan</span><button class="btn sm pri" data-jde="1">Review JDE orders…</button></div>`:'';
 }
 // v0.13.11: bays of the day with the same driver → a merge suggestion on each of their lines, unless the planner dismissed that suggestion
 function mergeSugs(){ const d=dayMap[P.day]; if(!d) return {}; const byDr={}, out={}, no=S.mergeNo||{};
@@ -4242,9 +4287,9 @@ function mountCalendar(el, o){
     for(let i=0;i<lead;i++) cells+='<span class="out"></span>';
     for(let d=1; d<=dim; d++){
       const ds=ymd(y,m,d), dw=dateDow(ds), cls=[];
-      if(dw>4) cls.push('we'); if(dayKeyForDate(ds)) cls.push('ld'); if(o.usual&&o.usual.has(dw)) cls.push('us'); if(ds===t) cls.push('td'); if(ds===o.value) cls.push('sel');
+      if(dw>4) cls.push('we'); if(dayKeyForDate(ds)) cls.push('ld');   /* v0.13.19: o.not = the one day that can't be picked (past days are allowed: correcting orders) */ if(o.usual&&o.usual.has(dw)) cls.push('us'); if(ds===t) cls.push('td'); if(ds===o.value) cls.push('sel');
       const dk=dayKeyForDate(ds);
-      cells+=`<button type="button" class="${cls.join(' ')}" data-d="${ds}" ${ds<=o.min?'disabled':''} title="${dayLbl(ds)}${dk?' · planning file loaded':' · not loaded yet'}">${d}</button>`;
+      cells+=`<button type="button" class="${cls.join(' ')}" data-d="${ds}" ${(o.min&&ds<=o.min)||ds===o.not?'disabled':''} title="${dayLbl(ds)}${dk?' · planning file loaded':' · not loaded yet'}">${d}</button>`;
     }
     el.innerHTML=`<div class="cal-h"><button type="button" data-m="-1">‹</button><span>${MONTHS[m-1]} ${y}</span><button type="button" data-m="1">›</button></div><div class="cal-g">${cells}</div>
       <div class="cal-lg"><span><i style="background:var(--accent-soft);border:1px solid #9fd0cc"></i>file loaded</span>${o.usual&&o.usual.size?'<span><i style="background:var(--warn);width:6px;height:6px;border-radius:50%"></i>customer\'s usual day</span>':''}<span><i style="border:1px solid #12212e"></i>today</span></div>`;
@@ -4291,7 +4336,7 @@ function openDefer(keys){
     $('dHint').innerHTML = (dw>4?`<div class="note warn" style="margin-bottom:6px">${DOW[dw]} is a weekend day.</div>`:'')+(off.length? `<div class="note warn">${off.length} customer${off.length>1?'s are':' is'} not normally delivered on ${DOW[dw]}: ${off.slice(0,3).map(c=>esc(c.name)+' ('+c.days.map(i=>DOW[i]).join('/')+')').join(', ')}${off.length>3?'…':''}</div>`:'');
     $('dOk').textContent='Defer';
   };
-  mountCalendar($('dCal'),{min, value:st.date, usual, onPick:d=>{st.date=d; upd();}});
+  mountCalendar($('dCal'),{min:'', not:min, value:st.date, usual, onPick:d=>{st.date=d; upd();}});
   upd();
 }
 
@@ -5703,7 +5748,7 @@ function openAllocate(keys){
   const groups=pendingGroups().filter(p=>keys.includes(p.key)); if(!groups.length) return;
   const tot=groups.reduce((s,p)=>s+p.kg,0);
   const minDate=groups.flatMap(p=>[...p.day0s]).map(dayDate).sort().pop();
-  const days=DATA.days.filter(d=>d.date>minDate);
+  const days=DATA.days.slice();   /* v0.13.19: past days are not blocked (minDate kept for the hint) */ void minDate;
   if(!days.length){ toast('No later planning day is loaded yet — load the file for the new day first'); return; }
   const dues=new Set(groups.map(p=>p.day));
   const defDay = dues.size===1 && dayMap[[...dues][0]] ? [...dues][0] : days[0].key;
@@ -6563,6 +6608,14 @@ function showLineage(){
    <div class="mb">${chain.length?`<div class="mlist" style="max-height:300px">${chain.map((n,i)=>`<div><span>${i===0?'<b>'+esc(n)+'</b> <span class="muted small">· '+esc((L.label||'current').toLowerCase())+' (working on now)</span>':esc(n)}</span><span class="muted small">${i===0?'':i===1?'previous':i+' back'}</span></div>`).join('')}</div>`:'<div class="muted">This plan hasn\'t been saved or opened from a file yet.</div>'}</div>
    <div class="mf"><button class="btn" data-act="close">Close</button></div>`);
 }
+/* v0.13.19: a snapshot of some days only: the files, open days, changes and inserted orders of the other days are left out (Uplift and POD stay whole) */
+function snapCut(plan, keep){ const K=new Set(keep), kd=k=>{ const m=String(k||'').match(/(\d{4}-\d{2}-\d{2})/); return !!m&&K.has(m[1]); }, st=plan.state;
+  plan.uploads=(plan.uploads||[]).filter(u=>!u.date||K.has(u.date)); st.days=(st.days||[]).filter(d=>K.has(d));
+  const add={}; (st.added||[]).forEach(a=>add[a.uid]=a); const okU=u=>add[u]?kd(add[u].day):kd(u);
+  ['cur','dock','grp','micro'].forEach(k=>{ if(st[k]&&typeof st[k]==='object') Object.keys(st[k]).forEach(u=>{ if(!okU(u)) delete st[k][u]; }); });
+  st.added=(st.added||[]).filter(a=>kd(a.day)); st.routes=(st.routes||[]).filter(r=>!r.date||K.has(r.date));
+  st.log=(st.log||[]).filter(e=>(e.uids||[]).every(okU) && (kd(e.day)||kd(e.toDay)||(e.date&&K.has(e.date))||(!e.day&&!e.date)));
+  plan.snapDays=keep.slice().sort(); return plan; }
 function planObject(fileName){
   const L=lineage();
   return {app:'route-planner', fmt:1, version:APP_VERSION, savedAt:new Date().toISOString(), savedBy:FOLDER.user||PREFS.name||'', tags:[], id:Date.now().toString(36)+Math.random().toString(36).slice(2,7),
@@ -6588,7 +6641,15 @@ async function saveFile(suggested, build, mime, ext, desc, saveAs){
       return {name:used, picked:true, folder:true, path, repoSave:true};
     } }catch(e){ toast('Could not save to the shared folder — choose where to save instead'); }
   }
-  // v0.10.6: Save as chooses only the folder; the file name stays version_date_time_user and can't be changed
+  /* v0.13.19: Save as = the browser's Save file window: any place, the Desktop included (Chrome refuses the Desktop, Documents or Downloads folder itself in a folder window).
+     The name can be changed for the copy; the plan inside keeps its name. */
+  if(canPickSave()){ let fh=null;
+    try{ fh=await window.showSaveFilePicker({id:'routeplanner-saveas', suggestedName:suggested+ext, types:[{description:desc, accept:{[mime]:[ext]}}]}); }
+    catch(e){ if(e && e.name==='AbortError') return null; console.warn('Save file window not available:', e); fh=null; }
+    if(fh){ try{ const w=await fh.createWritable(); await w.write(new Blob([build(suggested)],{type:mime})); await w.close(); return {name:suggested, file:fh.name, picked:true}; }
+      catch(e){ toast('Could not write the file: '+(e&&e.message||e)); return null; } }
+  }
+  // no Save file window in this browser: the folder window (v0.10.6), then Downloads
   if(typeof window.showDirectoryPicker==='function' && window.self===window.top){
     let dir=null;
     try{ dir=await window.showDirectoryPicker({id:'routeplanner-saveas', mode:'readwrite'}); }
@@ -6875,6 +6936,7 @@ $('saveSt').addEventListener('click',async()=>{
 async function savePlanFile(saveAs, confirmed, rp){
   if(!guard('edit','save plans')) return;
   if(!saveAs && !rp){ rp=await chooseRepo('save the plan',true); if(!rp) return toast('Save cancelled'); }
+  if(!confirmed) await repoFresh();   /* v0.13.19: a plan saved a few seconds ago by someone else is found now, not at the next 5-minute check */
   // v0.13.04: saving over a more recent plan = the file is tagged "needs review" · v0.13.13: not when it is saved in the other environment (a new plan there)
   const review=saveState()==='both' && (saveAs || rp===curEnv());
   if(review && !confirmed){ const n=RW.newer; openModal(`<div class="mh"><h2>⚠ Conflict warning</h2></div><div class="mb"><div class="note warn">A more recent plan, <b>“${esc(n.name)}”</b>, is in the repository and you have changes not saved. If you save now, your file is tagged <b>⚠ needs review</b>: whoever opens it must check it against the other plan. You can also load the most recent plan first and decide the conflicts.</div></div><div class="mf"><button class="btn" data-act="close">Cancel</button><button class="btn" data-act="load">Load the most recent plan…</button><button class="btn pri" data-act="go">Save, needs review</button></div>`,{onAct:a=>{ if(a==='go'){ closeModal(); savePlanFile(saveAs,true,rp); } else if(a==='load'){ closeModal(); openNewer(); } }}); return; }
@@ -6882,39 +6944,72 @@ async function savePlanFile(saveAs, confirmed, rp){
   const r=await saveFile(defaultFileName(), name=>{ plan=planObject(name); if(review){ plan.needsReview=true; plan.tags=['needs review']; } return JSON.stringify(plan); }, 'application/json', '.json', 'Transport HUB plan', saveAs);
   if(!r){ toast('Save cancelled'); return; }
   setLineage('Saved', r.name, plan.history); SAVED={sig:planSig(), seq:S.seq, name:r.name, at:new Date().toISOString(), mod:Date.now(), repo:r.repoSave?(/^TESTS\//.test(r.path||'')?'test':'main'):curEnv(), info:planInfoOf(plan)}; RW.newer=null; store(SAVEDKEY,SAVED); store(ENVKEY,SAVED.repo); updateSaveState(); if(curTab==='report') renderReport();   /* v0.13.13: Save as (another folder or Downloads) keeps the environment */
-  toast(r.folder ? `Saved to 📁 ${r.path}: “${r.name}.json”` : r.picked ? `Saved “${r.name}.json”` : `“${r.name}.json” saved to your Downloads folder — move it to the SharePoint folder`);
+  toast(r.folder ? `Saved to 📁 ${r.path}: “${r.name}.json”` : r.picked ? `Saved “${r.file||r.name+'.json'}”` : `“${r.name}.json” saved to your Downloads folder — move it to the SharePoint folder`);
 }
-async function saveSnapshot(saveAs){
+async function saveSnapshot(saveAs, keepDays){
   if(!guard('edit','save snapshots')) return;
+  await repoFresh(); if(saveState()==='warn'||saveState()==='both'){ manualAlert('Save the planning file first','There are changes not saved (the light beside 💾 is yellow). A snapshot shows a saved plan: save the planning file, then make the snapshot.'); return; }   /* v0.13.19 */
   if(!saveAs){ const rp=await chooseRepo('save the snapshot',true); if(!rp) return toast('Save cancelled'); }
   let plan=null;
   const r=await saveFile(defaultFileName(), name=>{
-    plan=planObject(name);
+    plan=planObject(name); if(keepDays) snapCut(plan,keepDays);
     const json=JSON.stringify(plan).replace(/</g,'\\u003c');
     let html=PRISTINE.replace(/<body([^>]*)>/i, m=>`${m}\n<script id="embeddedPlan" type="application/json">${json}<\/script>`);
     return html.replace(/<title>[\s\S]*?<\/title>/i, `<title>${esc(name+' (snapshot)')}</title>`);
   }, 'text/html', '.html', 'Transport HUB snapshot', saveAs);
   if(!r){ toast('Save cancelled'); return; }
-  toast(r.folder ? `Snapshot saved to 📁 ${r.path}: “${r.name}.html”` : r.picked ? `Snapshot saved “${r.name}.html”` : `“${r.name}.html” saved to your Downloads folder — move it to the SharePoint folder`);
+  toast(r.folder ? `Snapshot saved to 📁 ${r.path}: “${r.name}.html”` : r.picked ? `Snapshot saved “${r.file||r.name+'.html'}”` : `“${r.name}.html” saved to your Downloads folder — move it to the SharePoint folder`);
 }
 $('reportsBtn').onclick=()=>openFolderBrowser('data');
-// one button: the window offers Save (into PLANS/week_XX), Save as… and a snapshot
-$('saveBtn').onclick=()=>{ if(!guard('edit','save')) return; if(saveState()==='both') return waysWindow(); saveWindow(); };
-function saveWindow(){
-  const sm=planSummary(S,UPLOADS);
-  openModal(`<div class="mh"><h2>Save / share this plan</h2><div class="muted small">Your work is only stored in this browser. Save it to a file in the SharePoint folder so others can open it.</div></div>
-   <div class="mb">
-    <div><label>Saved by</label><div>${userTag(FOLDER.user||'','','font-size:12px;margin-left:0')} <span class="muted small">the user who is in — can't be changed</span></div></div>
-    <div><label>What's included</label>${summaryHtml(sm)}</div>
+// one button: the window offers the plan file (Save into PLANS/week_XX, Save as…) and a snapshot
+/* v0.13.19: the repository is looked at again before the window opens and before any save (a plan saved by someone else a few seconds ago is a conflict too, not only after the 5-minute check) */
+async function repoFresh(){ for(let i=0;i<50&&RW.busy;i++) await new Promise(r=>setTimeout(r,100)); try{ await checkRepo(); }catch(e){} }
+$('saveBtn').onclick=async()=>{ if(!guard('edit','save')) return; await repoFresh(); if(saveState()==='both') return waysWindow(); saveWindow(); };
+/* v0.13.19: the Summary's "Not saved" section, as a static copy (all days, no filter, nothing to click) */
+function unsavedHtml(){
+  const keep={days:R.days, none:R.none, q:R.q, flt:R.flt, open:R.open, fsig:R.fsig, f:R.f, seen:R.seen}; let h='';
+  try{ R.days=null; R.none=null; R.q=''; R.flt=new Set(); R.f={}; R.seen=true; R.fsig=null; renderReport(); R.open=new Set(SECTIONS.map(s=>'new:'+s.id)); renderReport();
+    const body=$('rBody'), cards=[...body.querySelectorAll('.rsec[data-part="new"]')];
+    if(cards.length){ const box=document.createElement('div'); cards.forEach(c=>box.appendChild(c.cloneNode(true)));
+      box.querySelectorAll('input[type=checkbox]').forEach(i=>{ const s=document.createElement('span'); s.textContent=i.checked?'✓':'—'; i.replaceWith(s); });
+      box.querySelectorAll('button,.sbox,select,input,.no-print').forEach(x=>x.remove()); box.querySelectorAll('.collapsed').forEach(x=>x.classList.remove('collapsed'));
+      box.querySelectorAll('[data-tog],[data-fk],[data-sec]').forEach(x=>{ x.removeAttribute('data-tog'); x.removeAttribute('data-fk'); });
+      h=box.innerHTML; }
+    else { const e=body.querySelector('[data-rpart="new"]+.card'); h=e?e.outerHTML:''; }
+  }catch(e){ console.warn('Not saved section:',e); h=''; }
+  Object.assign(R,keep); try{ renderReport(); }catch(e){}
+  return h||'<div class="card"><div class="empty small">No change waiting to be saved.</div></div>'; }
+function saveWindow(tab){
+  tab=tab||'plan'; const st=saveState(), yellow=st==='warn'||st==='both';
+  const fsNote=FOLDER.status==='ok'?`<b>Save</b> puts the file in <b>📁 ${esc(FOLDER.name)} › PLANS › week_XX</b> (the week of the day you are planning). <b>Save as</b> lets you save a copy anywhere, the Desktop included (to send it by email).`:canPickSave()?'A <b>Save as</b> window opens so you can choose the shared SharePoint folder (or your synced OneDrive / SharePoint folder).':'This browser can\'t show a Save as window here, so the file goes to your <b>Downloads</b> folder — move it to the SharePoint folder.';
+  const planTab=()=>`<div><label>Saved by</label><div>${userTag(FOLDER.user||'','','font-size:12px;margin-left:0')} <span class="muted small">the user who is in — can't be changed</span></div></div>
     <div class="muted small">File name: <b>${esc(defaultFileName())}</b>${lineage().current?` · based on <b>${esc(lineage().current)}</b>`:''}</div>
-    <div class="grid2">
-      <div class="card2"><b>📄 Plan file (.json)</b><div class="muted small">For planners who will <b>keep working</b> on it. They open the Transport HUB and open it from <b>Files › Saved Plans</b>.</div><div class="row" style="gap:6px"><button class="btn pri" data-act="json">💾 Save</button><button class="btn" data-act="jsonas">Save as…</button></div></div>
-      <div class="card2"><b>📸 Snapshot (.html)</b><div class="muted small">For anyone who just needs to <b>view or print</b> it. They open the file directly — no import needed.</div><div class="row" style="gap:6px"><button class="btn" data-act="snap">💾 Save</button><button class="btn" data-act="snapas">Save as…</button></div></div>
-    </div>
-    <div class="note info">${FOLDER.status==='ok'?`<b>Save</b> puts the file in <b>📁 ${esc(FOLDER.name)} › PLANS › week_XX</b> (the week of the day you are planning). <b>Save as</b> lets you choose another folder. The file name is always <b>${esc(defaultFileName())}</b> (version, date, time, user) and can't be changed.`:canPickSave()?'A <b>Save as</b> window opens so you can choose the shared SharePoint folder (or your synced OneDrive / SharePoint folder).':'This browser can\'t show a Save as window here, so the file goes to your <b>Downloads</b> folder — move it to the SharePoint folder. (Open this file in Chrome or Edge from your computer to choose the folder directly, or turn on “Ask where to save each file” in the browser\'s download settings.)'} Agree who owns each day's plan — files don't merge if two people edit at the same time.</div></div>
+    <div><label>Not saved <span class="muted small" style="font-weight:400">changes made since the plan was last saved or opened</span></label><div class="svlist">${unsavedHtml()}</div></div>
+    <div class="row" style="gap:6px"><button class="btn pri" data-act="json">💾 Save</button><button class="btn" data-act="jsonas">Save as…</button></div>
+    <div class="note info">${fsNote} For planners who will <b>keep working</b> on it: they open it from <b>Files › Saved Plans</b>. Agree who owns each day's plan.</div>`;
+  const days=DATA.days.map(d=>d.date).sort();
+  const snapTab=()=>yellow?`<div class="note warn"><b>Save the planning file first.</b> The light beside 💾 is yellow: there are changes not saved, so a snapshot can't be made (it must show a saved plan).</div>`
+    :`<div class="muted small">A snapshot (.html) is for anyone who just needs to <b>view or print</b> the plan: they open the file directly, no import needed.</div>
+    <div><label>Days in the snapshot <span class="muted small" style="font-weight:400"><a href="#" data-svd="all">all</a> · <a href="#" data-svd="none">none</a></span></label><div class="svdays">${days.map(d=>`<label class="chk"><input type="checkbox" data-svday="${esc(d)}" checked> ${esc(dayLbl(d))}</label>`).join('')||'<span class="muted small">No day open.</span>'}</div></div>
+    <div class="row" style="gap:6px"><button class="btn pri" data-act="snap" id="svSnap">💾 Save snapshot</button><button class="btn" data-act="snapas" id="svSnapAs">Save as…</button></div>
+    <div class="note info">${fsNote}</div>`;
+  openModal(`<div class="mh"><h2>Save / share this plan</h2><div class="muted small">Your work is only stored in this browser. Save it to a file in the SharePoint folder so others can open it.</div></div>
+   <div class="mb"><div class="jp-modes svtabs" style="display:inline-flex"><button type="button" data-svt="plan" class="${tab==='plan'?'on':''}">📄 Planning file</button><button type="button" data-svt="snap" class="${tab==='snap'?'on':''}">📸 Snapshots</button></div>
+    ${tab==='plan'?planTab():snapTab()}</div>
    <div class="mf"><button class="btn" data-act="close">Close</button></div>`,
-   {onAct:a=>{ if(a==='json'||a==='jsonas') savePlanFile(a==='jsonas'); if(a==='snap'||a==='snapas') saveSnapshot(a==='snapas'); }});
+   {onAct:a=>{ if(a==='json'||a==='jsonas') return saveConfirm(a==='jsonas');
+     if(a==='snap'||a==='snapas'){ const ks=[...$('modal').querySelectorAll('[data-svday]:checked')].map(i=>i.dataset.svday); if(!ks.length) return toast('Tick at least one day'); return saveSnapshot(a==='snapas', ks.length===days.length?null:ks); } }});
   $('modal').classList.add('wide');
+  $('modal').querySelectorAll('[data-svt]').forEach(b=>b.onclick=()=>saveWindow(b.dataset.svt));
+  $('modal').querySelectorAll('[data-svd]').forEach(b=>b.onclick=e=>{ e.preventDefault(); $('modal').querySelectorAll('[data-svday]').forEach(i=>i.checked=b.dataset.svd==='all'); });
+}
+/* v0.13.19: before the plan file is written: a wide window with the static list of what is saved */
+function saveConfirm(saveAs){
+  openModal(`<div class="mh"><h2>${saveAs?'Save a copy as…':'Save the planning file'}</h2><div class="muted small">You are saving these changes (not saved yet). Nothing can be changed here: go back to change something.</div></div>
+   <div class="mb"><div class="svlist svlist-big">${unsavedHtml()}</div></div>
+   <div class="mf"><button class="btn" data-act="back">‹ Back</button><span class="spacer"></span><button class="btn" data-act="close">Cancel</button><button class="btn pri" data-act="svgo" id="svGo">💾 ${saveAs?'Save as…':'Save'}</button></div>`,
+   {onAct:a=>{ if(a==='back') return saveWindow('plan'); if(a==='svgo'){ closeModal(); savePlanFile(saveAs); } }});
+  $('modal').classList.add('wide','xwide');
 }
 /* v0.13.14: the Open plan button left the header: plans open from Files › Saved Plans */
 function openPlanFiles(){ if(can('dev')) FB.repo=curEnv(); openFolderBrowser('plan'); }   /* v0.13.13: Dev: opens on the plans of the environment being worked in */
