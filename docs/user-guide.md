@@ -576,3 +576,68 @@ The **version button** shows the version, the user and the company. The **user b
 
 **Colours.** The user list at the start shows the group colour as border and text; tags have it as background (black or white text); the user button has it on its icon.
 
+
+## 26. v0.13.16: POD auto status, Microlise, Customers filters
+
+**POD status (auto).** Until someone picks a status, each order shows the first of these that is true, with *· auto* in its box:
+1. **JDE stuck**: Next Status 571, 574 or 575 (the order or one of its lines).
+2. The **group name**, when its Ship To is in a POD customer group (Options › POD customer groups).
+3. **Deferred day**: the order is deferred in the planning (the day shows beside it, red once it has passed).
+4. **Microlise ok**: ticked in the Summary (below).
+5. **P&W**: the order's docket in the planning is P&W.
+6. **Empties**: every line of the order is an empties line (the Customer PO says "empties", or the item is one of the *Empties item codes* in Options).
+7. Otherwise **CHECK** (red).
+
+Other rules that are also true show as small tags under the box. A status you pick always wins (no *auto*); **↺ Automatic** in the list gives the order back to the HUB. **Cancel**, **Charged** and **Collection** are only set by a user.
+
+**Summary › Microlise.** Lines of *Reallocations between bays*, *Deferred In · on a bay* and *Orders inserted* have a **Microlise** tick box (left of *Logged*): tick it when the orders were allocated by hand in Microlise. Their POD status becomes *Microlise ok*.
+
+**Customers (Ops Data).**
+- **Filters:** *No Eircode*, *No customer details* (found in the reports but not in the master file), *No fixed routes* (the customer's bay is not a fixed-route bay).
+- **Time window:** choose *from* and *to*: only customers whose receiving window covers all of it are shown (customers with no time window are hidden while it is on).
+- **Bays (fixed routes):** one button per fixed-route bay, in the bay's colour (the colours of Options › Customize are used on the Customers and Planning maps). Click bays to show only theirs; *All* shows every customer.
+- **🔎 Find missing customers:** the customers of the loaded planning and Products reports that are not in the master file. Tick the ones to add: their name and Ship To are saved in the company file for everybody; fill in the rest with ✎ Edit details.
+
+**Planning › 📍 Show customer.** Type a customer name or Ship To: the customer is shown on the map (a bigger, dashed circle when not on the day's planning) so you can see the bays delivering close by. Nothing is added to the plan. Remove it with its ✕; it also goes when the day changes or with ✕ clear filters.
+
+**Printing.**
+- *Review pages not matched* shows the page with the page before and after. A page can be printed with the order before or after it, kept for Review or discarded. Once decided it leaves the list (**Show decided** shows those again).
+- Click any page (Review, Routes, Organised PDF) to open the zoom window: 3 pages side by side, scroll left / right, zoom 50%–200% with the bar, − / ＋ or Ctrl + mouse wheel.
+
+**Day box.** **All** turns Multi-days on and selects every day; click it again to go back to today (one day).
+
+**Upload Checking** shows only the files you just dropped or chose. **Resources:** a route added in Planning can't be removed by editing Resources (its row comes back, marked by a coloured edge on its number).
+
+**Files.** Only the recent weeks are read when the repository is refreshed (faster); **＋ Older weeks** reads the others.
+
+## 27. v0.13.18: review of v0.13.16
+
+**Printing.**
+- The zoom window keeps the same size whatever the zoom: only the pages grow or shrink inside it.
+- *Review pages not matched*: a page can be **placed after order A** (the order before it) or **placed after order B** (the order after it), kept in the **Review section**, or **discarded**. (Before, "at the end of A" and "at the start of B" were two choices that printed the page in the same place.)
+
+**Day box (every screen).**
+- **Today** is lit whenever today is the only day selected, whether you clicked Today or today's day.
+- The two weeks shown try to show the most days open: on Today, All and Multi-days, today's week is on top, unless nothing is open in the week after and something is open in the week before; then today's week goes to the bottom. The arrows still move freely.
+- The legend (*DIPS plan loaded*, *orders, no DIPS plan*, *no plan yet*) sits right of the **Planning day** title, on the same line.
+
+**Summary.** In *Deferrals*, **Deferred In** and **Deferred Out** are sub-sections: click their title to close or open each one on its own (both print open).
+
+**Customers (Ops Data).** The panel left of the map is in modules:
+- **Top left:** Delivery day, Area and the filter boxes. A box shows its number; click it to filter the list (the box is highlighted).
+  - **All Customers** (the customers of the Delivery day and Area chosen) with **Perfect details** (address, Eircode, location, fixed bay, time window and delivery days all filled; notes don't count) and **Missing details**. Click *All Customers* to clear the box filters.
+  - **Bays:** the fixed bays per week (each bay × day of the Fixed routes file) for the Delivery day and Area chosen. Click it to list only the customers on a fixed-route bay.
+  - **Time Window:** *from* / *to*: only customers whose window covers all of it.
+  - **Missing:** Address, Eircode, Location, Fixed Bay (no bay, or a bay that is not a fixed route), Time Window, Delivery Days. Click a small box to list the customers missing it; several = missing any of them; the big box = missing any detail. These numbers follow the Delivery day, Area, Bays and Time window filters.
+  - **Not in Master File** (Dev, Master, Manager): customers added with 🔎 Find missing customers.
+- **Top right: Bays (fixed routes).** Only the fixed routes of the Area and Delivery days chosen. Click a bay to hide or show its customers (a hidden bay is faded); **All** / **None** act on the bays shown, as in Planning.
+- **Bottom:** search, **+ New customer**, and under them the master file totals (customers and bays, never filtered) with how many are shown; **🔎 Find missing customers** (Dev, Master, Manager) and the list. The Bay drop-down list is gone.
+- **Edit customer** opens as a balloon on the left (same size as the window was): the Customers map on the right stays usable, and the pin is set on it (click the map or drag the pin). Click a customer in the list to open it. **Find address** looks up the address / Eircode typed (OpenStreetMap) and puts the pin there for you to check.
+
+**Planning.**
+- **Show customer** works from the search box: when the text matches nothing on the day, the note under the search lists the other days that match (click one: the day box moves to show it) and offers **📍 Show customer(s)**: every customer of the master file that matches is shown on the map (the map centres on them), nothing is added to the plan, the filters stay, and the search box is cleared.
+- The customers shown are listed in **📍 Customers shown**, under the day box (closed by default): ✕ on each, or **✕ all**. They clear when the day changes or with ✕ clear filters.
+- No **⤒ Load day** or **＋ Day** buttons (use Files and the day box). **🧾 Manifest** is now a box beside Routes, Drops and Kg.
+- The boxes: top row Routes · Drops · Kg · Manifest; bottom row EMO · **Deferrals** (**In**: click to list only them; **Out**: how many orders of the day were deferred to another day).
+
+**Search boxes.** The ✕ beside every search box has the height of the box.
