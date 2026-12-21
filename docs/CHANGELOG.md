@@ -28,6 +28,15 @@ Spec *13.19*, settled in 5 rounds of questions before building. Built on `main` 
 - **POD screen:** no report summary on top; columns sized to their content (from the real report's widths) with **Comments** the widest, comments shown whole; search box twice as wide; **one row per order** (the customer and its comment span its orders), so status, comment and history stay on the line of their order. Status list in **alphabetical order**; an auto status is **bold** in the box (was italic), the list stays regular; no tags and no deferral day under the box (the Planning column shows the day).
 - **Uplift summary:** orders of the same customer are also one row each (customer, first and last seen span them).
 
+### Corrections (after the first test)
+- **Comments (POD and Uplift):** the comment on the left and its log on the right, on the same line: date, time and user (no weekday).
+- **POD filter boxes:** the text is centred in each box.
+- **POD Status (JDE):** shows every status of the order and its lines, each once (e.g. `571 · 573`). Any line on 571, 574 or 575 makes the order JDE stuck (auto).
+- **Conflict window, cleaner:** no file line, no conflicts note, no closing text. Columns: **Customer** (Ship To) · **Order** · **What differs** · **A · My plan** · **B · Most recent plan** · **C · Original data**; each option shows only what differs. *Choose for all: A / B / C.*
+- **Save window:** almost full screen. **Bug fix:** the *Not saved* list showed only the day selected in the Summary; it now lists the changes of **every day, grouped by day** (customer edits last), whatever day is selected.
+- **Save as (Save file window) saves a copy only:** the plan is not marked as saved (the light stays yellow, the file chain is unchanged), so a copy on the Desktop can't hide changes that were never saved in the repository.
+- **Snapshots:** the days are picked in a **day box** (weeks and days; All / None; always Multi-days).
+
 ### Not done
 - Screenshots (`docs/img`) are not regenerated.
 - Conflicts: only the fix above. The options for the rules are in `docs/review-plan.md` §2.6, for you to choose.

@@ -22,7 +22,7 @@
 Run from `tests/`:
 - Test setup: `npm i --no-save leaflet xlsx pdfjs-dist pdf-lib` (the checks run offline against local packages). Delete any local `playwright` afterwards: use the one preinstalled in the container (`export NODE_PATH=/opt/node22/lib/node_modules`), and never run `playwright install`.
 - All checks: `export NODE_PATH=/opt/node22/lib/node_modules && node run.js` (**about 15 min**). Or run `folder.js`, `features.js` and `demo/walkthrough.js` separately. Run long suites in the background.
-- Last known results: v0.13.19, 2026-12-21: folder 19, features 775, walkthrough 132, all pass. v0.13.18 (with the corrections), 2026-12-21: folder 19, features 747, walkthrough 132, all pass. v0.13.16, 2026-12-18: folder 19 pass, walkthrough 132 pass, features 719 pass + 1 known flake (*Reset at start*, passed in the run before). (v0.13.15: 832 checks, all pass.)
+- Last known results: v0.13.19 (with the corrections), 2026-12-21: folder 19, features 779, walkthrough 132, all pass (one earlier run hit the known *New route* flake). v0.13.18 (with the corrections), 2026-12-21: folder 19, features 747, walkthrough 132, all pass. v0.13.16, 2026-12-18: folder 19 pass, walkthrough 132 pass, features 719 pass + 1 known flake (*Reset at start*, passed in the run before). (v0.13.15: 832 checks, all pass.)
 - `npm run screenshots` regenerates `docs/img` (it also runs the walkthrough). `npm run demo` rebuilds the demo month.
 - To try the app by hand: open `Route Planner.html` in Chrome/Edge and pick `demo/Route_planning` (see `demo/README.md`).
 
@@ -141,6 +141,7 @@ Run from `tests/`:
   - **POD rules:** Microlise right after JDE stuck; planning day < today → `{st:'CHECK', ml:day}`; `renderPod` adds the comment once (`u.mlate`). **Archive:** `u.closed.fin` (`podFin`, set in `podApply`; old ones = Complete/Cancelled via `podFinOf`). **Dev history:** `[data-phdel]`, `#phClr` (two clicks).
   - **POD / Uplift rows:** one `<tr>` per order (`tr[data-podo]`, first row `.pod-first` has the rowspan customer cell, so later rows have one cell less); Uplift groups: `tr.uc-grp` + `tr.uc-grp2`, `[data-ucship]`.
   - **Save:** `saveWindow(tab)` (`[data-svt=plan|snap]`), `unsavedHtml()` (re-renders the Summary with no filters, copies `.rsec[data-part=new]`, restores `R`), `saveConfirm(saveAs)` (`#svGo`, `data-act=svgo`), snapshot days `[data-svday]` → `snapCut(plan,days)` (`plan.snapDays`). **`repoFresh()`** runs `checkRepo()` on 💾 and before writing (the conflict fix). Save as: `showSaveFilePicker` first (returns `{name, file}`), folder window only when it is missing (tests mock it as missing).
+  - Corrections: `cmHtml(note,h)` / `cmWhen` (comment left, log right); `podJdeSt(u)`; `unsavedHtml()` renders the Summary once per day of `S.log` (`R.day=k`, also clears `R.day` and the `rep-*` XF; customer edits last) → `.svday`; Save window `.modal.svfull`; snapshot day box `snapBoxHtml(sel)` (`[data-sdday|sdwk|sdall|sdnone]`, state `saveWindow.sel`); a Save-file-window copy (`r.file`) does **not** set `SAVED`/lineage. Conflict window: no subtitle/notes, columns A · My plan / B · Most recent plan / C · Original data, cells only for keys that differ.
   - Planning: `#pBanner` moved under `#dbPlan` (`.pwarn`); JDE bay `__un` = unassigned; `mountCalendar({min:'', not:<drop day>})`.
 
 ## 10. Test pitfalls

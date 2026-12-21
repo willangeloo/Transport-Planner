@@ -650,6 +650,8 @@ Other rules that are also true show as small tags under the box. A status you pi
 - **Status box:** options in alphabetical order (↺ Automatic and ＋ Add option… last). A status found by the HUB is **bold** (`· auto`). No tags under the box: the Planning column shows the day.
 - **Microlise:** an order ticked in Summary › Microlise is *Microlise ok*. If it is still in the POD report the day after its planning day, it turns **CHECK** and gets the comment *Check Microlise date – <day>*.
 - **Archive:** the Status column shows **Complete** (last status Charged, Microlise ok, Collection, JDE stuck), **Cancelled** (Cancel) or **Complete/Cancelled** (anything else, and orders archived before v0.13.19).
+- **Comments:** the comment on the left, on the right when and who (date, time, user). The same in Uplift Control.
+- **Status (JDE):** every status of the order's lines, each once. One line on 571, 574 or 575 = **JDE stuck**.
 - **Dev only:** in the history window, 🗑 deletes a line and **Clear history** empties it (each needs a second click to confirm).
 
 **Planning.**
@@ -657,8 +659,10 @@ Other rules that are also true show as small tags under the box. A status you pi
 - Defer: any day can be picked, past days too (to correct orders), except the drop's own day.
 
 **Save window (💾).**
-- **📄 Planning file:** the list of changes *Not saved* (as in the Summary). 💾 **Save** or **Save as…** opens a wide window with that list to check (nothing can be changed there): **Save** writes the file, **‹ Back** goes back.
-- **📸 Snapshots:** tick the days to put in the snapshot (all are ticked at first). A snapshot can't be made while the light is yellow: save the planning file first.
-- **Save as** opens the browser's *Save file* window: pick any place (the Desktop too, to send the file by email) and, if you want, another file name.
+- The window is almost full screen.
+- **📄 Planning file:** the list of changes *Not saved* of **every day**, grouped by day (whatever day is selected elsewhere). 💾 **Save** or **Save as…** opens a wide window with that list to check (nothing can be changed there): **Save** writes the file, **‹ Back** goes back.
+- **📸 Snapshots:** pick the days in the day box (click a day or a week number; All / None; several days always). All are selected at first. A snapshot can't be made while the light is yellow: save the planning file first.
+- **Save as** opens the browser's *Save file* window: pick any place (the Desktop too, to send the file by email) and, if you want, another file name. It is only a **copy**: the plan is not saved in the repository by it (the light stays yellow until you press 💾 Save).
+- **Conflict window** (Load it): one line per conflict with Customer (Ship To), Order, What differs, and the three choices **A · My plan**, **B · Most recent plan**, **C · Original data**, each showing only what differs.
 - Before saving, the HUB looks at the repository again: if someone saved a plan a moment ago, you get the conflict window (Continue / Load it / Save, needs review) instead of saving over it silently.
 
