@@ -6,7 +6,7 @@
 ## 1. Overview
 - **Purpose:** **Transport HUB** is a single-file HTML app for a transport department, no backend, runs in Chrome/Edge. Planners load daily planning and RESOURCES Excel files, see drops on a map by bay, move/defer/insert/split orders, produce a change report, organise JDE check-sheet PDFs (Printing), plan uplifts, follow POD and daily processes.
 - **Repo:** https://github.com/willangeloo/Transport-Planner (**public**). The app is one file, `Route Planner.html`. The app is called Transport HUB, but the file name, the plan id `app:'route-planner'` and the check-sheet PDF marker `Route Planner Check Sheets` deliberately stay.
-- **Status:** BETA. The version is `APP_VERSION` in the file (v0.13.16 on branch `claude/hopeful-wright-8m03sc` = spec *13.16*; v0.13.15 = spec *13.14 - Review* (PR #41); v0.13.14 was merged into `main` in PR #40, v0.13.13 = spec 13.13, PRs #29–#38; the README's version line can lag, the file is the truth).
+- **Status:** BETA. The version is `APP_VERSION` in the file (v0.13.18 on branch `claude/hopeful-wright-8m03sc` = spec *13.16 Review*, on top of v0.13.16 = spec *13.16*; v0.13.17 = Email on `feature/email-templates`; v0.13.15 = spec *13.14 - Review* (PR #41); v0.13.14 was merged into `main` in PR #40, v0.13.13 = spec 13.13, PRs #29–#38; the README's version line can lag, the file is the truth).
 - **Roles:** Dev (above Master), Master, Manager, User, Viewer, read from the **company file** `MASTER_DATA/<Company name>.json` (an old `users.json` is still read and renamed on the first Master save; `docs/users-config.md`). If the folder has none, the start window says *Company not found* (Change Repo / Check Again / Create new Company).
 
 ## 2. Repository map
@@ -22,7 +22,7 @@
 Run from `tests/`:
 - Test setup: `npm i --no-save leaflet xlsx pdfjs-dist pdf-lib` (the checks run offline against local packages). Delete any local `playwright` afterwards: use the one preinstalled in the container (`export NODE_PATH=/opt/node22/lib/node_modules`), and never run `playwright install`.
 - All checks: `export NODE_PATH=/opt/node22/lib/node_modules && node run.js` (**about 15 min**). Or run `folder.js`, `features.js` and `demo/walkthrough.js` separately. Run long suites in the background.
-- Last known results: v0.13.16, 2026-12-18: folder 19 pass, walkthrough 132 pass, features 719 pass + 1 known flake (*Reset at start*, passed in the run before). (v0.13.15: 832 checks, all pass.)
+- Last known results: v0.13.18, 2026-12-21: folder 19, features 745, walkthrough 132, all pass (features once hung after a plan-open step returned nothing: timing flake, passed on the re-run). v0.13.16, 2026-12-18: folder 19 pass, walkthrough 132 pass, features 719 pass + 1 known flake (*Reset at start*, passed in the run before). (v0.13.15: 832 checks, all pass.)
 - `npm run screenshots` regenerates `docs/img` (it also runs the walkthrough). `npm run demo` rebuilds the demo month.
 - To try the app by hand: open `Route Planner.html` in Chrome/Edge and pick `demo/Route_planning` (see `demo/README.md`).
 
@@ -128,6 +128,13 @@ Run from `tests/`:
   - **Printing:** review context ±1 page, no *Join another order*, decided cards hidden (`JS.showDecided`); zoom window `jpImages` + `JZ` (`jpZoomSet`, 50–200 %, `--jzw`).
   - **Day box:** All enabled whenever `dsMultiOk`; it turns `DS.multi` on; unselecting All = today, Multi off (Summary with no plan: `R.none`).
   - **Email** (✉ .eml draft with the report attached, POD / Uplift / Summary, templates by Master and Dev) is built on its **own branch after v0.13.16**; the user tests both, then all go to `main` together.
+
+- **v0.13.18** (spec *13.16 Review*, details in `docs/CHANGELOG.md`; asked in 6 rounds; built on the v0.13.16 branch, Email = v0.13.17 stays separate):
+  - **Day box:** `dsFitTop(ref)` (today's week on top unless the week after has no open day and the week before has: then one week up), used by Today / All / Multi-days / the first Summary; `todayOn` lights `.ds-today`. The legend is `.ds-head` (title *Planning day* + legend) inside `dayBarHtml`.
+  - **Customers:** `cState` is now `{days,q,area,tw1,tw2,fxHide,bx,miss}` (`bx` = perfect|missd|fixed|extra, `miss` = `CMISS` keys, any of them). `custFiltered(false)` = page filters only (base of the Missing / Not in MF counts). `custMiss(c,k)`, `custPerfect`, `fixedBayWeek`, `cFxShown()` (bays of the area / days), `cBoxesHtml` / `renderCBoxes`. No `#cBay`, `#cFlt`, `#cK2/#cK3box`; `#cK1` lives in the `#cShown` line; `#cAllN` = all customers. `canFindCust()` = Dev, Master, Manager (CSS class `mgr-up`).
+  - **Edit customer balloon:** on the Customers screen `openCustEdit` adds `#scrim.balloon` (no backdrop, `pointer-events:none`) and puts the pin on `cMap` (no `#eMap`); elsewhere it is the usual window.
+  - **Planning:** `pinMatches(q)` / `pinShow()` (button `[data-pinshow]` in `#pSearchN`, only when no drop matches on the day; up to 30); `#pPinsBox` (details, `[data-pinx="*"]` = all). `#uploadBtn` / `#newDayBtn` stay in the DOM, hidden (other windows call them; tests click them with `$eval`). `#manifestBtn` is a `.kpi`; `#pK6` = Deferrals out.
+  - **Summary:** `subGrp` / `R.subShut` (`[data-rsub=din|dout]`). **Printing:** review choices `end:<key>` only; `jpViewer` has a fixed height (flex column).
 
 ## 10. Test pitfalls
 - The app is wrapped in an IIFE: nothing is global except `__rpUpl`, `__rpRepo`, `__rpPrint`, `__rpMaps`, `__rpGate`.

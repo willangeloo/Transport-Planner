@@ -609,3 +609,35 @@ Other rules that are also true show as small tags under the box. A status you pi
 **Upload Checking** shows only the files you just dropped or chose. **Resources:** a route added in Planning can't be removed by editing Resources (its row comes back, marked by a coloured edge on its number).
 
 **Files.** Only the recent weeks are read when the repository is refreshed (faster); **＋ Older weeks** reads the others.
+
+## 27. v0.13.18: review of v0.13.16
+
+**Printing.**
+- The zoom window keeps the same size whatever the zoom: only the pages grow or shrink inside it.
+- *Review pages not matched*: a page can be **placed after order A** (the order before it) or **placed after order B** (the order after it), kept in the **Review section**, or **discarded**. (Before, "at the end of A" and "at the start of B" were two choices that printed the page in the same place.)
+
+**Day box (every screen).**
+- **Today** is lit whenever today is the only day selected, whether you clicked Today or today's day.
+- The two weeks shown try to show the most days open: on Today, All and Multi-days, today's week is on top, unless nothing is open in the week after and something is open in the week before; then today's week goes to the bottom. The arrows still move freely.
+- The legend (*DIPS plan loaded*, *orders, no DIPS plan*, *no plan yet*) sits right of the **Planning day** title, on the same line.
+
+**Summary.** In *Deferrals*, **Deferred In** and **Deferred Out** are sub-sections: click their title to close or open each one on its own (both print open).
+
+**Customers (Ops Data).** The panel left of the map is in modules:
+- **Top left:** Delivery day, Area and the filter boxes. A box shows its number; click it to filter the list (the box is highlighted).
+  - **All Customers** (every customer of the master file) with **Perfect details** (address, Eircode, location, fixed bay, time window and delivery days all filled; notes don't count) and **Missing details**. These numbers never change with the filters. Click *All Customers* to clear the box filters.
+  - **Bays:** the fixed bays per week (each bay × day of the Fixed routes file). Click it to list only the customers on a fixed-route bay.
+  - **Time Window:** *from* / *to*: only customers whose window covers all of it.
+  - **Missing:** Address, Eircode, Location, Fixed Bay (no bay, or a bay that is not a fixed route), Time Window, Delivery Days. Click a small box to list the customers missing it; several = missing any of them; the big box = missing any detail. These numbers follow the Delivery day, Area, Bays and Time window filters.
+  - **Not in Master File** (Dev, Master, Manager): customers added with 🔎 Find missing customers.
+- **Top right: Bays (fixed routes).** Only the fixed routes of the Area and Delivery days chosen. Click a bay to hide or show its customers; **All** / **None** act on the bays shown, as in Planning.
+- **Bottom:** search, **+ New customer**, **🔎 Find missing customers** (Dev, Master, Manager) and the list. The Bay drop-down list is gone.
+- **Edit customer** opens as a balloon on the left (same size as the window was): the Customers map on the right stays usable, and the pin is set on it (click the map or drag the pin). Click a customer in the list to open it. **Find address** looks up the address / Eircode typed (OpenStreetMap) and puts the pin there for you to check.
+
+**Planning.**
+- **Show customer** works from the search box: when the text matches nothing on the day, the note under the search lists the other days that match (click one: the day box moves to show it) and offers **📍 Show customer(s)**: every customer of the master file that matches is shown on the map (the map centres on them), nothing is added to the plan, the filters stay, and the search box is cleared.
+- The customers shown are listed in **📍 Customers shown**, under the day box (closed by default): ✕ on each, or **✕ all**. They clear when the day changes or with ✕ clear filters.
+- No **⤒ Load day** or **＋ Day** buttons (use Files and the day box). **🧾 Manifest** is now a box beside Routes, Drops and Kg.
+- The boxes: top row Routes · Drops · Kg · Manifest; bottom row EMO · **Deferrals** (**In**: click to list only them; **Out**: how many orders of the day were deferred to another day).
+
+**Search boxes.** The ✕ beside every search box has the height of the box.

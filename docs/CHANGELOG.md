@@ -6,6 +6,30 @@ What changed in each version, grouped as **Features**, **Bug fixes** and **Edits
 
 ## Unreleased
 
+## v0.13.18 — 2026-12-21
+
+Spec *13.16 Review*, settled in 6 rounds of questions before building. Built on the v0.13.16 branch; v0.13.17 (✉ Email) stays on its own branch.
+
+### Features
+- **Customers screen in modules** (the map is unchanged): top left = Delivery day, Area and the **filter boxes**; top right = **Bays (fixed routes)**; bottom = search, + New customer, 🔎 Find missing customers and the list.
+  - **All Customers** (total, with **Perfect details** / **Missing details**; never changes with the filters), **Bays** (fixed bays per week), **Time Window** (from / to), **Missing** (Address, Eircode, Location, Fixed Bay, Time Window, Delivery Days; several = missing any; the big box = any; follows the filters) and **Not in Master File**. A box filters the list and is highlighted.
+  - Bays (fixed routes): only the bays of the Area / Delivery days chosen; a click hides / shows a bay; **All** / **None** as in Planning.
+  - **Edit customer is a balloon** on the left: the Customers map stays usable and holds the pin. A click on a customer in the list opens it.
+- **Planning › Show customer from the search box:** when the search matches nothing on the day, **📍 Show customer(s)** shows every matching customer of the master file on the map (centred; filters kept; search cleared). They are listed in **📍 Customers shown** under the day box (closed by default, ✕ each, ✕ all).
+- **Planning boxes:** Routes · Drops · Kg · **Manifest** (the button is now a box), then EMO · **Deferrals** (In, clickable; **Out**, count only).
+- **Summary:** Deferred In and Deferred Out are sub-sections that open and close on their own.
+
+### Edits
+- **Printing zoom window** keeps the same size whatever the zoom.
+- **Printing › Review pages not matched:** the choices are **Place after order A** / **Place after order B** (the orders before and after the page), Review section, Discard. "At the start of order B" is gone (it printed where "at the end of A" did); a choice kept in an older plan still shows.
+- **Day box:** **Today** is lit when today is the only day selected; on Today, All and Multi-days the two weeks shown hold the most days open (today's week goes to the bottom when the week after has nothing open and the week before has); a planning day picked from the search note moves the box to show it. The legend is on the title line, right of **Planning day**, on every screen.
+- **Planning:** no ⤒ Load day and ＋ Day buttons (Files and the day box do it); no 📍 Show customer window.
+- **Customers:** no Bay drop-down list, no No Eircode / No customer details / No fixed routes chips and no counters at the bottom (the boxes do it; a line above the list says how many are shown). 🔎 Find missing customers and Not in Master File: Dev, Master and Manager only (was any role that can edit).
+- The ✕ of every search box has the height of the box.
+
+### Not done
+- Screenshots (`docs/img`) are not regenerated.
+
 ## v0.13.16 — 2026-12-18
 
 Spec *13.16*, settled in 6 rounds of questions before building. The ✉ Email feature of the spec is built on its own branch, after this one.
