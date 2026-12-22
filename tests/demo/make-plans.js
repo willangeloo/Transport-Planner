@@ -14,7 +14,7 @@ const ORDER=['Mon','Tue','Wed','Thu','Fri']; const dayKey=(wk,wd)=>{ const d=new
   const b=await chromium.launch(); const c=await demoContext(b,DEMO,{viewport:{width:1360,height:800},colorScheme:'light'}); const p=await c.newPage(); const errs=[]; p.on('pageerror',e=>errs.push(e.message));
   await p.goto('file://'+APP); if(!(await enter(p,'Alex'))) throw new Error('could not get in');
   const at=t=>p.clock.setFixedTime(new Date(t)); const closeModal=async()=>{ if(await p.isVisible('#scrim.on')) await p.evaluate(()=>{ const x=document.querySelector('#modal [data-act=close]'); if(x) x.click(); }); };
-  const saveNow=async()=>{ await p.click('#saveBtn'); await p.click('#modal [data-act=json]'); await p.click('#svGo'); await p.waitForTimeout(800); await closeModal(); };
+  const saveNow=async()=>{ await p.click('#saveBtn'); await p.click('#modal [data-act=json]'); await p.waitForTimeout(800); await closeModal(); };
   for(const {wk,files} of WEEKS){
     await p.evaluate(()=>window.__rpNav.show('plan')); await p.$eval('#uploadBtn',e=>e.click()); await p.waitForSelector('input[name=fb]');
     await p.click(`#modal [data-act="w:${wk}"]`); await p.waitForTimeout(300);

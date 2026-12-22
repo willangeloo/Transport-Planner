@@ -220,7 +220,7 @@ body:not([data-role=DEV]):not([data-role=MASTER]):not([data-role=MANAGER]) .mgr-
 .scrim.on{display:flex}
 /* v0.13.18: a balloon (Edit customer on the Customers screen): on the left, the screen behind stays usable */
 .scrim.balloon{background:transparent;pointer-events:none;justify-content:flex-start;align-items:flex-start;padding:calc(var(--hh,60px) + 50px) 16px 16px}.scrim.balloon .modal{pointer-events:auto;height:auto;box-shadow:0 10px 40px rgba(0,0,0,.35);border:1px solid var(--line);max-height:calc(100vh - var(--hh,60px) - 66px)}
-.modal{background:#fff;border-radius:12px;width:min(520px,100%);max-height:90vh;overflow:auto;box-shadow:0 20px 50px rgba(0,0,0,.3)}
+.modal{background:#fff;border-radius:12px;width:min(460px,100%);max-height:90vh;overflow:auto;box-shadow:0 20px 50px rgba(0,0,0,.3)}
 .modal .mh{padding:16px 18px;border-bottom:1px solid var(--line)}
 .modal .mh h2{margin:0;font-size:16px}
 .modal .mb{padding:16px 18px;display:flex;flex-direction:column;gap:12px}
@@ -250,8 +250,8 @@ body:not([data-role=DEV]):not([data-role=MASTER]):not([data-role=MANAGER]) .mgr-
 .issues li{margin:2px 0}
 .wk{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:6px 0;border-bottom:1px solid var(--line);font-size:12px}
 .wk:last-child{border-bottom:0}
-.modal.wide{width:min(680px,100%)}
-.modal.wide.xwide{width:min(1180px,100%)}
+.modal.wide{width:min(720px,100%)}
+.modal.wide.xwide{width:min(1100px,100%)}
 .cftbl td.cfo{cursor:pointer;min-width:170px}.cftbl td.cfo label{display:block;margin-bottom:4px;cursor:pointer}.cftbl td.cfo.on{background:#eef6ff;box-shadow:inset 0 0 0 2px var(--accent)}.cftbl .cfd{background:#fff3c4;border-radius:4px;padding:1px 4px;margin:1px -4px}
 .modal .mb.rep .card h2{position:sticky;top:0;background:#fff;z-index:1}
 .fbhead{position:sticky;top:0;background:var(--card,#fff);font-size:11px!important;text-transform:uppercase;letter-spacing:.04em;color:var(--muted);font-weight:600!important;cursor:default!important;z-index:1}
@@ -706,8 +706,10 @@ html[data-theme=dark] .uplbtn.off{background:transparent;color:#cbd5e1}
 .pod-tbl{table-layout:fixed;width:100%}.pod-tbl col.pc-no{width:150px}.pod-tbl col.pc-cu{width:15%}.pod-tbl col.pc-js{width:118px}.pod-tbl col.pc-val{width:96px}.pod-tbl col.pc-d{width:136px}.pod-tbl col.pc-st{width:176px}.pod-tbl col.pc-h{width:44px}.pod-tbl thead th{white-space:nowrap}
 .pod-tbl td{overflow-wrap:anywhere}.pod-tbl .uc-cm{white-space:normal;max-width:none;overflow:visible}.pod-tbl .pod-st{max-width:100%}
 .pod-tbl tr.pod-o:not(.pod-first)>td{border-top:1px dashed var(--line)}.pod-tbl td.pod-cu,.pod-tbl td.pod-cm[rowspan]{border-bottom:1px solid var(--line)}.pod-fin{background:#eef1f4;color:#374151}
-.uc-tbl tr.uc-o2>td{border-top:1px dashed var(--line)}
-.modal.svfull{width:min(96vw,1700px)}.modal.svfull .mb{max-height:calc(92vh - 120px)}.svlist .rsec>h2{font-size:14px;margin:4px 0}.svlist .rsec>h2 .chev2{display:none}.svlist table{width:100%}.svlist .rsec{padding:6px 10px}
+.uc-tbl tr[data-ucsub]>td{background:var(--bg)}.uc-tbl tr[data-ucsub]>td:first-child{padding-left:22px}.uc-tbl tr.uc-sum>td{border-top:1px solid var(--line)}
+.modal.svfull{width:min(96vw,1700px)}.ways{display:grid;grid-template-columns:1fr 1fr;gap:8px}.ways .btn{padding:10px 8px;font-size:14px;justify-content:center}.modal.svfull .mb{max-height:calc(92vh - 120px)}.phboxes{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px}.phb{flex:1 1 110px;border:1px solid var(--line);border-radius:8px;padding:6px 10px;background:var(--bg);display:flex;flex-direction:column;gap:2px;min-width:0}.phb span{font-size:11px;color:var(--muted)}.phb b{font-size:13px;overflow-wrap:anywhere}
+.sbox.phadd{display:flex;margin-bottom:12px}.sbox.phadd input{flex:1;min-width:0}.sbox.phadd .sclr{font-size:18px;font-weight:700}.phtbl{width:100%}.pod-tg{margin:0}
+.svlist .rsec>h2{font-size:14px;margin:4px 0}.svlist .rsec>h2 .chev2{display:none}.svlist table{width:100%}.svlist .rsec{padding:6px 10px}
 .svday>h3{margin:10px 0 6px;font-size:14px;border-bottom:2px solid var(--ink);padding-bottom:3px}.svday:first-child>h3{margin-top:0}.svbox{width:420px}.svbox .ds-multi:disabled{opacity:1;cursor:default}
 .cftbl .cfl{display:flex;gap:6px;align-items:flex-start}
 .svlist{max-height:calc(92vh - 360px);min-height:160px;overflow:auto;border:1px solid var(--line);border-radius:8px;padding:6px;background:var(--bg)}.svlist-big{max-height:calc(92vh - 170px)}.svlist .card{margin:0 0 8px}.svtabs{margin-bottom:10px}.svdays{display:flex;flex-wrap:wrap;gap:4px 14px}   /* v0.13.19 */
@@ -2937,23 +2939,31 @@ function podDrop(files){ return uploadFromComputer(files,{hint:'pod'}); }
 function podAddNote(key,text){ const v=String(text||'').trim(); if(!v) return; if(!guard('edit','write comments')) return;
   if(String(key)[0]==='#'){ const u=S.pod.items[String(key).slice(1)]; if(u&&!u.closed){ u.note=v; podHist(u,'Comment',{note:v}); save(); renderPod(); } return; }
   podGroups(podList().filter(u=>!u.closed)).filter(g=>g.key===key).forEach(g=>g.items.forEach(u=>{ u.note=v; podHist(u,'Comment',{note:v}); })); save(); renderPod(); }
-function podSetStatus(key, val, extra){ if(!guard('edit','change POD status')) return; podList().filter(u=>!u.closed && String(u.no)===String(key)).forEach(u=>{ const was=podStatusTxt(u); u.us=val; if(val==='Deferred day') u.dd=extra||u.dd||''; else delete u.dd; podHist(u,'Status: '+podStatusTxt(u),{note:'was '+was}); }); save(); renderPod(); }
+function podSetStatus(key, val, extra){ if(!guard('edit','change POD status')) return; podList().filter(u=>!u.closed && String(u.no)===String(key)).forEach(u=>{ const was=podStatusTxt(u); u.us=val; if(val==='Deferred day') u.dd=extra||u.dd||''; else delete u.dd; podHist(u,'Status: '+podStatusTxt(u),{note:'was '+was, from:was, to:podStatusTxt(u)}); }); save(); renderPod(); }
+/* v0.13.19 review: the history window in modules — title (order, customer, Ship To) · the order's details in small boxes · add a comment (＋ inside the box) · the list (comments, status changes, planning) */
+const podHistKind = h => h.what==='Comment' ? 'Comment' : /^Status:/.test(h.what||'') ? 'Status' : /^Planning:/.test(h.what||'') ? 'Planning' : '';
+function podHistNote(h){ const k=podHistKind(h);
+  if(k==='Comment') return esc(h.note||'');
+  if(k==='Planning') return esc(String(h.what).replace(/^Planning:\s*/,''));
+  const to=h.to!=null?h.to:String(h.what).replace(/^Status:\s*/,''), from=h.from!=null?h.from:String(h.note||'').replace(/^was\s*/,'');
+  const tg=t=>`<span class="flag pod-tg">${esc(String(t).replace(/\s*\(auto\)$/,' · auto'))}</span>`; return (from?tg(from)+' → ':'')+tg(to); }
 function openPodHist(no){
   const u=S.pod.items[no]; if(!u) return; const ro=!can('edit'), dev=can('dev');
-  /* v0.13.19: a Dev can delete a line of the history (🗑, click twice) or clear it all; deleting the comment shown brings back the comment before it */
-  const draw=()=>{ const ev=(u.hist||[]).map((h,i)=>({h,i})).sort((a,b)=>String(b.h.ts).localeCompare(String(a.h.ts)));
-  openModal(`<div class="mh"><h2 style="display:flex;align-items:center;gap:8px">${INFO_SVG} POD order <span class="upl-no" style="font-size:16px">${esc(no)}</span> · history</h2><div class="muted small">${esc(u.name)} · Ship To ${esc(u.ship)} · JDE status ${esc(u.status||'—')} · value ${esc(money(u.value)||'—')}</div></div>
-   <div class="mb"><div class="note info">Now: <b>${esc(u.closed?podFinOf(u)+' — not in the report of '+fmtAt(u.closed.at):podStatusTxt(u))}</b> · first seen ${esc(fmtAt(u.firstAt))} · last seen ${esc(fmtAt(u.lastAt))}</div>
-    <div><label>Comments</label><div class="muted small" style="margin-bottom:4px">Last comment: ${esc(u.note||'—')}</div>${ro?'':'<input type="text" id="phNote" placeholder="Add a comment: called the customer, Microlise checked…">'}</div>
-    <div><label>History (${ev.length})</label>${ev.length?`<table class="ptbl"><thead><tr><th>When</th><th>What</th><th>Details</th><th>By</th>${dev?'<th></th>':''}</tr></thead><tbody>${ev.map(({h,i})=>`<tr><td style="white-space:nowrap">${esc(fmtAt(String(h.ts).slice(0,16)))}</td><td><b>${esc(h.what)}</b></td><td class="muted small">${esc([h.note&&(/^was /.test(h.note)?h.note:'note: '+h.note),h.file,h.status&&'status '+h.status,h.value!=null&&'value '+money(h.value)].filter(Boolean).join(' · '))}</td><td class="muted small">${userTag(h.by||'')}</td>${dev?`<td><button type="button" class="btn sm ghost" data-phdel="${i}" title="Delete this line (Dev)">🗑</button></td>`:''}</tr>`).join('')}</tbody></table>`:'<div class="muted small">Nothing recorded yet.</div>'}</div></div>
-   <div class="mf">${dev&&ev.length?'<button class="btn warn" data-act="clr" id="phClr">Clear history</button><span class="spacer"></span>':''}${ro?'':'<button class="btn" data-act="save">Add comment</button>'}<button class="btn pri" data-act="close">Close</button></div>`,
-   {onAct:a=>{ if(a==='clr'){ const b=$('phClr'); if(!b.dataset.sure){ b.dataset.sure='1'; b.textContent='Clear all? Click again'; return; } u.hist=[]; u.note=''; save(); toast('History cleared'); draw(); if(curTab==='pod') renderPod(); return; }
-     if(a!=='save') return; if(!guard('edit','write comments')) return; const v=$('phNote').value.trim(); if(!v) return; u.note=v; podHist(u,'Comment',{note:v}); save(); toast('Comment added'); closeModal(); if(curTab==='pod') renderPod(); }});
-  $('modal').classList.add('wide');
-  $('modal').querySelectorAll('[data-phdel]').forEach(b=>b.onclick=()=>{ if(!can('dev')) return; if(!b.dataset.sure){ b.dataset.sure='1'; b.textContent='Delete?'; b.classList.add('warn'); return; }
-    const i=+b.dataset.phdel, h=u.hist[i]; u.hist.splice(i,1);
-    if(h&&h.what==='Comment'&&h.note===u.note){ const p=u.hist.slice().reverse().find(x=>x.what==='Comment'&&x.note); u.note=p?p.note:''; }
-    save(); toast('History line deleted'); draw(); if(curTab==='pod') renderPod(); }); };
+  const draw=()=>{ const ev=(u.hist||[]).map((h,i)=>({h,i})).filter(x=>podHistKind(x.h)).sort((a,b)=>String(b.h.ts).localeCompare(String(a.h.ts))), pd=podPlanDate(no);
+    const box=(l,v)=>`<div class="phb"><span>${l}</span><b>${v||'—'}</b></div>`, d=ts=>ts?esc(dayLbl(String(ts).slice(0,10))):'';
+    openModal(`<div class="mh"><h2>${INFO_SVG} Order <span class="upl-no" style="font-size:16px">${esc(no)}</span> · ${esc(u.name)}</h2><div class="muted small">Ship To ${esc(u.ship)}</div></div>
+     <div class="mb"><div class="phboxes">${box('Schedule pick',u.pick?esc(dayLbl(u.pick)):'')}${box('Status (JDE)',esc(podJdeSt(u)))}${box('Value',esc(money(u.value)))}${box('Planning',pd?esc(dayLbl(pd)):'')}${box('Status',esc(u.closed?podFinOf(u):podStatusTxt(u)))}${box('1st seen',d(u.firstAt))}${u.closed?box('Archived',d(u.closed.at)):''}</div>
+      ${ro||u.closed?'':`<div class="sbox phadd"><input type="text" id="phNote" placeholder="Add a comment: called the customer, Microlise checked…" autocomplete="off"><button type="button" class="sclr" id="phAdd" title="Add the comment" aria-label="Add the comment">＋</button></div>`}
+      <table class="ptbl phtbl"><thead><tr><th>When</th><th>What</th><th>Note</th><th>By</th>${dev?`<th style="text-align:right">${ev.length?'<button type="button" class="btn sm ghost" id="phClr" title="Delete every line (Dev): click twice">🗑 All</button>':''}</th>`:''}</tr></thead>
+      <tbody>${ev.map(({h,i})=>`<tr><td style="white-space:nowrap">${esc(cmWhen(h.ts))}</td><td><b>${podHistKind(h)}</b></td><td>${podHistNote(h)}</td><td>${userTag(h.by||'')}</td>${dev?`<td style="text-align:right"><button type="button" class="btn sm ghost" data-phdel="${i}" title="Delete this line (Dev)">🗑</button></td>`:''}</tr>`).join('')||`<tr><td colspan="${dev?5:4}" class="muted small">Nothing recorded yet.</td></tr>`}</tbody></table></div>
+     <div class="mf"><button class="btn pri" data-act="close">Close</button></div>`,{});
+    $('modal').classList.add('wide','xwide');
+    const add=()=>{ if(!guard('edit','write comments')) return; const v=$('phNote').value.trim(); if(!v) return; u.note=v; podHist(u,'Comment',{note:v}); save(); toast('Comment added'); draw(); if(curTab==='pod') renderPod(); };
+    if($('phAdd')){ $('phAdd').onclick=add; $('phNote').addEventListener('keydown',e=>{ if(e.key==='Enter'){ e.preventDefault(); add(); } }); }
+    const fixNote=()=>{ const p=(u.hist||[]).slice().reverse().find(x=>x.what==='Comment'&&x.note); u.note=p?p.note:''; };
+    if($('phClr')) $('phClr').onclick=()=>{ if(!can('dev')) return; const b=$('phClr'); if(!b.dataset.sure){ b.dataset.sure='1'; b.textContent='Delete all?'; b.classList.add('warn'); return; }
+      const keep=new Set(ev.map(x=>x.i)); u.hist=(u.hist||[]).filter((h,i)=>!keep.has(i)); fixNote(); save(); toast('History deleted'); draw(); if(curTab==='pod') renderPod(); };
+    $('modal').querySelectorAll('[data-phdel]').forEach(b=>b.onclick=()=>{ if(!can('dev')) return; u.hist.splice(+b.dataset.phdel,1); fixNote(); save(); toast('History line deleted'); draw(); if(curTab==='pod') renderPod(); }); };
   draw();
 }
 $('tab-pod').addEventListener('click',e=>{
@@ -3249,13 +3259,22 @@ function ucRows(rows,tr,pl,pr){
     const routeTxt=u=>{ const x=pl[u.no], cl=u.closed; return cl?(cl.route?esc(cl.route):'—'):x?`<b>${esc(uplRouteTxt(x))}</b>`:'<b style="color:var(--danger)">Not Planned</b>'; };
     const att=u=>u.closed?'—':'<b>'+ordinal((u.att||[]).length+1)+'</b>';
     const fa=g.map(u=>u.firstAt||'').filter(Boolean).sort()[0]||'', la=g.map(u=>u.lastAt||'').filter(Boolean).sort().pop()||'';
-    /* v0.13.19: one table row per order (the customer, first / last seen span them), so every value stays on the line of its order */
-    const n=g.length, rs=`rowspan="${n}"`; void sub;
-    return g.map((u,i)=>`<tr class="${i===0?'uc-grp':'uc-grp2 uc-o2'}" data-ucship="${esc(k)}"><td><span class="upl-no">${esc(u.no)}</span> <button class="uc-tg ${UC.open.has(u.no)?'on':''}" data-uctg="${esc(u.no)}" aria-expanded="${UC.open.has(u.no)}" title="${UC.open.has(u.no)?'Hide':'Show'} the product lines">${UC.open.has(u.no)?'▾':'›'} <span>${(u.lines||[]).length} line${(u.lines||[]).length!==1?'s':''}</span></button></td>
-      ${i===0?`<td ${rs}>${ucCust(g[0])}<div><button class="uc-tg ${open?'on':''}" data-ucgrp="${esc(k)}" aria-expanded="${open}" title="Open the full line of each order (route, day, done / not done, allocate…)">${open?'▾':'›'} ${g.length} uplifts · details</button></div></td>`:''}
-      <td>${u.status!=null?esc(u.status):'—'}</td><td style="text-align:right;white-space:nowrap">${esc(money(u.value))}</td><td>${routeTxt(u)}</td><td>${dayTxt(u)}</td><td>${att(u)}</td>
-      ${i===0?`<td ${rs}>${esc(fmtDay(fa))}</td><td ${rs}>${esc(fmtDay(la))}</td>`:''}<td>${u.note?`<div class="uc-cm" title="${esc(u.note)}">${esc(u.note)}</div>`:'<span class="muted">—</span>'}</td><td>${infoBtn(u.no)}</td>${i===0?`<td class="no-print" ${rs}></td>`:''}</tr>`).join('')
-      +(open?g.map(tr).join(''):g.map(u=>ucLines(u,12)).join('')); }).join('');
+    /* v0.13.19 review: collapsed = ONE summary line of all the orders (statuses once each, total value, bays, days, highest attempt, first / last seen, latest comment);
+       ▸ details = the summary stays on top and each order has its full line under it */
+    void sub; void fa; void la; void att;
+    const uniq=a=>[...new Set(a.filter(x=>x!=null&&x!==''))];
+    const sts=uniq(g.map(u=>u.status!=null?String(u.status):'')), tot=Math.round(g.reduce((t,u)=>t+(+u.value||0),0)*100)/100;
+    const np=g.filter(u=>!u.closed&&!pl[u.no]).length, bays=uniq(g.filter(u=>pl[u.no]).map(u=>uplRouteTxt(pl[u.no])));
+    const dys=uniq(g.filter(u=>pl[u.no]&&pl[u.no].day).map(u=>dayLabel(pl[u.no].day)));
+    const hi=Math.max(...g.map(u=>(u.att||[]).length+1)), first=g.map(u=>u.firstAt||'').filter(Boolean).sort()[0]||'', lastS=g.map(u=>u.lastAt||'').filter(Boolean).sort().pop()||'';
+    const cm=g.filter(u=>u.note).map(u=>({u,h:(u.hist||[]).slice().reverse().find(x=>x.note===u.note && /comment|note/i.test(x.what))})).sort((x,y)=>String((y.h||{}).ts||'').localeCompare(String((x.h||{}).ts||'')))[0];
+    return `<tr class="uc-grp uc-sum" data-ucship="${esc(k)}"><td><b>${g.length} uplifts</b></td>
+      <td>${ucCust(g[0])}<div><button class="uc-tg ${open?'on':''}" data-ucgrp="${esc(k)}" aria-expanded="${open}" title="${open?'Hide':'Show'} the line of each order (route, day, done / not done, allocate…)">${open?'▾':'›'} details</button></div></td>
+      <td>${esc(sts.join(' · ')||'—')}</td><td style="text-align:right;white-space:nowrap">${esc(money(tot))}</td>
+      <td>${bays.map(b=>`<b>${esc(b)}</b>`).join('<br>')}${np?`${bays.length?'<br>':''}<b style="color:var(--danger)">Not Planned${np>1?' ('+np+')':''}</b>`:''}${!bays.length&&!np?'—':''}</td>
+      <td>${esc(dys.join(' · ')||'—')}</td><td><b>${ordinal(hi)}</b></td><td>${esc(fmtDay(first))}</td><td>${esc(fmtDay(lastS))}</td>
+      <td>${cm?cmHtml(cm.u.note,cm.h):'<span class="muted">—</span>'}</td><td></td><td class="no-print"></td></tr>`
+      +(open?g.map(u=>tr(u).replace(/^<tr(\s|>)/,'<tr data-ucsub="1"$1')).join(''):''); }).join('');
 }
 function renderUplCtl(){
   const el=$('tab-upl'); const U=uplState(), cc=uplCalc(), pl=cc.plan, pr=cc.prop, all=uplList(), ro=!can('edit');
@@ -4224,8 +4243,11 @@ $('selDefer').onclick=()=>openDefer([...P.sel]);
 
 // ---------- modals ----------
 let modalOpts=null;
-function openModal(html,opts){ $('modal').classList.remove('wide','xwide'); $('scrim').classList.remove('balloon'); $('modal').innerHTML=html; modalOpts=opts||{}; $('scrim').classList.add('on'); }
-function closeModal(force){ if(!force && modalOpts && modalOpts.lock) return; if(modalOpts&&modalOpts.onClose) modalOpts.onClose(); $('scrim').classList.remove('on'); $('modal').classList.remove('wide','xwide'); modalOpts=null;
+var PLANS_PENDING;   /* v0.13.19 review: undefined = nothing pending; true = open Saved Plans once the user is in; false = it was shown */
+/* v0.13.19: every window starts with no size class (a size left by the window before made Move, Reset… full width): 4 sizes —
+   small (default, questions) · .wide = medium (forms) · .xwide = wide (tables) · .svfull = full (Save, Files) */
+function openModal(html,opts){ $('modal').className='modal'; $('scrim').classList.remove('balloon'); $('modal').innerHTML=html; modalOpts=opts||{}; $('scrim').classList.add('on'); }
+function closeModal(force){ if(!force && modalOpts && modalOpts.lock) return; if(modalOpts&&modalOpts.onClose) modalOpts.onClose(); $('scrim').classList.remove('on'); $('modal').className='modal'; modalOpts=null;
   if(typeof GATE!=='undefined' && GATE && !EMB) setTimeout(()=>{ if(GATE && !$('scrim').classList.contains('on')) gateHome(); },50); }
 // v0.13.10: a window closes only on a full click outside it (pressed AND released on the backdrop): selecting text inside and releasing outside keeps it open
 let scrimDown=false; $('scrim').addEventListener('mousedown',e=>{ scrimDown=e.target===$('scrim'); });
@@ -4282,6 +4304,7 @@ function openMove(keys){
     const to=$('mTo').value; $('mOk').disabled=!to; if(!to){$('mHint').innerHTML='';return;}
     $('mHint').innerHTML=bayImpactHtml(P.day,to,keys.map(k=>view.drops[k]),tot,keys.filter(k=>view.drops[k].load!==to).length);
   });
+  $('modal').classList.add('wide');   /* v0.13.19: medium */
 }
 
 // ---------- calendar ----------
@@ -6298,14 +6321,14 @@ async function openDataWindow(chain){
 }
 // ---- v0.13.15: after choosing the user (all checks green) the Files window opens on Saved Plans: open a plan, or ＋ New plan (a blank plan)
 function openStartWindow(){ if(EMB||GATE) return; if(can('dev')) FB.repo=curEnv(); openFolderBrowser('plan',{start:true}); }
-function newBlankPlan(){
+function newBlankPlan(force, plans){
   if(!guard('edit','start a new plan')) return;
   const go=()=>{ const st=Object.assign(freshState(),{fixed:S.fixed||null});
     const ok=store(KEY,st) && store(UPKEY,[]) && store(PREFKEY,Object.assign({},PREFS,{lineage:{label:'',current:'',history:[]}}));
     if(!ok){ toast('Browser storage is full — could not start a new plan'); return; }
-    try{ localStorage.removeItem(SAVEDKEY); sessionStorage.setItem('rp.msg','New plan: no day open yet — choose a day in the day box, or upload the reports'); sessionStorage.setItem('rp.tab','plan'); }catch(e){}
+    try{ localStorage.removeItem(SAVEDKEY); sessionStorage.setItem('rp.msg','New plan: no day open yet — choose a day in the day box, or upload the reports'); sessionStorage.setItem('rp.tab','plan'); if(plans) sessionStorage.setItem('rp.plans','1'); }catch(e){}
     location.reload(); };
-  if(!savedDirty()) return go();
+  if(force || !savedDirty()) return go();
   openModal(`<div class="mh"><h2>New plan</h2></div><div class="mb"><div class="note warn">Your planner has <b>changes that are not saved</b>. A new plan starts blank and replaces them.</div></div>
    <div class="mf"><button class="btn" data-act="close">Cancel</button><button class="btn" data-act="savefirst">Save first</button><button class="btn pri" data-act="ok">New plan without saving</button></div>`,
    {onAct:a=>{ if(a==='savefirst'){ savePlanFile(); return; } if(a==='ok') go(); }});
@@ -6322,18 +6345,18 @@ const envName = e => e==='test' ? '🧪 TESTS' : '📁 MAIN';
 function renderEnvTag(){ const el=$('envTag'); if(!el) return; const on=!EMB && !GATE && can('dev'); el.hidden=!on; if(!on) return; const e=curEnv();
   el.textContent=envName(e); el.className='envtag '+e; el.title=`Environment: ${e==='test'?'TESTS (the test repository '+FOLDER.name+' › '+TESTS_DIR+')':'MAIN (the company folder everybody uses)'} — click to switch`; }
 function envWindow(){
-  if(!can('dev')) return; const cur=curEnv(), to=cur==='test'?'main':'test', dirty=savedDirty();
-  openModal(`<div class="mh"><h2>Environment: ${envName(cur)}</h2><div class="muted small">Dev group only</div></div>
-   <div class="mb"><div class="note info">You are working in <b>${envName(cur)}</b>: ${cur==='test'?`the test repository <b>${esc(FOLDER.name)} › ${TESTS_DIR}</b>`:`the main repository <b>${esc(FOLDER.name)}</b>`}. It is the repository of the plan you loaded or saved last. The traffic light only looks at plans of this environment.</div>
-    <div class="note warn">Switching to <b>${envName(to)}</b> is like a reset: the plan in the planner is cleared and you start a new plan there. It is not a plan conflict.${dirty?' <b>You have changes not saved.</b>':''}</div></div>
-   <div class="mf"><button class="btn" data-act="close">Cancel</button>${dirty?'<button class="btn" data-act="savefirst">Save the plan first</button>':''}<button class="btn warn" data-act="go" id="envGo">Switch to ${envName(to)}</button></div>`,
-   {onAct:async a=>{ if(a==='savefirst'){ closeModal(); await savePlanFile(false,false,cur); if(!savedDirty()) envWindow(); return; } if(a==='go') switchEnv(to); }});
+  if(!can('dev')) return; const cur=curEnv(), to=cur==='test'?'main':'test';
+  /* v0.13.19 review: a click switches at once (a reset), then Files › Saved Plans of the other environment opens; only changes not saved ask first */
+  if(!savedDirty()) return switchEnv(to);
+  openModal(`<div class="mh"><h2>Changes not saved</h2></div><div class="mb"><div class="note warn">Switching to <b>${envName(to)}</b> clears the planner.</div></div>
+   <div class="mf"><button class="btn" data-act="close">Cancel</button><button class="btn" data-act="savefirst">Save first</button><button class="btn warn" data-act="go" id="envGo">Switch anyway</button></div>`,
+   {onAct:async a=>{ if(a==='savefirst'){ closeModal(); await savePlanFile(false,false,cur); if(!savedDirty()) switchEnv(to); return; } if(a==='go') switchEnv(to); }});
 }
 function switchEnv(to){
   const prevPrefs=localStorage.getItem(PREFKEY);
   if(!store(PREFKEY,Object.assign({},PREFS,{lineage:null})) || !store(ENVKEY,to)){ try{ if(prevPrefs!=null) localStorage.setItem(PREFKEY,prevPrefs); }catch(e){} return toast('Browser storage is full — could not switch the environment'); }
   [KEY,UPKEY,SAVEDKEY].forEach(k=>{ try{ localStorage.removeItem(k); }catch(e){} });
-  try{ sessionStorage.setItem('rp.msg',`Now in ${to==='test'?'TESTS':'MAIN'} — a new plan`); }catch(e){}
+  try{ sessionStorage.setItem('rp.msg',`Now in ${to==='test'?'TESTS':'MAIN'} — a new plan`); sessionStorage.setItem('rp.plans','1'); }catch(e){}
   location.reload();
 }
 $('envTag').onclick=envWindow;
@@ -6453,7 +6476,7 @@ async function planMeta(f){ try{ const t=await f.slice(0,f.name&&/\.html?$/i.tes
 const keptUser = n => { const m=String(n).replace(/\.[a-z0-9]+$/i,'').match(/^\d{1,2}\.\d{1,2}\s*-\s*[A-Za-z]{3}\s*-\s*[^-]+?\s*-\s*(.+?)\s*-\s*\d{1,2}\.\d{2}(?:\s*\(\d+\))?$/); return m?m[1].trim():''; };
 async function openFolderBrowser(mode, opts){
   if(FOLDER.status!=='ok'){ toast('Choose your user first'); return; }
-  FB.mode=mode; FB.sel.clear(); FB.start=!!(opts&&opts.start);
+  FB.mode=mode; FB.sel.clear(); FB.start=!!(opts&&opts.start); if(mode==='plan') PLANS_PENDING=false;   /* v0.13.19 review: Saved Plans was shown (the start window counts): not again after an environment switch */
   openModal(`<div class="mh"><h2>📁 ${esc(FOLDER.name)}</h2><div class="muted small">Reading the shared folder and its subfolders…</div></div><div class="mb"></div>`);
   $('modal').classList.add('wide');
   try{
@@ -6553,7 +6576,7 @@ function renderFolderBrowser(){
      if(a==='import'){ const fs=FB.files.filter(f=>FB.sel.has(f.path)).map(f=>f.file); if(!fs.length) return;
        if(FB.mode==='plan') handlePlanFile(fs[0]); else { UP.files=[]; UP.parsed=null; UP.err=''; renderUpload(); takeFiles(fs); } }
    }});
-  $('modal').classList.add('wide','xwide','fbwin');   /* v0.13.14: the Files window keeps its size when another box is chosen */
+  $('modal').classList.add('wide','svfull','fbwin');   /* v0.13.14: the Files window keeps its size when another box is chosen */
   if(print){ const ok=$('fbOk'), dy=$('modal').querySelector('[data-act=days]'); if(ok) ok.hidden=true; if(dy) dy.hidden=true; }
   $('modal').querySelectorAll('[data-pdf]').forEach(b=>b.addEventListener('click',()=>openRepoPdf(b.dataset.pdf)));
   $('modal').querySelectorAll('input[name=fb]').forEach(i=>i.addEventListener('change',()=>{
@@ -6920,16 +6943,15 @@ async function openNewer(){
   if(!plan||plan.app!=='route-planner'||!plan.state) return manualAlert('Plan not readable','Could not read “'+esc(n.name)+'”. Open it from <b>Files › Saved Plans</b>.');
   handlePlanFile(f);   // v0.13.13: a more recent plan of the same environment + changes not saved = the conflict check
 }
+/* v0.13.19 review: red + yellow = 4 ways, no descriptions: Go back · Compare (load the most recent plan, decide the conflicts) · Change plan (reset, then Saved Plans; second click confirms) · Save (needs review, at once, in the environment in use) */
 function waysWindow(){
-  const n=RW.newer, nm=SAVED&&SAVED.name; if(!n) return saveWindow();
+  const n=RW.newer; if(!n) return saveWindow();
   openModal(`<div class="mh"><h2><span class="savest tl both" style="vertical-align:middle;margin-right:8px;cursor:default"><i class="r"></i><i class="y"></i><i class="g"></i></span>A more recent plan exists</h2></div>
-   <div class="mb"><div class="note warn">The repository has <b>“${esc(n.name)}”</b> (${esc(fmtTime(new Date(n.mod).toISOString()))}), more recent than the plan you are working on (${nm?'“'+esc(nm)+'”':'no name'}) — and you have changes not saved. What do you want to do?</div>
-    <div class="card2"><b>1 · Continue</b><div class="muted small">Keep doing changes. Nothing changes now; the light stays red + yellow.</div><div class="row"><button class="btn" data-act="keep">Continue (keep working)</button></div></div>
-    <div class="card2" style="border-color:var(--accent);box-shadow:0 0 0 2px var(--accent) inset"><b>2 · Load it</b> <span class="muted small">(suggested)</span><div class="muted small">Load the most recent plan with your changes on top. If both plans changed the same order, customer or route differently since they were the same, a table shows each one and you choose: A (mine), B (the most recent plan) or the original status.</div><div class="row"><button class="btn pri" data-act="load" id="waysLoad" autofocus>Load it…</button><button class="btn" data-act="other">Open another plan…</button></div></div>
-    <div class="card2"><b>3 · Save</b><div class="muted small">Save my plan anyway: saved as usual, but tagged <b>⚠ needs review</b> so the conflict is checked by whoever opens it.</div><div class="row"><button class="btn" data-act="save">Save…</button></div></div></div>
-   <div class="mf"><button class="btn" data-act="close">Close</button></div>`,
-   {onAct:a=>{ if(a==='keep') closeModal(); else if(a==='other'){ closeModal(); openPlanFiles(); } else if(a==='load'){ closeModal(); openNewer(); } else if(a==='save'){ closeModal(); saveWindow(); } }});
-  setTimeout(()=>{ const b=$('waysLoad'); if(b) b.focus(); },30);   // Load it is the default (Enter)
+   <div class="mb"><div class="ways"><button class="btn" data-act="keep" id="waysBack">Go back</button><button class="btn pri" data-act="load" id="waysLoad" autofocus>Compare</button><button class="btn" data-act="change" id="waysChange">Change plan</button><button class="btn warn" data-act="save" id="waysSave">Save</button></div></div>`,
+   {onAct:a=>{ if(a==='keep') return closeModal(); if(a==='load'){ closeModal(); return openNewer(); }
+     if(a==='change'){ const b=$('waysChange'); if(!b.dataset.sure){ b.dataset.sure='1'; b.textContent='Lose my changes?'; b.classList.add('warn'); return; } closeModal(); return newBlankPlan(true,true); }
+     if(a==='save'){ closeModal(); return savePlanFile(false,true,curEnv()); } }});
+  setTimeout(()=>{ const b=$('waysLoad'); if(b) b.focus(); },30);
 }
 document.addEventListener('click',e=>{ if(e.target.closest('[data-saveway]')){ e.preventDefault(); waysWindow(); } });
 // v0.13.13: the lamps call the features of the heading: green = refresh the repository (the other lamps turn on if needed) ·
@@ -7023,7 +7045,7 @@ function saveWindow(tab){
    <div class="mb"><div class="jp-modes svtabs" style="display:inline-flex"><button type="button" data-svt="plan" class="${tab==='plan'?'on':''}">📄 Planning file</button><button type="button" data-svt="snap" class="${tab==='snap'?'on':''}">📸 Snapshots</button></div>
     ${tab==='plan'?planTab():snapTab()}</div>
    <div class="mf"><button class="btn" data-act="close">Close</button></div>`,
-   {onAct:a=>{ if(a==='json'||a==='jsonas') return saveConfirm(a==='jsonas');
+   {onAct:a=>{ if(a==='json'||a==='jsonas'){ closeModal(); return savePlanFile(a==='jsonas'); }   /* v0.13.19 review: no second window, the list is already here */
      if(a==='snap'||a==='snapas'){ const ks=[...saveWindow.sel].filter(d=>days.includes(d)).sort(); if(!ks.length) return toast('Pick at least one day'); return saveSnapshot(a==='snapas', ks.length===days.length?null:ks); } }});
   $('modal').classList.add('wide','svfull');
   $('modal').querySelectorAll('[data-svt]').forEach(b=>b.onclick=()=>saveWindow(b.dataset.svt));
@@ -7032,14 +7054,6 @@ function saveWindow(tab){
     else if(b.dataset.sdwk){ const ws=[0,1,2,3,4,5,6].map(i=>addDays(b.dataset.sdwk,i)).filter(d=>days.includes(d)), on=ws.every(d=>sel.has(d)); ws.forEach(d=>on?sel.delete(d):sel.add(d)); }
     else if(b.dataset.sdall) days.forEach(d=>sel.add(d)); else if(b.dataset.sdnone) sel.clear(); else return;
     sd.innerHTML=snapBoxHtml(sel); });
-}
-/* v0.13.19: before the plan file is written: a wide window with the static list of what is saved */
-function saveConfirm(saveAs){
-  openModal(`<div class="mh"><h2>${saveAs?'Save a copy as…':'Save the planning file'}</h2><div class="muted small">You are saving these changes (not saved yet). Nothing can be changed here: go back to change something.</div></div>
-   <div class="mb"><div class="svlist svlist-big">${unsavedHtml()}</div></div>
-   <div class="mf"><button class="btn" data-act="back">‹ Back</button><span class="spacer"></span><button class="btn" data-act="close">Cancel</button><button class="btn pri" data-act="svgo" id="svGo">💾 ${saveAs?'Save as…':'Save'}</button></div>`,
-   {onAct:a=>{ if(a==='back') return saveWindow('plan'); if(a==='svgo'){ closeModal(); savePlanFile(saveAs); } }});
-  $('modal').classList.add('wide','svfull');
 }
 /* v0.13.14: the Open plan button left the header: plans open from Files › Saved Plans */
 function openPlanFiles(){ if(can('dev')) FB.repo=curEnv(); openFolderBrowser('plan'); }   /* v0.13.13: Dev: opens on the plans of the environment being worked in */
@@ -8374,6 +8388,8 @@ if(EMB){
   if(EMB.day){ const k=DATA.days.find(d=>d.label===oldLbl(EMB.day)); if(k){ P.day=k.key; daySel.value=k.key; } }
 }
 try{ const m=sessionStorage.getItem('rp.msg'); if(m){ sessionStorage.removeItem('rp.msg'); setTimeout(()=>toast(m),300); } }catch(e){}
+/* v0.13.19 review: after an environment switch or Change plan, Files › Saved Plans opens (once the user is in) */
+try{ if(sessionStorage.getItem('rp.plans')){ sessionStorage.removeItem('rp.plans'); PLANS_PENDING=PLANS_PENDING!==false; const tryOpen=(n)=>{ if(!PLANS_PENDING) return; if(typeof GATE!=='undefined' && !GATE && FOLDER.status==='ok' && !$('scrim').classList.contains('on')) return openPlanFiles(); if(n>0) setTimeout(()=>tryOpen(n-1),500); }; setTimeout(()=>tryOpen(40),600); } }catch(e){}
 })();
 </script>
 </body>

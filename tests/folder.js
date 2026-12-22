@@ -76,7 +76,7 @@ const ok=(c,m)=>{ console.log((c?'PASS ':'FAIL ')+m); if(!c) process.exitCode=1;
   await p.click('#modal [data-act=close]');
   // save into PLANS/week_45
   await p.selectOption('#pDay',{label:/03\.11 - Tue/}).catch(()=>{});
-  await p.click('#saveBtn'); await p.click('[data-act=json]'); await p.click('#svGo'); await p.waitForTimeout(800);
+  await p.click('#saveBtn'); await p.click('[data-act=json]'); await p.waitForTimeout(800);
   const saved=await p.evaluate(()=>Object.keys(window.__TREE.PLANS.Week_45));
   const mine=saved.find(n=>/^\d{4}-\d{2}-\d{2}_\d{2}\.\d{2}\.json$/.test(n));
   ok(!!mine && await p.evaluate(n=>{ const j=JSON.parse(window.__TREE.PLANS.Week_45[n].text); return j.savedBy==='Tester' && !!j.version; },mine),'v0.13.10: plan saved into the existing PLANS/Week_45 as yyyy-mm-dd_HH.MM (user and version inside the file): '+mine);

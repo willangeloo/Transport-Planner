@@ -293,7 +293,7 @@ let fails=0, n=0; const ok=(c,m)=>{ console.log((c?'PASS ':'FAIL ')+m); if(!c){ 
   // 12. SAVE — straight into PLANS/week_46; then one plan per day of the week
   // each day's plan is saved the afternoon before (the browser clock is set for the save only)
   const at=async t=>{ await p.clock.setFixedTime(new Date(t)); };
-  const saveNow=async()=>{ await p.click('#saveBtn'); await p.click('#modal [data-act=json]'); await p.click('#svGo'); await p.waitForTimeout(500); await closeModal(); };
+  const saveNow=async()=>{ await p.click('#saveBtn'); await p.click('#modal [data-act=json]'); await p.waitForTimeout(500); await closeModal(); };
   await at('2026-11-06T16:05:00'); await saveNow();
   let saved=await p.evaluate(()=>Object.keys((window.__TREE.PLANS||{}).week_47||{}));
   ok(saved.includes('2026-11-06_16.05.json'),'v0.13.10: Save wrote the plan into PLANS/week_47 (the week of the last day open, 16.11 - Mon) as yyyy-mm-dd_HH.MM.json: '+saved.join(', '));
@@ -302,7 +302,7 @@ let fails=0, n=0; const ok=(c,m)=>{ console.log((c?'PASS ':'FAIL ')+m); if(!c){ 
   ok(!(await p.isVisible('#shName')) && /Saved by\s*Alex/.test(await modalText()),'Save as / share: “saved by” is the user who is in, not editable');
   await p.click('[data-svt=snap]'); await p.click('[data-act=snap]'); await p.waitForTimeout(500); await closeModal();
   // Save as: only the folder is chosen (here the company folder itself); the name stays version_date_time_user
-  await p.click('#saveBtn'); await p.click('[data-act=jsonas]'); await p.click('#svGo'); await p.waitForTimeout(500); await closeModal();
+  await p.click('#saveBtn'); await p.click('[data-act=jsonas]'); await p.waitForTimeout(500); await closeModal();
   ok(await p.evaluate(()=>Object.keys(window.__TREE).some(f=>/^2026-11-06_16\.07\.json$/.test(f))),'Save as: the file name stays yyyy-mm-dd_HH.MM (only the folder is chosen)');
   for(const [dk,t] of [['D2026-11-10','2026-11-09T15:40:00'],['D2026-11-11','2026-11-10T15:35:00'],['D2026-11-12','2026-11-11T15:50:00'],['D2026-11-13','2026-11-12T15:45:00']]){
     await p.selectOption('#pDay',dk); await p.click('#expAll');
