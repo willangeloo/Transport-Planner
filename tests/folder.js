@@ -85,7 +85,8 @@ const ok=(c,m)=>{ console.log((c?'PASS ':'FAIL ')+m); if(!c) process.exitCode=1;
   // open plan from the folder
   await openPlans(p); await p.waitForSelector('input[name=fb]'); m=await p.textContent('#modal');
   ok(!!(await p.$(`input[value="PLANS/Week_45/${mine}"]`)) && !!(await p.$('input[value="PLANS/Week_45/v0.9.0 - 2026-11-05 10.40.json"]')) && m.includes('Tester'),'Saved plans lists PLANS/Week_45 (with the user who saved it)');
-  await p.check(`input[value="PLANS/Week_45/${mine}"]`); { const t=await openSelPlan(p); ok(/Opened/.test(t) && /Tester/.test(t),'plan opens from the folder, straight away (v0.13.15): '+t); }
+  for(let i=0;i<6;i++){ await p.evaluate(v=>{ const i=[...document.querySelectorAll('input[name=fb]')].find(x=>x.value===v); if(i&&!i.checked) i.click(); },`PLANS/Week_45/${mine}`); if(await p.waitForFunction(()=>{ const b=document.getElementById('fbOk'); return b&&!b.disabled; },null,{timeout:1500}).then(()=>true).catch(()=>false)) break; }   /* hurdle 13: the list can be drawn again just after the tick */
+  { const t=await openSelPlan(p); ok(/Opened/.test(t) && /Tester/.test(t),'plan opens from the folder, straight away (v0.13.15): '+t); }
   ok(errs.length===0,'no page errors'+(errs.length?': '+errs.join(' | '):''));
   await b.close();
 })();

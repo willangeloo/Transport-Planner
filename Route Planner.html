@@ -707,7 +707,12 @@ html[data-theme=dark] .uplbtn.off{background:transparent;color:#cbd5e1}
 .pod-tbl td{overflow-wrap:anywhere}.pod-tbl .uc-cm{white-space:normal;max-width:none;overflow:visible}.pod-tbl .pod-st{max-width:100%}
 .pod-tbl tr.pod-o:not(.pod-first)>td{border-top:1px dashed var(--line)}.pod-tbl td.pod-cu,.pod-tbl td.pod-cm[rowspan]{border-bottom:1px solid var(--line)}.pod-fin{background:#eef1f4;color:#374151}
 .uc-tbl tr[data-ucsub]>td{background:var(--bg)}.uc-tbl tr[data-ucsub]>td:first-child{padding-left:22px}.uc-tbl tr.uc-sum>td{border-top:1px solid var(--line)}
-.modal.svfull{width:min(96vw,1700px)}.unsbal{position:fixed;top:calc(var(--hh,60px) + 12px);right:16px;z-index:9000;display:flex;flex-direction:column;gap:2px;text-align:left;background:#fff7ed;border:1.5px solid #f59e0b;color:#7c2d12;border-radius:12px;padding:10px 14px;box-shadow:0 10px 30px rgba(0,0,0,.25);cursor:pointer;font:inherit;opacity:1;transition:opacity 2s linear}.unsbal b{font-size:14px}.unsbal span{font-size:12px}.unsbal.fade{opacity:0}
+.modal.svfull{width:min(96vw,1700px)}.svo-sec{border:1px solid var(--line);border-radius:10px;margin-bottom:10px;overflow:hidden;background:var(--card,#fff)}.svo-sh{display:flex;align-items:center;gap:10px;padding:8px 12px;background:var(--bg);cursor:pointer}.svo-sh h3{margin:0;font-size:15px}.svo-sec.shut .svo-b{display:none}.svo-sec.shut .chev2{transform:rotate(-90deg)}
+.svo-bal{border-radius:999px;padding:2px 9px;font-size:12px;font-weight:600}.svo-bal.mv,.svo-st .k.mv{background:#dbeafe;color:#1d4ed8}.svo-bal.df,.svo-st .k.df{background:#fef3c7;color:#92400e}.svo-bal.dk,.svo-st .k.dk{background:#fce7f3;color:#9d174d}.svo-bal.ad,.svo-st .k.ad{background:#dcfce7;color:#166534}.svo-bal.sp,.svo-st .k.sp{background:#ede9fe;color:#5b21b6}.svo-bal.gy{background:#e5e7eb;color:#374151}
+.svo-hd,.svo-row{display:grid;grid-template-columns:130px minmax(150px,220px) 1fr minmax(170px,240px);gap:12px;align-items:center;padding:7px 12px;border-top:1px solid var(--line)}.svo-hd button{all:unset;cursor:pointer;font-size:11px;font-weight:700;letter-spacing:.05em;color:var(--muted);text-transform:uppercase}.svo-hd button:hover{color:var(--ink)}
+.svo-cu b{display:block;font-size:13px}.svo-cu span{font-size:12px;color:var(--muted)}.svo-ch{display:flex;flex-wrap:wrap;align-items:center;gap:6px}.svo-st{display:inline-flex;flex-direction:column;border:1px solid var(--line);border-radius:8px;padding:3px 8px;background:#fff}.svo-st .k{font-size:11px;font-weight:700;background:none!important}.svo-st .v{font-size:13px}.svo-st .w{font-size:11px;color:var(--muted)}.svo-ar{color:#94a3b8;font-weight:700}
+.svo-now{background:#f0fdfa;border:1px solid #99f6e4;border-radius:8px;padding:4px 9px;font-size:13px}.svo-now b{display:block;font-size:11px;color:#0f766e}.svlist{background:transparent;border:0;padding:0}
+.unsbal{position:fixed;top:calc(var(--hh,60px) + 12px);right:16px;z-index:9000;display:flex;flex-direction:column;gap:2px;text-align:left;background:#fff7ed;border:1.5px solid #f59e0b;color:#7c2d12;border-radius:12px;padding:10px 14px;box-shadow:0 10px 30px rgba(0,0,0,.25);cursor:pointer;font:inherit;opacity:1;transition:opacity 2s linear}.unsbal b{font-size:14px}.unsbal span{font-size:12px}.unsbal.fade{opacity:0}
 .ways{display:grid;grid-template-columns:1fr 1fr;gap:8px}.ways .btn{padding:10px 8px;font-size:14px;justify-content:center}.modal.svfull .mb{max-height:calc(92vh - 120px)}.phboxes{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px}.phb{flex:1 1 110px;border:1px solid var(--line);border-radius:8px;padding:6px 10px;background:var(--bg);display:flex;flex-direction:column;gap:2px;min-width:0}.phb span{font-size:11px;color:var(--muted)}.phb b{font-size:13px;overflow-wrap:anywhere}
 .sbox.phadd{display:flex;margin-bottom:12px}.sbox.phadd input{flex:1;min-width:0}.sbox.phadd .sclr{font-size:18px;font-weight:700}.phtbl{width:100%}.pod-tg{margin:0}
 .svlist .rsec>h2{font-size:14px;margin:4px 0}.svlist .rsec>h2 .chev2{display:none}.svlist table{width:100%}.svlist .rsec{padding:6px 10px}
@@ -6591,7 +6596,7 @@ function renderFolderBrowser(){
      if(a==='import'){ const fs=FB.files.filter(f=>FB.sel.has(f.path)).map(f=>f.file); if(!fs.length) return;
        if(FB.mode==='plan') handlePlanFile(fs[0]); else { UP.files=[]; UP.parsed=null; UP.err=''; renderUpload(); takeFiles(fs); } }
    }});
-  $('modal').classList.add('wide','svfull','fbwin');   /* v0.13.14: the Files window keeps its size when another box is chosen */
+  $('modal').classList.add('wide','fbwin');   /* v0.13.14: the Files window keeps its size when another box is chosen */
   if(print){ const ok=$('fbOk'), dy=$('modal').querySelector('[data-act=days]'); if(ok) ok.hidden=true; if(dy) dy.hidden=true; }
   $('modal').querySelectorAll('[data-pdf]').forEach(b=>b.addEventListener('click',()=>openRepoPdf(b.dataset.pdf)));
   $('modal').querySelectorAll('input[name=fb]').forEach(i=>i.addEventListener('change',()=>{
@@ -7042,12 +7047,53 @@ function snapBoxHtml(sel){
         +ds.map(d=>{ const k=dayKeyForDate(d); return k?`<button type="button" class="rs-day ds-day ${dayVariant(k)} ${sel.has(d)?'on':''}" data-sdday="${d}" title="${esc(dayLbl(d))}">${esc(d.slice(8,10)+'/'+d.slice(5,7))}</button>`:`<button type="button" class="rs-day ds-day none" disabled title="${esc(dayLbl(d))} · not open">${esc(d.slice(8,10)+'/'+d.slice(5,7))}</button>`; }).join(''); }).join('')}
     <button type="button" class="ds-all ${all?'on':''}" data-sdall="1" title="Every day open">All</button><button type="button" class="ds-today" data-sdnone="1" title="No day">None</button><button type="button" class="ds-multi on" disabled aria-pressed="true" title="Always several days here">Multi-days</button></div>
     <div class="muted small" id="svDaysN">${sel.size} of ${dates.length} day${dates.length!==1?'s':''} in the snapshot</div>`; }
+/* v0.13.19 review 3 (approved picture): the Not saved list of the Save window — sections by day (open / close, a balloon per kind of change),
+   one line per order with its changes in the order they were made, and where it is now; the headings sort every section */
+const SVO={sort:'t', dir:1, shut:new Set()};
+const SVK={move:['mv','⇄ Moved','moved'], allocate:['mv','⇄ Allocated','allocated'], defer:['df','⏭ Deferred','deferred'], dock:['dk','Docket','docket'], split:['sp','Split','split'], add:['ad','＋ Inserted','inserted']};
+function svChange(e,u){ const k=SVK[e.type]; if(!k) return null; const f=e.from||{}, t=e.to||{}; let v='';
+  if(e.type==='move') v=`${f.bay||'Unassigned'} → ${t.bay||'Unassigned'}`;
+  else if(e.type==='allocate') v=`${f.bay||'deferred'} → ${t.bay||'Unassigned'}`;
+  else if(e.type==='defer') v=`${dayLabel(e.day)} → ${e.toDay?dayLabel(e.toDay):''}${t.bay?' · '+t.bay:''}`;
+  else if(e.type==='dock') v=`${DOCK[f.dk]||f.dk||''} → ${DOCK[t.dk]||t.dk||''}`;
+  else if(e.type==='split') v='own line';
+  else if(e.type==='add') v=[ORD[u]&&ORD[u].jde?'JDE order':'',t.bay,DOCK[e.dk]||''].filter(Boolean).join(' · ');
+  return {k, v, w:[cmWhen(e.ts), e.by, e.reason].filter(Boolean).join(' · '), ts:String(e.ts||'')}; }
+function svNow(u, first){ const o=ORD[u]; if(!o) return 'not in the plan any more'; const c=curOf(u), p=first&&first.prev&&first.prev[u];
+  if(p && p.day===c.day && String(p.load||'')===String(c.load||'') && !(S.grp[u]) && dockOf(u)===((first.prevDock||{})[u]||dockBase(u))) return 'back as it was — nothing to save';
+  return [dayLabel(c.day), c.load?routeName(c.day,c.load):'Unassigned', DOCK[dockOf(u)], S.grp[u]?'own line':''].filter(Boolean).join(' · '); }
+function svData(){ const isS=savedTest(), ents=S.log.filter(e=>!e.undone && !isS(e)), by={}, other=[];
+  ents.forEach(e=>{ if(SVK[e.type]) (e.uids||[]).forEach(u=>{ (by[u]=by[u]||[]).push(e); }); else if(e.type==='route'||e.type==='cust') other.push(e); });
+  const days={}; Object.keys(by).forEach(u=>{ const es=by[u].sort((a,b)=>String(a.ts).localeCompare(String(b.ts))), o=ORD[u], ad=(S.added||[]).find(a=>a.uid===u);
+    const day=o?o.day0:(ad&&ad.day)||es[0].day||''; const ch=es.map(e=>svChange(e,u)).filter(Boolean); if(!ch.length) return;
+    (days[day]=days[day]||[]).push({u, no:o?String(o.o):(ad?String(ad.o):u), name:o?o.n:(ad?ad.n:''), ship:o?o.s:(ad?ad.s:''), ch, now:svNow(u,es[0]), t:ch[0].ts}); });
+  return {days, other}; }
+function svSorted(rows){ const k=SVO.sort, d=SVO.dir, val=r=>k==='no'?r.no:k==='cust'?r.name:k==='now'?r.now:r.t;
+  return rows.slice().sort((a,b)=>d*String(val(a)).localeCompare(String(val(b)),'en',{numeric:true,sensitivity:'base'})); }
+function unsavedOrdersHtml(){
+  let D; try{ D=svData(); }catch(e){ console.warn('Not saved list:',e); return '<div class="card"><div class="empty small">The list of changes could not be made — the changes are still saved with the plan.</div></div>'; }
+  const ks=Object.keys(D.days).sort((a,b)=>(dateOfKey(a)||'').localeCompare(dateOfKey(b)||'')), n=ks.reduce((t,k)=>t+D.days[k].length,0);
+  const ar=k=>SVO.sort===k?(SVO.dir>0?' ▲':' ▼'):'';
+  const head=`<div class="svo-hd"><button type="button" data-svs="no">Order${ar('no')}</button><button type="button" data-svs="cust">Customer${ar('cust')}</button><button type="button" data-svs="t">Changes, in order${ar('t')}</button><button type="button" data-svs="now">Now${ar('now')}</button></div>`;
+  const sec=(id,title,rows,bal,body)=>`<div class="svo-sec ${SVO.shut.has(id)?'shut':''}" data-svsec="${esc(id)}"><div class="svo-sh" data-svtog="${esc(id)}" role="button" tabindex="0"><span class="chev2">▾</span><h3>${esc(title)}</h3><span class="muted small">${rows}</span>${bal}</div><div class="svo-b">${body}</div></div>`;
+  const bals=rows=>{ const c={}; rows.forEach(r=>r.ch.forEach(x=>{ c[x.k[2]]=(c[x.k[2]]||0)+1; })); return Object.keys(c).map(t=>{ const kk=Object.values(SVK).find(v=>v[2]===t); return `<span class="svo-bal ${kk[0]}">${c[t]} ${t}</span>`; }).join(''); };
+  const line=r=>`<div class="svo-row" data-svo="${esc(r.u)}"><span class="upl-no">${esc(r.no)}</span><span class="svo-cu"><b>${esc(r.name)}</b><span>${esc(r.ship)}</span></span><span class="svo-ch">${r.ch.map(x=>`<span class="svo-st"><span class="k ${x.k[0]}">${esc(x.k[1])}</span><span class="v">${esc(x.v)}</span><span class="w">${esc(x.w)}</span></span>`).join('<span class="svo-ar">›</span>')}</span><span class="svo-now"><b>NOW</b>${esc(r.now)}</span></div>`;
+  let h=ks.map(k=>{ const rows=svSorted(D.days[k]); return sec(k,dayLabel(k),`${rows.length} order${rows.length!==1?'s':''}`,bals(rows),head+rows.map(line).join('')); }).join('');
+  const rt=D.other.filter(e=>e.type==='route'), cu=D.other.filter(e=>e.type==='cust');
+  if(rt.length) h+=sec('routes','Routes added',`${rt.length} route${rt.length!==1?'s':''}`,`<span class="svo-bal ad">${rt.length} new</span>`,rt.map(e=>`<div class="svo-row svo-row2"><span><b>${esc(e.bay||'')}</b></span><span class="svo-cu"><b>${esc(dayLabel(e.day||''))}</b><span>${esc(e.load||'')}</span></span><span>${esc([e.driver,e.truck].filter(Boolean).join(' · '))}</span><span class="w muted small">${esc([cmWhen(e.ts),e.by].filter(Boolean).join(' · '))}</span></div>`).join(''));
+  if(cu.length) h+=sec('cust','Customer details',`${new Set(cu.map(e=>e.ship)).size} customer${cu.length!==1?'s':''}`,`<span class="svo-bal gy">${cu.length} edited</span>`,cu.map(e=>`<div class="svo-row svo-row2"><span>${esc(e.ship||'')}</span><span class="svo-cu"><b>${esc(e.name||'')}</b></span><span>${e.created?'New customer':esc((e.changes||[]).map(c=>c.f+': '+c.from+' → '+c.to).join(' · '))}</span><span class="w muted small">${esc([cmWhen(e.ts),e.by].filter(Boolean).join(' · '))}</span></div>`).join(''));
+  let dirty=true; try{ dirty=savedDirty(); }catch(e){}
+  const top=`<div class="small muted" style="margin-bottom:8px"><b style="color:var(--ink)">Not saved</b> · ${n} order${n!==1?'s':''} changed since the plan was last saved · grouped by the day of the order · one line per order, its changes in the order they were made</div>`;
+  return top+(h||`<div class="card"><div class="empty small">${dirty?'No change of orders, routes or customers is waiting — but other edits (files loaded, uplifts, POD, resources) are not saved yet.':'Nothing to save — every change is saved.'}</div></div>`); }
+function wireUnsaved(box){ if(!box) return;
+  box.addEventListener('click',e=>{ const s=e.target.closest('[data-svs]'); if(s){ const k=s.dataset.svs; SVO.dir=SVO.sort===k?-SVO.dir:1; SVO.sort=k; box.innerHTML=unsavedOrdersHtml(); return; }
+    const t=e.target.closest('[data-svtog]'); if(t){ const id=t.dataset.svtog; SVO.shut.has(id)?SVO.shut.delete(id):SVO.shut.add(id); t.closest('.svo-sec').classList.toggle('shut'); } }); }
 function saveWindow(tab){
   tab=tab||'plan'; const st=saveState(), yellow=st==='warn'||st==='both';
   const fsNote=FOLDER.status==='ok'?`<b>Save</b> puts the file in <b>📁 ${esc(FOLDER.name)} › PLANS › week_XX</b> (the week of the day you are planning). <b>Save as</b> saves a <b>copy</b> anywhere, the Desktop included (to send it by email): the plan in the repository is <b>not</b> saved by it.`:canPickSave()?'A <b>Save as</b> window opens so you can choose the shared SharePoint folder (or your synced OneDrive / SharePoint folder).':'This browser can\'t show a Save as window here, so the file goes to your <b>Downloads</b> folder — move it to the SharePoint folder.';
   const planTab=()=>`<div><label>Saved by</label><div>${userTag(FOLDER.user||'','','font-size:12px;margin-left:0')} <span class="muted small">the user who is in — can't be changed</span></div></div>
     <div class="muted small">File name: <b>${esc(defaultFileName())}</b>${lineage().current?` · based on <b>${esc(lineage().current)}</b>`:''}</div>
-    <div><label>Not saved <span class="muted small" style="font-weight:400">changes made since the plan was last saved or opened</span></label><div class="svlist">${unsavedHtml()}</div></div>
+    <div class="svlist" id="svList">${unsavedOrdersHtml()}</div>
     <div class="row" style="gap:6px"><button class="btn pri" data-act="json">💾 Save</button><button class="btn" data-act="jsonas">Save as…</button></div>
     <div class="note info">${fsNote} For planners who will <b>keep working</b> on it: they open it from <b>Files › Saved Plans</b>. Agree who owns each day's plan.</div>`;
   const days=DATA.days.map(d=>d.date).sort(); if(!saveWindow.sel||tab==='plan') saveWindow.sel=new Set(days);
@@ -7063,7 +7109,7 @@ function saveWindow(tab){
    {onAct:a=>{ if(a==='json'||a==='jsonas'){ closeModal(); return savePlanFile(a==='jsonas'); }   /* v0.13.19 review: no second window, the list is already here */
      if(a==='snap'||a==='snapas'){ const ks=[...saveWindow.sel].filter(d=>days.includes(d)).sort(); if(!ks.length) return toast('Pick at least one day'); return saveSnapshot(a==='snapas', ks.length===days.length?null:ks); } }});
   $('modal').classList.add('wide','svfull');
-  $('modal').querySelectorAll('[data-svt]').forEach(b=>b.onclick=()=>saveWindow(b.dataset.svt));
+  $('modal').querySelectorAll('[data-svt]').forEach(b=>b.onclick=()=>saveWindow(b.dataset.svt)); wireUnsaved($('svList'));
   const sd=$('svDays'); if(sd) sd.addEventListener('click',e=>{ const b=e.target.closest('button'); if(!b||b.disabled) return; const sel=saveWindow.sel;
     if(b.dataset.sdday){ const d=b.dataset.sdday; sel.has(d)?sel.delete(d):sel.add(d); }
     else if(b.dataset.sdwk){ const ws=[0,1,2,3,4,5,6].map(i=>addDays(b.dataset.sdwk,i)).filter(d=>days.includes(d)), on=ws.every(d=>sel.has(d)); ws.forEach(d=>on?sel.delete(d):sel.add(d)); }
