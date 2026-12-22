@@ -652,7 +652,7 @@ Other rules that are also true show as small tags under the box. A status you pi
 - **Archive:** the Status column shows **Complete** (last status Charged, Microlise ok, Collection, JDE stuck), **Cancelled** (Cancel) or **Complete/Cancelled** (anything else, and orders archived before v0.13.19).
 - **Comments:** the comment on the left, on the right when and who (date, time, user). The same in Uplift Control.
 - **Status (JDE):** every status of the order's lines, each once. One line on 571, 574 or 575 = **JDE stuck**.
-- **Dev only:** in the history window, 🗑 deletes a line and **Clear history** empties it (each needs a second click to confirm).
+- **History window** (ⓘ of an order): the order and customer on top, its details in small boxes, a comment box (type, then **＋** or Enter), and the list of comments, status changes (*From → To*) and planning changes, with when and who. **Dev only:** 🗑 deletes a line; **🗑 All** (click twice) deletes the list.
 
 **Planning.**
 - JDE orders: the bay list starts with **Unassigned** (to add the order with no bay yet). The JDE warning sits under the day box, beside Show on map.
@@ -660,9 +660,16 @@ Other rules that are also true show as small tags under the box. A status you pi
 
 **Save window (💾).**
 - The window is almost full screen.
-- **📄 Planning file:** the list of changes *Not saved* of **every day**, grouped by day (whatever day is selected elsewhere). 💾 **Save** or **Save as…** opens a wide window with that list to check (nothing can be changed there): **Save** writes the file, **‹ Back** goes back.
+- **📄 Planning file:** the list of changes *Not saved* of **every day**, grouped by day (whatever day is selected elsewhere). 💾 **Save** or **Save as…** saves at once.
 - **📸 Snapshots:** pick the days in the day box (click a day or a week number; All / None; several days always). All are selected at first. A snapshot can't be made while the light is yellow: save the planning file first.
 - **Save as** opens the browser's *Save file* window: pick any place (the Desktop too, to send the file by email) and, if you want, another file name. It is only a **copy**: the plan is not saved in the repository by it (the light stays yellow until you press 💾 Save).
 - **Conflict window** (Load it): one line per conflict with Customer (Ship To), Order, What differs, and the three choices **A · My plan**, **B · Most recent plan**, **C · Original data**, each showing only what differs.
-- Before saving, the HUB looks at the repository again: if someone saved a plan a moment ago, you get the conflict window (Continue / Load it / Save, needs review) instead of saving over it silently.
+- Before saving, the HUB looks at the repository again: if someone saved a plan a moment ago, you get the red + yellow window instead of saving over it silently.
+- **Red + yellow window:** **Go back** (keep working) · **Compare** (load the most recent plan with your changes on top; decide each conflict) · **Change plan** (click twice: your changes are dropped and Saved Plans opens) · **Save** (your plan is saved at once, tagged *needs review*).
+
+**Uplift Control.** A customer with several uplifts is one line: how many, their statuses, the total value, bays, days, highest attempt, first / last seen and the latest comment. **› details** shows each order's full line under it.
+
+**Windows.** Each window has a fixed size for what it holds (small questions, medium forms, wide tables, full Save and Files).
+
+**Environment (Dev).** Click the MAIN / TESTS tag to switch at once (the planner is cleared and Saved Plans of the other environment opens). With changes not saved you are asked first.
 

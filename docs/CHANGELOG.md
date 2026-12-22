@@ -37,6 +37,14 @@ Spec *13.19*, settled in 5 rounds of questions before building. Built on `main` 
 - **Save as (Save file window) saves a copy only:** the plan is not marked as saved (the light stays yellow, the file chain is unchanged), so a copy on the Desktop can't hide changes that were never saved in the repository.
 - **Snapshots:** the days are picked in a **day box** (weeks and days; All / None; always Multi-days).
 
+### Review (spec *13.19 Review*, 3 rounds of questions; same version)
+- **Uplift summary:** a customer with several orders is **one summary line**: *N uplifts*, the statuses once each, the total value, the bay(s) (or *Not Planned (n)*), the day(s), the highest attempt, first / last seen and the latest comment. **› details** keeps the summary on top and adds the full line of each order under it.
+- **Window sizes (bug fix):** a window kept the size of the one before it (e.g. Move or Reset full width after the Save window). Every window now opens at one of 4 sizes: **small** (questions: Reset, environment, red + yellow), **medium** (forms: Move, Defer…), **wide** (tables: JDE orders, history, conflicts), **full** (Save, Files). The height follows what is inside.
+- **Save:** the check window is gone: 💾 Save / Save as… in the Save window save at once (the list of changes is already there).
+- **Environment MAIN ↔ TESTS:** a click on the tag switches at once (a reset) and opens Saved Plans of the other environment; only with changes not saved a small window asks (Save first / Switch anyway / Cancel).
+- **Red + yellow window:** the traffic light title and 4 buttons, no descriptions: **Go back** · **Compare** (load the most recent plan and decide the conflicts) · **Change plan** (second click *Lose my changes?*: reset, then Saved Plans) · **Save** (at once, in the environment in use, tagged needs review).
+- **POD history window:** title *Order · Customer* (Ship To below); the details in small boxes (Schedule pick, Status (JDE), Value, Planning, Status, 1st seen, Archived for archived orders); the comment box with **＋** on its right (Enter works too); the list **When · What · Note · By**: only comments, status changes (*From → To* as tags) and planning lines (the report lines stay saved, not shown). Dev: 🗑 on a line deletes it at once; **🗑 All** on the heading (second click) deletes the list. No *Last comment* line, no *Add comment* / *Clear history* buttons at the bottom.
+
 ### Not done
 - Screenshots (`docs/img`) are not regenerated.
 - Conflicts: only the fix above. The options for the rules are in `docs/review-plan.md` §2.6, for you to choose.
