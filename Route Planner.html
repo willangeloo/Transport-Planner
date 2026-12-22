@@ -703,11 +703,12 @@ html[data-theme=dark] .uplbtn.off{background:transparent;color:#cbd5e1}
 .cmrow{display:flex;gap:10px;align-items:baseline;justify-content:space-between}.cmrow .uc-cm{flex:1 1 auto;min-width:0;text-align:left}.cmrow .cmlog{flex:none;white-space:nowrap;text-align:right}.podboxes .kpi span{display:block;font-size:11.5px}
 .podbx{display:flex;flex-direction:column;gap:6px;border:1px solid var(--line);border-radius:10px;padding:6px;background:var(--card,#fff)}.podbx>.kpi.kh{text-align:center;font-weight:600}.podbx-l{display:flex;gap:6px;flex-wrap:wrap}.podboxes .kall{align-self:stretch;display:flex;flex-direction:column;justify-content:center;min-width:90px}
 #tab-pod .rep .card h2 #podQ{width:380px}
-.pod-tbl{table-layout:fixed;width:100%}.pod-tbl col.pc-no{width:150px}.pod-tbl col.pc-cu{width:15%}.pod-tbl col.pc-js{width:118px}.pod-tbl col.pc-val{width:96px}.pod-tbl col.pc-d{width:136px}.pod-tbl col.pc-st{width:176px}.pod-tbl col.pc-h{width:44px}.pod-tbl thead th{white-space:nowrap}
+.pod-tbl{table-layout:fixed;width:100%}.pod-tbl col.pc-no{width:150px}.pod-tbl col.pc-cu{width:15%}.pod-tbl col.pc-js{width:118px}.pod-tbl col.pc-val{width:108px}.pod-cu .uc-tg{margin-top:4px}.pod-tbl col.pc-d{width:136px}.pod-tbl col.pc-st{width:176px}.pod-tbl col.pc-h{width:44px}.pod-tbl thead th{white-space:nowrap}
 .pod-tbl td{overflow-wrap:anywhere}.pod-tbl .uc-cm{white-space:normal;max-width:none;overflow:visible}.pod-tbl .pod-st{max-width:100%}
 .pod-tbl tr.pod-o:not(.pod-first)>td{border-top:1px dashed var(--line)}.pod-tbl td.pod-cu,.pod-tbl td.pod-cm[rowspan]{border-bottom:1px solid var(--line)}.pod-fin{background:#eef1f4;color:#374151}
 .uc-tbl tr[data-ucsub]>td{background:var(--bg)}.uc-tbl tr[data-ucsub]>td:first-child{padding-left:22px}.uc-tbl tr.uc-sum>td{border-top:1px solid var(--line)}
-.modal.svfull{width:min(96vw,1700px)}.ways{display:grid;grid-template-columns:1fr 1fr;gap:8px}.ways .btn{padding:10px 8px;font-size:14px;justify-content:center}.modal.svfull .mb{max-height:calc(92vh - 120px)}.phboxes{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px}.phb{flex:1 1 110px;border:1px solid var(--line);border-radius:8px;padding:6px 10px;background:var(--bg);display:flex;flex-direction:column;gap:2px;min-width:0}.phb span{font-size:11px;color:var(--muted)}.phb b{font-size:13px;overflow-wrap:anywhere}
+.modal.svfull{width:min(96vw,1700px)}.unsbal{position:fixed;top:calc(var(--hh,60px) + 12px);right:16px;z-index:9000;display:flex;flex-direction:column;gap:2px;text-align:left;background:#fff7ed;border:1.5px solid #f59e0b;color:#7c2d12;border-radius:12px;padding:10px 14px;box-shadow:0 10px 30px rgba(0,0,0,.25);cursor:pointer;font:inherit;opacity:1;transition:opacity 2s linear}.unsbal b{font-size:14px}.unsbal span{font-size:12px}.unsbal.fade{opacity:0}
+.ways{display:grid;grid-template-columns:1fr 1fr;gap:8px}.ways .btn{padding:10px 8px;font-size:14px;justify-content:center}.modal.svfull .mb{max-height:calc(92vh - 120px)}.phboxes{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px}.phb{flex:1 1 110px;border:1px solid var(--line);border-radius:8px;padding:6px 10px;background:var(--bg);display:flex;flex-direction:column;gap:2px;min-width:0}.phb span{font-size:11px;color:var(--muted)}.phb b{font-size:13px;overflow-wrap:anywhere}
 .sbox.phadd{display:flex;margin-bottom:12px}.sbox.phadd input{flex:1;min-width:0}.sbox.phadd .sclr{font-size:18px;font-weight:700}.phtbl{width:100%}.pod-tg{margin:0}
 .svlist .rsec>h2{font-size:14px;margin:4px 0}.svlist .rsec>h2 .chev2{display:none}.svlist table{width:100%}.svlist .rsec{padding:6px 10px}
 .svday>h3{margin:10px 0 6px;font-size:14px;border-bottom:2px solid var(--ink);padding-bottom:3px}.svday:first-child>h3{margin-top:0}.svbox{width:420px}.svbox .ds-multi:disabled{opacity:1;cursor:default}
@@ -2546,6 +2547,15 @@ function uplNotDoneAsk(no){
    <div class="mf"><button class="btn" data-act="close" style="margin-right:auto">Back</button><button class="btn warn" data-act="cx" title="Not done, and the uplift is cancelled: it is not proposed or planned any more (kept in the historic; it can be restored)">Cancel the uplift</button><button class="btn pri" data-act="again" title="Not done: the uplift stays outstanding and can be matched with a new planning day">Try again</button></div>`,
    {onAct:a=>{ if(a==='again'){ closeModal(); uplNotDone(no); const v=S.upl.items[no]; if(v){ uplHist(v,'Try again — it can be matched with a new planning day'); uplChanged(); } }   /* v0.13.12: no Allocate window: only the status and the history change */ if(a==='cx'){ closeModal(); uplNotDone(no); const v=S.upl.items[no]; if(v){ v.cx={by:FOLDER.user||'', ts:new Date().toISOString()}; uplHist(v,'Uplift cancelled after not done — not planned any more'); uplChanged(); } } }});
 }
+/* v0.13.19 review: not done for every planned uplift of a customer (the summary line): one question for all */
+function uplNotDoneAskMany(nos){
+  if(!guard('edit','mark uplifts as not done')) return; const pl=uplCalc().plan; nos=nos.filter(n=>pl[n]&&S.upl.items[n]&&!S.upl.items[n].closed); if(!nos.length){ toast('Only planned uplifts can be marked as not done'); return; }
+  const u0=S.upl.items[nos[0]];
+  openModal(`<div class="mh"><h2>${nos.length} uplifts not done</h2><div class="muted small">${esc(u0.name||'')} · ${nos.map(esc).join(', ')}</div></div><div class="mb"><div class="note info">What happens to these uplifts now?</div></div>
+   <div class="mf"><button class="btn" data-act="close" style="margin-right:auto">Back</button><button class="btn warn" data-act="cx">Cancel the uplifts</button><button class="btn pri" data-act="again">Try again</button></div>`,
+   {onAct:a=>{ if(a!=='again'&&a!=='cx') return; closeModal(); nos.forEach(no=>{ uplNotDone(no); const v=S.upl.items[no]; if(!v) return;
+     if(a==='cx'){ v.cx={by:FOLDER.user||'', ts:new Date().toISOString()}; uplHist(v,'Uplift cancelled after not done — not planned any more'); } else uplHist(v,'Try again — it can be matched with a new planning day'); }); uplChanged(); }});
+}
 function uplUncancel(no){ if(!guard('edit','restore uplifts')) return; const u=S.upl.items[no]; if(!u||!u.cx) return; uplSnap(u,'uncx'); delete u.cx; uplHist(u,'Cancellation removed — the uplift can be planned again'); uplChanged(); toast(`Uplift ${no} can be planned again`); }
 function uplDone(no, on){
   if(!guard('edit','mark uplifts as done')) return; const u=S.upl.items[no]; if(!u||u.closed) return; const x=uplCalc().plan[no];
@@ -2603,7 +2613,7 @@ function uplRestore(no, date){ if(!guard('edit','restore uplift allocations')) r
   uplSnap(u,'rest'); S.upl.canc[no]=S.upl.canc[no].filter(d=>d!==date); if(!S.upl.canc[no].length) delete S.upl.canc[no]; uplHist(u,'Cancellation removed — the match is to confirm again',{date}); uplChanged(); }
 function uplOnDay(dk, plan){ const d=dayMap[dk]; if(!d) return []; const pl=plan||uplPlan(); return Object.values(pl).filter(x=>x.date===d.date && S.upl.items[x.no]).map(x=>Object.assign({u:S.upl.items[x.no]},x)); }
 const uplProducts = u => (u.lines||[]).map(l=>`${l.product||l.desc||'?'}${l.qty!=null?' ×'+l.qty:''}`).join(', ');
-const money = v => v==null||v==='' ? '' : (+v).toLocaleString('en-IE',{minimumFractionDigits:2,maximumFractionDigits:2});
+const money = v => { if(v==null||v==='') return ''; const n=+v; if(isNaN(n)) return String(v); return (n<0?'-':'')+'€'+Math.abs(n).toLocaleString('en-IE',{minimumFractionDigits:2,maximumFractionDigits:2}); };   /* v0.13.19 review: € before every value */
 // "BAY004 - Driver 1 + Helper 1": the route and crew, as the Bay column of the Uplift control workbook
 function uplBayTxt(x){ if(!x||!x.day||!x.load) return x?uplRouteTxt(x):''; const li=loadInfo(x.day,x.load); const crew=[li.driver,li.helper].filter(Boolean).join(' + '); return routeName(x.day,x.load)+(crew?' - '+crew:''); }
 // v0.12.1: order and uplift numbers of one customer: separated by ", ", at most 3 per line
@@ -2811,7 +2821,7 @@ const isPodName = n => /(^|[^a-z])pod([^a-z]|$)/i.test(String(n).replace(/\.[a-z
 function isPodFile(f,wb){ if(!isPodName(f.name)) return false; try{ return wb.SheetNames.some(n=>findHeader(sheetRows(wb.Sheets[n]),['ORDER NUMBER'])); }catch(e){ return false; } }
 function parsePod(f){
   for(const n of f.wb.SheetNames){ const rows=sheetRows(f.wb.Sheets[n]); const h=findHeader(rows,['ORDER NUMBER']); if(!h) continue; const col=(...ks)=>{ for(const k of ks) if(h.idx[k]!=null) return h.idx[k]; return null; };
-    const c={no:col('ORDER NUMBER'), ship:col('SHIP TO','ADDRESS NUMBER SHIP TO','CUSTOMER NUMBER'), name:col('CUSTOMER NAME','SHIP TO NAME','NAME'), st:col('NEXT STATUS','STATUS','LAST STATUS'), amt:col('EXTENDED AMOUNT','ORDER VALUE','VALUE','AMOUNT'), dt:col('SCHEDULED PICK','SCHEDULE PICK','DELIVERY DATE','DATE PROMISED SHIPMENT','DATE'), it:col('2ND ITEM NUMBER','ITEM NUMBER','PRODUCT','ITEM'), ds:col('DESCRIPTION 1','DESCRIPTION'), qt:col('QUANTITY','QTY'), lst:col('LAST STATUS','LINE STATUS'), po:col('CUSTOMER PO','CUSTOMER PO NUMBER','CUST PO','PO NUMBER','CUSTOMER ORDER','PO')};
+    const c={no:col('ORDER NUMBER'), ship:col('SHIP TO','ADDRESS NUMBER SHIP TO','CUSTOMER NUMBER'), name:col('CUSTOMER NAME','SHIP TO NAME','NAME'), st:col('NEXT STATUS','STATUS','LAST STATUS'), amt:col('EXTENDED AMOUNT','ORDER VALUE','VALUE','AMOUNT'), dt:col('SCHEDULED PICK','SCHEDULE PICK','DELIVERY DATE','DATE PROMISED SHIPMENT','DATE'), it:col('2ND ITEM NUMBER','ITEM NUMBER','PRODUCT','ITEM'), ds:col('DESCRIPTION 1','DESCRIPTION'), qt:col('QUANTITY','QTY','QUANTITY SHIPPED','QTY SHIPPED','QUANTITY ORDERED','SHIPPED QUANTITY'), lst:col('LAST STATUS','LINE STATUS'), po:col('CUSTOMER PO','CUSTOMER PO NUMBER','CUST PO','PO NUMBER','CUSTOMER ORDER','PO')};
     const items={}, order=[]; let lines=0;
     rows.slice(h.row+1).forEach(r=>{ const no=toId(r[c.no]); if(!no) return; lines++; let it=items[no]; if(!it){ const ship=c.ship!=null?(toId(r[c.ship])||''):''; it=items[no]={no, ship, name:(c.name!=null?cleanStr(r[c.name]):'')||((custMap[ship]||{}).name)||ship, status:c.st!=null&&r[c.st]!=null?String(r[c.st]).trim():'', value:0, date:c.dt!=null?parseDateCell(r[c.dt]):null}; order.push(no); }
       const a=c.amt!=null?toNum(r[c.amt]):null; if(a!=null) it.value=Math.round((it.value+a)*100)/100;
@@ -2909,16 +2919,17 @@ function renderPod(){
   const lastNote=g=>{ const n=g.items.filter(u=>u.note).map(u=>({u,h:(u.hist||[]).slice().reverse().find(x=>x.what==='Comment'&&x.note===u.note)})).sort((a,b)=>String((b.h||{}).ts||'').localeCompare(String((a.h||{}).ts||'')))[0];
     return n?cmHtml(n.u.note,n.h):'<div class="muted">—</div>'; };
   const addBox=(key,ph)=>`<div class="pod-add"><input type="text" data-podni="${esc(key)}" placeholder="${ph||'Add a comment…'}" autocomplete="off"><button class="btn sm" data-podadd="${esc(key)}">add</button></div>`;
-  const lines=u=>!POD_OPEN.has(u.no)?'':`<tr class="uc-lines"><td></td><td colspan="8"><table class="uc-ltbl"><thead><tr><th>Order ${esc(u.no)} · product</th><th>Description</th><th style="text-align:right">Quantity</th><th>Status</th></tr></thead><tbody>${(u.ls||[]).map(l=>`<tr><td><b>${esc(l[0]||'—')}</b></td><td>${esc(l[1])}</td><td style="text-align:right">${l[2]==null?'':esc(l[2])}</td><td>${esc(l[3]||'')}</td></tr>`).join('')||'<tr><td colspan="4" class="muted">The report has no product lines for this order.</td></tr>'}</tbody></table></td></tr>`;
-  /* v0.13.19: one table row per order; the customer (and its comment) spans the rows of its orders, so status, comment and history stay on the line of their order */
-  const grpRows=g=>{ const n=g.items.length, pg=!!podGrpOf(g.ship);
+  const lines=u=>!POD_OPEN.has(u.no)?'':`<tr class="uc-lines" data-podl="${esc(u.no)}"><td></td><td colspan="7"><table class="uc-ltbl"><thead><tr><th>Order ${esc(u.no)} · product</th><th>Description</th><th style="text-align:right">Quantity</th><th>Status</th></tr></thead><tbody>${(u.ls||[]).map(l=>`<tr><td><b>${esc(l[0]||'—')}</b></td><td>${esc(l[1])}</td><td style="text-align:right">${l[2]==null?'':esc(l[2])}</td><td>${esc(l[3]||'')}</td></tr>`).join('')||'<tr><td colspan="4" class="muted">The report has no product lines for this order.</td></tr>'}</tbody></table></td></tr>`;
+  /* v0.13.19 review: one row per order, each with its own comment box; the products of an order open right under it; the customer cell spans
+     the rows of its orders (and their open products) and can open every order's products at once */
+  const grpRows=g=>{ const n=g.items.length+g.items.filter(u=>POD_OPEN.has(u.no)).length, pg=!!podGrpOf(g.ship), allOpen=g.items.every(u=>POD_OPEN.has(u.no));
     return g.items.map((u,i)=>`<tr data-podg="${esc(g.key)}" data-podo="${esc(u.no)}" class="pod-o${i===0?' pod-first':''}">
       <td><span class="upl-no">${esc(u.no)}</span> <button class="uc-tg ${POD_OPEN.has(u.no)?'on':''}" data-podtg="${esc(u.no)}" aria-expanded="${POD_OPEN.has(u.no)}" title="${POD_OPEN.has(u.no)?'Hide':'Show'} the products of this order">${POD_OPEN.has(u.no)?'▾':'›'} <span>${(u.ls||[]).length} line${(u.ls||[]).length!==1?'s':''}</span></button></td>
-      ${i===0?`<td rowspan="${n}" class="pod-cu"><b>${esc(g.name)}</b>${pg?` <span class="flag pod-grp" title="POD customer group: one comment box per order">${esc(podGrpOf(g.ship))}</span>`:''}<div class="muted">${esc(g.ship)}</div></td>`:''}
+      ${i===0?`<td rowspan="${n}" class="pod-cu"><b>${esc(g.name)}</b>${pg?` <span class="flag pod-grp" title="POD customer group">${esc(podGrpOf(g.ship))}</span>`:''}<div class="muted">${esc(g.ship)}</div><button class="uc-tg ${allOpen?'on':''}" data-podgx="${esc(g.key)}" aria-expanded="${allOpen}" title="${allOpen?'Hide':'Show'} the products of every order of this customer">${allOpen?'▾':'›'} all lines</button></td>`:''}
       <td>${esc(podJdeSt(u)||'—')}</td><td style="text-align:right;white-space:nowrap">${esc(money(u.value))}</td><td style="white-space:nowrap">${u.pick?esc(dayLbl(u.pick)):'—'}</td><td style="white-space:nowrap">${(()=>{ const d=podPlanDate(u.no); return d?esc(dayLbl(d)):'<span class="muted">—</span>'; })()}</td>
       <td>${sel(u)}</td>
-      ${pg?`<td class="pod-cm">${lastNote({items:[u]})+(ro||u.closed?'':addBox('#'+u.no,'Comment on '+esc(u.no)+'…'))}</td>`:i===0?`<td rowspan="${n}" class="pod-cm">${lastNote(g)+(ro||g.items.every(x=>x.closed)?'':addBox(g.key))}</td>`:''}
-      <td><button class="ibtn" data-podh="${esc(u.no)}" title="History of order ${esc(u.no)}" aria-label="History of ${esc(u.no)}">${INFO_SVG}</button></td></tr>`).join('')+g.items.map(lines).join(''); };
+      <td class="pod-cm">${lastNote({items:[u]})+(ro||u.closed?'':addBox('#'+u.no,'Comment on '+esc(u.no)+'…'))}</td>
+      <td><button class="ibtn" data-podh="${esc(u.no)}" title="History of order ${esc(u.no)}" aria-label="History of ${esc(u.no)}">${INFO_SVG}</button></td></tr>${lines(u)}`).join(''); };
   // the filter boxes
   const bx=(f,t,n,cls)=>`<div class="kpi click ${!PD.arch&&PD.f===f?'on2':''} ${cls||''}" data-podf="${esc(f)}"><b>${n}</b><span>${esc(t)}</span></div>`;
   const cntB=b=>open.filter(u=>podBox(u)===b).length, cntG=k=>open.filter(u=>podBoxGrp(podBox(u))===k).length;
@@ -2971,6 +2982,7 @@ $('tab-pod').addEventListener('click',e=>{
   const f=e.target.closest('[data-podf]'); if(f){ const v=f.dataset.podf; PD.f=!PD.arch&&PD.f===v?'':v; PD.arch=false; return renderPod(); }
   if(e.target.closest('[data-podarch]')){ PD.arch=!PD.arch; PD.f=''; return renderPod(); }
   const tg=e.target.closest('[data-podtg]'); if(tg){ const no=tg.dataset.podtg; POD_OPEN.has(no)?POD_OPEN.delete(no):POD_OPEN.add(no); return renderPod(); }
+  const gx=e.target.closest('[data-podgx]'); if(gx){ const nos=[...$('tab-pod').querySelectorAll(`tr[data-podg="${CSS.escape(gx.dataset.podgx)}"]`)].map(t=>t.dataset.podo), on=nos.every(n=>POD_OPEN.has(n)); nos.forEach(n=>on?POD_OPEN.delete(n):POD_OPEN.add(n)); return renderPod(); }   /* v0.13.19 review */
   const ad=e.target.closest('[data-podadd]'); if(ad){ const inp=$('tab-pod').querySelector(`[data-podni="${CSS.escape(ad.dataset.podadd)}"]`); return podAddNote(ad.dataset.podadd, inp?inp.value:''); }
   const h=e.target.closest('[data-podh]'); if(h) return openPodHist(h.dataset.podh);
   if(e.target.closest('[data-pod=load]')){ if(!guard('edit','load reports')) return; return openFolderBrowser('delivery'); }
@@ -3272,7 +3284,8 @@ function ucRows(rows,tr,pl,pr){
       <td>${ucCust(g[0])}<div><button class="uc-tg ${open?'on':''}" data-ucgrp="${esc(k)}" aria-expanded="${open}" title="${open?'Hide':'Show'} the line of each order (route, day, done / not done, allocate…)">${open?'▾':'›'} details</button></div></td>
       <td>${esc(sts.join(' · ')||'—')}</td><td style="text-align:right;white-space:nowrap">${esc(money(tot))}</td>
       <td>${bays.map(b=>`<b>${esc(b)}</b>`).join('<br>')}${np?`${bays.length?'<br>':''}<b style="color:var(--danger)">Not Planned${np>1?' ('+np+')':''}</b>`:''}${!bays.length&&!np?'—':''}</td>
-      <td>${esc(dys.join(' · ')||'—')}</td><td><b>${ordinal(hi)}</b></td><td>${esc(fmtDay(first))}</td><td>${esc(fmtDay(lastS))}</td>
+      <td>${esc(dys.join(' · ')||'—')}${(()=>{ const pn=g.filter(u=>!u.closed&&pl[u.no]).map(u=>u.no); if(!pn.length) return ''; const allD=pn.every(n=>S.upl.done[n]), ro=!can('edit');
+        return `<div><label class="uc-dn" title="Not collected: every planned uplift of this customer (asks what happens next)"><input type="checkbox" data-ugnd="${esc(pn.join(','))}" ${ro?'disabled':''}> not done</label> <label class="uc-dn" title="Collected, not credited yet: every planned uplift of this customer"><input type="checkbox" data-ugdone="${esc(pn.join(','))}" ${allD?'checked':''} ${ro?'disabled':''}> done</label></div>`; })()}</td><td><b>${ordinal(hi)}</b></td><td>${esc(fmtDay(first))}</td><td>${esc(fmtDay(lastS))}</td>
       <td>${cm?cmHtml(cm.u.note,cm.h):'<span class="muted">—</span>'}</td><td></td><td class="no-print"></td></tr>`
       +(open?g.map(u=>tr(u).replace(/^<tr(\s|>)/,'<tr data-ucsub="1"$1')).join(''):''); }).join('');
 }
@@ -3381,6 +3394,8 @@ function openUplHist(no){
 $('tab-upl').addEventListener('click',e=>{
   const v=e.target.closest('[data-ucv]'); if(v){ UC.view=v.dataset.ucv; return renderUplCtl(); }
   const tg=e.target.closest('[data-uctg]'); if(tg){ const no=tg.dataset.uctg; UC.open.has(no)?UC.open.delete(no):UC.open.add(no); return renderUplCtl(); }
+  const gnd=e.target.closest('[data-ugnd]'); if(gnd){ gnd.checked=false; return uplNotDoneAskMany(gnd.dataset.ugnd.split(',')); }   /* v0.13.19 review: the summary line acts on every planned order of the customer */
+  const gdn=e.target.closest('[data-ugdone]'); if(gdn){ const on=gdn.checked; gdn.dataset.ugdone.split(',').forEach(n=>{ if(!!S.upl.done[n]!==on) uplDone(n,on); }); return; }
   const ndx=e.target.closest('[data-undone]'); if(ndx){ if(ndx.checked){ ndx.checked=false; uplNotDoneAsk(ndx.dataset.undone); } else uplUndo(ndx.dataset.undone,true); return; }
   const ucx=e.target.closest('[data-ucxr]'); if(ucx){ uplUncancel(ucx.dataset.ucxr); return; }
   const udx=e.target.closest('[data-uundo]'); if(udx){ uplUndo(udx.dataset.uundo); return; }
@@ -6888,7 +6903,7 @@ function commitMerged(f, plan, merged, nConf){
   const ok = store(KEY,Object.assign(freshState(),merged.state)) && store(UPKEY,merged.uploads) && store(PREFKEY,Object.assign({},PREFS,{lineage:lin}));
   if(!ok){ toast('Browser storage is full — could not open the plan'); return; }
   store(SAVEDKEY,{pending:true, dirty:true, seq:merged.baseSeq, name:stripExt(f.name), mod:f.lastModified, repo:(SAVED&&SAVED.repo)||'main'});   // after the reload: the newest plan is the baseline and your changes on top of it are still to be saved (yellow)
-  try{ sessionStorage.setItem('rp.msg',`Opened “${stripExt(f.name)}” with your changes on top${nConf?` (${nConf} conflict${nConf>1?'s':''} decided)`:''} — save it to share the result`); }catch(e){}
+  try{ sessionStorage.setItem('rp.msg',`Opened “${stripExt(f.name)}” with your changes on top${nConf?` (${nConf} conflict${nConf>1?'s':''} decided)`:''} — save it to share the result`); sessionStorage.setItem('rp.unsaved','1'); }catch(e){}
   location.reload();
 }
 // the conflict window (Summary style): one line per order / customer / route; A = mine, B = the most recent plan, or back to the original status
@@ -8343,7 +8358,7 @@ function jpWire(){
 // for the browser tests
 window.__rpMaps={cMap:()=>cMap, pMap:()=>pMap, pCount:()=>Object.keys(pMarkers).length, pPoints:()=>Object.values(pMarkers).map(m=>m.getLatLng())};
 window.__rpPrint={state:JS, replan:jpReplan, loadPdfLibs, selPages:jpSelPages, upl:JU, warnRows:()=>jpWarnRows(), folder:FOLDER};
-window.__rpRepo={check:()=>checkRepo(), every:REPO_EVERY, state:()=>({newer:RW.newer, busy:RW.busy}), cf:{cfStatus, cfIndex, cfDetect, cfMerge, cfRekey}};   /* cf: the conflict rules, for the tests */
+window.__rpRepo={check:()=>checkRepo(), unsaved:()=>unsavedBalloon(), every:REPO_EVERY, state:()=>({newer:RW.newer, busy:RW.busy}), cf:{cfStatus, cfIndex, cfDetect, cfMerge, cfRekey}};   /* cf: the conflict rules, for the tests */
 window.__rpUpl={plan:()=>uplPlan(), prop:()=>uplProposals(), matches:()=>uplCalc().matches, tot:(o,raw)=>prodOrderTot(o,raw), upc:()=>UPC, state:()=>S.upl, markers:()=>Object.keys(uMarkers), prod:()=>S.prod};
 window.__rpNav={show:t=>showTab(t)};
 window.__rpDates={nameDate:(n,w)=>nameDate(n,w), parseDateCell:v=>parseDateCell(v), dayLbl:d=>dayLbl(d), oldLbl:t=>oldLbl(t)};   /* v0.13.13: test hook for the date helpers */
@@ -8388,6 +8403,14 @@ if(EMB){
   if(EMB.day){ const k=DATA.days.find(d=>d.label===oldLbl(EMB.day)); if(k){ P.day=k.key; daySel.value=k.key; } }
 }
 try{ const m=sessionStorage.getItem('rp.msg'); if(m){ sessionStorage.removeItem('rp.msg'); setTimeout(()=>toast(m),300); } }catch(e){}
+/* v0.13.19 review: after Compare (the most recent plan loaded with my changes on top), a balloon top right says changes are not saved:
+   5 s, then it fades in 2 s; a click (even while fading) opens the Summary with the Not saved part open */
+function unsavedBalloon(){ if(!savedDirty()) return; let b=$('unsBal'); if(b) b.remove(); b=document.createElement('button'); b.type='button'; b.id='unsBal'; b.className='unsbal';
+  b.innerHTML='<b>⚠ Changes not saved</b><span>Click to see them in the Summary</span>'; document.body.appendChild(b);
+  const t1=setTimeout(()=>b.classList.add('fade'),5000), t2=setTimeout(()=>b.remove(),7000);
+  b.onclick=()=>{ clearTimeout(t1); clearTimeout(t2); b.remove(); showUnsaved(); }; }
+function showUnsaved(){ showTab('report'); try{ clearRepFilters(); R.open=new Set(SECTIONS.map(s=>'new:'+s.id)); renderReport(); const h=document.querySelector('#rBody [data-rpart="new"]'); if(h) h.scrollIntoView({block:'start'}); }catch(e){} }
+try{ if(sessionStorage.getItem('rp.unsaved')){ sessionStorage.removeItem('rp.unsaved'); const tryB=(n)=>{ if(typeof GATE!=='undefined' && !GATE && FOLDER.status==='ok' && !$('scrim').classList.contains('on')) return unsavedBalloon(); if(n>0) setTimeout(()=>tryB(n-1),500); }; setTimeout(()=>tryB(60),800); } }catch(e){}
 /* v0.13.19 review: after an environment switch or Change plan, Files › Saved Plans opens (once the user is in) */
 try{ if(sessionStorage.getItem('rp.plans')){ sessionStorage.removeItem('rp.plans'); PLANS_PENDING=PLANS_PENDING!==false; const tryOpen=(n)=>{ if(!PLANS_PENDING) return; if(typeof GATE!=='undefined' && !GATE && FOLDER.status==='ok' && !$('scrim').classList.contains('on')) return openPlanFiles(); if(n>0) setTimeout(()=>tryOpen(n-1),500); }; setTimeout(()=>tryOpen(40),600); } }catch(e){}
 })();
