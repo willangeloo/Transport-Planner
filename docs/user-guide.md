@@ -667,7 +667,11 @@ Other rules that are also true show as small tags under the box. A status you pi
 - Before saving, the HUB looks at the repository again: if someone saved a plan a moment ago, you get the red + yellow window instead of saving over it silently.
 - **Red + yellow window:** **Go back** (keep working) · **Compare** (load the most recent plan with your changes on top; decide each conflict) · **Change plan** (click twice: your changes are dropped and Saved Plans opens) · **Save** (your plan is saved at once, tagged *needs review*).
 
-**Uplift Control.** A customer with several uplifts is one line: how many, their statuses, the total value, bays, days, highest attempt, first / last seen and the latest comment. **› details** shows each order's full line under it.
+**Uplift Control.** A customer with several uplifts is one line: how many, their statuses, the total value, bays, days, highest attempt, first / last seen and the latest comment. **› details** shows each order's full line under it. Its **not done** / **done** boxes act on every planned uplift of the customer.
+
+**POD (review 2).** Every order has its own comment box. **›** beside an order opens its products right under it; **› all lines** under the customer opens them for all its orders. Values show with €.
+
+**After Compare.** When the most recent plan is loaded with your changes on top, a balloon top right says *Changes not saved* (5 s, then it fades): click it to see them in the Summary.
 
 **Windows.** Each window has a fixed size for what it holds (small questions, medium forms, wide tables, full Save and Files).
 

@@ -45,6 +45,13 @@ Spec *13.19*, settled in 5 rounds of questions before building. Built on `main` 
 - **Red + yellow window:** the traffic light title and 4 buttons, no descriptions: **Go back** · **Compare** (load the most recent plan and decide the conflicts) · **Change plan** (second click *Lose my changes?*: reset, then Saved Plans) · **Save** (at once, in the environment in use, tagged needs review).
 - **POD history window:** title *Order · Customer* (Ship To below); the details in small boxes (Schedule pick, Status (JDE), Value, Planning, Status, 1st seen, Archived for archived orders); the comment box with **＋** on its right (Enter works too); the list **When · What · Note · By**: only comments, status changes (*From → To* as tags) and planning lines (the report lines stay saved, not shown). Dev: 🗑 on a line deletes it at once; **🗑 All** on the heading (second click) deletes the list. No *Last comment* line, no *Add comment* / *Clear history* buttons at the bottom.
 
+### Review 2 (corrections after testing 13.19 Review)
+- **Uplift summary line:** **not done** and **done** boxes act on every planned order of the customer (not done asks once: Try again / Cancel the uplifts).
+- **Values:** every value shows with **€** before it (e.g. €1,234.50, -€99.46).
+- **POD:** each order has its own comment box (also for customers with several orders); the products of an order open **right under it**; **› all lines** under the customer name opens the products of every order of that customer; the **Quantity** of the products is read from the report's *Quantity Shipped* (load the POD report again to fill it).
+- **Red + yellow › Compare:** once the most recent plan is loaded with your changes on top, a balloon top right says **Changes not saved** for 5 s, then fades in 2 s; a click on it (even while fading) opens the Summary with the *Not saved* part open.
+- Shown as pictures for approval, not built yet: the window sizes (Files to medium) and the new *Not saved* view of the Save window (one line per order).
+
 ### Not done
 - Screenshots (`docs/img`) are not regenerated.
 - Conflicts: only the fix above. The options for the rules are in `docs/review-plan.md` §2.6, for you to choose.
