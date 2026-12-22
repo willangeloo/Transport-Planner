@@ -660,7 +660,7 @@ Other rules that are also true show as small tags under the box. A status you pi
 
 **Save window (💾).**
 - The window is almost full screen.
-- **📄 Planning file:** the list of changes *Not saved* of **every day**, grouped by day (whatever day is selected elsewhere). 💾 **Save** or **Save as…** saves at once.
+- **📄 Planning file:** the changes *Not saved* of **every day** (whatever day is selected elsewhere): a section per day (click its title to close or open it; the balloons count each kind of change), **one line per order** with its changes in the order they were made and where the order is **now**. Click a heading (Order, Customer, Changes, Now) to sort; click again for the other way. 💾 **Save** or **Save as…** saves at once.
 - **📸 Snapshots:** pick the days in the day box (click a day or a week number; All / None; several days always). All are selected at first. A snapshot can't be made while the light is yellow: save the planning file first.
 - **Save as** opens the browser's *Save file* window: pick any place (the Desktop too, to send the file by email) and, if you want, another file name. It is only a **copy**: the plan is not saved in the repository by it (the light stays yellow until you press 💾 Save).
 - **Conflict window** (Load it): one line per conflict with Customer (Ship To), Order, What differs, and the three choices **A · My plan**, **B · Most recent plan**, **C · Original data**, each showing only what differs.

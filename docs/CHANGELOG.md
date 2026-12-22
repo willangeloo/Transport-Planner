@@ -50,7 +50,8 @@ Spec *13.19*, settled in 5 rounds of questions before building. Built on `main` 
 - **Values:** every value shows with **€** before it (e.g. €1,234.50, -€99.46).
 - **POD:** each order has its own comment box (also for customers with several orders); the products of an order open **right under it**; **› all lines** under the customer name opens the products of every order of that customer; the **Quantity** of the products is read from the report's *Quantity Shipped* (load the POD report again to fill it).
 - **Red + yellow › Compare:** once the most recent plan is loaded with your changes on top, a balloon top right says **Changes not saved** for 5 s, then fades in 2 s; a click on it (even while fading) opens the Summary with the *Not saved* part open.
-- Shown as pictures for approval, not built yet: the window sizes (Files to medium) and the new *Not saved* view of the Save window (one line per order).
+- **Save window › Not saved** (approved from a picture): sections by day that open and close, with a balloon per kind of change (moved, deferred, docket, split, inserted); **one line per order** with its changes in the order they were made (what, when, who, reason) and where it is **now** (an order changed back shows *back as it was — nothing to save*); routes added and customer edits in their own sections. The headings (**Order, Customer, Changes, Now**) sort every section (click again for ▼).
+- **Files window:** medium size (approved with the 4 window sizes).
 
 ### Not done
 - Screenshots (`docs/img`) are not regenerated.
