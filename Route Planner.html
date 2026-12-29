@@ -8776,7 +8776,7 @@ addSearchClear('cSearch',clearCustFilters); addSearchClear('pSearch',clearPlanFi
 addSearchClear('jpSearch',()=>{ JS.q=''; JS.tf=''; JS.focus=null; $('jpSearch').value=''; renderPrint(); });
 addSearchClear('jpQuery',()=>{ $('jpQuery').value=''; JS.rpLoad=''; jpRenderReprint(); });
 if(!EMB && PB_NEW){ PARTS.forEach(p=>{ if(partHas(p) && SAVED && (SAVED.pending || !SAVED.sig || planSigOld()===SAVED.sig)) partBase(p,S[p],{leg:true, at:SAVED.at||''}); });   /* v0.13.20: the first start after v0.13.19 */
-  if(SAVED && SAVED.sig && planSigOld()===SAVED.sig){ SAVED.sig=planSig(); store(SAVEDKEY,SAVED); } savePB(); }
+  if(SAVED && SAVED.sig && planSigOld()===SAVED.sig){ SAVED.sig=planSig(); store(SAVEDKEY,SAVED); } if(SAVED||Object.keys(PB).length) savePB(); }
 if(SAVED&&SAVED.pending) resBase();
 if(SAVED&&SAVED.pending){ SAVED={sig:SAVED.dirty?'merged-unsaved':planSig(), seq:SAVED.dirty?SAVED.seq:S.seq, name:SAVED.name||'', at:new Date().toISOString(), mod:SAVED.mod, repo:SAVED.repo, info:SAVED.info||null}; store(SAVEDKEY,SAVED); store(ENVKEY,SAVED.repo||'main'); }
 { const k=lastDipsDay(); if(k){ FIRST.day=k; ['plan','res','print','upl','report'].forEach(t=>FIRST.tabs.add(t)); P.day=k; daySel.value=k; } }   // v0.13.13: every start with a plan (opened or still in the browser): the last open day with a DIPS planning

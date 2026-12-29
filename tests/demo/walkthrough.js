@@ -268,7 +268,7 @@ let fails=0, n=0; const ok=(c,m)=>{ console.log((c?'PASS ':'FAIL ')+m); if(!c){ 
     ok(tabs.includes('CITY EXPRESS') && tabs.indexOf('BAY 02')<tabs.indexOf('BAY 03'),'Print: one cover per route, in the order of the plan, with the Resources name'); }
   await shot('check-sheet-print');
   const [pdl]=await Promise.all([p.waitForEvent('download'), p.click('#jpDownloadAll')]); ok(/^\d{4}-\d\d-\d\d_\d\d\.\d\d_Alex\.pdf$/.test(pdl.suggestedFilename()),'organised PDF named date_time_user: '+pdl.suggestedFilename());
-  ok(await p.evaluate(()=>{ return window.__fl((window.__TREE.CHECK_SHEETS||{}).Organised,/^\d{4}-\d\d-\d\d_\d\d\.\d\d_Alex\.pdf$/).length>0; }),'the organised PDF is also saved in CHECK_SHEETS/Organised');
+  ok(await p.evaluate(()=>{ const has=o=>Object.entries(o||{}).some(([k,v])=>/^\d{4}-\d\d-\d\d_\d\d\.\d\d_Alex\.pdf$/.test(k)||(v&&typeof v==='object'&&has(v))); return has((window.__TREE.CHECK_SHEETS||{}).Organised); }),'the organised PDF is also saved in CHECK_SHEETS/Organised');
   await p.evaluate(()=>window.__rpNav.show('plan'));
 
   // 11d. UPLIFTS and HOME (v0.12.0)
