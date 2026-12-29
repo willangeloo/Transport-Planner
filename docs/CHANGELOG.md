@@ -6,6 +6,21 @@ What changed in each version, grouped as **Features**, **Bug fixes** and **Edits
 
 ## Unreleased
 
+## v0.13.19.1 — 2026-12-29
+
+Small fix before spec *13.20*, for the change of year.
+
+### Features
+- **Options › 📅 Week numbers** (Dev and Master): choose, for each year, the Monday **week 1** starts on: the week with 1 January or the week after it, shown as dates (2027: Mon 28/12/2026 or Mon 04/01/2027). Saved in the company file (`weekOne`), for everyone. Every week number follows it: day box, Home, Summary, Files and the `week_XX` folders new files are saved in. Nothing chosen = the same (ISO) numbers as before. A snapshot keeps the numbers of the company.
+
+### Bug fixes
+- **The red light missed new plans in January:** the check for a more recent plan read only the 3 highest week folders (53, 52, 51), so a plan saved in `week_01` was never seen and two planners could save over each other with no warning. It now reads the weeks around today and around the plan being worked on (2 weeks back to 4 weeks ahead), across the change of year.
+- **Files:** in January the weeks were listed 53, 52, … 1 and the window opened on week 53. The newest week now comes first (2, 1, 53, 52…). The same in the check-sheet window, *Days in the planner* and Options › Files uploaded.
+- **Day list:** the week of the change of year showed as two groups (*Week 53 · 2026* and *Week 53 · 2027*); it is one now.
+
+### Edits
+- Files already saved in `week_53` stay there. When 28/12/2026 is week 1 of 2027 they are still found, listed under **Week 1**, and still turn the light red.
+
 ## v0.13.19 — 2026-12-21
 
 Spec *13.19*, settled in 5 rounds of questions before building. Built on `main` (v0.13.18). v0.13.17 (✉ Email) stays on its own branch and takes the next free number when it is brought up to date.

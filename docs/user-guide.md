@@ -347,6 +347,8 @@ The **Options** tab has these sections. **Theme is always the last one**: any se
 
 **Files loaded:** every file loaded into the planner, in three groups: **Master files** (Customers, Fixed routes, Units per case), **Planning** (DIPS, Products, Resources) and **Delivery Control** (POD outstanding, Uplift).
 
+**Week numbers** (Master and Dev): the Monday **week 1** of each year starts on, the week with 1 January or the week after it. See [section 29](#29-v013191-week-numbers-and-the-change-of-year).
+
 Every section and sub-section of Options is **folded each time you open Options**: click a title to open it.
 
 | Options | Dark theme |
@@ -368,6 +370,7 @@ Every section and sub-section of Options is **folded each time you open Options*
 | Printing | ✅ | ✅ | ✅ | ✅ | ✅ |
 | Options: theme | ✅ | ✅ | ✅ | ✅ | ✅ |
 | Options: bay colours | ✅ | ✅ | — | — | — |
+| Options: week numbers | ✅ | ✅ | — | — | — |
 | Options: Files loaded | ✅ | ✅ | ✅ | ✅ | ✅ |
 
 **Dev** is a group above Master: everything a Master can do, plus the **TESTS repository** (below). A **Master assigns** a user to the Dev group (Options › Users › Manage users › Role = Dev); once a user is Dev, only a Dev user can change or remove them.
@@ -677,3 +680,13 @@ Other rules that are also true show as small tags under the box. A status you pi
 
 **Environment (Dev).** Click the MAIN / TESTS tag to switch at once (the planner is cleared and Saved Plans of the other environment opens). With changes not saved you are asked first.
 
+## 29. v0.13.19.1: week numbers and the change of year
+
+**Week 1 of the year (Dev and Master).** **Options › 📅 Week numbers**: for each year pick the Monday week 1 starts on, then **Save week numbers**.
+- The two choices are the week with 1 January and the week after it. For 2027: **Mon 28/12/2026** or **Mon 04/01/2027**. The one marked *(standard)* is used when nothing is chosen.
+- It is saved in the company file, for everyone. The others see it the next time they open the HUB.
+- Every week number follows it, also the last weeks of the year before: with 28/12/2026 as week 1 of 2027, 2026 ends with week 52.
+- New files are saved in the `week_XX` folder of the new number. Files already saved stay where they are: those in `week_53` show under **Week 1** in Files.
+- Everybody should use v0.13.19.1 or later before it is changed: an older version keeps the standard numbers, and removes the setting when it saves the company file.
+
+**Red light.** The check for a more recent plan now also works in the weeks around 1 January.

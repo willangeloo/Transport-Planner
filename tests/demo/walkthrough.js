@@ -189,7 +189,7 @@ let fails=0, n=0; const ok=(c,m)=>{ console.log((c?'PASS ':'FAIL ')+m); if(!c){ 
   await p.evaluate(()=>window.__rpNav.show('res')); await p.evaluate(()=>window.__rpNav.show('customers')); await p.click('#cBoxes [data-cm=loc]'); await p.click('.crow >> nth=0'); await p.waitForSelector('#eLat');
   await p.fill('#eLat','53.3501'); await p.fill('#eLng','-6.2605'); await p.fill('#eTw','09:00-13:00'); await p.dispatchEvent('#eLat','input'); await shot('edit-customer'); await p.click('#modal [data-act=ok]');
   await p.click('#cBoxes [data-cm=loc]');
-  await p.click('#newCustBtn'); await p.fill('#eId','91000999'); await p.fill('#eName','DEMO NEW CUSTOMER'); await p.fill('#eAddr','1 New Road, City Centre'); await p.fill('#eLat','53.34'); await p.fill('#eLng','-6.27');
+  await p.click('#newCustBtn'); await p.waitForFunction(()=>document.activeElement&&document.activeElement.id==='eId'); /* the window puts the cursor in Ship To 30 ms after it opens: a fill before that ended in the wrong box */ await p.fill('#eId','91000999'); await p.fill('#eName','DEMO NEW CUSTOMER'); await p.fill('#eAddr','1 New Road, City Centre'); await p.fill('#eLat','53.34'); await p.fill('#eLng','-6.27');
   if(await p.$('#eBay')) await p.fill('#eBay','BAY 01'); for(const id of ['eId','eName','eLat','eBay']) await p.dispatchEvent('#'+id,'input'); await p.click('#modal [data-act=ok]').catch(()=>{});
   await p.waitForSelector('#scrim.on',{state:'hidden',timeout:4000}).catch(()=>{}); await closeModal(); await p.waitForFunction(()=>document.getElementById('cAllN').textContent==='59',null,{timeout:4000}).catch(()=>{}); ok((await p.textContent('#cAllN'))==='59','new customer added (59)');
 
@@ -375,6 +375,7 @@ let fails=0, n=0; const ok=(c,m)=>{ console.log((c?'PASS ':'FAIL ')+m); if(!c){ 
   await p.click('#resetBtn'); await p.waitForSelector('#modal [data-act=ok]'); ok(/Kept:.*users file/.test(await modalText()),'reset window: the plan is cleared, the folder link and users file are kept');
   await Promise.all([p.waitForEvent('load'), p.click('#modal [data-act=ok]')]);
   // the mock folder can't be remembered across a reload in this test set-up, so link it again; in Chrome the link is kept
+  await p.waitForSelector('#modal [data-act=link], #modal [data-act="u:Alex"]',{state:'visible'});   // whichever comes: it can take a moment after the load
   if(await p.isVisible('#modal [data-act=link]').catch(()=>false)) await p.click('#modal [data-act=link]');
   await p.waitForSelector('#modal [data-act="u:Alex"]',{state:'visible'});
   // the app writes a fresh, empty plan as it starts again; only the users file choice may be left

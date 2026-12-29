@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Transport HUB BETA v0.13.19</title>
+<title>Transport HUB BETA v0.13.19.1</title>
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -811,7 +811,7 @@ svg.uico{vertical-align:-2px;flex:none}
 </head>
 <body>
 <header>
-  <div class="brandwrap"><div class="brand">Transport HUB <button type="button" class="tag vertag" id="verBtn" aria-haspopup="true" aria-expanded="false" title="Version, user and company">BETA v0.13.19 ▾</button></div><div class="verpanel" id="verPanel" hidden></div><div class="verpanel reppanel" id="repPanel" hidden></div><div class="envrow"><button type="button" class="envtag" id="envTag" hidden title="The environment you are working in (Dev group): click to switch"></button><button type="button" class="co" id="coName" hidden aria-haspopup="true" aria-expanded="false" title="The last files uploaded"></button></div></div>
+  <div class="brandwrap"><div class="brand">Transport HUB <button type="button" class="tag vertag" id="verBtn" aria-haspopup="true" aria-expanded="false" title="Version, user and company">BETA v0.13.19.1 ▾</button></div><div class="verpanel" id="verPanel" hidden></div><div class="verpanel reppanel" id="repPanel" hidden></div><div class="envrow"><button type="button" class="envtag" id="envTag" hidden title="The environment you are working in (Dev group): click to switch"></button><button type="button" class="co" id="coName" hidden aria-haspopup="true" aria-expanded="false" title="The last files uploaded"></button></div></div>
   <nav>
     <button data-nav="overview" class="on">Overview</button>
     <button data-nav="plan">Planning</button>
@@ -2264,7 +2264,7 @@ const DATA = {customers:[], days:[]};   // customers come from MASTER_DEL_DETAIL
 <script>
 (function(){
 'use strict';
-const APP_VERSION='0.13.19';
+const APP_VERSION='0.13.19.1';
 // Pristine copy of this page (taken before the app touches the page) — used to write snapshot files.
 const PRISTINE = (()=>{ const c=document.documentElement.cloneNode(true); const e=c.querySelector('#embeddedPlan'); if(e) e.remove(); return '<!doctype html>\n'+c.outerHTML; })();
 let EMB=null; try{ const el=document.getElementById('embeddedPlan'); if(el) EMB=JSON.parse(el.textContent); }catch(e){ EMB=null; }
@@ -2365,10 +2365,22 @@ const fmtStamp = ms => { const d=ms instanceof Date?ms:new Date(ms); return ms==
 const todayStr = () => { const n=new Date(); return ymd(n.getFullYear(),n.getMonth()+1,n.getDate()); };
 const ymdOf = ms => { const d=new Date(ms); return isNaN(d)?'':ymd(d.getFullYear(),d.getMonth()+1,d.getDate()); };
 function addDays(date,n){ const d=new Date(date+'T12:00:00Z'); d.setUTCDate(d.getUTCDate()+n); return d.toISOString().slice(0,10); }
-function isoWeek(dateStr){
-  const d=new Date(dateStr+'T12:00:00Z'); const day=(d.getUTCDay()+6)%7; d.setUTCDate(d.getUTCDate()-day+3);
-  const y=new Date(Date.UTC(d.getUTCFullYear(),0,4)); return 1+Math.round(((d-y)/864e5-3+((y.getUTCDay()+6)%7))/7);
-}
+/* v0.13.19.1: the week numbers of the HUB. Weeks start on Monday; week 1 of a year is the week with 1 January or the week after it.
+   With nothing chosen it is the ISO week 1 (the week with 4 January). A Dev or Master can choose it per year (Options › Week numbers;
+   company file weekOne: {"2027":"2026-12-28"} = the Monday week 1 starts on). A snapshot carries its own copy (EMB.weekOne). */
+const monOf = date => addDays(date,-dateDow(date));
+const weekOneOpts = y => { const a=monOf(`${y}-01-01`); return [a, addDays(a,7)]; };
+const weekOneIso = y => monOf(`${y}-01-04`);
+function weekOneParse(o){ const out={}; if(o&&typeof o==='object'&&!Array.isArray(o)) Object.keys(o).forEach(y=>{ if(/^20\d\d$/.test(y) && weekOneOpts(+y).includes(o[y])) out[y]=o[y]; }); return out; }
+let WEEK1=weekOneParse(EMB?EMB.weekOne:(load('routePlannerBeta.usersConfig',{})||{}).weekOne);
+const weekOneOf = (y,cfg) => (cfg||WEEK1)[y] || weekOneIso(y);
+function weekOf(date,cfg){ const mon=monOf(date); let y=+addDays(mon,6).slice(0,4); if(mon<weekOneOf(y,cfg)) y--; return {y, w:1+Math.round((Date.parse(mon)-Date.parse(weekOneOf(y,cfg)))/6048e5)}; }
+function isoWeek(date){ return weekOf(date).w; }      // the week number shown and used for the folders (the name is from when it was always ISO)
+const weekYear = date => weekOf(date).y;
+/* week folders have no year: how many weeks a folder number is from the week of today, across the year change (53, 52 … are just before 1, 2 …);
+   up to 8 weeks ahead counts as to come, any other is in the past */
+const weekAge = (w,cur) => { const k=((+w-(cur||isoWeek(todayStr())))%53+53)%53; return k<=8?k:k-53; };
+const weekSort = (a,b) => { const c=isoWeek(todayStr()); return weekAge(b,c)-weekAge(a,c); };   // newest week first
 const uploadOf = date => UPLOADS.find(u=>u.date===date);
 function indexDays(){
   const byDate = {};
@@ -2382,7 +2394,7 @@ function indexDays(){
     // v0.11.2: fixed routes are only a reference when deferring orders — routes come from the RESOURCES details only
     const dg=new Set(loads.filter(dgLoad).map(l=>String(l.id))); loads=loads.filter(l=>!dgLoad(l));
     const orders=d.orders.map((o,i)=>Object.assign({_i:i},o)).filter(o=>!dg.has(String(o.l)) && !dgCust(o.s));
-    return Object.assign({},d,{loads,orders,label:dayLbl(d.date)});
+    return Object.assign({},d,{loads,orders,label:dayLbl(d.date),week:String(isoWeek(d.date))});   /* v0.13.19.1: the week is worked out now, not the one stored with the upload */
   });
   dayMap={}; loadMap={}; routeColor={}; Object.keys(ORD).forEach(k=>delete ORD[k]);
   DATA.days.forEach(d=>{
@@ -3094,18 +3106,18 @@ function renderOptions(){
   const loaded=S.log.filter(e=>e.type==='load').slice().sort((a,b)=>b.id-a.id);
   const KIND_N={upc:'Units per case',day:'DIPS',res:'Resources',prod:'Products',upl:'Uplift',pod:'POD outstanding',master:'Customers',fixed:'Fixed routes'};
   /* v0.13.15: sorted by week (newest first), then by file name */
-  const wkOf=e=>{ const d=e.date||(e.day&&dateOfKey(e.day))||String(e.ts||'').slice(0,10); return d?isoWeek(d):0; };
+  const wkD=e=>{ const d=e.date||(e.day&&dateOfKey(e.day))||String(e.ts||'').slice(0,10); return d?weekStart(d):''; }, wkOf=e=>{ const d=wkD(e); return d?isoWeek(d):0; };
   const MFK={master:'cust',fixed:'fixed',upc:'upc'}, mfOk=RANK[role()]>=RANK.MASTER;
   const mfLine=k=>{ const fk=MFK[k]; if(!fk) return ''; const cur=(UCFG&&UCFG.mfiles&&UCFG.mfiles[fk])||(fk==='cust'?MASTER&&MASTER.file:fk==='upc'?UPC&&UPC.file:S.fixed&&S.fixed.file)||'';
     return `<div class="row mfrow"><span class="muted small">File used: ${cur?`<b>${esc(cur)}</b>`:'none yet'}${UCFG&&UCFG.mfiles&&UCFG.mfiles[fk]?' <span class="flag ad" title="Chosen in Options: read whatever its name">chosen</span>':''}</span>${mfOk?`<button class="btn sm" data-mfpick="${fk}" title="Choose the file in MASTER_DATA to use as ${esc(KIND_N[k])} (a file from another folder is copied into MASTER_DATA)">📂 Change file…</button>`:''}</div>`; };
-  const fsub=k=>{ const ls=loaded.filter(e=>e.kind===k).sort((a,b)=>wkOf(b)-wkOf(a)||String((a.files||[])[0]||'').localeCompare(String((b.files||[])[0]||''))||b.id-a.id); const id='f-'+k, hid=optHidden(id);
+  const fsub=k=>{ const ls=loaded.filter(e=>e.kind===k).sort((a,b)=>wkD(b).localeCompare(wkD(a))||String((a.files||[])[0]||'').localeCompare(String((b.files||[])[0]||''))||b.id-a.id); const id='f-'+k, hid=optHidden(id);
     return `<div class="optsub"><h3 data-optfold="${id}" class="opth"><span class="optcar">${hid?'›':'▾'}</span> ${esc(KIND_N[k])} <span class="muted" style="font-weight:400">(${ls.length})</span></h3>${hid?'':mfLine(k)+(ls.length?`<table data-tbl="load"><thead><tr><th>Week</th><th>Day</th><th>File</th><th>Details</th><th>Logged</th></tr></thead><tbody>${ls.map(e=>`<tr><td>${wkOf(e)||'—'}</td><td>${e.day?esc(dayLabel(e.day)):'—'}${e.replaced?'<div class="muted">replaced the loaded version</div>':''}</td><td class="muted">${(e.files||[]).map(esc).join('<br>')}</td><td>${esc(e.summary||'')}</td><td class="muted">${fmtTime(e.ts)}${e.by?`<div>${esc(e.by)}</div>`:''}</td></tr>`).join('')}</tbody></table>`:'<div class="muted small">None yet.</div>')}</div>`; };
   /* v0.13.14: the file types in three groups: Master files · Planning · Delivery Control */
   const FGRP=[['fg-master','Master files',['master','fixed','upc']],['fg-plan','Planning',['day','prod','res']],['fg-dc','Delivery Control',['pod','upl']]];
   const fgrp=([id,t,ks])=>{ const hid=optHidden(id), n=loaded.filter(e=>ks.includes(e.kind)).length; return `<div class="optsub optgrp"><h3 data-optfold="${id}" class="opth"><span class="optcar">${hid?'›':'▾'}</span> ${esc(t)} <span class="muted" style="font-weight:400">(${n})</span></h3>${hid?'':`<div class="optgrpb">${ks.map(fsub).join('')}</div>`}</div>`; };
   const files=`<div class="muted small" style="margin:8px 0 10px">Every file loaded into the planner (information only — these are not planning changes).</div>`+FGRP.map(fgrp).join('');
   el.innerHTML=`<div class="rep"><div class="rep-head"><div><div class="muted small">Users, dashboards, files and look of the HUB</div><h1>Options</h1></div></div>
-   ${users?sec('users','👥','Users configuration',users):''}${sec('dash','📊','Dashboards',dash)}${sec('podg','✍','POD customer groups',podg)}${sec('files','📥',`Files uploaded <span class="muted" style="font-weight:400">(${loaded.length})</span>`,files)}${sec('customize','🎨','Customize',customize)}
+   ${users?sec('users','👥','Users configuration',users):''}${sec('dash','📊','Dashboards',dash)}${sec('podg','✍','POD customer groups',podg)}${sec('files','📥',`Files uploaded <span class="muted" style="font-weight:400">(${loaded.length})</span>`,files)}${can('users')&&UCFG?sec('weeks','📅','Week numbers',weekOneHtml()):''}${sec('customize','🎨','Customize',customize)}
    ${/* RULE: Themes is always the LAST section of Options; any section added later goes above it */''}${sec('theme','🌓','Themes',theme)}</div>`;
   if(users && !optHidden('users')) openUsersAdmin($('optUsersBox'));
   if($('optSop')) optSopLine();
@@ -3136,6 +3148,7 @@ $('tab-options').addEventListener('click',e=>{
   if(e.target.closest('[data-opt=pgadd]')){ if(!can('users')) return; OPT.podg=pgCollect().concat([{name:'',ships:''}]); renderOptions(); return; }
   const pr=e.target.closest('[data-pgrm]'); if(pr){ const l=pgCollect(); l.splice(+pr.dataset.pgrm,1); OPT.podg=l; renderOptions(); return; }
   if(e.target.closest('[data-opt=pgsave]')){ savePodGroups(pgCollect()); return; }
+  if(e.target.closest('[data-opt=wk1save]')){ saveWeekOne(); return; }
   if(e.target.closest('[data-opt=emptsave]')){ saveEmptiesCodes($('optEmpt').value); return; }
   if(e.target.closest('[data-opt=dashadd]')){ if(!can('users')) return; const l=dashCollect(); if(!l) return toast(DASHERR||'Check the dashboards first'); l.push({id:dashNewId(l), title:'New dashboard', url:''}); UCFG.dash=l; OPT.dashDirty=true; renderOptions(); return; }
   if(e.target.closest('[data-opt=dashaddfile]')){ if(!can('users')) return; const l=dashCollect(); if(!l) return toast(DASHERR||'Check the dashboards first'); OPT.dashDirty=true; l.push({id:dashNewId(l), title:'New dashboard', type:'file', path:'', url:''}); UCFG.dash=l; renderOptions(); return; }
@@ -3160,6 +3173,19 @@ async function savePodGroups(list){
   if(gs.some(g=>!g.ships.length)) return toast('Each group needs at least one Ship To number');
   const keep=UCFG.podGroups; UCFG.podGroups=gs; try{ await writeUsersFile(); }catch(e){ UCFG.podGroups=keep; return toast('Could not save the company file: '+(e&&e.message||e)); }
   OPT.podg=null; renderOptions(); if(curTab==='pod') renderPod(); toast('POD customer groups saved in the company file');
+}
+/* v0.13.19.1: Options › Week numbers (Dev and Master): the week that is week 1 of each year, shown as real dates */
+function weekOneHtml(){ const y0=+todayStr().slice(0,4), ys=[...new Set([y0,y0+1,y0+2].concat(Object.keys(WEEK1).map(Number)))].sort((a,b)=>a-b);
+  const dl=d=>`${DOW[dateDow(d)]} ${d.slice(8,10)}/${d.slice(5,7)}/${d.slice(0,4)}`;
+  return `<div class="muted small" style="margin-bottom:8px">Choose the Monday <b>week 1</b> of each year starts on: the week with 1 January, or the week after it. Every week number in the HUB follows it: screens, Files and the <b>week_XX</b> folders new files are saved in. Files already saved stay in their folder.</div>
+    <table class="ptbl" id="wk1Tbl"><thead><tr><th>Year</th><th>Week with 1 January</th><th>Week after</th></tr></thead><tbody>${ys.map(y=>{ const cur=weekOneOf(y), iso=weekOneIso(y);
+      return `<tr><td><b>${y}</b></td>${weekOneOpts(y).map(d=>`<td><label style="display:inline-flex;gap:6px;align-items:center;margin:0;font-weight:400"><input type="radio" name="wk1-${y}" data-wk1="${y}" value="${d}" ${d===cur?'checked':''}> ${dl(d)}${d===iso?' <span class="muted small">(standard)</span>':''}</label></td>`).join('')}</tr>`; }).join('')}</tbody></table>
+    <div class="row" style="margin-top:8px"><span class="muted small" style="margin-right:auto">Saved in the company file (MASTER_DATA › ${esc(UCFG.file)}) for everyone: the others see it the next time they open the HUB.</span><button class="btn pri" data-opt="wk1save">Save week numbers</button></div>`; }
+async function saveWeekOne(){
+  if(!guard('users','change the week numbers')||!UCFG||!sessionOk(FOLDER.user)) return;
+  const keep=UCFG.weekOne||{}, nw=Object.assign({},keep); document.querySelectorAll('#wk1Tbl [data-wk1]:checked').forEach(i=>{ const y=i.dataset.wk1; if(keep[y] || i.value!==weekOneIso(+y)) nw[y]=i.value; });
+  UCFG.weekOne=weekOneParse(nw); try{ await writeUsersFile(true); }catch(e){ UCFG.weekOne=keep; return toast('Could not save the company file: '+(e&&e.message||e)); }
+  weekOneApply(); renderOptions(); toast('Week numbers saved in the company file'); checkRepo();
 }
 // v0.13.16: the item codes that make an order Empties in POD (company file emptiesCodes; Master and DEV)
 async function saveEmptiesCodes(v){
@@ -3880,9 +3906,9 @@ let UPLP={}, UPLPR={};   // v0.12.0: the uplift plan (and v0.12.1 the matches to
 const daySel=$('pDay');
 function buildDaySel(){
   if(!DATA.days.length){ daySel.innerHTML='<option value="">No days loaded</option>'; P.day=null; return; }
-  const weeks=[...new Set(DATA.days.map(d=>d.date.slice(0,4)+'|'+d.week))];
+  const weeks=[...new Set(DATA.days.map(d=>weekYear(d.date)+'|'+d.week))];
   const t=todayStr();
-  daySel.innerHTML = weeks.map(wk=>{ const [y,w]=wk.split('|'); const ds=DATA.days.filter(d=>d.week===w && d.date.slice(0,4)===y);
+  daySel.innerHTML = weeks.map(wk=>{ const [y,w]=wk.split('|'); const ds=DATA.days.filter(d=>d.week===w && String(weekYear(d.date))===y);
     return `<optgroup label="Week ${esc(w)} · ${y}${ds.some(d=>uploadOf(d.date))?'':' · sample'}">`+ds.map(d=>`<option value="${d.key}">${esc(d.label)}${d.date===t?' — today':''}</option>`).join('')+'</optgroup>'; }).join('');
   if(!dayMap[P.day]) P.day=defaultDay();
   daySel.value=P.day;
@@ -4903,14 +4929,14 @@ function nameDate(name, week){
   const dd=m?m[1].padStart(2,'0'):null, mm=m?m[2].padStart(2,'0'):null;
   return {dow, dm:m?dd+'.'+mm:null, date:m&&+mm>=1&&+mm<=12?`${guessYear(mm)}-${mm}-${dd}`:null};
 }
-// date of weekday dow (0 = Mon) in ISO week w, in the year that puts it closest to today
+// date of weekday dow (0 = Mon) in week w, in the year that puts it closest to today
 function isoWeekDate(w, dow){
   const t=todayStr(); let best=null;
-  [-1,0,1].forEach(dy=>{ const y=+t.slice(0,4)+dy; const j4=new Date(Date.UTC(y,0,4)); const mon=new Date(j4); mon.setUTCDate(j4.getUTCDate()-((j4.getUTCDay()+6)%7)+(w-1)*7+dow);
-    const d=mon.toISOString().slice(0,10); if(!best || Math.abs(new Date(d)-new Date(t))<Math.abs(new Date(best)-new Date(t))) best=d; });
+  [-1,0,1].forEach(dy=>{ const d=addDays(weekOneOf(+t.slice(0,4)+dy),(w-1)*7+dow); if(!best || Math.abs(new Date(d)-new Date(t))<Math.abs(new Date(best)-new Date(t))) best=d; });
   return best;
 }
-const weekOfPath = path => { const m=String(path||'').match(/(?:^|\/)week[_ -]?(\d{1,2})(?:\/|$)/i); return m?+m[1]:null; };
+/* v0.13.19.1: a folder number the year does not have (week_53, saved before week 1 was set to 28/12) is the first week of the next year */
+const weekOfPath = path => { const m=String(path||'').match(/(?:^|\/)week[_ -]?(\d{1,2})(?:\/|$)/i); if(!m) return null; const w=+m[1]; return w>=52?isoWeek(isoWeekDate(w,0)):w; };
 function parseDateCell(v){
   if(v==null||v==='') return null;
   if(typeof v==='number'){ if(v>20000&&v<80000){ const p=XLSX.SSF.parse_date_code(v); if(p) return ymd(p.y,p.m,p.d); } return null; }
@@ -5302,7 +5328,7 @@ function dayLoads(date){ const L=(S.log||[]).filter(e=>e.type==='load'), dOf=e=>
   const last=k=>L.filter(e=>dOf(e)===date && (e.kind===k || (k==='res' && e.kind==='day' && (e.files||[]).some(n=>fk(n)==='res')))).sort((a,b)=>String(b.ts).localeCompare(String(a.ts)))[0];
   return [['DIPS Plan','day'],['Products','prod'],['Resources','res'],['Uplifts','upl'],['PODs','pod']].map(([t,k])=>{ let e=last(k); if(e&&e.files&&e.kind==='day') e=Object.assign({},e,{files:e.files.filter(n=>fk(n)===(k==='res'?'res':'planning')||!fk(n))}); return `<tr><th>${t}</th><td>${e?esc(dayLbl(date)):'<span class="muted">Nothing yet</span>'}</td><td>${e&&e.by?userTag(e.by):e?'—':''}</td><td>${e&&e.ts?esc(fmtTime(e.ts)):''}</td><td class="muted small">${e&&e.files&&e.files.length?esc(e.files.join(', ')):''}</td></tr>`; }).join(''); }
 function openDaysWindow(){
-  const wks=[...new Set(DATA.days.map(d=>d.week))].sort((a,b)=>b-a); if(!DW.open) DW.open=new Set(wks.slice(0,1).map(String));
+  const wks=[...new Set(DATA.days.slice().reverse().map(d=>d.week))];   /* the days are in date order: the newest week first, across the year change too */ if(!DW.open) DW.open=new Set(wks.slice(0,1).map(String));
   const loaded = wks.map(w=>{ const on=DW.open.has(String(w)), ds=DATA.days.filter(d=>d.week===w);
       return `<div class="dwwk"><button type="button" class="rp-mdh" data-act="dw:${w}" aria-expanded="${on}"><span class="optcar">${on?'▾':'›'}</span> Week ${esc(w)} <span class="muted small">· ${ds.length} day${ds.length!==1?'s':''}</span></button>${on?ds.map(d=>{ const u=uploadOf(d.date);
         const src = u ? (u.orders.length?`${d.orders.length} orders`:`RESOURCES only`) : 'created in the planner (fixed bays)';
@@ -5997,12 +6023,16 @@ function setUsersCfg(j, file){
     mfiles:j.masterFiles&&typeof j.masterFiles==='object'?Object.fromEntries(Object.entries(j.masterFiles).filter(([k,v])=>['cust','fixed','upc'].includes(k)&&typeof v==='string'&&v.trim()).map(([k,v])=>[k,v.trim()])):{},   // v0.13.15: the file chosen for each master type
     podGroups:podGroupsParse(j.podGroups),   // v0.13.11: POD customer groups (name + Ship To numbers)
     emptiesCodes:Array.isArray(j.emptiesCodes)?[...new Set(j.emptiesCodes.map(x=>String(x).trim().toUpperCase()).filter(Boolean))]:[],   // v0.13.16: item codes of empties lines (POD)
+    weekOne:weekOneParse(j.weekOne),   // v0.13.19.1: the Monday week 1 of a year starts on
     extraCust:Array.isArray(j.extraCustomers)?j.extraCustomers.filter(c=>c&&c.ship).map(c=>({ship:String(c.ship).trim(), name:String(c.name||'').trim(), at:String(c.at||''), by:String(c.by||'')})):[],   // v0.13.16: customers found in the reports but not in the master file
     roleCol:j.roleColours&&typeof j.roleColours==='object'?Object.fromEntries(Object.entries(j.roleColours).filter(([r,c])=>ROLE_COL[String(r).toUpperCase()]&&colOk(c)).map(([r,c])=>[String(r).toUpperCase(),String(c).toLowerCase()])):{},   // v0.13.14: one colour per role group
     users:j.users.map(u=>({name:String(u.name).trim(), role:String(u.role).toUpperCase(), path:String(u.path||'').trim(), device:u.device&&u.device.id?{id:String(u.device.id), since:String(u.device.since||'')}:null}))};
   if(UCFG.dash){ const seen=new Set(); UCFG.dash.forEach((d,i)=>{ if(seen.has(d.id)) d.id=d.id+'_'+i; seen.add(d.id); }); }   /* v0.13.15: repeated dashboard ids (older saves) are made unique */
-  store(UCFGKEY,UCFG); store(UFILEKEY,file); renderCompany();
+  store(UCFGKEY,UCFG); store(UFILEKEY,file); renderCompany(); weekOneApply();
 }
+/* v0.13.19.1: the week numbers follow the company file: when they change, everything on screen is drawn again */
+function weekOneApply(){ const n=weekOneParse(UCFG&&UCFG.weekOne); if(cfStr(n)===cfStr(WEEK1)) return; WEEK1=n; DW.open=null; FB.week=''; JB.week='';
+  try{ indexDays(); buildDaySel(); if(pInit) renderPlan(); if(curTab==='options') renderOptions(); else showTab(curTab); }catch(e){ console.warn('Week numbers:',e); } }
 const fsSupported = () => typeof window.showDirectoryPicker==='function' && window.self===window.top && !!window.indexedDB;
 const idb={
   open(){ return new Promise((res,rej)=>{ const r=indexedDB.open('routePlannerBeta',1); r.onupgradeneeded=()=>r.result.createObjectStore('kv'); r.onsuccess=()=>res(r.result); r.onerror=()=>rej(r.error); }); },
@@ -6186,9 +6216,11 @@ async function enterAs(name, quiet){
   autoRef(!quiet || again);   // v0.10.6: after choosing a user, the master data and reports window
 }
 // ---- folder paths (Master: anyone; Manager: themselves, Users and Viewers; others: themselves)
-async function writeUsersFile(){
+async function writeUsersFile(keepWeeks){
   const md=await subDirIf(FOLDER.handle,['MASTER_DATA']); if(!md) throw new Error('MASTER_DATA not found');
-  const j=Object.assign({company:companyName()}, UCFG.bi?{deliveryShortagesUrl:UCFG.bi}:{}, Array.isArray(UCFG.dash)?{dashboards:UCFG.dash.map(d=>d.type==='file'?{id:d.id,title:d.title,type:'file',path:d.path||''}:{id:d.id,title:d.title,url:d.url||''})}:{}, UCFG.bays&&Object.keys(UCFG.bays).length?{bayColours:UCFG.bays}:{}, UCFG.roleCol&&Object.keys(UCFG.roleCol).length?{roleColours:UCFG.roleCol}:{}, UCFG.mfiles&&Object.keys(UCFG.mfiles).length?{masterFiles:UCFG.mfiles}:{}, UCFG.podGroups&&UCFG.podGroups.length?{podGroups:UCFG.podGroups.map(g=>({name:g.name, ships:g.ships}))}:{}, UCFG.emptiesCodes&&UCFG.emptiesCodes.length?{emptiesCodes:UCFG.emptiesCodes}:{}, UCFG.extraCust&&UCFG.extraCust.length?{extraCustomers:UCFG.extraCust}:{}, UCFG.shareComputers?{shareComputers:true}:{}, {users:UCFG.users.map(u=>Object.assign({name:u.name, role:u.role, path:u.path||''}, u.device?{device:u.device}:{}))});
+  /* v0.13.19.1: the first weeks set by someone else since this page was opened are kept, not written over */
+  if(!keepWeeks){ try{ const j0=JSON.parse(await (await (await md.getFileHandle(UCFG.file)).getFile()).text()), w0=weekOneParse(j0&&j0.weekOne); if(Object.keys(w0).length){ UCFG.weekOne=Object.assign({},UCFG.weekOne,w0); weekOneApply(); } }catch(e){} }
+  const j=Object.assign({company:companyName()}, UCFG.bi?{deliveryShortagesUrl:UCFG.bi}:{}, Array.isArray(UCFG.dash)?{dashboards:UCFG.dash.map(d=>d.type==='file'?{id:d.id,title:d.title,type:'file',path:d.path||''}:{id:d.id,title:d.title,url:d.url||''})}:{}, UCFG.bays&&Object.keys(UCFG.bays).length?{bayColours:UCFG.bays}:{}, UCFG.roleCol&&Object.keys(UCFG.roleCol).length?{roleColours:UCFG.roleCol}:{}, UCFG.mfiles&&Object.keys(UCFG.mfiles).length?{masterFiles:UCFG.mfiles}:{}, UCFG.podGroups&&UCFG.podGroups.length?{podGroups:UCFG.podGroups.map(g=>({name:g.name, ships:g.ships}))}:{}, UCFG.emptiesCodes&&UCFG.emptiesCodes.length?{emptiesCodes:UCFG.emptiesCodes}:{}, UCFG.extraCust&&UCFG.extraCust.length?{extraCustomers:UCFG.extraCust}:{}, UCFG.weekOne&&Object.keys(UCFG.weekOne).length?{weekOne:UCFG.weekOne}:{}, UCFG.shareComputers?{shareComputers:true}:{}, {users:UCFG.users.map(u=>Object.assign({name:u.name, role:u.role, path:u.path||''}, u.device?{device:u.device}:{}))});
   // v0.13.10: the company file is named after the company; an old users.json (or a file of an earlier name) is replaced by it
   const want=companyName()?safeName(companyName()).replace(/[.]+$/,'')+'.json':UCFG.file, old=UCFG.file;
   const fh=await md.getFileHandle(want,{create:true}); const w=await fh.createWritable(); await w.write(new Blob([JSON.stringify(j,null,2)],{type:'application/json'})); await w.close();
@@ -6234,7 +6266,7 @@ function openUsersAdmin(host){
        if(a.startsWith('ug:')){ const r=a.slice(3); UGOPEN.has(r)?UGOPEN.delete(r):UGOPEN.add(r); return draw(); }
        if(a.startsWith('rm:')){ draft.splice(+a.slice(3),1); return draw(); }
        if(a.startsWith('pc:')){ draft[+a.slice(3)].device=null; return draw(); }
-       if(a==='save'){ if(master&&$('uaCo')) draftCo=$('uaCo').value.trim(); const j={company:master?draftCo:companyName(), shareComputers:UCFG.shareComputers, users:draft.filter(u=>u.name.trim())}; const err=checkUsersCfg(j); if(err){ $('uaErr').innerHTML=`<div class="note warn">${esc(err)}</div>`; return; }
+       if(a==='save'){ if(master&&$('uaCo')) draftCo=$('uaCo').value.trim(); const j={company:master?draftCo:companyName(), shareComputers:UCFG.shareComputers, weekOne:UCFG.weekOne, users:draft.filter(u=>u.name.trim())}; const err=checkUsersCfg(j); if(err){ $('uaErr').innerHTML=`<div class="note warn">${esc(err)}</div>`; return; }
          if(!j.users.some(u=>u.name===FOLDER.user)){ $('uaErr').innerHTML='<div class="note warn">You can\'t remove yourself.</div>'; return; }
          if(me!=='DEV' && UCFG.users.some(o=>o.role==='DEV' && !j.users.some(u=>u.name===o.name && u.role==='DEV' && (u.path||'')===(o.path||'') && JSON.stringify(u.device||null)===JSON.stringify(o.device||null)))){ $('uaErr').innerHTML='<div class="note warn">Only a Dev user can change or remove a Dev user.</div>'; return; }
          // only what this role may change is taken from the draft
@@ -6468,7 +6500,7 @@ let HASHC=null; const META_C=new Map();
 function hashCache(){ if(!HASHC){ HASHC=new Map(); try{ const o=JSON.parse(localStorage.getItem(HASHKEY)||'[]'); if(Array.isArray(o)) o.forEach(([k,v])=>HASHC.set(k,v)); }catch(e){} } return HASHC; }
 let hashSaveT=0; function hashCacheSave(){ clearTimeout(hashSaveT); hashSaveT=setTimeout(()=>{ try{ const a=[...hashCache().entries()]; localStorage.setItem(HASHKEY, JSON.stringify(a.slice(-4000))); }catch(e){} },400); }
 async function fileHashC(f, path){ const k=path+'|'+f.size+'|'+f.lastModified, c=hashCache(); if(c.has(k)) return c.get(k); const h=await fileHash(f); c.delete(k); c.set(k,h); hashCacheSave(); return h; }
-const recentWeeks = () => { const t=todayStr(); return new Set([isoWeek(addDays(t,-7)), isoWeek(t), isoWeek(addDays(t,7))]); };
+const recentWeeks = () => { const t=todayStr(); return new Set([-7,0,7].flatMap(n=>{ const d=addDays(t,n); return [isoWeek(d), weekOf(d,{}).w]; })); };   /* v0.13.19.1: also the ISO number of these weeks: a file saved before week 1 was changed (or by an older version) is still found */
 // the files in MASTER_DATA, REPORTS/week_XX and PLANS/week_XX (nothing else in the folder is listed)
 async function scanFolder(dir, prefix, depth, out, top, skip){
   if(depth===0) SCAN.older=new Set(); const rw=recentWeeks();
@@ -6512,12 +6544,12 @@ async function openFolderBrowser(mode, opts){
   }catch(e){ manualAlert('Shared folder not available','Could not read the folder: '+esc(e&&e.message||e)); }
 }
 // weeks that have files for the current mode; the week with the newest file first
-// v0.12.7: in order, left to right, from the highest week to the lowest
+// v0.12.7: in order, left to right, from the newest week to the oldest (v0.13.19.1: week 1 comes before 53, 52…)
 const FB_KINDS={master:['cust','fixed','upc'], data:['planning','res','prod'], delivery:['upl','pod'], print:PRINT_KINDS, plan:['plan','snap']};
 function fbWeeks(){
   const want=FB_KINDS[FB.mode]||[]; const ws=new Set();
   FB.files.forEach(f=>{ if(want.includes(f.kind)&&f.week) ws.add(f.week); });
-  return [...ws].map(Number).sort((a,b)=>b-a);
+  return [...ws].map(Number).sort(weekSort);
 }
 // the Reports window: three main groups on top — Master Data, Planning Data (by week) and Saved Plans (by week)
 const FB_GROUPS={
@@ -6740,11 +6772,16 @@ function updateSaveState(){ renderEnvTag(); const el=$('saveSt'); if(!el||EMB) r
   el.title = st==='both' ? `Red + yellow: a more recent plan is in the repository (“${RW.newer.name}”) and you have changes not saved — click to choose` : st==='bad' ? `A more recent plan is in the repository: “${RW.newer.name}” — yours is out of date` : st==='warn' ? 'Last plan, but changes are not saved yet — click 💾 Save' : 'Last plan, nothing to save'+(nm?' — “'+nm+'”':'');
   el.setAttribute('aria-label', st==='both'?'A more recent plan exists and there are unsaved changes':st==='bad'?'A more recent plan exists':st==='warn'?'Unsaved changes':'Saved'); }
 // every 5 minutes the repository is looked at again (a light check: one list of the PLANS folders, file dates only — nothing is read or opened)
+/* v0.13.19.1: which PLANS/week_XX folders are looked at. Before: the 3 highest numbers, so in January week_01 was never read (53, 52, 51 were).
+   Now: 2 weeks back to 4 weeks ahead of today and the week of the plan being worked on, across the year change, in both numberings (chosen and ISO), and still the 3 highest. */
+function planWeekDirs(dirs){
+  const t=todayStr(), pw=planWeekDate(), want=new Set(); [-14,-7,0,7,14,21,28].map(n=>addDays(t,n)).concat([-7,0,7].map(n=>addDays(pw,n))).forEach(d=>{ want.add(isoWeek(d)); want.add(weekOf(d,{}).w); });
+  dirs.slice().sort((a,b)=>b.w-a.w).slice(0,3).forEach(d=>want.add(d.w));
+  return dirs.filter(d=>want.has(d.w)); }
 async function repoPlans(){
   const h=await repoDir(curEnv(),false); /* v0.13.13: only plans of the environment being worked in */ if(!h) return []; const pl=await subDirIf(h,['PLANS']); if(!pl) return [];
   const dirs=[], out=[]; for await (const [n,x] of pl.entries()){ if(x.kind==='directory'){ const m=n.match(/(\d{1,2})/); dirs.push({x,w:m?+m[1]:0}); } else if(/\.json$/i.test(n)){ const f=await x.getFile(); out.push({name:n.replace(/\.json$/i,''), mod:f.lastModified, h:x}); } }
-  dirs.sort((a,b)=>b.w-a.w);
-  for(const d of dirs.slice(0,3)){ for await (const [n,x] of d.x.entries()){ if(x.kind==='file' && /\.json$/i.test(n)){ const f=await x.getFile(); out.push({name:n.replace(/\.json$/i,''), mod:f.lastModified, h:x}); } } await new Promise(r=>setTimeout(r,0)); }   // lets the page breathe between folders
+  for(const d of planWeekDirs(dirs)){ for await (const [n,x] of d.x.entries()){ if(x.kind==='file' && /\.json$/i.test(n)){ const f=await x.getFile(); out.push({name:n.replace(/\.json$/i,''), mod:f.lastModified, h:x}); } } await new Promise(r=>setTimeout(r,0)); }   // lets the page breathe between folders
   return out;
 }
 async function checkRepo(){
@@ -7005,7 +7042,7 @@ async function saveSnapshot(saveAs, keepDays){
   if(!saveAs){ const rp=await chooseRepo('save the snapshot',true); if(!rp) return toast('Save cancelled'); }
   let plan=null;
   const r=await saveFile(defaultFileName(), name=>{
-    plan=planObject(name); if(keepDays) snapCut(plan,keepDays);
+    plan=planObject(name); if(keepDays) snapCut(plan,keepDays); if(Object.keys(WEEK1).length) plan.weekOne=clone0(WEEK1);   /* v0.13.19.1: a snapshot has no company file */
     const json=JSON.stringify(plan).replace(/</g,'\\u003c');
     let html=PRISTINE.replace(/<body([^>]*)>/i, m=>`${m}\n<script id="embeddedPlan" type="application/json">${json}<\/script>`);
     return html.replace(/<title>[\s\S]*?<\/title>/i, `<title>${esc(name+' (snapshot)')}</title>`);
@@ -7973,7 +8010,7 @@ async function openJdeBrowser(mode){
 }
 function jdeDayHtml(f){ const d=jdeDateOf(f); return d?`<span class="flag">${esc(dayLbl(d))}</span>`:(d===''?'<span class="flag dup" title="No date found in the first 3 pages">date not found</span>':'<span class="muted small">reading…</span>'); }
 function renderJde(){
-  const files=JB.files; const wks=[...new Set(files.map(jdeWeek).filter(Boolean))].sort((a,b)=>b-a);
+  const files=JB.files; const wks=[...new Set(files.map(jdeWeek).filter(Boolean))].sort(weekSort);
   const jd=P.day&&dayMap[jpDayKey()]?dayMap[jpDayKey()].date:''; const want=jd?isoWeek(jd):null;
   if(JB.week===''||(JB.week!=='all'&&JB.week!=='other'&&!wks.includes(+JB.week))) JB.week=want&&wks.includes(want)?String(want):(wks[0]?String(wks[0]):'all');
   const inView=f=>JB.week==='all' || (JB.week==='other'?!jdeWeek(f):jdeWeek(f)===+JB.week);
@@ -8404,7 +8441,7 @@ function jpWire(){
 // for the browser tests
 window.__rpMaps={cMap:()=>cMap, pMap:()=>pMap, pCount:()=>Object.keys(pMarkers).length, pPoints:()=>Object.values(pMarkers).map(m=>m.getLatLng())};
 window.__rpPrint={state:JS, replan:jpReplan, loadPdfLibs, selPages:jpSelPages, upl:JU, warnRows:()=>jpWarnRows(), folder:FOLDER};
-window.__rpRepo={check:()=>checkRepo(), unsaved:()=>unsavedBalloon(), every:REPO_EVERY, state:()=>({newer:RW.newer, busy:RW.busy}), cf:{cfStatus, cfIndex, cfDetect, cfMerge, cfRekey}};   /* cf: the conflict rules, for the tests */
+window.__rpRepo={wk:{no:isoWeek, year:weekYear, date:isoWeekDate, path:weekOfPath, recent:()=>[...recentWeeks()], sort:a=>a.slice().sort(weekSort)}, check:()=>checkRepo(), unsaved:()=>unsavedBalloon(), every:REPO_EVERY, state:()=>({newer:RW.newer, busy:RW.busy}), cf:{cfStatus, cfIndex, cfDetect, cfMerge, cfRekey}};   /* cf: the conflict rules, for the tests */
 window.__rpUpl={plan:()=>uplPlan(), prop:()=>uplProposals(), matches:()=>uplCalc().matches, tot:(o,raw)=>prodOrderTot(o,raw), upc:()=>UPC, state:()=>S.upl, markers:()=>Object.keys(uMarkers), prod:()=>S.prod};
 window.__rpNav={show:t=>showTab(t)};
 window.__rpDates={nameDate:(n,w)=>nameDate(n,w), parseDateCell:v=>parseDateCell(v), dayLbl:d=>dayLbl(d), oldLbl:t=>oldLbl(t)};   /* v0.13.13: test hook for the date helpers */
