@@ -35,9 +35,10 @@ const ok=(c,m)=>{ console.log((c?'PASS ':'FAIL ')+m); if(!c) process.exitCode=1;
 (async()=>{
   const b=await chromium.launch(); const c=await b.newContext(); const errs=[];
   await c.route('**/*',r=>{ const u=r.request().url(); if(u.startsWith('file:')) return r.continue(); const k=Object.keys(libs).find(k=>u.endsWith('/'+k)); return k?r.fulfill({path:libs[k]}):r.abort(); });
-  // the tree lives in sessionStorage so it survives the reload after loading the master
-  await c.addInitScript(t=>{ let s=sessionStorage.getItem('__tree'); if(!s){ s=t; sessionStorage.setItem('__tree',s); } window.__TREE=JSON.parse(s);
-    window.addEventListener('beforeunload',()=>sessionStorage.setItem('__tree',JSON.stringify(window.__TREE))); }, JSON.stringify(TREE));
+  // the tree of the page is kept in Node (see lib/harness.js): under load the next page can get an older sessionStorage
+  { let tree=JSON.stringify(TREE); await c.exposeBinding('__treeKeep',(src,j)=>{ tree=j; });
+    await c.route('http://tree.test/**',r=>r.fulfill({status:200,contentType:'application/json',headers:{'access-control-allow-origin':'*'},body:tree}));
+    await c.addInitScript(()=>{ if(location.protocol!=='file:') return; const x=new XMLHttpRequest(); x.open('GET','http://tree.test/tree.json',false); x.send(); window.__TREE=JSON.parse(x.responseText); window.addEventListener('beforeunload',()=>window.__treeKeep(JSON.stringify(window.__TREE))); }); }
   await c.addInitScript(MOCK);
   const p=await c.newPage(); p.on('pageerror',e=>errs.push(e.message));
   // the start window: link the company folder, pick the user, pass the folder check (the app may reload once for the customer master)

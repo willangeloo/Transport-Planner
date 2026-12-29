@@ -1141,7 +1141,7 @@ const ok=(c,m)=>{ console.log((c?'PASS ':'FAIL ')+m); if(!c) process.exitCode=1;
     await r.selectOption('select.kindsel','cust'); await r.waitForTimeout(300); ok(!(await r.$('#modal [data-act=no]')) && /Upload Checking/.test(await r.textContent('#modal h2')) && (await r.textContent('.uptbl .upic'))==='⚠','v0.13.10: changing the type only changes the icon (⚠ does not fit), no warning window');
     await r.selectOption('select.kindsel','prod'); await r.waitForTimeout(300); ok((await r.textContent('.uptbl .upic'))==='✓','… back to Products: ✓'); await r.click('#modal [data-act=close]');
     // new route: only name, driver and truck are mandatory
-    await r.evaluate(()=>window.__rpNav.show('plan')); await r.click('#newRouteBtn'); await r.waitForSelector('#nBay'); ok(await r.isDisabled('#nOk'),'New route: nothing filled = can\'t add');
+    await r.evaluate(()=>window.__rpNav.show('plan')); await r.click('#newRouteBtn'); await r.waitForSelector('#nBay'); await r.waitForFunction(()=>document.activeElement&&document.activeElement.id==='nBay'); ok(await r.isDisabled('#nOk'),'New route: nothing filled = can\'t add');
     for(const [id,v] of [['#nBay','BAY 99'],['#nDriver','Driver 99'],['#nTruck','TRK-99']]){ await r.fill(id,v); await r.dispatchEvent(id,'input'); } await r.waitForTimeout(300); ok(!(await r.isDisabled('#nOk')),'New route: only the name, driver and truck are mandatory (loading number and helper are optional)'); await r.click('#modal [data-act=close]');
     // v0.13.13: Printing — the route front page: totals and columns read from the organised PDF; products as in the order (no EA → CS); a hint when some orders have no products
     { const thu=XLSX.utils.sheet_to_json(XLSX.readFile(path.join(D7,'REPORTS','week_46','DIPS_Plan_Thu.xlsx')).Sheets.Sheet1,{header:1}).slice(1);
@@ -1249,7 +1249,7 @@ const ok=(c,m)=>{ console.log((c?'PASS ':'FAIL ')+m); if(!c) process.exitCode=1;
     { await r.$eval('#pSearch ~ .sclr',e=>e.click()); await r.waitForTimeout(300);
       ok(await r.$$eval('.route.open',x=>x.length)===0 && await r.getAttribute('#uplBtn','aria-pressed')==='false' && await r.$$eval('.drop.sel',x=>x.length)===0,'Clear filters (✕): every bay collapsed, nothing selected, Uplifts (not planned) off'); }
     // v0.13.12: a route made by hand belongs to its day only (not on other days, not in Customize)
-    { await r.evaluate(()=>window.__rpNav.show('plan')); await r.selectOption('#pDay','D2026-11-10'); await r.click('#newRouteBtn'); await r.waitForSelector('#nBay'); for(const [k,v] of [['nBay','BAY 98'],['nDriver','Driver 98'],['nTruck','TRK-98']]){ await r.fill('#'+k,v); await r.$eval('#'+k,e=>e.dispatchEvent(new Event('input',{bubbles:true}))); } await r.waitForTimeout(300);
+    { await r.evaluate(()=>window.__rpNav.show('plan')); await r.selectOption('#pDay','D2026-11-10'); await r.click('#newRouteBtn'); await r.waitForSelector('#nBay'); await r.waitForFunction(()=>document.activeElement&&document.activeElement.id==='nBay'); for(const [k,v] of [['nBay','BAY 98'],['nDriver','Driver 98'],['nTruck','TRK-98']]){ await r.fill('#'+k,v); await r.$eval('#'+k,e=>e.dispatchEvent(new Event('input',{bubbles:true}))); } await r.waitForTimeout(300);
       if(await r.isDisabled('#nOk')) console.log('DIAG new route:', await r.innerHTML('#nErr'), await r.$$eval('#modal input',x=>x.map(e=>e.id+'='+e.value).join(' ')), await r.$$eval('#nOk',x=>x.length));
       await r.$eval('#nOk',e=>e.click()); await r.waitForTimeout(300);
       const on10=/BAY 98/.test(await r.textContent('#pRoutes')); await r.selectOption('#pDay','D2026-11-12'); const on12=/BAY 98/.test(await r.textContent('#pRoutes'));
@@ -1373,7 +1373,7 @@ const ok=(c,m)=>{ console.log((c?'PASS ':'FAIL ')+m); if(!c) process.exitCode=1;
       await r.$eval(`#rBody [data-undo="${s4.id}"]`,e=>e.click()); await r.waitForTimeout(300);
       ok(!(await modalOn()) && (await LOG()).find(e=>e.id===s4.id).undone && await navN()==='0' && await atBase(U),'… clicking the Summary Undo button undoes it (no question: previous = original)'); }
     // 5. a new route with orders on it: undoing the route also moves its orders back (listed first)
-    await plan(); await r.click('#newRouteBtn'); await r.waitForSelector('#nBay');
+    await plan(); await r.click('#newRouteBtn'); await r.waitForSelector('#nBay'); await r.waitForFunction(()=>document.activeElement&&document.activeElement.id==='nBay');
     for(const [id,v] of [['nLoad','74699977'],['nBay','BAY 99'],['nDriver','Undo Driver'],['nTruck','TRK-99']]){ await r.fill('#'+id,v); await r.dispatchEvent('#'+id,'input'); }
     await r.click('#nOk'); await r.waitForTimeout(300); const rt=(await last()).id; const m6=await moveA('74699977');
     await undo(rt); await r.waitForSelector('#undoGo'); ok((await ids('#undoChain li')).join()===String(m6),'a new route with orders on it: Undo lists the move onto it first');
@@ -1513,7 +1513,7 @@ const ok=(c,m)=>{ console.log((c?'PASS ':'FAIL ')+m); if(!c) process.exitCode=1;
       await r.setInputFiles('#upAddFile',[fa,fb]); await r.waitForTimeout(800); { const n=await names(); ok(n.length===3,'v0.13.16: several files chosen together come together'); }
       await r.click('#modal [data-act=close]'); }
     // Resources: a route added in Planning is never removed by a paste
-    { await r.selectOption('#pDay','D2026-11-09'); await r.click('#newRouteBtn'); await r.waitForSelector('#nBay'); for(const [k,v] of [['nLoad','9797'],['nBay','BAY 97'],['nDriver','Driver 97'],['nTruck','TRK-97']]){ await r.fill('#'+k,v); await r.$eval('#'+k,e=>e.dispatchEvent(new Event('input',{bubbles:true}))); } await r.waitForTimeout(300);
+    { await r.selectOption('#pDay','D2026-11-09'); await r.click('#newRouteBtn'); await r.waitForSelector('#nBay'); await r.waitForFunction(()=>document.activeElement&&document.activeElement.id==='nBay'); for(const [k,v] of [['nLoad','9797'],['nBay','BAY 97'],['nDriver','Driver 97'],['nTruck','TRK-97']]){ await r.fill('#'+k,v); await r.$eval('#'+k,e=>e.dispatchEvent(new Event('input',{bubbles:true}))); } await r.waitForTimeout(300);
       await r.$eval('#nOk',e=>e.click()); await r.waitForTimeout(400); ok(/BAY 97/.test(await r.textContent('#pRoutes')),'v0.13.16 set-up: a route added in Planning');
       await r.evaluate(()=>window.__rpNav.show('res')); await r.click('#tab-res [data-dbday="D2026-11-09"]'); await r.waitForTimeout(300);
       const ri=await r.$$eval('#rsGrid tbody tr',x=>x.findIndex(t=>t.classList.contains('rs-plan'))); ok(ri>=0,'v0.13.16: its Resources row is marked (added in Planning)');
