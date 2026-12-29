@@ -27,7 +27,7 @@ const ORDER=['Mon','Tue','Wed','Thu','Fri']; const dayKey=(wk,wd)=>{ const d=new
     await p.selectOption('#mTo',await p.$eval('#mTo',s=>[...s.options].find(o=>o.value&&!o.disabled).value)); await p.click('#mOk'); await p.waitForTimeout(400);
     const last=files[files.length-1]; const lastKey=dayKey(wk,last).slice(1);
     await at(lastKey+'T16:00:00'); await saveNow(); console.log(`week ${wk}: ${files.length} days loaded, plan saved (${lastKey})`);
-    if(wk===37){ await at(lastKey+'T16:02:00'); await p.click('#saveBtn'); await p.click('[data-act=snap]'); await p.waitForTimeout(1200); await closeModal(); console.log('snapshot saved'); }
+    if(wk===37){ await at(lastKey+'T16:02:00'); await p.click('#saveBtn'); await p.click('[data-svt=snap]'); await p.click('[data-act=snap]'); await p.waitForTimeout(1200); await closeModal(); console.log('snapshot saved'); }
   }
   const plans=await p.evaluate(()=>window.__TREE.PLANS||{});
   fs.rmSync(path.join(DEMO,'PLANS'),{recursive:true,force:true});

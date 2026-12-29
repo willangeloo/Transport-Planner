@@ -641,3 +641,39 @@ Other rules that are also true show as small tags under the box. A status you pi
 - The boxes: top row Routes · Drops · Kg · Manifest; bottom row EMO · **Deferrals** (**In**: click to list only them; **Out**: how many orders of the day were deferred to another day).
 
 **Search boxes.** The ✕ beside every search box has the height of the box.
+
+## 28. v0.13.19: POD rework, Save window
+
+**POD.**
+- **Filter boxes:** **All** (every order in the report) · **Outstanding**: CHECK, Past deferrals (deferred to today or before), Deferrals (a day to come), P&W, JDE stuck · **Actions**: Charged, Cancel, Collection, Empties, Microlise ok and your POD customer groups (e.g. Staff Cash) · **Others**: status options added by users · **Archive**. Click *Outstanding* or *Actions* to list every order of its boxes; click a box again to show all.
+- **One row per order:** the customer name and its comment span the rows of its orders, so each status, comment box (POD groups) and history button stays on its order's line. The same in Uplift Control.
+- **Status box:** options in alphabetical order (↺ Automatic and ＋ Add option… last). A status found by the HUB is **bold** (`· auto`). No tags under the box: the Planning column shows the day.
+- **Microlise:** an order ticked in Summary › Microlise is *Microlise ok*. If it is still in the POD report the day after its planning day, it turns **CHECK** and gets the comment *Check Microlise date – <day>*.
+- **Archive:** the Status column shows **Complete** (last status Charged, Microlise ok, Collection, JDE stuck), **Cancelled** (Cancel) or **Complete/Cancelled** (anything else, and orders archived before v0.13.19).
+- **Comments:** the comment on the left, on the right when and who (date, time, user). The same in Uplift Control.
+- **Status (JDE):** every status of the order's lines, each once. One line on 571, 574 or 575 = **JDE stuck**.
+- **History window** (ⓘ of an order): the order and customer on top, its details in small boxes, a comment box (type, then **＋** or Enter), and the list of comments, status changes (*From → To*) and planning changes, with when and who. **Dev only:** 🗑 deletes a line; **🗑 All** (click twice) deletes the list.
+
+**Planning.**
+- JDE orders: the bay list starts with **Unassigned** (to add the order with no bay yet). The JDE warning sits under the day box, beside Show on map.
+- Defer: any day can be picked, past days too (to correct orders), except the drop's own day.
+
+**Save window (💾).**
+- The window is almost full screen.
+- **📄 Planning file:** the changes *Not saved* of **every day** (whatever day is selected elsewhere): a section per day (click its title to close or open it; the balloons count each kind of change), **one line per order** with its changes in the order they were made and where the order is **now**. Click a heading (Order, Customer, Changes, Now) to sort; click again for the other way. 💾 **Save** or **Save as…** saves at once.
+- **📸 Snapshots:** pick the days in the day box (click a day or a week number; All / None; several days always). All are selected at first. A snapshot can't be made while the light is yellow: save the planning file first.
+- **Save as** opens the browser's *Save file* window: pick any place (the Desktop too, to send the file by email) and, if you want, another file name. It is only a **copy**: the plan is not saved in the repository by it (the light stays yellow until you press 💾 Save).
+- **Conflict window** (Load it): one line per conflict with Customer (Ship To), Order, What differs, and the three choices **A · My plan**, **B · Most recent plan**, **C · Original data**, each showing only what differs.
+- Before saving, the HUB looks at the repository again: if someone saved a plan a moment ago, you get the red + yellow window instead of saving over it silently.
+- **Red + yellow window:** **Go back** (keep working) · **Compare** (load the most recent plan with your changes on top; decide each conflict) · **Change plan** (click twice: your changes are dropped and Saved Plans opens) · **Save** (your plan is saved at once, tagged *needs review*).
+
+**Uplift Control.** A customer with several uplifts is one line: how many, their statuses, the total value, bays, days, highest attempt, first / last seen and the latest comment. **› details** shows each order's full line under it. Its **not done** / **done** boxes act on every planned uplift of the customer.
+
+**POD (review 2).** Every order has its own comment box. **›** beside an order opens its products right under it; **› all lines** under the customer opens them for all its orders. Values show with €.
+
+**After Compare.** When the most recent plan is loaded with your changes on top, a balloon top right says *Changes not saved* (5 s, then it fades): click it to see them in the Summary.
+
+**Windows.** Each window has a fixed size for what it holds (small questions, medium forms, wide tables, full Save and Files).
+
+**Environment (Dev).** Click the MAIN / TESTS tag to switch at once (the planner is cleared and Saved Plans of the other environment opens). With changes not saved you are asked first.
+

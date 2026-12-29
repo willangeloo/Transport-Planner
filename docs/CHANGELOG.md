@@ -6,6 +6,57 @@ What changed in each version, grouped as **Features**, **Bug fixes** and **Edits
 
 ## Unreleased
 
+## v0.13.19 — 2026-12-21
+
+Spec *13.19*, settled in 5 rounds of questions before building. Built on `main` (v0.13.18). v0.13.17 (✉ Email) stays on its own branch and takes the next free number when it is brought up to date.
+
+### Features
+- **POD filter boxes:** **All** · **Outstanding** (CHECK, Past deferrals, Deferrals, P&W, JDE stuck) · **Actions** (Charged, Cancel, Collection, Empties, Microlise ok, and every POD customer group, e.g. Staff Cash) · **Others** (options added with ＋ Add option…, only when there are some) · **Archive**. The *Outstanding* and *Actions* headings are boxes too: a click lists every order of their boxes. *Past deferrals* = deferred to today or a day before; *Deferrals* = a day to come (the planning day for an auto status, the day typed for a user's pick).
+- **POD archive status:** an order that leaves the report keeps its last status as **Complete** (Charged, Microlise ok, Collection, JDE stuck), **Cancelled** (Cancel) or **Complete/Cancelled** (any other). Orders archived before v0.13.19 show Complete/Cancelled.
+- **POD history (Dev):** 🗑 on each line (click twice) and **Clear history** (click twice). Deleting the comment shown brings back the comment before it.
+- **POD Microlise rule:** Microlise ticked = **Microlise ok** (right after JDE stuck). From the day after the order's planning day, if it is still in the report, the auto status is **CHECK** and the comment *Check Microlise date – <day>* is added once.
+- **Save window:** two buttons on top, **📄 Planning file** and **📸 Snapshots**. *Planning file* shows the Summary's **Not saved** section; 💾 Save / Save as… first open a wide window with a static copy of that list (‹ Back / Cancel / Save). *Snapshots*: tick the **days** to put in the snapshot (all at first); not possible while the light is yellow (save the planning file first).
+
+### Bug fixes
+- **Conflicts not caught:** two plans saved 29 s apart from the same plan, each moving the same orders to a different bay, were both saved with no warning. Save trusted the last 5-minute check of the repository. The repository is now looked at again when 💾 is pressed and right before any plan or snapshot is written, so a plan saved by someone a few seconds before is a conflict (Continue / Load it / Save, needs review).
+- **Save as to the Desktop failed** ("not allowed"): Chrome refuses the Desktop, Documents or Downloads folder itself in a folder window. Save as now opens the browser's **Save file** window, which saves anywhere, the Desktop included. The name can be changed for the copy; the plan inside keeps its name. (A browser without that window still uses the folder window, then Downloads.)
+
+### Edits
+- **JDE orders:** the first option of the bay list is **Unassigned** (— choose — stays selected); Add with Unassigned puts the order in the plan with no bay.
+- **Planning warnings:** the JDE orders warning is a compact box right under the day box, beside Show on map (was a strip above the route list).
+- **Deferrals:** past days are not blocked (to correct orders): any day but the drop's own day can be picked; allocating deferred orders lists every day loaded.
+- **POD screen:** no report summary on top; columns sized to their content (from the real report's widths) with **Comments** the widest, comments shown whole; search box twice as wide; **one row per order** (the customer and its comment span its orders), so status, comment and history stay on the line of their order. Status list in **alphabetical order**; an auto status is **bold** in the box (was italic), the list stays regular; no tags and no deferral day under the box (the Planning column shows the day).
+- **Uplift summary:** orders of the same customer are also one row each (customer, first and last seen span them).
+
+### Corrections (after the first test)
+- **Comments (POD and Uplift):** the comment on the left and its log on the right, on the same line: date, time and user (no weekday).
+- **POD filter boxes:** the text is centred in each box.
+- **POD Status (JDE):** shows every status of the order and its lines, each once (e.g. `571 · 573`). Any line on 571, 574 or 575 makes the order JDE stuck (auto).
+- **Conflict window, cleaner:** no file line, no conflicts note, no closing text. Columns: **Customer** (Ship To) · **Order** · **What differs** · **A · My plan** · **B · Most recent plan** · **C · Original data**; each option shows only what differs. *Choose for all: A / B / C.*
+- **Save window:** almost full screen. **Bug fix:** the *Not saved* list showed only the day selected in the Summary; it now lists the changes of **every day, grouped by day** (customer edits last), whatever day is selected.
+- **Save as (Save file window) saves a copy only:** the plan is not marked as saved (the light stays yellow, the file chain is unchanged), so a copy on the Desktop can't hide changes that were never saved in the repository.
+- **Snapshots:** the days are picked in a **day box** (weeks and days; All / None; always Multi-days).
+
+### Review (spec *13.19 Review*, 3 rounds of questions; same version)
+- **Uplift summary:** a customer with several orders is **one summary line**: *N uplifts*, the statuses once each, the total value, the bay(s) (or *Not Planned (n)*), the day(s), the highest attempt, first / last seen and the latest comment. **› details** keeps the summary on top and adds the full line of each order under it.
+- **Window sizes (bug fix):** a window kept the size of the one before it (e.g. Move or Reset full width after the Save window). Every window now opens at one of 4 sizes: **small** (questions: Reset, environment, red + yellow), **medium** (forms: Move, Defer…), **wide** (tables: JDE orders, history, conflicts), **full** (Save, Files). The height follows what is inside.
+- **Save:** the check window is gone: 💾 Save / Save as… in the Save window save at once (the list of changes is already there).
+- **Environment MAIN ↔ TESTS:** a click on the tag switches at once (a reset) and opens Saved Plans of the other environment; only with changes not saved a small window asks (Save first / Switch anyway / Cancel).
+- **Red + yellow window:** the traffic light title and 4 buttons, no descriptions: **Go back** · **Compare** (load the most recent plan and decide the conflicts) · **Change plan** (second click *Lose my changes?*: reset, then Saved Plans) · **Save** (at once, in the environment in use, tagged needs review).
+- **POD history window:** title *Order · Customer* (Ship To below); the details in small boxes (Schedule pick, Status (JDE), Value, Planning, Status, 1st seen, Archived for archived orders); the comment box with **＋** on its right (Enter works too); the list **When · What · Note · By**: only comments, status changes (*From → To* as tags) and planning lines (the report lines stay saved, not shown). Dev: 🗑 on a line deletes it at once; **🗑 All** on the heading (second click) deletes the list. No *Last comment* line, no *Add comment* / *Clear history* buttons at the bottom.
+
+### Review 2 (corrections after testing 13.19 Review)
+- **Uplift summary line:** **not done** and **done** boxes act on every planned order of the customer (not done asks once: Try again / Cancel the uplifts).
+- **Values:** every value shows with **€** before it (e.g. €1,234.50, -€99.46).
+- **POD:** each order has its own comment box (also for customers with several orders); the products of an order open **right under it**; **› all lines** under the customer name opens the products of every order of that customer; the **Quantity** of the products is read from the report's *Quantity Shipped* (load the POD report again to fill it).
+- **Red + yellow › Compare:** once the most recent plan is loaded with your changes on top, a balloon top right says **Changes not saved** for 5 s, then fades in 2 s; a click on it (even while fading) opens the Summary with the *Not saved* part open.
+- **Save window › Not saved** (approved from a picture): sections by day that open and close, with a balloon per kind of change (moved, deferred, docket, split, inserted); **one line per order** with its changes in the order they were made (what, when, who, reason) and where it is **now** (an order changed back shows *back as it was — nothing to save*); routes added and customer edits in their own sections. The headings (**Order, Customer, Changes, Now**) sort every section (click again for ▼).
+- **Files window:** medium size (approved with the 4 window sizes).
+
+### Not done
+- Screenshots (`docs/img`) are not regenerated.
+- Conflicts: only the fix above. The options for the rules are in `docs/review-plan.md` §2.6, for you to choose.
+
 ## v0.13.18 — 2026-12-21
 
 Spec *13.16 Review*, settled in 6 rounds of questions before building. Built on the v0.13.16 branch; v0.13.17 (✉ Email) stays on its own branch.
