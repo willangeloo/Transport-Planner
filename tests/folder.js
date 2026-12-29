@@ -77,15 +77,15 @@ const ok=(c,m)=>{ console.log((c?'PASS ':'FAIL ')+m); if(!c) process.exitCode=1;
   // save into PLANS/week_45
   await p.selectOption('#pDay',{label:/03\.11 - Tue/}).catch(()=>{});
   await p.click('#saveBtn'); await p.click('[data-act=json]'); await p.waitForTimeout(800);
-  const saved=await p.evaluate(()=>Object.keys(window.__TREE.PLANS.Week_45));
+  const saved=await p.evaluate(()=>Object.keys(((window.__TREE.PLANS['2026']||{}).week_45)||{}));
   const mine=saved.find(n=>/^\d{4}-\d{2}-\d{2}_\d{2}\.\d{2}\.json$/.test(n));
-  ok(!!mine && await p.evaluate(n=>{ const j=JSON.parse(window.__TREE.PLANS.Week_45[n].text); return j.savedBy==='Tester' && !!j.version; },mine),'v0.13.10: plan saved into the existing PLANS/Week_45 as yyyy-mm-dd_HH.MM (user and version inside the file): '+mine);
-  ok(!(await p.evaluate(()=>'PLANS ' in window.__TREE || 'week_45' in window.__TREE.PLANS)),'no duplicate folder created (matched Week_45 without case)');
+  ok(!!mine && await p.evaluate(n=>{ const j=JSON.parse(window.__TREE.PLANS['2026'].week_45[n].text); return j.savedBy==='Tester' && !!j.version; },mine),'v0.13.10: plan saved into the year folder PLANS/2026/week_45 (v0.13.20) as yyyy-mm-dd_HH.MM (user and version inside the file): '+mine);
+  ok(!(await p.evaluate(()=>'PLANS ' in window.__TREE || 'week_45' in window.__TREE.PLANS)),'no new week folder beside the year folders');
   await p.click('#modal [data-act=close]').catch(()=>{});
   // open plan from the folder
   await openPlans(p); await p.waitForSelector('input[name=fb]'); m=await p.textContent('#modal');
-  ok(!!(await p.$(`input[value="PLANS/Week_45/${mine}"]`)) && !!(await p.$('input[value="PLANS/Week_45/v0.9.0 - 2026-11-05 10.40.json"]')) && m.includes('Tester'),'Saved plans lists PLANS/Week_45 (with the user who saved it)');
-  for(let i=0;i<6;i++){ await p.evaluate(v=>{ const i=[...document.querySelectorAll('input[name=fb]')].find(x=>x.value===v); if(i&&!i.checked) i.click(); },`PLANS/Week_45/${mine}`); if(await p.waitForFunction(()=>{ const b=document.getElementById('fbOk'); return b&&!b.disabled; },null,{timeout:1500}).then(()=>true).catch(()=>false)) break; }   /* hurdle 13: the list can be drawn again just after the tick */
+  ok(!!(await p.$(`input[value="PLANS/2026/week_45/${mine}"]`)) && !!(await p.$('input[value="PLANS/Week_45/v0.9.0 - 2026-11-05 10.40.json"]')) && m.includes('Tester'),'Saved plans lists the year folder and the old PLANS/Week_45 (with the user who saved it)');
+  for(let i=0;i<6;i++){ await p.evaluate(v=>{ const i=[...document.querySelectorAll('input[name=fb]')].find(x=>x.value===v); if(i&&!i.checked) i.click(); },`PLANS/2026/week_45/${mine}`); if(await p.waitForFunction(()=>{ const b=document.getElementById('fbOk'); return b&&!b.disabled; },null,{timeout:1500}).then(()=>true).catch(()=>false)) break; }   /* hurdle 13: the list can be drawn again just after the tick */
   { const t=await openSelPlan(p); ok(/Opened/.test(t) && /Tester/.test(t),'plan opens from the folder, straight away (v0.13.15): '+t); }
   ok(errs.length===0,'no page errors'+(errs.length?': '+errs.join(' | '):''));
   await b.close();

@@ -268,7 +268,7 @@ let fails=0, n=0; const ok=(c,m)=>{ console.log((c?'PASS ':'FAIL ')+m); if(!c){ 
     ok(tabs.includes('CITY EXPRESS') && tabs.indexOf('BAY 02')<tabs.indexOf('BAY 03'),'Print: one cover per route, in the order of the plan, with the Resources name'); }
   await shot('check-sheet-print');
   const [pdl]=await Promise.all([p.waitForEvent('download'), p.click('#jpDownloadAll')]); ok(/^\d{4}-\d\d-\d\d_\d\d\.\d\d_Alex\.pdf$/.test(pdl.suggestedFilename()),'organised PDF named date_time_user: '+pdl.suggestedFilename());
-  ok(await p.evaluate(()=>{ const o=((window.__TREE.CHECK_SHEETS||{}).Organised)||{}; return Object.keys(o).some(f=>/^\d{4}-\d\d-\d\d_\d\d\.\d\d_Alex\.pdf$/.test(f)); }),'the organised PDF is also saved in CHECK_SHEETS/Organised');
+  ok(await p.evaluate(()=>{ return window.__fl((window.__TREE.CHECK_SHEETS||{}).Organised,/^\d{4}-\d\d-\d\d_\d\d\.\d\d_Alex\.pdf$/).length>0; }),'the organised PDF is also saved in CHECK_SHEETS/Organised');
   await p.evaluate(()=>window.__rpNav.show('plan'));
 
   // 11d. UPLIFTS and HOME (v0.12.0)
@@ -295,12 +295,12 @@ let fails=0, n=0; const ok=(c,m)=>{ console.log((c?'PASS ':'FAIL ')+m); if(!c){ 
   const at=async t=>{ await p.clock.setFixedTime(new Date(t)); };
   const saveNow=async()=>{ await p.click('#saveBtn'); await p.click('#modal [data-act=json]'); await p.waitForTimeout(500); await closeModal(); };
   await at('2026-11-06T16:05:00'); await saveNow();
-  let saved=await p.evaluate(()=>Object.keys((window.__TREE.PLANS||{}).week_47||{}));
-  ok(saved.includes('2026-11-06_16.05.json'),'v0.13.10: Save wrote the plan into PLANS/week_47 (the week of the last day open, 16.11 - Mon) as yyyy-mm-dd_HH.MM.json: '+saved.join(', '));
+  let saved=await p.evaluate(()=>Object.keys(((window.__TREE.PLANS||{})['2026']||{}).week_47||{}));
+  ok(saved.includes('2026-11-06_16.05.json'),'v0.13.10: Save wrote the plan into PLANS/2026/week_47 (the week of the last day open, 16.11 - Mon) as yyyy-mm-dd_HH.MM.json: '+saved.join(', '));
   ok(/Saved: "2026-11-06_16\.05/.test(await lineTxt(p)) && !(await lineTxt(p)).includes('Previous'),'header shows only the current file');
   await at('2026-11-06T16:07:00'); await p.click('#saveBtn');
   ok(!(await p.isVisible('#shName')) && /Saved by\s*Alex/.test(await modalText()),'Save as / share: “saved by” is the user who is in, not editable');
-  await p.click('[data-svt=snap]'); await p.click('[data-act=snap]'); await p.waitForTimeout(500); await closeModal();
+  await p.click('[data-svt=snap]'); for(const x of ['#sdPlan','#sd_upl','#sd_pod']) await p.check(x); await p.click('[data-act=snap]'); await p.waitForTimeout(500); await closeModal();
   // Save as: only the folder is chosen (here the company folder itself); the name stays version_date_time_user
   await p.click('#saveBtn'); await p.click('[data-act=jsonas]'); await p.waitForTimeout(500); await closeModal();
   ok(await p.evaluate(()=>Object.keys(window.__TREE).some(f=>/^2026-11-06_16\.07\.json$/.test(f))),'Save as: the file name stays yyyy-mm-dd_HH.MM (only the folder is chosen)');
@@ -310,7 +310,7 @@ let fails=0, n=0; const ok=(c,m)=>{ console.log((c?'PASS ':'FAIL ')+m); if(!c){ 
     const k=(await dropsOf(src.id))[0].k; await p.check(`.drop[data-k="${k}"] [data-act=tick]`); await p.click('#hMove'); await p.selectOption('#mTo',await p.$eval('#mTo',s=>[...s.options].find(o=>o.value&&!o.disabled).value)); await p.click('#mOk');
     await at(t); await saveNow();
   }
-  saved=await p.evaluate(()=>Object.keys(window.__TREE.PLANS.week_47)); ok(saved.filter(f=>f.endsWith('.json')).length===5 && saved.some(f=>f.endsWith('.html')),`5 plan files + 1 snapshot in PLANS/week_47`);
+  saved=await p.evaluate(()=>Object.keys(window.__TREE.PLANS['2026'].week_47)); ok(saved.filter(f=>f.endsWith('.json')).length===5 && saved.some(f=>f.endsWith('.html')),`5 plan files + 1 snapshot in PLANS/2026/week_47`);
 
   // 13. ROLES — Viewer and User see fewer buttons; a user without a folder can't get in until it is set
   await switchTo('Warehouse');
@@ -337,13 +337,13 @@ let fails=0, n=0; const ok=(c,m)=>{ console.log((c?'PASS ':'FAIL ')+m); if(!c){ 
   await switchTo('Sam');
   await p.click('nav [data-tab=options]'); await optOpen(p); ok(!(await p.$('#opt-users')) && !(await p.$('#opt-users [data-ua]')) && await p.isVisible('#opt-customize'),'Manager: no user control (Master only)'); await p.click('#userBtn'); ok(!(await p.$('#modal [data-act=admin]')),'Manager: no “Manage users” in the user menu'); await p.keyboard.press('Escape'); await p.waitForTimeout(200);
   // the saved plans (collected before the full reset below)
-  const plans=await p.evaluate(()=>window.__TREE.PLANS.week_47);
+  const plans=await p.evaluate(()=>window.__TREE.PLANS['2026'].week_47);
 
   // 14. A SNAPSHOT opens on any computer, view-only, without the start window
   const snapName=Object.keys(plans).find(f=>f.endsWith('.html')); const snapFile=path.join(require('os').tmpdir(),'rp-snap-'+Date.now()+'.html'); fs.writeFileSync(snapFile,plans[snapName].text);
   { const c2=await b.newContext(); await c2.route('**/*',r=>{ const u=r.request().url(); if(u.startsWith('file:')) return r.continue(); const k=Object.keys(libs).find(k=>u.endsWith('/'+k)); return k?r.fulfill({path:libs[k]}):r.abort(); });
     const s2=await c2.newPage(); await s2.goto('file://'+snapFile); await s2.waitForTimeout(500);
-    ok((await s2.textContent('#userBtn')).includes('view only') && (await s2.textContent('#cAllN'))==='59' && !(await s2.isVisible('#modal [data-act=link]')),'snapshot opens on a fresh browser: view-only, with its customers'); await c2.close();
+    ok((await s2.textContent('#userBtn')).includes('view only') && +(await s2.textContent('#cAllN'))>0 && !(await s2.isVisible('#modal [data-act=link]')),'snapshot opens on a fresh browser: view-only, with the customers of its days ('+(await s2.textContent('#cAllN'))+')'); await c2.close();
     // v0.13.13: a snapshot saved before the new date format ("day":"Thu 12.11") still opens on its day
     const RX=/"day":"(\d\d)\.(\d\d) - (Mon|Tue|Wed|Thu|Fri|Sat|Sun)"/, sm=plans[snapName].text.match(RX); ok(!!sm,'the snapshot keeps the day it was viewing ('+(sm?sm[0]:'none')+')');
     if(sm){ const oldF=snapFile.replace('.html','-old.html'); fs.writeFileSync(oldF,plans[snapName].text.replace(RX,`"day":"${sm[3]} ${sm[1]}.${sm[2]}"`)); const c3=await b.newContext(); await c3.route('**/*',r=>{ const u=r.request().url(); if(u.startsWith('file:')) return r.continue(); const k=Object.keys(libs).find(k=>u.endsWith('/'+k)); return k?r.fulfill({path:libs[k]}):r.abort(); });

@@ -16,6 +16,7 @@ const MOCK=`(()=>{ const b2u=b=>Uint8Array.from(atob(b),c=>c.charCodeAt(0));
     async getDirectoryHandle(n,o){ if(!node[n]){ if(!(o&&o.create)) throw new DOMException('nf','NotFoundError'); node[n]={}; } return dirH(n,node[n]); },
     async removeEntry(n){ delete node[n]; },
     async queryPermission(){ return 'granted'; }, async requestPermission(){ return 'granted'; }});
+  window.__fl=(root,re)=>{ const out=[]; const walk=(o,p)=>Object.entries(o||{}).forEach(([k,v])=>{ if(!v||typeof v!=='object') return; if(isFile(v)){ if((re||/\\.json$/).test(k)) out.push({f:k,path:p+k,dir:o,node:v}); } else walk(v,p+k+'/'); }); walk(root,''); return out; };   // v0.13.20: every file below a folder, year folders or not
   window.showDirectoryPicker=async()=>dirH('Route_planning',window.__TREE); window.showSaveFilePicker=undefined; })();`;
 // a browser context that serves the libraries locally, blocks everything else and holds the demo folder
 async function demoContext(browser, demoDir, opts){

@@ -6,6 +6,29 @@ What changed in each version, grouped as **Features**, **Bug fixes** and **Edits
 
 ## Unreleased
 
+## v0.13.20 — 2026-12-29
+
+Spec *13.20*: years, POD / Uplift / Customers in their own files, Save window, snapshots by part, undo. **Everybody must change to this version on the same day:** an older version does not look inside the year folders and does not see POD, uplifts and customer edits saved by this one.
+
+### Features
+- **Year folders:** `PLANS/2027/week_01`, `REPORTS/2027/week_01`, `CHECK_SHEETS/JDE/2027/week_01` (also UPLIFTS and Organised). The HUB creates them. Folders without a year are still read, so old files can be moved into `2026` by hand at any time.
+- **POD, Uplift and Customers have their own files** (`POD/`, `UPLIFTS/`, `CUSTOMERS/`), one history whatever the month or the year. Every save is a new dated file, nothing is written over. The newest one is opened by itself, also while you work when you have nothing waiting in that part. Plan files hold the planning only.
+- **Someone saved before you:** pressing Save first shows what they changed, then **Join and save** keeps both. An order changed by both is always asked.
+- **Save window:** one section for each part with changes, all ticked; untick one and it stays not saved. Tables with Type, Day, Order, Customer / bay, Change, By and Time, sorted by type, day and time; *Show only* filters by type. The buttons are at the top right, always in the same place. Uplift and POD show counts (people apart from the report) and a link to their screen.
+- **Not saved** box in POD and Uplift, with a **Changes** column: what changed, who, when.
+- **Undo and redo:** ↶ ↷ beside 💾, or Ctrl+Z / Ctrl+Y. The last 15 actions, whatever they are (loading a report and Options too), never before the last save.
+- **A plan for each month:** when the first day of a new month is opened or uploaded, the HUB asks *Start the January plan?*. Orders deferred into the month come along.
+- **Snapshots by part:** tick Plannings (days, with Summary and Resources), Uplift, POD Report. Uplift and POD go as they are on the screen, with its filters. The snapshot shows only those parts and the data of the others is not in the file.
+- **`docs/hub-moved.html`:** page to leave in the old folder when the company folder gets a new name (user guide, section 30).
+
+### Edits
+- **TESTS heading:** grey, with a yellow and black tape line. MAIN is the same as before.
+- **User tag** wherever a user name is shown.
+- Deferring shows as two lines in the Save window, *Deferred Out* and *Deferred In*. Docket changes are only counted there (they are in the Summary).
+- 💾 with a more recent plan in the repository opens the Save window. The traffic light still offers Go back / Compare / Change plan / Save.
+- Opening another plan, or **＋ New plan**, keeps POD, Uplift and customer edits.
+- Plans saved by older versions still open. Their POD, uplifts and customer edits are taken in and get their own files at the next save.
+
 ## v0.13.19.1 — 2026-12-29
 
 Small fix before spec *13.20*, for the change of year.
