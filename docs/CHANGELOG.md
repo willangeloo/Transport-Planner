@@ -21,6 +21,9 @@ Spec *13.20*: years, POD / Uplift / Customers in their own files, Save window, s
 - **Snapshots by part:** tick Plannings (days, with Summary and Resources), Uplift, POD Report. Uplift and POD go as they are on the screen, with its filters. The snapshot shows only those parts and the data of the others is not in the file.
 - **`docs/hub-moved.html`:** page to leave in the old folder when the company folder gets a new name (user guide, section 30).
 
+### Bug fixes
+- **Files (Dev):** changing quickly between Main and TESTS could list the TESTS files while **Main** was selected. Only the last repository chosen fills the list now.
+
 ### Edits
 - **TESTS heading:** grey, with a yellow and black tape line. MAIN is the same as before.
 - **User tag** wherever a user name is shown.

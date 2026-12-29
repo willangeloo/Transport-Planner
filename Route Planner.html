@@ -6563,20 +6563,21 @@ async function planMeta(f){ try{ const t=await f.slice(0,f.name&&/\.html?$/i.tes
 const keptUser = n => { const m=String(n).replace(/\.[a-z0-9]+$/i,'').match(/^\d{1,2}\.\d{1,2}\s*-\s*[A-Za-z]{3}\s*-\s*[^-]+?\s*-\s*(.+?)\s*-\s*\d{1,2}\.\d{2}(?:\s*\(\d+\))?$/); return m?m[1].trim():''; };
 async function openFolderBrowser(mode, opts){
   if(FOLDER.status!=='ok'){ toast('Choose your user first'); return; }
+  const gen=FB.gen=(FB.gen||0)+1, old=()=>gen!==FB.gen;   /* v0.13.20: a slower read started before (the other repository) must not fill the list of this one */
   FB.mode=mode; FB.sel.clear(); FB.start=!!(opts&&opts.start); if(mode==='plan') PLANS_PENDING=false;   /* v0.13.19 review: Saved Plans was shown (the start window counts): not again after an environment switch */
   openModal(`<div class="mh"><h2>📁 ${esc(FOLDER.name)}</h2><div class="muted small">Reading the shared folder and its subfolders…</div></div><div class="mb"></div>`);
   $('modal').classList.add('wide');
   try{
-    const st=await folderCheck(FOLDER.handle,true);
+    const st=await folderCheck(FOLDER.handle,true); if(old()) return;
     if(st!=='ok'){ FOLDER.status=st==='prompt'?'prompt':'missing'; renderUserBtn(); manualAlert('Shared folder not available',`“${esc(FOLDER.name)}” can't be read on this computer.`); return; }
     if(!can('dev')) FB.repo='main';
-    { const rd=await repoDir(FB.repo,false); FB.files=rd?(await scanFolder(rd,repoPre(FB.repo),0,[],'')).sort((a,b)=>b.mod-a.mod):[]; FB.noTests=FB.repo==='test'&&!rd;
+    { const rp=FB.repo, rd=await repoDir(rp,false), fl=rd?(await scanFolder(rd,repoPre(rp),0,[],'')).sort((a,b)=>b.mod-a.mod):[]; if(old()) return; FB.files=fl; FB.noTests=rp==='test'&&!rd;
       /* v0.13.16: nothing of this box in the recent weeks: read the older weeks too, so the newest file of the type is always found */
-      if(rd && !SCAN.all && SCAN.older.size && !FB.files.some(f=>(FB_KINDS[FB.mode]||[]).includes(f.kind))){ SCAN.all=true; try{ FB.files=(await scanFolder(rd,repoPre(FB.repo),0,[],'')).sort((a,b)=>b.mod-a.mod); } finally{ SCAN.all=false; } } }
+      if(rd && !SCAN.all && SCAN.older.size && !FB.files.some(f=>(FB_KINDS[FB.mode]||[]).includes(f.kind))){ SCAN.all=true; let f2; try{ f2=(await scanFolder(rd,repoPre(rp),0,[],'')).sort((a,b)=>b.mod-a.mod); } finally{ SCAN.all=false; } if(old()) return; FB.files=f2; } }
     const weeks=fbWeeks(); if(!weeks.includes(FB.week)) FB.week=weeks.length?String(weeks[0]):'';
     if(opts&&opts.week&&weeks.includes(String(opts.week))) FB.week=String(opts.week);
     renderFolderBrowser();
-  }catch(e){ manualAlert('Shared folder not available','Could not read the folder: '+esc(e&&e.message||e)); }
+  }catch(e){ if(old()) return; manualAlert('Shared folder not available','Could not read the folder: '+esc(e&&e.message||e)); }
 }
 // weeks that have files for the current mode; the week with the newest file first
 // v0.12.7: in order, left to right, from the newest week to the oldest (v0.13.19.1: week 1 comes before 53, 52…)
@@ -8750,6 +8751,7 @@ window.__rpMaps={cMap:()=>cMap, pMap:()=>pMap, pCount:()=>Object.keys(pMarkers).
 window.__rpPrint={state:JS, replan:jpReplan, loadPdfLibs, selPages:jpSelPages, upl:JU, warnRows:()=>jpWarnRows(), folder:FOLDER};
 window.__rpRepo={wk:{no:isoWeek, year:weekYear, date:isoWeekDate, path:weekOfPath, ref:weekRef, recent:()=>[...recentWeeks()], sort:a=>a.slice().sort(weekSort)}, check:()=>checkRepo(), unsaved:()=>unsavedBalloon(), every:REPO_EVERY, state:()=>({newer:RW.newer, busy:RW.busy}), cf:{cfStatus, cfIndex, cfDetect, cfMerge, cfRekey}};   /* cf: the conflict rules, for the tests */
 window.__rpUpl={plan:()=>uplPlan(), prop:()=>uplProposals(), matches:()=>uplCalc().matches, tot:(o,raw)=>prodOrderTot(o,raw), upc:()=>UPC, state:()=>S.upl, markers:()=>Object.keys(uMarkers), prod:()=>S.prod};
+window.__rpFiles=repo=>{ FB.repo=repo; return openFolderBrowser('plan'); };
 window.__rpParts={base:()=>PB, dirty:p=>p?partDirty(p):partsDirty(), plan:()=>planDirty(), sync:()=>syncParts(true), join:joinPart, sigs:partSigs, rows:()=>svRows()};
 window.__rpNav={show:t=>showTab(t)};
 window.__rpDates={nameDate:(n,w)=>nameDate(n,w), parseDateCell:v=>parseDateCell(v), dayLbl:d=>dayLbl(d), oldLbl:t=>oldLbl(t)};   /* v0.13.13: test hook for the date helpers */
