@@ -5,24 +5,30 @@ const libs={'leaflet.js':require.resolve('leaflet/dist/leaflet.js'),'leaflet.css
   'pdf.min.js':require.resolve('pdfjs-dist/build/pdf.min.js'),'pdf.worker.min.js':require.resolve('pdfjs-dist/build/pdf.worker.min.js'),'pdf-lib.min.js':require.resolve('pdf-lib/dist/pdf-lib.min.js')};
 const readTree=d=>Object.fromEntries(fs.readdirSync(d,{withFileTypes:true}).filter(e=>e.name!=='PLANS').map(e=>{ const q=path.join(d,e.name);
   return [e.name, e.isDirectory()?readTree(q):{b64:fs.readFileSync(q).toString('base64'),mod:Math.floor(fs.statSync(q).mtimeMs)}]; }));
-const MOCK=`(()=>{ const b2u=b=>Uint8Array.from(atob(b),c=>c.charCodeAt(0));
+const MOCK=`(()=>{ const keep=()=>{ if(window.__keepTree) window.__keepTree(); };   /* at every write, not only when the page closes: under load Chromium can give the next page an older sessionStorage */
+  const b2u=b=>Uint8Array.from(atob(b),c=>c.charCodeAt(0));
   const fileH=(name,node)=>({kind:'file',name,async getFile(){ const data=node.b64!=null?b2u(node.b64):new TextEncoder().encode(node.text||''); return new File([data],name,{lastModified:node.mod||Date.now()}); },
-    async createWritable(){ const parts=[]; return {async write(b){ parts.push(b); }, async close(){ const u8=new Uint8Array(await new Blob(parts).arrayBuffer()); node.text=new TextDecoder().decode(u8); let b=''; for(let i=0;i<u8.length;i+=0x8000) b+=String.fromCharCode.apply(null,u8.subarray(i,i+0x8000)); node.b64=btoa(b); node.mod=Date.now(); }}; }});
+    async createWritable(){ const parts=[]; return {async write(b){ parts.push(b); }, async close(){ const u8=new Uint8Array(await new Blob(parts).arrayBuffer()); node.text=new TextDecoder().decode(u8); let b=''; for(let i=0;i<u8.length;i+=0x8000) b+=String.fromCharCode.apply(null,u8.subarray(i,i+0x8000)); node.b64=btoa(b); node.mod=Date.now(); keep(); }}; }});
   const isFile=n=>n.b64!==undefined||n.text!==undefined;
   const dirH=(name,node)=>({kind:'directory',name,
-    async *entries(){ for(const k of Object.keys(node)) yield [k, isFile(node[k])?fileH(k,node[k]):dirH(k,node[k])]; },
+    async *entries(){ if(window.__slow&&window.__slow[name]) await new Promise(r=>setTimeout(r,window.__slow[name])); for(const k of Object.keys(node)) yield [k, isFile(node[k])?fileH(k,node[k]):dirH(k,node[k])]; },
     async *values(){ for await (const [,h] of this.entries()) yield h; },
     async getFileHandle(n,o){ if(!node[n]){ if(!(o&&o.create)) throw new DOMException('nf','NotFoundError'); node[n]={text:''}; } return fileH(n,node[n]); },
     async getDirectoryHandle(n,o){ if(!node[n]){ if(!(o&&o.create)) throw new DOMException('nf','NotFoundError'); node[n]={}; } return dirH(n,node[n]); },
-    async removeEntry(n){ delete node[n]; },
+    async removeEntry(n){ delete node[n]; keep(); },
     async queryPermission(){ return 'granted'; }, async requestPermission(){ return 'granted'; }});
+  window.__fl=(root,re)=>{ const out=[]; const walk=(o,p)=>Object.entries(o||{}).forEach(([k,v])=>{ if(!v||typeof v!=='object') return; if(isFile(v)){ if((re||/\\.json$/).test(k)) out.push({f:k,path:p+k,dir:o,node:v}); } else walk(v,p+k+'/'); }); walk(root,''); return out; };   // v0.13.20: every file below a folder, year folders or not
   window.showDirectoryPicker=async()=>dirH('Route_planning',window.__TREE); window.showSaveFilePicker=undefined; })();`;
 // a browser context that serves the libraries locally, blocks everything else and holds the demo folder
 async function demoContext(browser, demoDir, opts){
   const c=await browser.newContext(Object.assign({viewport:{width:1360,height:800},acceptDownloads:true},opts||{}));
   await c.route('**/*',r=>{ const u=r.request().url(); if(u.startsWith('file:')) return r.continue(); const k=Object.keys(libs).find(k=>u.endsWith('/'+k)); return k?r.fulfill({path:libs[k]}):r.abort(); });
-  await c.addInitScript(t=>{ let s=null; try{ s=sessionStorage.getItem('__tree'); }catch(e){ return; } if(!s){ s=t; } window.__TREE=JSON.parse(s);
-    window.addEventListener('beforeunload',()=>{ try{ sessionStorage.setItem('__tree',JSON.stringify(window.__TREE)); }catch(e){} }); }, JSON.stringify(readTree(demoDir)));
+  // the folder of each page is kept here, in Node: under load Chromium can give the next page an OLDER sessionStorage (files saved just before a reload were lost). Read back with a synchronous request.
+  const first=JSON.stringify(readTree(demoDir)), trees=new WeakMap();
+  await c.exposeBinding('__treeKeep',(src,j)=>{ trees.set(src.page,j); });
+  await c.route('http://tree.test/**',r=>{ let j=first; try{ j=trees.get(r.request().frame().page())||first; }catch(e){} return r.fulfill({status:200,contentType:'application/json',headers:{'access-control-allow-origin':'*'},body:j}); });
+  await c.addInitScript(()=>{ if(location.protocol!=='file:') return; const x=new XMLHttpRequest(); x.open('GET','http://tree.test/tree.json',false); x.send(); window.__TREE=JSON.parse(x.responseText);
+    window.__keepTree=()=>{ window.__treeKeep(JSON.stringify(window.__TREE)); }; window.addEventListener('beforeunload',window.__keepTree); });
   await c.addInitScript(MOCK);
   return c;
 }

@@ -21,7 +21,7 @@ const drop=(p,wk,name)=>p.evaluate(([wk,name])=>{ delete window.__TREE.PLANS[wk]
   { const p=await open('Alex');
     ok(await no(p,'2026-01-01','2026-11-12','2026-12-27','2026-12-28','2027-01-03','2027-01-04','2027-01-11')==='1,46,52,53,53,1,2','no setting: the usual (ISO) week numbers, 28.12 = week 53 and 04.01 = week 1');
     await at(p,'2027-01-05T09:00:00'); await savedPlan(p,'Alex','2026-12-31','2027-01-05T09:00:00');
-    ok(await p.evaluate(()=>Object.keys(window.__TREE.PLANS).join())==='week_53','the plan of 31.12 is saved in PLANS/week_53');
+    ok(await p.evaluate(()=>Object.keys(window.__TREE.PLANS).join()+'/'+Object.keys(window.__TREE.PLANS['2026']||{}).join())==='2026/week_53','v0.13.20: the plan of 31.12 is saved in PLANS/2026/week_53');
     await p.evaluate(()=>{ ['week_50','week_51','week_52'].forEach(w=>window.__TREE.PLANS[w]={'old.json':{text:'{}',mod:Date.parse('2026-12-10')}}); });
     ok(/ok/.test(await light(p)),'folders 50 to 53: green');
     for(const [w,t] of [['week_01','this week'],['week_02','next week'],['week_04','three weeks ahead'],['week_53','last week']]){ await put(p,w,'new.json',5); ok(/bad/.test(await light(p)),`5 January: a newer plan in ${w} (${t}) turns the light red`); await drop(p,w,'new.json'); }
@@ -33,7 +33,7 @@ const drop=(p,wk,name)=>p.evaluate(([wk,name])=>{ delete window.__TREE.PLANS[wk]
     ok(!('weekOne' in await cfg(p)),'the company file has no weekOne key when nothing was set'); await p.context().close(); }
   // ---------- 2. the setting: 28/12/2026 is week 1 of 2027 ----------
   { const p=await open('Alex'); await at(p,'2026-12-29T09:00:00'); await savedPlan(p,'Alex','2026-12-31','2026-12-29T09:00:00');
-    ok(await p.evaluate(()=>Object.keys(window.__TREE.PLANS).join())==='week_53','before the setting: the plan of this week is in week_53');
+    ok(await p.evaluate(()=>Object.keys(window.__TREE.PLANS['2026']||{}).join())==='week_53','before the setting: the plan of this week is in 2026/week_53');
     await p.evaluate(()=>{ window.__TREE.REPORTS.week_53={'DIPS_Plan_Tue.xlsx':window.__TREE.REPORTS.week_46['DIPS_Plan_Tue.xlsx']}; });
     await p.click('nav [data-tab=options]'); await p.click('[data-optfold=weeks]'); const T=(await p.textContent('#wk1Tbl')).replace(/\s+/g,' ');
     ok(/2027/.test(T)&&/Mon 28\/12\/2026/.test(T)&&/Mon 04\/01\/2027 \(standard\)/.test(T),'Options › Week numbers (Master): 2027 = Mon 28/12/2026 or Mon 04/01/2027 (standard)');
@@ -48,12 +48,12 @@ const drop=(p,wk,name)=>p.evaluate(([wk,name])=>{ delete window.__TREE.PLANS[wk]
     await put(p,'week_53','other.json',5); ok(/bad/.test(await light(p)),'a newer plan in the old week_53 folder still turns the light red'); await drop(p,'week_53','other.json');
     await put(p,'week_01','other.json',5); ok(/bad/.test(await light(p)),'… and one in week_01 too'); await drop(p,'week_01','other.json'); await light(p);
     await p.click('#reportsBtn'); await p.waitForSelector('#modal [data-act="m:data"]'); await p.click('#modal [data-act="m:data"]'); { const c=await p.textContent('#modal .chips:has([data-act^="w:"])'); ok(/Week 1(?!\d)/.test(c)&&!/Week 53/.test(c)&&!!(await p.$('input[value="REPORTS/week_53/DIPS_Plan_Tue.xlsx"]')),'Files: a report already in week_53 is listed under Week 1'); }
-    await p.click('#modal [data-act="m:plan"]'); await p.waitForTimeout(200); ok(!!(await p.$('#modal input[value^="PLANS/week_53/"]')),'Files › Saved Plans: the plan in week_53 is listed under Week 1'); await p.click('#modal [data-act=close]');
+    await p.click('#modal [data-act="m:plan"]'); await p.waitForTimeout(200); ok(!!(await p.$('#modal input[value^="PLANS/2026/week_53/"]')),'Files › Saved Plans: the plan in week_53 is listed under Week 1'); await p.click('#modal [data-act=close]');
     await at(p,'2026-12-29T10:00:00'); await p.click('#saveBtn'); await p.waitForSelector('#modal [data-act=json]'); await p.click('#modal [data-act=json]'); await p.waitForTimeout(900);
-    ok(await p.evaluate(()=>Object.keys(window.__TREE.PLANS.week_01||{}).some(n=>/^2026-12-29_10\.00/.test(n))),'the next save goes to PLANS/week_01');
+    ok(await p.evaluate(()=>Object.keys((window.__TREE.PLANS['2027']||{}).week_01||{}).some(n=>/^2026-12-29_10\.00/.test(n))),'the next save goes to PLANS/2027/week_01 (the year of the week, not of the day)');
     // a snapshot carries the numbering
-    await p.click('#saveBtn'); await p.waitForSelector('#modal [data-svt=snap]'); await p.click('#modal [data-svt=snap]'); await p.waitForSelector('#svSnap'); await p.click('#svSnap'); await p.waitForTimeout(900);
-    { const h=await p.evaluate(()=>{ const w=window.__TREE.PLANS.week_01, k=Object.keys(w).find(n=>/\.html$/.test(n)); return k&&w[k].text; }); const f=path.join(os.tmpdir(),'rp-weeks-snap-'+Date.now()+'.html'); fs.writeFileSync(f,h||''); const s=await p.context().newPage(); s.on('pageerror',e=>errs.push(e.message)); await s.goto('file://'+f); await s.waitForTimeout(800);
+    await p.click('#saveBtn'); await p.waitForSelector('#modal [data-svt=snap]'); await p.click('#modal [data-svt=snap]'); await p.waitForSelector('#svSnap'); await p.check('#sdPlan'); await p.click('#svSnap'); await p.waitForTimeout(900);
+    { const h=await p.evaluate(()=>{ const w=window.__TREE.PLANS['2027'].week_01, k=Object.keys(w).find(n=>/\.html$/.test(n)); return k&&w[k].text; }); const f=path.join(os.tmpdir(),'rp-weeks-snap-'+Date.now()+'.html'); fs.writeFileSync(f,h||''); const s=await p.context().newPage(); s.on('pageerror',e=>errs.push(e.message)); await s.goto('file://'+f); await s.waitForTimeout(800);
       ok(await no(s,'2026-12-28')==='1','a snapshot keeps the week numbers of the company'); await s.close(); fs.unlinkSync(f); }
     // after a reload, and after other changes of the company file
     await p.reload(); await enter(p,'Alex'); await at(p,'2026-12-29T10:05:00'); ok(await no(p,'2026-12-28')==='1','after opening the HUB again: still week 1');
