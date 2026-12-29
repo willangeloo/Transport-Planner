@@ -2,7 +2,7 @@
 
 ## Branches
 
-`main` always holds the version you would show the department. Never commit to it directly: every change goes on its own branch and comes in through a Pull Request.
+`main` always holds the version you would show the department. Never commit to it directly: every change goes on its own branch, is merged into **`Staging`** and tested there by hand, and only then `Staging` is merged into `main` through a Pull Request. `Staging` is never deleted.
 
 ### Branch names
 
@@ -32,9 +32,9 @@
 
 1. Create the branch from the latest `main`.
 2. Commit and push. Small commits with clear messages are best.
-3. Open a Pull Request into `main`. Title it like `v0.9.2 – Products / manifest` or `Fix: Save as dialog`.
+3. Open a Pull Request into `Staging`. Title it like `v0.9.2 – Products / manifest` or `Fix: Save as dialog`.
 4. Test the HTML from the branch (download it from the PR) and run `tests/` if the change is large.
-5. Merge, then delete the branch.
+5. Merge into `Staging`, test there; after approval merge `Staging` into `main`. Then delete the work branch (never `Staging`).
 6. If it is a release, tag it (see below).
 
 Don't reuse a branch after its PR is merged. Start a new one from `main`.

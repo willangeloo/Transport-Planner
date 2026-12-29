@@ -50,7 +50,7 @@ Each user links the shared **Route_planning** folder once (👤 button). After t
 - **Upload Checking (v0.13.10):** files dropped or chosen from your computer are listed with their type and date (both can be changed). Only when you confirm is each one saved in `REPORTS/week_XX` (PDFs in `CHECK_SHEETS/JDE` or `CHECK_SHEETS/UPLIFTS`) as `MM.DD - weekday - type - user - time`, with the type you confirmed, and imported.
 - **Skipped:** `_ARCHIVE`, `_RESTORED` and `PROMPTS` are ignored. POD is listed but can't be imported yet.
 - **MASTER_DATA:** the customer master and fixed routes are read automatically, and read again only when those files change.
-- **💾 Save** saves into `PLANS/week_XX` (the ISO week of the last day open in the planning) as `yyyy-mm-dd_HH.MM.json`, for example `2026-11-06_16.05.json`. The user, the app version and the tags are written inside the file. **Save as / share** lets you choose the place, or make a snapshot.
+- **💾 Save** saves into `PLANS/week_XX` (the week of the last day open in the planning; the first week of the year is set in Options › Week numbers) as `yyyy-mm-dd_HH.MM.json`, for example `2026-11-06_16.05.json`. The user, the app version and the tags are written inside the file. **Save as / share** lets you choose the place, or make a snapshot.
 - **Open plan** lists `PLANS/week_XX` the same way.
 
 ## Folder layout
@@ -74,7 +74,7 @@ Branch names, the PR flow and versioning are described in [CONTRIBUTING.md](CONT
 
 ## Versions
 
-There is one file name, `Route Planner.html`. The current version is **v0.13.19** (BETA). What changed in each version is in [docs/CHANGELOG.md](docs/CHANGELOG.md). The version shown in the app header comes from `APP_VERSION` in the file. Releases are tagged on `main` after merging (see [CONTRIBUTING.md](CONTRIBUTING.md)).
+There is one file name, `Route Planner.html`. The current version is **v0.13.19.1** (BETA). What changed in each version is in [docs/CHANGELOG.md](docs/CHANGELOG.md). The version shown in the app header comes from `APP_VERSION` in the file. Releases are tagged on `main` after merging (see [CONTRIBUTING.md](CONTRIBUTING.md)).
 
 ## Customer master columns
 
