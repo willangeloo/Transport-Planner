@@ -52,7 +52,7 @@ const drop=(p,wk,name)=>p.evaluate(([wk,name])=>{ delete window.__TREE.PLANS[wk]
     await at(p,'2026-12-29T10:00:00'); await p.click('#saveBtn'); await p.waitForSelector('#modal [data-act=json]'); await p.click('#modal [data-act=json]'); await p.waitForTimeout(900);
     ok(await p.evaluate(()=>Object.keys((window.__TREE.PLANS['2027']||{}).week_01||{}).some(n=>/^2026-12-29_10\.00/.test(n))),'the next save goes to PLANS/2027/week_01 (the year of the week, not of the day)');
     // a snapshot carries the numbering
-    await p.click('#saveBtn'); await p.waitForSelector('#modal [data-svt=snap]'); await p.click('#modal [data-svt=snap]'); await p.waitForSelector('#svSnap'); await p.check('#sdPlan'); await p.click('#svSnap'); await p.waitForTimeout(900);
+    await p.click('#saveBtn'); await p.waitForSelector('#modal [data-svt=snap]'); await p.click('#modal [data-svt=snap]'); await p.waitForSelector('#svSnap'); await p.check('#sdPlan'); await p.click('[data-sdall]'); await p.click('#svSnap'); await p.waitForTimeout(900);
     { const h=await p.evaluate(()=>{ const w=window.__TREE.PLANS['2027'].week_01, k=Object.keys(w).find(n=>/\.html$/.test(n)); return k&&w[k].text; }); const f=path.join(os.tmpdir(),'rp-weeks-snap-'+Date.now()+'.html'); fs.writeFileSync(f,h||''); const s=await p.context().newPage(); s.on('pageerror',e=>errs.push(e.message)); await s.goto('file://'+f); await s.waitForTimeout(800);
       ok(await no(s,'2026-12-28')==='1','a snapshot keeps the week numbers of the company'); await s.close(); fs.unlinkSync(f); }
     // after a reload, and after other changes of the company file

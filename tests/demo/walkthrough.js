@@ -300,7 +300,7 @@ let fails=0, n=0; const ok=(c,m)=>{ console.log((c?'PASS ':'FAIL ')+m); if(!c){ 
   ok(/Saved: "2026-11-06_16\.05/.test(await lineTxt(p)) && !(await lineTxt(p)).includes('Previous'),'header shows only the current file');
   await at('2026-11-06T16:07:00'); await p.click('#saveBtn');
   ok(!(await p.isVisible('#shName')) && /Saved by\s*Alex/.test(await modalText()),'Save as / share: “saved by” is the user who is in, not editable');
-  await p.click('[data-svt=snap]'); for(const x of ['#sdPlan','#sd_upl','#sd_pod']) await p.check(x); await p.click('[data-act=snap]'); await p.waitForTimeout(500); await closeModal();
+  await p.click('[data-svt=snap]'); for(const x of ['#sdPlan','#sd_upl','#sd_pod']) await p.check(x); await p.click('[data-sdall]'); await p.click('[data-act=snap]'); await p.waitForTimeout(500); await closeModal();
   // Save as: only the folder is chosen (here the company folder itself); the name stays version_date_time_user
   await p.click('#saveBtn'); await p.click('[data-act=jsonas]'); await p.waitForTimeout(500); await closeModal();
   ok(await p.evaluate(()=>Object.keys(window.__TREE).some(f=>/^2026-11-06_16\.07\.json$/.test(f))),'Save as: the file name stays yyyy-mm-dd_HH.MM (only the folder is chosen)');
