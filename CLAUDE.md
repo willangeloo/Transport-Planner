@@ -23,7 +23,7 @@
 Run from `tests/`:
 - Test setup: `npm i --no-save leaflet xlsx pdfjs-dist pdf-lib` (the checks run offline against local packages). Delete any local `playwright` afterwards: use the one preinstalled in the container (`export NODE_PATH=/opt/node22/lib/node_modules`), and never run `playwright install`.
 - All checks: `export NODE_PATH=/opt/node22/lib/node_modules && node run.js` (**about 15 min**). Or run `folder.js`, `features.js`, `weeks.js` (about 3 min), `hub1320.js` (about 3 min) and `demo/walkthrough.js` separately. Run long suites in the background.
-- Last known results: v0.13.20, 2026-12-29: folder 19, features 808, weeks 44, hub1320 84, walkthrough 132, all pass (not tried in real Chrome or the real folder). v0.13.19.1, 2026-12-29: folder 19, features 801, weeks 44, walkthrough 132, all pass (the walkthrough failed in 2 of 7 runs before two races of the test itself were fixed, hurdle 15). v0.13.19 (review 3), 2026-12-22: folder 19, features 801, walkthrough 132, all pass. The *New route* flake (features, step 5 of the Undo checks) now shows up in about 1 run in 2: re-run before looking for a bug. v0.13.19 (with *13.19 Review*): features 787. v0.13.19 (first corrections), 2026-12-21: folder 19, features 779, walkthrough 132. v0.13.18 (with the corrections), 2026-12-21: folder 19, features 747, walkthrough 132, all pass. v0.13.16, 2026-12-18: folder 19 pass, walkthrough 132 pass, features 719 pass + 1 known flake (*Reset at start*, passed in the run before). (v0.13.15: 832 checks, all pass.)
+- Last known results: v0.13.20 with its review, 2026-12-30: folder 19, features 812, weeks 44, hub1320 110, walkthrough 132, all pass (not tried in real Chrome or the real folder; the walkthrough timed out once at the start window with three other suites running, passed alone). Before the review: v0.13.20, 2026-12-29: folder 19, features 808, weeks 44, hub1320 84, walkthrough 132, all pass (not tried in real Chrome or the real folder). v0.13.19.1, 2026-12-29: folder 19, features 801, weeks 44, walkthrough 132, all pass (the walkthrough failed in 2 of 7 runs before two races of the test itself were fixed, hurdle 15). v0.13.19 (review 3), 2026-12-22: folder 19, features 801, walkthrough 132, all pass. The *New route* flake (features, step 5 of the Undo checks) now shows up in about 1 run in 2: re-run before looking for a bug. v0.13.19 (with *13.19 Review*): features 787. v0.13.19 (first corrections), 2026-12-21: folder 19, features 779, walkthrough 132. v0.13.18 (with the corrections), 2026-12-21: folder 19, features 747, walkthrough 132, all pass. v0.13.16, 2026-12-18: folder 19 pass, walkthrough 132 pass, features 719 pass + 1 known flake (*Reset at start*, passed in the run before). (v0.13.15: 832 checks, all pass.)
 - `npm run screenshots` regenerates `docs/img` (it also runs the walkthrough). `npm run demo` rebuilds the demo month.
 - To try the app by hand: open `Route Planner.html` in Chrome/Edge and pick `demo/Route_planning` (see `demo/README.md`).
 
@@ -64,7 +64,8 @@ Run from `tests/`:
 8. **When corrected, add the lesson to "Common hurdles".**
 9. Keep wording simple and consistent with the existing UI text.
 10. **A user name on screen is always the user tag** (`userTag(name)`), never plain text (the user, 2026-12-29).
-11. **For every new feature, ask the user whether it goes into the snapshots** (spec 13.20).
+11. **The Ship To is always below the customer name** on screens, windows and map balloons (not in printed PDFs, the Manifest or Excel exports) (the user, 2026-12-30).
+12. **For every new feature, ask the user whether it goes into the snapshots** (spec 13.20).
 
 ## 8. Data safety (this repository is PUBLIC)
 - **Never commit real customer, order, driver, route or plan data**, or company names, logos and brands. `.gitignore` blocks spreadsheets and the data folders (`MASTER_DATA/`, `REPORTS/`, `PLANS/`, `CHECK_SHEETS/`, `PROMPTS/`, `_ARCHIVE/`), but check the file list of every commit and PR anyway.
@@ -166,7 +167,15 @@ Run from `tests/`:
   - **Snapshots:** `makeSnap`, `snapListTxt`; `plan.parts`, `EMB_TABS` (screens shown); POD rows keep their status in `u.sv`.
   - **Years:** `weekYPath`, `weekRef`, `planDir`, `ensureYears`; year = `weekYear()`.
 
+- **v0.13.20 review** (spec *13.20-review*, same version; asked in 6 rounds):
+  - **Undo engine:** a step is a patch (`plan`, `unit[pod|upl|cust][id]`, `x`, `log`), not a copy of `S`. `undoDrop(parts)` after a save drops only the parts saved; `undoReset()` = all. **Line undo:** `LU` (localStorage `…lineundo`), `luHas(p,id)`, `lineUndo(p,id)`, buttons `[data-lundo]`.
+  - **Save window:** `svRows()` → `{rte,plan,upl,pod,cust,cnt,rep}`, one row per order with `ch:[{k,txt,note,by,ts}]` (`svBlock`, tags `SVT`); `din` is never a block, only a count of `dout`. `svRes()` is only a count. `.svslim` = nothing to list. Hooks `__rpParts.rows()` / `.res()`.
+  - **Notices of the light:** `lightNote(k,…)` (`#ln-warn`, `#ln-bad`), `yellowTick()` (`LN.since`, 5 min; hooks `__rpRepo.tick` / `.light`).
+  - **Reasons:** `reasonOpts()` (first `--`), saved in the log, shown only in columns made for it. The user is reworking the list: don't show them elsewhere until then.
+  - **Default sort:** `XF_DEF` (pod, upl: Schedule pick, oldest first); the user's own is kept in sessionStorage (`xfKeep`). `podPlanCrew(no)`; a snapshot keeps it in `u.sv.pc`.
+
 ## 10. Test pitfalls
+- v0.13.20 review: a snapshot of Plannings needs a day too (`[data-sdall]`) after `#sdPlan`.
 - v0.13.20: files are in year folders: use `window.__fl(folder, regex)` (harness; lists `{f,path,dir,node}`) and not `PLANS.week_46`. An uplift or POD change does not make the **plan** dirty: move a drop when a check needs that. A snapshot needs a tick (`#sdPlan`, `#sd_upl`, `#sd_pod`) first.
 - Run a long suite on a **copy** of the HTML, so the app can be edited meanwhile (hurdle 5).
 - The app is wrapped in an IIFE: nothing is global except `__rpUpl`, `__rpRepo`, `__rpPrint`, `__rpMaps`, `__rpGate`.

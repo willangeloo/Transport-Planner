@@ -32,6 +32,20 @@ Spec *13.20*: years, POD / Uplift / Customers in their own files, Save window, s
 - Opening another plan, or **＋ New plan**, keeps POD, Uplift and customer edits.
 - Plans saved by older versions still open. Their POD, uplifts and customer edits are taken in and get their own files at the next save.
 
+### 13.20 Review — 2026-12-30 (same version)
+- **Undo by part:** saving only some parts keeps the undo of the others. Before, any save cleared the whole list, so a POD change left unticked could not be undone any more.
+- **Save window:** one line per order: Order, Day, Customer, Loading + Bay (where it was before these changes), then a block for each change, all the same size. The last block has a stronger border: where the order is now. A deferral is one block. The tags on top filter by kind of change, in any position. First order: day, bay, order number.
+  - Inserted routes come first in Planning, Customers is the last section. Reports loaded and Resources are only a tag with a count.
+  - POD and Uplift orders changed by a person have their line too; what a report changed is one line, first in its section (Customers too).
+  - Nothing to list: the window is narrower. The buttons stay at the top right.
+- **Yellow light for 5 minutes:** a notice asks to save. It stays until ✕ or saved, and comes back 5 minutes after ✕ if the light is still yellow. The red light notice looks the same and has a ✕ too.
+- **Not saved (POD and Uplift):** ↶ Undo on each line takes back the last change of that order, one per click, down to the last save. Also after opening the HUB again.
+- **Reasons** (Move, Defer, Allocate): the box starts with `--` and is not mandatory. The choice is saved, and shown only where a list has a Reason column.
+- **POD, Planning column:** the bay, the driver and the helper are below the date. They go in POD snapshots too.
+- **Schedule pick:** POD and Uplift open with the oldest first (Uplift has this column now). A sorting you choose stays for the session.
+- **Snapshots:** no planning day is selected at first.
+- **Ship To** is below the customer name on the screens, windows and map balloons that did not have it there.
+
 ## v0.13.19.1 — 2026-12-29
 
 Small fix before spec *13.20*, for the change of year.

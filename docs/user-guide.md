@@ -716,8 +716,11 @@ company folder/
 
 **Save (💾).** A section for each part with changes: Planning, Uplift, POD Report, Customers.
 - All are ticked. Untick a part to leave it for later: it stays not saved and the light stays yellow.
-- Click a heading of the table to sort, a type under *Show only* to see only that type, a section to close it.
-- Uplift and POD show counts. **See changes in POD ›** opens the screen on **Not saved**, with a *Changes* column.
+- One line per order: Order, Day, Customer, Loading + Bay (**before** these changes), then its changes in blocks, from left to right. The block with the strong border is the last change: where the order is now.
+- A block shows the type, from → to, and below it the note, the user and the time. A deferral counts in *Deferred Out* and *Deferred In*.
+- Click a heading to sort, a type under *Show only* to see the orders with that kind of change, a section to close it.
+- *Also saved* counts the reports loaded and the Resources changes: they have no line.
+- In Uplift, POD and Customers, what a report changed is one line at the top of the section. **See changes in POD ›** opens the screen on **Not saved**, with a *Changes* column.
 - The first save after an older version says *First save in its own folder* for POD, Uplift and Customers.
 
 **Someone saved before you.** A window shows their changes first.
@@ -726,11 +729,17 @@ company folder/
 - **Cancel** saves nothing. **Save mine, needs review** (planning only) saves your plan as it is, with the tag.
 
 **Undo and redo.** ↶ ↷ beside 💾, or **Ctrl+Z** / **Ctrl+Y**.
-- The last 15 actions, never before the last save. Point at ↶ to read what it will undo.
+- The last 15 actions, never before the last save **of that part**: if you save only Planning, the POD and Uplift changes can still be undone.
+- In POD and Uplift › **Not saved**, ↶ Undo on a line takes back only the last change of that order.
+- Point at ↶ to read what it will undo.
 - Loading a report goes back in one step; the Excel file stays in REPORTS.
 - Options (colours, groups, dashboards) are for the whole company: the undo writes the company file again. If somebody changed the options after you, nothing is undone and a message says so.
 - In a text box, Ctrl+Z only undoes the text.
 - Not possible: loading a new **customer master** (the page starts again after it).
+
+**Notices of the light.** Yellow for 5 minutes: a notice asks you to save, and comes back 5 minutes after you close it (✕) if there is still something not saved. Red: a more recent plan is in the repository.
+
+**Reasons.** The box in Move, Defer and Allocate starts with `--` and is not mandatory. For now a reason is only shown in lists with a *Reason* column.
 
 **A plan for each month.** Opening or uploading the first day of a new month asks *Start the January plan?*
 - **Start:** the plan you are in is saved, then a new one starts with the days of the month and the orders deferred into it.
@@ -738,7 +747,7 @@ company folder/
 - An upload with days of both months: the days of the old month go in the old plan, the others in the new one.
 - POD, Uplift and customer details go on as they are.
 
-**Snapshots.** Nothing is ticked at first. **Plannings** (choose the days; Summary and Resources go with them), **Uplift**, **POD Report**. Uplift and POD go as you see them on their screens: check the line under the name for the list and the number of filters.
+**Snapshots.** Nothing is ticked at first. **Plannings** (no day is selected at first: choose the days; Summary and Resources go with them), **Uplift**, **POD Report**. Uplift and POD go as you see them on their screens: check the line under the name for the list and the number of filters.
 
 **Rename the company folder** (for example `Route_Planning` → `HUB`), at a quiet time:
 1. Everybody saves and closes the HUB.
