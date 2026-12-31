@@ -6,7 +6,7 @@
 ## 1. Overview
 - **Purpose:** **Transport HUB** is a single-file HTML app for a transport department, no backend, runs in Chrome/Edge. Planners load daily planning and RESOURCES Excel files, see drops on a map by bay, move/defer/insert/split orders, produce a change report, organise JDE check-sheet PDFs (Printing), plan uplifts, follow POD and daily processes.
 - **Repo:** https://github.com/willangeloo/Transport-Planner (**public**). The app is one file, `Route Planner.html`. The app is called Transport HUB, but the file name, the plan id `app:'route-planner'` and the check-sheet PDF marker `Route Planner Check Sheets` deliberately stay.
-- **Status:** BETA. The version is `APP_VERSION` in the file (v0.13.20 on `Staging` = spec *13.20*, with v0.13.19.1 = change of year inside; `main` = v0.13.19 = spec *13.19* (PR #44); v0.13.18 = spec *13.16 Review*, on top of v0.13.16 = spec *13.16*; Email (`feature/email-templates`, once v0.13.17) was only a test: it will be built, no version defined yet; v0.13.21 = the *Git ideas* of 13.20; v0.13.15 = spec *13.14 - Review* (PR #41); v0.13.14 was merged into `main` in PR #40, v0.13.13 = spec 13.13, PRs #29–#38; the README's version line can lag, the file is the truth).
+- **Status:** BETA. The version is `APP_VERSION` in the file (`main` and `Staging` = v0.13.20 = spec *13.20* with its review, v0.13.19.1 = change of year inside, approved by the user after manual tests, in use in the company folder; v0.13.19 = spec *13.19* (PR #44); v0.13.18 = spec *13.16 Review*, on top of v0.13.16 = spec *13.16*; Email (`feature/email-templates`, once v0.13.17) was only a test: it will be built, no version defined yet; v0.13.21 = the *Git ideas* of 13.20; v0.13.15 = spec *13.14 - Review* (PR #41); v0.13.14 was merged into `main` in PR #40, v0.13.13 = spec 13.13, PRs #29–#38; the README's version line can lag, the file is the truth).
 - **Roles:** Dev (above Master), Master, Manager, User, Viewer, read from the **company file** `MASTER_DATA/<Company name>.json` (an old `users.json` is still read and renamed on the first Master save; `docs/users-config.md`). If the folder has none, the start window says *Company not found* (Change Repo / Check Again / Create new Company).
 
 ## 2. Repository map
@@ -15,7 +15,7 @@
 | `Route Planner.html` | The whole app (HTML + CSS + JS, ~630 KB) |
 | `docs/` | `user-guide.md` (+ `docs/img` screenshots), `CHANGELOG.md`, `review-plan.md` (application review: status of each item, rules for planned ones, open questions), `users-config.md`, `backend-blueprint.md`, `presentation.html` |
 | `demo/` | Invented demo month (Sept 2026, 1,500 customers) |
-| `docs/hub-moved.html` | Page for the old company folder after a rename (link to `../HUB/<same file name>`) |
+| `docs/hub-moved.html` | Page for the old company folder after a rename (link to `../HUB/<same file name>`). Not in use: the folder keeps its name until the app is hosted on a server (the user, 2026-12-31) |
 | `tests/` | Playwright browser tests, demo and screenshot generators, fake data only |
 | `CONTRIBUTING.md` | Branch names, PR flow, versioning (authoritative) |
 
