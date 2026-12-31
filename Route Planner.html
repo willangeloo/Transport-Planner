@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Transport HUB BETA v0.13.20.1</title>
+<title>Transport HUB BETA v0.13.20</title>
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -818,7 +818,7 @@ svg.uico{vertical-align:-2px;flex:none}
 </head>
 <body>
 <header>
-  <div class="brandwrap"><div class="brand">Transport HUB <button type="button" class="tag vertag" id="verBtn" aria-haspopup="true" aria-expanded="false" title="Version, user and company">BETA v0.13.20.1 ▾</button></div><div class="verpanel" id="verPanel" hidden></div><div class="verpanel reppanel" id="repPanel" hidden></div><div class="envrow"><button type="button" class="envtag" id="envTag" hidden title="The environment you are working in (Dev group): click to switch"></button><button type="button" class="co" id="coName" hidden aria-haspopup="true" aria-expanded="false" title="The last files uploaded"></button></div></div>
+  <div class="brandwrap"><div class="brand">Transport HUB <button type="button" class="tag vertag" id="verBtn" aria-haspopup="true" aria-expanded="false" title="Version, user and company">BETA v0.13.20 ▾</button></div><div class="verpanel" id="verPanel" hidden></div><div class="verpanel reppanel" id="repPanel" hidden></div><div class="envrow"><button type="button" class="envtag" id="envTag" hidden title="The environment you are working in (Dev group): click to switch"></button><button type="button" class="co" id="coName" hidden aria-haspopup="true" aria-expanded="false" title="The last files uploaded"></button></div></div>
   <nav>
     <button data-nav="overview" class="on">Overview</button>
     <button data-nav="plan">Planning</button>
@@ -2272,7 +2272,7 @@ const DATA = {customers:[], days:[]};   // customers come from MASTER_DEL_DETAIL
 <script>
 (function(){
 'use strict';
-const APP_VERSION='0.13.20.1';
+const APP_VERSION='0.13.20';
 // Pristine copy of this page (taken before the app touches the page) — used to write snapshot files.
 const PRISTINE = (()=>{ const c=document.documentElement.cloneNode(true); const e=c.querySelector('#embeddedPlan'); if(e) e.remove(); return '<!doctype html>\n'+c.outerHTML; })();
 let EMB=null; try{ const el=document.getElementById('embeddedPlan'); if(el) EMB=JSON.parse(el.textContent); }catch(e){ EMB=null; }
@@ -4938,7 +4938,7 @@ function findHeader(rows, must){
   }
   return null;
 }
-// ref: year and week of the folder (202602): the year of the folder wins, whatever today is (v0.13.20.1)
+// ref: year and week of the folder (202602): the year of the folder wins, whatever today is (v0.13.20)
 function guessYear(mm, dd, ref){
   if(ref>9999){ const mid=new Date(isoWeekDate(+ref,3)), y0=Math.floor(ref/100); return [y0,y0-1,y0+1].map(y=>[y,Math.abs(new Date(`${y}-${mm}-${dd||'15'}`)-mid)]).filter(x=>!isNaN(x[1])).sort((a,b)=>a[1]-b[1]).map(x=>x[0])[0]||y0; }
   const now=new Date(); let y=now.getFullYear();
@@ -5369,7 +5369,7 @@ function dayLoads(date){ const L=(S.log||[]).filter(e=>e.type==='load'), dOf=e=>
   const last=k=>L.filter(e=>dOf(e)===date && (e.kind===k || (k==='res' && e.kind==='day' && (e.files||[]).some(n=>fk(n)==='res')))).sort((a,b)=>String(b.ts).localeCompare(String(a.ts)))[0];
   return [['DIPS Plan','day'],['Products','prod'],['Resources','res'],['Uplifts','upl'],['PODs','pod']].map(([t,k])=>{ let e=last(k); if(e&&e.files&&e.kind==='day') e=Object.assign({},e,{files:e.files.filter(n=>fk(n)===(k==='res'?'res':'planning')||!fk(n))}); return `<tr><th>${t}</th><td>${e?esc(dayLbl(date)):'<span class="muted">Nothing yet</span>'}</td><td>${e&&e.by?userTag(e.by):e?'—':''}</td><td>${e&&e.ts?esc(fmtTime(e.ts)):''}</td><td class="muted small">${e&&e.files&&e.files.length?esc(e.files.join(', ')):''}</td></tr>`; }).join(''); }
 function openDaysWindow(){
-  const yk=d=>weekYear(d.date)+'|'+d.week, wks=[...new Set(DATA.days.slice().reverse().map(yk))], yrs=new Set(wks.map(k=>k.split('|')[0]));   /* v0.13.20.1: year and week: week 1 of two years are two lines */   /* the days are in date order: the newest week first, across the year change too */ if(!DW.open) DW.open=new Set(wks.slice(0,1).map(String));
+  const yk=d=>weekYear(d.date)+'|'+d.week, wks=[...new Set(DATA.days.slice().reverse().map(yk))], yrs=new Set(wks.map(k=>k.split('|')[0]));   /* v0.13.20: year and week: week 1 of two years are two lines */   /* the days are in date order: the newest week first, across the year change too */ if(!DW.open) DW.open=new Set(wks.slice(0,1).map(String));
   const loaded = wks.map(w=>{ const on=DW.open.has(w), ds=DATA.days.filter(d=>yk(d)===w), [wy,wn]=w.split('|');
       return `<div class="dwwk"><button type="button" class="rp-mdh" data-act="dw:${w}" aria-expanded="${on}"><span class="optcar">${on?'▾':'›'}</span> Week ${esc(wn)}${yrs.size>1?' · '+wy:''} <span class="muted small">· ${ds.length} day${ds.length!==1?'s':''}</span></button>${on?ds.map(d=>{ const u=uploadOf(d.date);
         const src = u ? (u.orders.length?`${d.orders.length} orders`:`RESOURCES only`) : 'created in the planner (fixed bays)';
@@ -6491,7 +6491,7 @@ async function keepUpload(file, type, date){
 }
 // the day a report is for: from its content (planning, resources, uplifts), else its name, else today
 function reportDay(kind, f, wb){
-  const wp=f&&(f.rpPath||f.path)?weekRef(f.rpPath||f.path):null, wr=wp>9999?wp:null;   /* v0.13.20.1: a file in a year folder: that year */
+  const wp=f&&(f.rpPath||f.path)?weekRef(f.rpPath||f.path):null, wr=wp>9999?wp:null;   /* v0.13.20: a file in a year folder: that year */
   if(kind==='upl'||kind==='pod') return todayStr();   // v0.13.10: Delivery Control reports are for the day they are uploaded
   try{ if(kind==='plan'){ const p=parseDays([{name:f.name, wb, week:wr}],[]); if(p.days.length) return p.days[0].date; }
     if(kind==='res'){ for(const n of wb.SheetNames){ const d=nameDate(n,wr); if(d&&d.date) return d.date; } }
@@ -6576,7 +6576,7 @@ async function planMeta(f){ try{ const t=await f.slice(0,f.name&&/\.html?$/i.tes
   return {by:g('savedBy'), at:g('savedAt'), ver:g('version'), tags}; }catch(e){ return {by:'',at:'',ver:'',tags:[]}; } }
 // who uploaded a report, from the name the HUB gives it: “MM.DD - Wed - Type - User - HH.MM”
 const keptUser = n => { const m=String(n).replace(/\.[a-z0-9]+$/i,'').match(/^\d{1,2}\.\d{1,2}\s*-\s*[A-Za-z]{3}\s*-\s*[^-]+?\s*-\s*(.+?)\s*-\s*\d{1,2}\.\d{2}(?:\s*\(\d+\))?$/); return m?m[1].trim():''; };
-/* v0.13.20.1: the plan files this browser saved in the last 2 days. A synced or network folder can list a new file late (or in a week that is not read):
+/* v0.13.20: the plan files this browser saved in the last 2 days. A synced or network folder can list a new file late (or in a week that is not read):
    Files shows them anyway, opened by their own handle. Only files of the folder linked now (a copy of the company folder is another folder); one that was deleted or moved is dropped. */
 const SVK='saved:recent'; let SVREC=null;
 async function savedRecent(){ if(!SVREC){ try{ SVREC=await idb.get(SVK); }catch(e){} if(!Array.isArray(SVREC)) SVREC=[]; } const t=Date.now(); return SVREC=SVREC.filter(x=>x&&x.h&&t-x.at<1728e5).slice(-20); }
@@ -7500,7 +7500,7 @@ function joinWindow(js, np){
       {onClose:()=>fin(null), onAct:a=>{ if(a==='review'){ fin({review:true, ch:{}}); return closeModal(); } if(a!=='join') return; const ch={}, pc={};
         $('modal').querySelectorAll('input[data-jp]:checked').forEach(i=>{ (ch[i.dataset.jp]=ch[i.dataset.jp]||{})[i.dataset.jid]=i.value; }); if(np) np.cf.forEach((u,i)=>{ pc[u.id]=(($('modal').querySelector(`input[name=cf${i}]:checked`)||{}).value)||'t'; }); fin({ch, plan:pc}); closeModal(); }});
     $('modal').classList.add('wide','svfull','svfix'); $('modal').querySelectorAll('.cfo').forEach(td=>td.addEventListener('click',()=>{ const r=td.querySelector('input'); if(r){ r.checked=true; cfMark(r); } })); }); }
-$('reportsBtn').onclick=()=>{ if(can('dev')) FB.repo=curEnv(); openFolderBrowser('data'); };   /* v0.13.20.1: Dev: the environment being worked in, as Saved Plans does */
+$('reportsBtn').onclick=()=>{ if(can('dev')) FB.repo=curEnv(); openFolderBrowser('data'); };   /* v0.13.20: Dev: the environment being worked in, as Saved Plans does */
 // one button: the window offers the plan file (Save into PLANS/week_XX, Save as…) and a snapshot
 /* v0.13.19: the repository is looked at again before the window opens and before any save (a plan saved by someone else a few seconds ago is a conflict too, not only after the 5-minute check) */
 async function repoFresh(){ for(let i=0;i<50&&RW.busy;i++) await new Promise(r=>setTimeout(r,100)); try{ await checkRepo(); }catch(e){} }
@@ -8418,7 +8418,7 @@ async function scanJde(sub){
   await walk(jde,'',0); return out.sort((a,b)=>b.mod-a.mod);
 }
 const jdeDateOf = f => JDE_DATES[f.name+'|'+f.size+'|'+f.mod];
-/* v0.13.20.1: year and week (202702): week 2 of two years are two chips. A folder without a year: the year closest to today */
+/* v0.13.20: year and week (202702): week 2 of two years are two chips. A folder without a year: the year closest to today */
 const ywOf = d => weekYear(d)*100+isoWeek(d), ywLbl = k => { const y=Math.floor(k/100); return 'Week '+k%100+(y===weekYear(todayStr())?'':' · '+y); };
 const jdeWeek = f => { const d=jdeDateOf(f); return d?ywOf(d):f.fweek; };
 function jdeStatus(f){ const h=JB.hash[f.path]; const L=JB.mode==='upl'?JU.sources:(JS.org?JS.org.sources:[]); if(h && L.some(x=>x.hash===h)) return 'loaded'; if(L.some(x=>x.path&&x.path===f.path)) return 'changed'; return 'new'; }
