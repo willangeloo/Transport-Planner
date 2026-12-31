@@ -6,6 +6,17 @@ What changed in each version, grouped as **Features**, **Bug fixes** and **Edits
 
 ## Unreleased
 
+## v0.13.20.1 — 2026-12-31
+
+Files just saved, and the same week number in two years.
+
+### Bug fixes
+- **A plan just saved shows at once in Files › Saved Plans.** The window stayed on the week chosen before (week 53), so a plan saved in a new week (week 1) was not on the screen. It now opens on the newest week after a save.
+- **Dev:** the **Files** button opens on the environment being worked in. It always opened on Main, so a plan saved in TESTS was not in the list.
+- **A company folder that is slow to list a new file:** plans saved by this browser in the last 2 days are listed anyway, with the tag *not in the folder list yet*, and can be opened.
+- **The date of a report comes from the year of its folder.** The year was guessed from today: `REPORTS/2026/week_02/01.07 - Wed …` opened a year later was read as 1 July, or as 2027.
+- **Check sheets** (CHECK_SHEETS window) and **Days in the planner:** week 2 of 2026 and week 2 of 2027 are apart. They were one week.
+
 ## v0.13.20 — 2026-12-29
 
 Spec *13.20*: years, POD / Uplift / Customers in their own files, Save window, snapshots by part, undo. **Everybody must change to this version on the same day:** an older version does not look inside the year folders and does not see POD, uplifts and customer edits saved by this one.
