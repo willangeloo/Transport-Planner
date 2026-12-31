@@ -46,6 +46,14 @@ Spec *13.20*: years, POD / Uplift / Customers in their own files, Save window, s
 - **Snapshots:** no planning day is selected at first.
 - **Ship To** is below the customer name on the screens, windows and map balloons that did not have it there.
 
+### Files and years — 2026-12-31 (same version)
+Fixes only. For some hours this was called v0.13.20.1 on `Staging`.
+- **A plan just saved shows at once in Files › Saved Plans.** The window stayed on the week chosen before (week 53), so a plan saved in a new week (week 1) was not on the screen. It now opens on the newest week after a save.
+- **Dev:** the **Files** button opens on the environment being worked in. It always opened on Main, so a plan saved in TESTS was not in the list.
+- **A company folder that is slow to list a new file:** plans saved by this browser in the last 2 days are listed anyway, with the tag *not in the folder list yet*, and can be opened.
+- **The date of a report comes from the year of its folder.** The year was guessed from today: `REPORTS/2026/week_02/01.07 - Wed …` opened a year later was read as 1 July, or as 2027.
+- **Check sheets** (CHECK_SHEETS window) and **Days in the planner:** week 2 of 2026 and week 2 of 2027 are apart. They were one week.
+
 ## v0.13.19.1 — 2026-12-29
 
 Small fix before spec *13.20*, for the change of year.
