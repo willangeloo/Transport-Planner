@@ -66,6 +66,8 @@ These need decisions from you; each one has a first version that can be built in
 - **Link to BI:** the Delivery Shortages and SOP tabs are already there.
 
 ### 2.6 Conflicts between planners (spec 13.19, to decide)
+**Decided (spec 13.20):** Save shows the other person's changes first, then joins both; only an order changed by both is asked (option 2, with a look before it). Built in v0.13.20. The *Git ideas* (an ID, a hash and the ID of the base in every file, and a compare of base, mine and newest) are for **v0.13.21**.
+
 **Found (v0.13.19):** the two plans sent in were saved 29 s apart from the same plan; each moved the same two orders to a different bay. The conflict rules would have caught it, but Save only trusted the 5-minute check. Fixed: the repository is looked at again when 💾 is pressed and before writing.
 
 Options for the rest, simplest first (no backend; most users have low tech skills, so as few extra steps as possible):

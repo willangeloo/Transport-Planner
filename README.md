@@ -37,8 +37,8 @@ The app reads everything at runtime from files the planner chooses. The only spr
 | `FIXED_ROUTES_DIPSDATA.xls` | Same as the customer master |
 | Planning + RESOURCES (`DIPS_Plan_<wd>.xlsx`, `RES_<wd>.xlsx`) | **Load day**, or **Resources → Upload sheet** for RESOURCES |
 | Uplifts outstanding: the JDE CU report (`CU_Rep` layout; name with *UPLIFT* or *CU_Rep*, e.g. `UPLIFTS_<wd>_AM.xlsx`) and Products (`PROD_<wd>.xlsx`) | **Load day** / **📁 Reports**. The uplifts report is exported at least twice a day: the newest one says what is outstanding (it replaces the two scripts of the Uplift control workbook). Products give the CS / EA / KEG totals on the Home page |
-| Uplift docket PDF (JDE *DELIVERY DOCKET … \*\*\*UPLIFT\*\*\**) | `CHECK_SHEETS/UPLIFTS/week_XX`, imported in **Printing → Uplift**, matched with the uplifts report by Order No. Read in the browser only |
-| Check-sheet PDF (JDE Offloading Sheet / Delivery Docket) | `CHECK_SHEETS/JDE/week_XX`, imported from **Printing → Import PDF**. The day is read from the first 3 pages of the PDF, not from its name. Read in the browser only, never saved with the plan. Organised PDFs are saved in `CHECK_SHEETS/Organised` as `date_time_user.pdf`. PDFs are git-ignored (except the demo week's fake ones) |
+| Uplift docket PDF (JDE *DELIVERY DOCKET … \*\*\*UPLIFT\*\*\**) | `CHECK_SHEETS/UPLIFTS/<year>/week_XX`, imported in **Printing → Uplift**, matched with the uplifts report by Order No. Read in the browser only |
+| Check-sheet PDF (JDE Offloading Sheet / Delivery Docket) | `CHECK_SHEETS/JDE/<year>/week_XX`, imported from **Printing → Import PDF**. The day is read from the first 3 pages of the PDF, not from its name. Read in the browser only, never saved with the plan. Organised PDFs are saved in `CHECK_SHEETS/Organised` as `date_time_user.pdf`. PDFs are git-ignored (except the demo week's fake ones) |
 
 ## Shared folder
 
@@ -50,8 +50,8 @@ Each user links the shared **Route_planning** folder once (👤 button). After t
 - **Upload Checking (v0.13.10):** files dropped or chosen from your computer are listed with their type and date (both can be changed). Only when you confirm is each one saved in `REPORTS/week_XX` (PDFs in `CHECK_SHEETS/JDE` or `CHECK_SHEETS/UPLIFTS`) as `MM.DD - weekday - type - user - time`, with the type you confirmed, and imported.
 - **Skipped:** `_ARCHIVE`, `_RESTORED` and `PROMPTS` are ignored. POD is listed but can't be imported yet.
 - **MASTER_DATA:** the customer master and fixed routes are read automatically, and read again only when those files change.
-- **💾 Save** saves into `PLANS/week_XX` (the ISO week of the last day open in the planning) as `yyyy-mm-dd_HH.MM.json`, for example `2026-11-06_16.05.json`. The user, the app version and the tags are written inside the file. **Save as / share** lets you choose the place, or make a snapshot.
-- **Open plan** lists `PLANS/week_XX` the same way.
+- **💾 Save** saves into `PLANS/<year>/week_XX` (the week of the last day open in the planning; the first week of the year is set in Options › Week numbers) as `yyyy-mm-dd_HH.MM.json`, for example `2026-11-06_16.05.json`. The user, the app version and the tags are written inside the file. **Save as / share** lets you choose the place, or make a snapshot.
+- **Open plan** lists `PLANS/<year>/week_XX` (and old week folders without a year) the same way.
 
 ## Folder layout
 
@@ -64,8 +64,9 @@ The repo mirrors the shared "Planning app" folder. Data folders exist only on yo
 | `demo/` | yes | The demo month (made-up data, safe to share) |
 | `tests/` | yes | Browser tests and the demo generator |
 | `MASTER_DATA/` | no | Customer master, fixed routes, manifest, the company file `<Company name>.json` |
-| `REPORTS/week_XX/` | no | Daily reports |
-| `PLANS/week_XX/` | no | Saved plans and snapshots |
+| `REPORTS/<year>/week_XX/` | no | Daily reports |
+| `PLANS/<year>/week_XX/` | no | Saved plans and snapshots |
+| `POD/`, `UPLIFTS/`, `CUSTOMERS/` | no | POD, uplifts and customer edits (v0.13.20), one dated file per save |
 | `_ARCHIVE/` | no | Old app versions and samples |
 
 ## Contributing
@@ -74,7 +75,7 @@ Branch names, the PR flow and versioning are described in [CONTRIBUTING.md](CONT
 
 ## Versions
 
-There is one file name, `Route Planner.html`. The current version is **v0.13.19** (BETA). What changed in each version is in [docs/CHANGELOG.md](docs/CHANGELOG.md). The version shown in the app header comes from `APP_VERSION` in the file. Releases are tagged on `main` after merging (see [CONTRIBUTING.md](CONTRIBUTING.md)).
+There is one file name, `Route Planner.html`. The current version is **v0.13.20** (BETA). What changed in each version is in [docs/CHANGELOG.md](docs/CHANGELOG.md). The version shown in the app header comes from `APP_VERSION` in the file. Releases are tagged on `main` after merging (see [CONTRIBUTING.md](CONTRIBUTING.md)).
 
 ## Customer master columns
 

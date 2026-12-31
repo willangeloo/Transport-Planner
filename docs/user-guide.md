@@ -35,6 +35,8 @@ How to do each task in the Transport HUB (v0.13.10; the file is still `Route Pla
 20. [Uplifts](#20-uplifts)
 21. [Transport HUB: review features (v0.13.0)](#21-transport-hub-review-features-v0130)
 
+Changes by version: sections 21 to 29, and **[30. v0.13.20: years, own files, Save window, undo](#30-v01320-years-own-files-save-window-undo)**.
+
 ---
 
 ## 1. Start: company folder, your name, computer / path / files check
@@ -232,6 +234,8 @@ The **Summary** (was *Change report*) lists every change, with the order numbers
 
 ## 13. Save and share
 
+> v0.13.20 changed the Save window, the snapshots and how two planners' work is joined: see [section 30](#30-v01320-years-own-files-save-window-undo).
+
 - **💾 Save** (top right) is one button. It opens the save window, with two options:
   - **Plan file (.json):** for planners who'll keep working on it. **Save** puts it straight into `PLANS/week_XX`, using the week of the day you're planning (the name is `version_date_time_user`, e.g. `v0.10.0_2026-11-06_16.05_Alex.json`), or **Save as…** to choose another **folder**. The file name is always `version_date_time_user` and can't be changed, and "saved by" is the user who is in.
   - **Snapshot (.html):** a view-only copy anyone can open with a double-click.
@@ -347,6 +351,8 @@ The **Options** tab has these sections. **Theme is always the last one**: any se
 
 **Files loaded:** every file loaded into the planner, in three groups: **Master files** (Customers, Fixed routes, Units per case), **Planning** (DIPS, Products, Resources) and **Delivery Control** (POD outstanding, Uplift).
 
+**Week numbers** (Master and Dev): the Monday **week 1** of each year starts on, the week with 1 January or the week after it. See [section 29](#29-v013191-week-numbers-and-the-change-of-year).
+
 Every section and sub-section of Options is **folded each time you open Options**: click a title to open it.
 
 | Options | Dark theme |
@@ -368,6 +374,7 @@ Every section and sub-section of Options is **folded each time you open Options*
 | Printing | ✅ | ✅ | ✅ | ✅ | ✅ |
 | Options: theme | ✅ | ✅ | ✅ | ✅ | ✅ |
 | Options: bay colours | ✅ | ✅ | — | — | — |
+| Options: week numbers | ✅ | ✅ | — | — | — |
 | Options: Files loaded | ✅ | ✅ | ✅ | ✅ | ✅ |
 
 **Dev** is a group above Master: everything a Master can do, plus the **TESTS repository** (below). A **Master assigns** a user to the Dev group (Options › Users › Manage users › Role = Dev); once a user is Dev, only a Dev user can change or remove them.
@@ -677,3 +684,74 @@ Other rules that are also true show as small tags under the box. A status you pi
 
 **Environment (Dev).** Click the MAIN / TESTS tag to switch at once (the planner is cleared and Saved Plans of the other environment opens). With changes not saved you are asked first.
 
+## 29. v0.13.19.1: week numbers and the change of year
+
+**Week 1 of the year (Dev and Master).** **Options › 📅 Week numbers**: for each year pick the Monday week 1 starts on, then **Save week numbers**.
+- The two choices are the week with 1 January and the week after it. For 2027: **Mon 28/12/2026** or **Mon 04/01/2027**. The one marked *(standard)* is used when nothing is chosen.
+- It is saved in the company file, for everyone. The others see it the next time they open the HUB.
+- Every week number follows it, also the last weeks of the year before: with 28/12/2026 as week 1 of 2027, 2026 ends with week 52.
+- New files are saved in the `week_XX` folder of the new number. Files already saved stay where they are: those in `week_53` show under **Week 1** in Files.
+- Everybody should use v0.13.19.1 or later before it is changed: an older version keeps the standard numbers, and removes the setting when it saves the company file.
+
+**Red light.** The check for a more recent plan now also works in the weeks around 1 January.
+
+---
+
+## 30. v0.13.20: years, own files, Save window, undo
+
+**Folders**
+```
+company folder/
+  MASTER_DATA/
+  POD/          one history, no month or year
+  UPLIFTS/      one history, no month or year
+  CUSTOMERS/    customer edits made in the HUB (the master Excel is never changed)
+  PLANS/2026/week_52/   PLANS/2027/week_01/
+  REPORTS/2027/week_01/
+  CHECK_SHEETS/JDE/2027/week_01/
+```
+- The year is the year of the **week** (Options › Week numbers): with week 1 of 2027 starting on 28/12/2026, a plan of 29/12/2026 is saved in `PLANS/2027/week_01`.
+- Week folders without a year are still read. To tidy up, move them into `2026` by hand once **everybody** has this version. When 28/12/2026 is week 1 of 2027, `week_53` can go in `2026` as it is.
+- Everybody changes to this version on the same day. An older version does not see the year folders, POD, UPLIFTS or CUSTOMERS.
+
+**Save (💾).** A section for each part with changes: Planning, Uplift, POD Report, Customers.
+- All are ticked. Untick a part to leave it for later: it stays not saved and the light stays yellow.
+- One line per order: Order, Day, Customer, Loading + Bay (**before** these changes), then its changes in blocks, from left to right. The block with the strong border is the last change: where the order is now.
+- A block shows the type, from → to, and below it the note, the user and the time. A deferral counts in *Deferred Out* and *Deferred In*.
+- Click a heading to sort, a type under *Show only* to see the orders with that kind of change, a section to close it.
+- *Also saved* counts the reports loaded and the Resources changes: they have no line.
+- In Uplift, POD and Customers, what a report changed is one line at the top of the section. **See changes in POD ›** opens the screen on **Not saved**, with a *Changes* column.
+- The first save after an older version says *First save in its own folder* for POD, Uplift and Customers.
+
+**Someone saved before you.** A window shows their changes first.
+- Different orders: **Join and save** keeps theirs and yours.
+- The same order changed by both: choose **Mine** or **Theirs** in its line.
+- **Cancel** saves nothing. **Save mine, needs review** (planning only) saves your plan as it is, with the tag.
+
+**Undo and redo.** ↶ ↷ beside 💾, or **Ctrl+Z** / **Ctrl+Y**.
+- The last 15 actions, never before the last save **of that part**: if you save only Planning, the POD and Uplift changes can still be undone.
+- In POD and Uplift › **Not saved**, ↶ Undo on a line takes back only the last change of that order.
+- Point at ↶ to read what it will undo.
+- Loading a report goes back in one step; the Excel file stays in REPORTS.
+- Options (colours, groups, dashboards) are for the whole company: the undo writes the company file again. If somebody changed the options after you, nothing is undone and a message says so.
+- In a text box, Ctrl+Z only undoes the text.
+- Not possible: loading a new **customer master** (the page starts again after it).
+
+**Notices of the light.** Yellow for 5 minutes: a notice asks you to save, and comes back 5 minutes after you close it (✕) if there is still something not saved. Red: a more recent plan is in the repository.
+
+**Reasons.** The box in Move, Defer and Allocate starts with `--` and is not mandatory. For now a reason is only shown in lists with a *Reason* column.
+
+**A plan for each month.** Opening or uploading the first day of a new month asks *Start the January plan?*
+- **Start:** the plan you are in is saved, then a new one starts with the days of the month and the orders deferred into it.
+- **No, keep this plan:** the day opens in the same plan. It is not asked again for that month.
+- An upload with days of both months: the days of the old month go in the old plan, the others in the new one.
+- POD, Uplift and customer details go on as they are.
+
+**Snapshots.** Nothing is ticked at first. **Plannings** (no day is selected at first: choose the days; Summary and Resources go with them), **Uplift**, **POD Report**. Uplift and POD go as you see them on their screens: check the line under the name for the list and the number of filters.
+
+**Rename the company folder** (for example `Route_Planning` → `HUB`), at a quiet time:
+1. Everybody saves and closes the HUB.
+2. In the **old** folder, a Dev or Master opens Options › Users configuration and changes the path of **every** user so that it ends in the new name. From now on the old folder lets nobody in, so no work is saved there by mistake.
+3. Copy the whole folder beside the old one, with the new name. Share it and sync it on every computer.
+4. In the old folder, replace the app with [`hub-moved.html`](hub-moved.html), **renamed to the file name of the app** (`Route Planner.html`). It opens the file of the same name in the folder `HUB` beside it. For another name, change `NEW_FOLDER` in the page.
+5. Each user opens the old favourite, clicks the button, presses **Ctrl+D** to save the new favourite, and chooses the new folder when the HUB asks.

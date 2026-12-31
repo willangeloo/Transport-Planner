@@ -6,6 +6,61 @@ What changed in each version, grouped as **Features**, **Bug fixes** and **Edits
 
 ## Unreleased
 
+## v0.13.20 — 2026-12-29
+
+Spec *13.20*: years, POD / Uplift / Customers in their own files, Save window, snapshots by part, undo. **Everybody must change to this version on the same day:** an older version does not look inside the year folders and does not see POD, uplifts and customer edits saved by this one.
+
+### Features
+- **Year folders:** `PLANS/2027/week_01`, `REPORTS/2027/week_01`, `CHECK_SHEETS/JDE/2027/week_01` (also UPLIFTS and Organised). The HUB creates them. Folders without a year are still read, so old files can be moved into `2026` by hand at any time.
+- **POD, Uplift and Customers have their own files** (`POD/`, `UPLIFTS/`, `CUSTOMERS/`), one history whatever the month or the year. Every save is a new dated file, nothing is written over. The newest one is opened by itself, also while you work when you have nothing waiting in that part. Plan files hold the planning only.
+- **Someone saved before you:** pressing Save first shows what they changed, then **Join and save** keeps both. An order changed by both is always asked.
+- **Save window:** one section for each part with changes, all ticked; untick one and it stays not saved. Tables with Type, Day, Order, Customer / bay, Change, By and Time, sorted by type, day and time; *Show only* filters by type. The buttons are at the top right, always in the same place. Uplift and POD show counts (people apart from the report) and a link to their screen.
+- **Not saved** box in POD and Uplift, with a **Changes** column: what changed, who, when.
+- **Undo and redo:** ↶ ↷ beside 💾, or Ctrl+Z / Ctrl+Y. The last 15 actions, whatever they are (loading a report and Options too), never before the last save.
+- **A plan for each month:** when the first day of a new month is opened or uploaded, the HUB asks *Start the January plan?*. Orders deferred into the month come along.
+- **Snapshots by part:** tick Plannings (days, with Summary and Resources), Uplift, POD Report. Uplift and POD go as they are on the screen, with its filters. The snapshot shows only those parts and the data of the others is not in the file.
+- **`docs/hub-moved.html`:** page to leave in the old folder when the company folder gets a new name (user guide, section 30).
+
+### Bug fixes
+- **Files (Dev):** changing quickly between Main and TESTS could list the TESTS files while **Main** was selected. Only the last repository chosen fills the list now.
+
+### Edits
+- **TESTS heading:** grey, with a yellow and black tape line. MAIN is the same as before.
+- **User tag** wherever a user name is shown.
+- Deferring shows as two lines in the Save window, *Deferred Out* and *Deferred In*. Docket changes are only counted there (they are in the Summary).
+- 💾 with a more recent plan in the repository opens the Save window. The traffic light still offers Go back / Compare / Change plan / Save.
+- Opening another plan, or **＋ New plan**, keeps POD, Uplift and customer edits.
+- Plans saved by older versions still open. Their POD, uplifts and customer edits are taken in and get their own files at the next save.
+
+### 13.20 Review — 2026-12-30 (same version)
+- **Undo by part:** saving only some parts keeps the undo of the others. Before, any save cleared the whole list, so a POD change left unticked could not be undone any more.
+- **Save window:** one line per order: Order, Day, Customer, Loading + Bay (where it was before these changes), then a block for each change, all the same size. The last block has a stronger border: where the order is now. A deferral is one block. The tags on top filter by kind of change, in any position. First order: day, bay, order number.
+  - Inserted routes come first in Planning, Customers is the last section. Reports loaded and Resources are only a tag with a count.
+  - POD and Uplift orders changed by a person have their line too; what a report changed is one line, first in its section (Customers too).
+  - Nothing to list: the window is narrower. The buttons stay at the top right.
+- **Yellow light for 5 minutes:** a notice asks to save. It stays until ✕ or saved, and comes back 5 minutes after ✕ if the light is still yellow. The red light notice looks the same and has a ✕ too.
+- **Not saved (POD and Uplift):** ↶ Undo on each line takes back the last change of that order, one per click, down to the last save. Also after opening the HUB again.
+- **Reasons** (Move, Defer, Allocate): the box starts with `--` and is not mandatory. The choice is saved, and shown only where a list has a Reason column.
+- **POD, Planning column:** the bay, the driver and the helper are below the date. They go in POD snapshots too.
+- **Schedule pick:** POD and Uplift open with the oldest first (Uplift has this column now). A sorting you choose stays for the session.
+- **Snapshots:** no planning day is selected at first.
+- **Ship To** is below the customer name on the screens, windows and map balloons that did not have it there.
+
+## v0.13.19.1 — 2026-12-29
+
+Small fix before spec *13.20*, for the change of year.
+
+### Features
+- **Options › 📅 Week numbers** (Dev and Master): choose, for each year, the Monday **week 1** starts on: the week with 1 January or the week after it, shown as dates (2027: Mon 28/12/2026 or Mon 04/01/2027). Saved in the company file (`weekOne`), for everyone. Every week number follows it: day box, Home, Summary, Files and the `week_XX` folders new files are saved in. Nothing chosen = the same (ISO) numbers as before. A snapshot keeps the numbers of the company.
+
+### Bug fixes
+- **The red light missed new plans in January:** the check for a more recent plan read only the 3 highest week folders (53, 52, 51), so a plan saved in `week_01` was never seen and two planners could save over each other with no warning. It now reads the weeks around today and around the plan being worked on (2 weeks back to 4 weeks ahead), across the change of year.
+- **Files:** in January the weeks were listed 53, 52, … 1 and the window opened on week 53. The newest week now comes first (2, 1, 53, 52…). The same in the check-sheet window, *Days in the planner* and Options › Files uploaded.
+- **Day list:** the week of the change of year showed as two groups (*Week 53 · 2026* and *Week 53 · 2027*); it is one now.
+
+### Edits
+- Files already saved in `week_53` stay there. When 28/12/2026 is week 1 of 2027 they are still found, listed under **Week 1**, and still turn the light red.
+
 ## v0.13.19 — 2026-12-21
 
 Spec *13.19*, settled in 5 rounds of questions before building. Built on `main` (v0.13.18). v0.13.17 (✉ Email) stays on its own branch and takes the next free number when it is brought up to date.
