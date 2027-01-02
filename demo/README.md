@@ -16,10 +16,10 @@ demo/Route_planning/
 │   ├── MASTER_DEL_DETAILS.xlsx      1,500 customers in 30 bays (some without a map location)
 │   ├── FIXED_ROUTES_DIPSDATA.xlsx   the 28 bays with the days they run (only a reference when deferring orders; no routes are built from it)
 │   └── Demo Transport Ltd.json      the company file (named after the company since v0.13.10; an old users.json is still read): Alex (Master), Sam (Manager), Jordan + Casey (User), Warehouse (Viewer)
-├── REPORTS/week_36 … week_40/       Tue 01.09 – Wed 30.09.2026 (week 36 starts on Tue 01.09, week 40 ends on Wed 30.09)
+├── REPORTS/2026/week_36 … week_40/  Tue 01.09 – Wed 30.09.2026 (week 36 starts on Tue 01.09, week 40 ends on Wed 30.09)
 │   └── DIPS_Plan_<wd>.xlsx  RES_<wd>.xlsx  PROD_<wd>.xlsx  UPLIFTS_<wd>.xlsx   (+ POD_<wd>.xlsx in week 37)
-├── CHECK_SHEETS/JDE/week_37/        two fake check-sheet PDFs (Mon 07.09 and Thu 10.09); the file names don't say the day, the app reads it from the pages
-└── PLANS/
+├── CHECK_SHEETS/JDE/2026/week_37/   two fake check-sheet PDFs (Mon 07.09 and Thu 10.09); the file names don't say the day, the app reads it from the pages
+└── PLANS/2026/
     ├── week_36/  plan of week 36 (4 days)
     ├── week_37/  plan of weeks 36 + 37 (9 days) + one snapshot
     ├── week_38/  weeks 36 – 38 (14 days)
@@ -48,8 +48,8 @@ The **Delivery Shortages** link isn't set in the demo's company file: a Master p
 3. Start window: **Choose folder…** and pick your copy of `Route_planning`. The users file is read from `MASTER_DATA`.
 4. Pick **Alex**, then **Continue** on the folder check (✅ Ready). The customers and fixed routes load by themselves, then the **Master data & reports** window shows each file as ✓ loaded / ⚠ changed / not loaded. Click **Continue**.
 5. Then either:
-   - **Load day:** pick a week (36 – 40) and the DIPS Plan + RES files, then follow the [user guide](../docs/user-guide.md); or
-   - **Open plan:** open `PLANS/week_40` to see the whole month planned, or an earlier week's plan to see how the plan grew.
+   - **Files › Planning Data:** tick the DIPS Plan and RES files of a day, then **Import selected**, and follow the [user guide](../docs/user-guide.md); or
+   - **Open plan:** open `PLANS/2026/week_40` to see the whole month planned, or an earlier week's plan to see how the plan grew.
 
 Try the same plan as **Warehouse** (Viewer) or **Casey** (User) to show how roles change what you can do. **Jordan** has no folder in the users file, so use Jordan to show the failed check and how a Master fixes it.
 
