@@ -1,8 +1,8 @@
 // Builds the DEMO folder: a made-up company and one whole month of reports (September 2026, Mon–Fri):
 //   - 1,500 customers in 28 bays (+ 2 Donegal bays that only show on the Customers tab)
 //   - 150–400 orders and 10–25 bays on every day
-//   - Planning, Resources, Products and Uplifts for every working day (REPORTS/week_36 … week_40), plus POD for week 37
-//   - fake JDE check sheets for two days (CHECK_SHEETS/JDE/week_37), to try Printing
+//   - Planning, Resources, Products and Uplifts for every working day (REPORTS/2026/week_36 … week_40), plus POD for week 37
+//   - fake JDE check sheets for two days (CHECK_SHEETS/JDE/2026/week_37), to try Printing
 // Everything is invented, so it is safe to commit and share. The plan files (PLANS/week_XX) are made by make-plans.js.
 // Usage: node make-month.js [outputFolder]   (default: ../../demo/Route_planning)
 const XLSX=require('xlsx'), fs=require('fs'), path=require('path');
@@ -80,7 +80,7 @@ for(let day=1;day<=30;day++){
       if(rnd2()<.08) upl.push([c.id,c.name,'KEG501',1+Math.floor(rnd2()*3),pick(['Empty kegs','Damaged stock'],rnd2)]); }
     res.push([L.id,b.bay,`Driver ${z((bi+di*5)%40+1)}`,bi%2?`Helper ${z((bi+di*5)%40+1)}`:'',`TRK-${z(reg.indexOf(b)+1)}`,Math.ceil(L.kg/400),Math.round(30+rnd()*130),b.area,L.drops,L.kg]); });
   if(upl.length<2){ const c=pick(customers.filter(x=>x.days.includes(di)&&!/DONEGAL/.test(x.bay)),rnd2); upl.push([c.id,c.name,'KEG501',1,'Empty kegs']); }
-  const dir=`REPORTS/week_${wk}/`;
+  const dir=`REPORTS/2026/week_${wk}/`;
   write(`${dir}DIPS_Plan_${wd}.xlsx`,plan); write(`${dir}RES_${wd}.xlsx`,res); write(`${dir}PROD_${wd}.xlsx`,prod); write(`${dir}UPLIFTS_${wd}.xlsx`,upl); if(wk===37) write(`${dir}POD_${wd}.xlsx`,pod);
   stats.push({date,wk,orders:nOrders,bays:res.length-1});
 }
@@ -94,6 +94,6 @@ console.log(`  orders per day ${mm(stats.map(s=>s.orders))}; bays per day ${mm(s
     if(date==='10/09/2026'){   // Thursday shows the Printing exceptions: a load that is not in Resources (UNASSIGNED) and a page nobody can read (REVIEW)
       list.splice(4,0,{load:'74699999',order:'5699999',name:'LATE CALL BISTRO',customerNo:'91009999',addrLines:['1 NEW ROAD','CITY CENTRE'],po:'',empties:false,date,orderDate:list[0].orderDate,lines:makeLines(rnd2,180)});
       opt={blankAfter:[2],reviewAfter:[6]}; }
-    const f=path.join(OUT,'CHECK_SHEETS','JDE','week_37',name); fs.mkdirSync(path.dirname(f),{recursive:true}); fs.writeFileSync(f,await checkSheetPdf(list,opt)); }
-  console.log('Check-sheet PDFs written to CHECK_SHEETS/JDE/week_37 (Mon 07.09 and Thu 10.09)');
+    const f=path.join(OUT,'CHECK_SHEETS','JDE','2026','week_37',name); fs.mkdirSync(path.dirname(f),{recursive:true}); fs.writeFileSync(f,await checkSheetPdf(list,opt)); }
+  console.log('Check-sheet PDFs written to CHECK_SHEETS/JDE/2026/week_37 (Mon 07.09 and Thu 10.09)');
 })();
